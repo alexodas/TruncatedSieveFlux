@@ -2883,8 +2883,8 @@ theorem squarefreeDensity_abs_tail_sum_le (q D N : ℕ) (hD : 0 < D) :
           simpa only [div_eq_mul_inv, one_mul] using htel
     linarith
 
-/-- Explicit tail bound for the infinite squarefree density. -/
 set_option maxHeartbeats 1000000 in
+/-- Explicit tail bound for the infinite squarefree density. -/
 theorem squarefreeDensity_sub_partial_abs_le (q D : ℕ) (hD : 0 < D) :
     |squarefreeDensity q - squarefreeDensityPartial D q| ≤
       (q.divisors.card : ℝ) / (D : ℝ) := by
