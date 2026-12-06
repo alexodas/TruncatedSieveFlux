@@ -2587,7 +2587,9 @@ theorem squarefree_indicator_eq_moebius_square_divisors (n X : ℕ)
       have hna : n = a := by simpa [h] using hab.symm
       rw [hna]
       exact hsf
-  rw [hiff]
+  by_cases hn' : Squarefree n
+  · rw [if_pos hn', if_pos (hiff.mp hn')]
+  · rw [if_neg hn', if_neg (fun hb' => hn' (hiff.mpr hb'))]
 
 /-- Exact coprimality indicator expressed by divisors of the fixed modulus. -/
 theorem coprime_indicator_eq_moebius_divisors (n q : ℕ) (hq : 0 < q) :
@@ -2604,7 +2606,6 @@ theorem coprime_indicator_eq_moebius_divisors (n q : ℕ) (hq : 0 < q) :
       exact ⟨⟨he.trans (Nat.gcd_dvd_right n q), hq.ne'⟩,
         he.trans (Nat.gcd_dvd_left n q)⟩
   rw [hset, moebiusReal_sum_divisors]
-  rfl
 
 /-- Uniform error at most one for an individual positive divisor. -/
 theorem integer_quotient_error_le_one (X k : ℕ) (hk : 0 < k) :
@@ -2663,9 +2664,16 @@ theorem coprimeSquarefreeCount_eq_double_floor (X r s : ℕ)
           (if n.Coprime (r * s) then 1 else 0) := by
       apply Finset.sum_congr rfl
       intro n hn
-      rw [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_mul_iff_right]
-      by_cases hnr : n.Coprime r <;> by_cases hns : n.Coprime s <;>
-        by_cases hsf : Squarefree n <;> simp [hnr, hns, hsf]
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      have hiff : n.Coprime (r * s) ↔ n.Coprime r ∧ n.Coprime s :=
+        Nat.coprime_mul_iff_right
+      by_cases hc : n.Coprime (r * s)
+      · obtain ⟨hnr, hns⟩ := hiff.mp hc
+        rw [if_pos hc]
+        by_cases hsf : Squarefree n
+        · rw [if_pos hsf, if_pos ⟨hnr, hns, hsf⟩, mul_one]
+        · rw [if_neg hsf, if_neg (fun h => hsf h.2.2), mul_one]
+      · rw [if_neg hc, if_neg (fun h => hc (hiff.mpr ⟨h.1, h.2.1⟩)), mul_zero]
     _ = ∑ n ∈ N, ∑ d ∈ D, ∑ e ∈ E,
           if d ^ 2 ∣ n ∧ e ∣ n then w d e else 0 := by
       apply Finset.sum_congr rfl
@@ -2718,23 +2726,23 @@ theorem coprimeSquarefreeCount_sub_partial_density_le (X r s : ℕ)
   rw [coprimeSquarefreeCount_eq_double_floor X r s hr hs]
   unfold squarefreeDensityPartial
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  let F := fun d e : ℕ =>
+    (moebiusReal d * moebiusReal e) *
+        ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+      (X : ℝ) * (moebiusReal d * moebiusReal e /
+        (Nat.lcm (d ^ 2) e : ℝ))
+  change |∑ d ∈ Finset.Icc 1 (Nat.sqrt X),
+    ∑ e ∈ (r * s).divisors, F d e| ≤ _
   calc
-    _ ≤ ∑ d ∈ Finset.Icc 1 (Nat.sqrt X),
-        |∑ e ∈ (r * s).divisors,
-          (moebiusReal d * moebiusReal e) *
-              ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
-            (X : ℝ) * (moebiusReal d * moebiusReal e /
-              (Nat.lcm (d ^ 2) e : ℝ))| :=
+    |∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ∑ e ∈ (r * s).divisors, F d e| ≤
+        ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), |∑ e ∈ (r * s).divisors, F d e| :=
       Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ((r * s).divisors.card : ℝ) := by
       apply Finset.sum_le_sum
       intro d hd
       calc
-        _ ≤ ∑ e ∈ (r * s).divisors,
-            |(moebiusReal d * moebiusReal e) *
-                ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
-              (X : ℝ) * (moebiusReal d * moebiusReal e /
-                (Nat.lcm (d ^ 2) e : ℝ))| :=
+        |∑ e ∈ (r * s).divisors, F d e| ≤
+            ∑ e ∈ (r * s).divisors, |F d e| :=
           Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ e ∈ (r * s).divisors, (1 : ℝ) := by
           apply Finset.sum_le_sum
@@ -2756,12 +2764,13 @@ theorem coprimeSquarefreeCount_sub_partial_density_le (X r s : ℕ)
               (moebiusReal d * moebiusReal e) *
                 (((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
                   (X : ℝ) / (Nat.lcm (d ^ 2) e : ℝ)) := by ring
+          dsimp [F]
           rw [hrew, abs_mul]
           calc
             _ ≤ 1 * 1 := mul_le_mul hw (integer_quotient_error_le_one X _ hk)
               (abs_nonneg _) (by norm_num)
             _ = 1 := by ring
-        _ = _ := by simp
-    _ = _ := by simp
+        _ = ((r * s).divisors.card : ℝ) := by simp
+    _ = (Nat.sqrt X : ℝ) * ((r * s).divisors.card : ℝ) := by simp
 
 end TruncatedSieveFlux
