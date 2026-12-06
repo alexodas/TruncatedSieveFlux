@@ -2773,4 +2773,189 @@ theorem coprimeSquarefreeCount_sub_partial_density_le (X r s : ℕ)
         _ = ((r * s).divisors.card : ℝ) := by simp
     _ = (Nat.sqrt X : ℝ) * ((r * s).divisors.card : ℝ) := by simp
 
+/-! ## Infinite density and its quantitative tail
+
+We construct the density directly by an absolutely convergent series.
+Identification with its Euler product is not needed for this estimate.
+-/
+
+/-- The d-th coefficient of the squarefree density. -/
+noncomputable def squarefreeDensityTerm (q d : ℕ) : ℝ :=
+  ∑ e ∈ q.divisors, moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
+
+/-- Absolute coefficient bound, uniform in the modulus. -/
+theorem squarefreeDensityTerm_abs_le (q d : ℕ) (hd : 0 < d) :
+    |squarefreeDensityTerm q d| ≤ (q.divisors.card : ℝ) / (d : ℝ)^2 := by
+  unfold squarefreeDensityTerm
+  calc
+    _ ≤ ∑ e ∈ q.divisors,
+      |moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ e ∈ q.divisors, (1 : ℝ) / (d : ℝ)^2 := by
+      apply Finset.sum_le_sum
+      intro e he
+      have hepos : 0 < e := Nat.pos_of_mem_divisors he
+      have hlpos : 0 < Nat.lcm (d ^ 2) e := Nat.lcm_pos (pow_pos hd _) hepos
+      have hlR : (0 : ℝ) < (Nat.lcm (d ^ 2) e : ℝ) := by exact_mod_cast hlpos
+      have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+      have hdl : (d : ℝ)^2 ≤ (Nat.lcm (d ^ 2) e : ℝ) := by
+        exact_mod_cast Nat.le_of_dvd hlpos (Nat.dvd_lcm_left (d ^ 2) e)
+      rw [abs_div, abs_of_pos hlR, abs_mul]
+      calc
+        _ ≤ 1 / (Nat.lcm (d ^ 2) e : ℝ) := by
+          apply div_le_div_of_nonneg_right _ hlR.le
+          calc
+            _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one d)
+              (moebiusReal_abs_le_one e) (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        _ ≤ 1 / (d : ℝ)^2 := one_div_le_one_div_of_le (pow_pos hdR _) hdl
+    _ = _ := by simp [div_eq_mul_inv, nsmul_eq_mul]
+
+/-- Absolute convergence of the density series (indexed by d=n+1). -/
+theorem squarefreeDensityTerm_summable_abs (q : ℕ) :
+    Summable (fun n : ℕ => |squarefreeDensityTerm q (n+1)|) := by
+  have hp : Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ)^2) :=
+    Real.summable_one_div_nat_pow.mpr (by decide)
+  have hp' : Summable (fun n : ℕ => (1 : ℝ) / ((n+1 : ℕ) : ℝ)^2) :=
+    (summable_nat_add_iff 1).2 hp
+  apply Summable.of_norm_bounded (hp'.mul_left (q.divisors.card : ℝ))
+  intro n
+  rw [Real.norm_eq_abs, abs_abs]
+  simpa only [div_eq_mul_inv, one_mul] using
+    squarefreeDensityTerm_abs_le q (n+1) (Nat.succ_pos n)
+
+/-- The density, defined by the convergent series of arithmetic coefficients. -/
+noncomputable def squarefreeDensity (q : ℕ) : ℝ :=
+  ∑' n : ℕ, squarefreeDensityTerm q (n+1)
+
+/-- The finite density is the ordinary partial sum of the same series. -/
+theorem squarefreeDensityPartial_eq_range (D q : ℕ) :
+    squarefreeDensityPartial D q =
+      ∑ n ∈ Finset.range D, squarefreeDensityTerm q (n+1) := by
+  induction D with
+  | zero => simp [squarefreeDensityPartial]
+  | succ D ih =>
+    have hset : Finset.Icc 1 (D+1) = insert (D+1) (Finset.Icc 1 D) := by
+      ext k
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    have hnot : D+1 ∉ Finset.Icc 1 D := by
+      simp only [Finset.mem_Icc]
+      omega
+    rw [Finset.sum_range_succ, ← ih]
+    unfold squarefreeDensityPartial
+    rw [hset, Finset.sum_insert hnot]
+    unfold squarefreeDensityTerm
+    ring
+
+private theorem inv_square_le_telescoping (x : ℝ) (hx : 0 < x) :
+    1 / (x+1)^2 ≤ 1/x - 1/(x+1) := by
+  have hx1 : 0 < x+1 := by linarith
+  calc
+    _ ≤ 1 / (x*(x+1)) := by
+      apply one_div_le_one_div_of_le (mul_pos hx hx1)
+      nlinarith
+    _ = _ := by
+      field_simp [hx.ne', hx1.ne'] <;> ring
+
+/-- Finite telescoping majorant for the absolute tail of the density series. -/
+theorem squarefreeDensity_abs_tail_sum_le (q D N : ℕ) (hD : 0 < D) :
+    (∑ n ∈ Finset.range N, |squarefreeDensityTerm q (n+D+1)|) ≤
+      (q.divisors.card : ℝ) *
+        (1 / (D : ℝ) - 1 / ((N+D : ℕ) : ℝ)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ]
+    have hpos : (0 : ℝ) < ((N+D : ℕ) : ℝ) := by exact_mod_cast (show 0 < N+D by omega)
+    have hcard : (0 : ℝ) ≤ (q.divisors.card : ℝ) := by positivity
+    have hterm := squarefreeDensityTerm_abs_le q (N+D+1) (by omega)
+    have htel := mul_le_mul_of_nonneg_left (inv_square_le_telescoping _ hpos) hcard
+    have hstep : |squarefreeDensityTerm q (N+D+1)| ≤
+        (q.divisors.card : ℝ) *
+          (1 / ((N+D : ℕ) : ℝ) - 1 / (((N+1)+D : ℕ) : ℝ)) := by
+      calc
+        _ ≤ (q.divisors.card : ℝ) / ((N+D+1 : ℕ) : ℝ)^2 := hterm
+        _ ≤ _ := by
+          push_cast at htel ⊢
+          have heq : (N : ℝ) + 1 + (D : ℝ) = (N : ℝ) + (D : ℝ) + 1 := by ring
+          rw [heq]
+          simpa only [div_eq_mul_inv, one_mul] using htel
+    linarith
+
+/-- Explicit tail bound for the infinite squarefree density. -/
+theorem squarefreeDensity_sub_partial_abs_le (q D : ℕ) (hD : 0 < D) :
+    |squarefreeDensity q - squarefreeDensityPartial D q| ≤
+      (q.divisors.card : ℝ) / (D : ℝ) := by
+  have habs := squarefreeDensityTerm_summable_abs q
+  have hs : Summable (fun n : ℕ => squarefreeDensityTerm q (n+1)) :=
+    Summable.of_norm_bounded habs (fun n => by rw [Real.norm_eq_abs])
+  have ht : Summable (fun n : ℕ => |squarefreeDensityTerm q (n+D+1)|) := by
+    exact (summable_nat_add_iff D).2 habs
+  have hbound : (∑' n : ℕ, |squarefreeDensityTerm q (n+D+1)|) ≤
+      (q.divisors.card : ℝ) / (D : ℝ) := by
+    apply le_of_tendsto' ht.hasSum.tendsto_sum_nat
+    intro N
+    have hh := squarefreeDensity_abs_tail_sum_le q D N hD
+    have hnon : 0 ≤ (q.divisors.card : ℝ) * (1 / ((N+D : ℕ) : ℝ)) := by positivity
+    rw [mul_sub] at hh
+    simpa only [div_eq_mul_inv, one_mul] using
+      hh.trans (sub_le_self _ hnon)
+  have hshift : squarefreeDensityPartial D q +
+      (∑' n : ℕ, squarefreeDensityTerm q (n+D+1)) = squarefreeDensity q := by
+    rw [squarefreeDensityPartial_eq_range, squarefreeDensity]
+    exact hs.sum_add_tsum_nat_add D
+  have hdiff : squarefreeDensity q - squarefreeDensityPartial D q =
+      (∑' n : ℕ, squarefreeDensityTerm q (n+D+1)) := by linarith
+  rw [hdiff]
+  apply le_trans _ hbound
+  simpa only [Real.norm_eq_abs] using
+    (norm_tsum_le_tsum_norm (f := fun n : ℕ => squarefreeDensityTerm q (n+D+1))
+      (by simpa only [Real.norm_eq_abs] using ht))
+
+/-- Uniform square-root error for the genuine (infinite) density,
+with an explicit constant 4, valid for positive integer cutoffs.
+No Riemann hypothesis or Euler-product identity is needed. -/
+theorem coprimeSquarefreeCount_sub_density_le (X r s : ℕ)
+    (hX : 0 < X) (hr : 0 < r) (hs : 0 < s) :
+    |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensity (r*s)| ≤
+        4 * (Nat.sqrt X : ℝ) * ((r*s).divisors.card : ℝ) := by
+  let D := Nat.sqrt X
+  let q := r*s
+  let t : ℝ := q.divisors.card
+  have hD : 0 < D := Nat.sqrt_pos.mpr hX
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hD1 : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+  have ht : 0 ≤ t := by dsimp [t]; positivity
+  have hX0 : 0 ≤ (X : ℝ) := by positivity
+  have hXle : (X : ℝ) ≤ (D : ℝ)^2 + (D : ℝ) + (D : ℝ) := by
+    have hh := Nat.sqrt_le_add X
+    exact_mod_cast (show X ≤ D^2+D+D by simpa [D, pow_two] using hh)
+  have hXdiv : (X : ℝ) / (D : ℝ) ≤ 3 * (D : ℝ) := by
+    apply (div_le_iff₀ hDR).2
+    nlinarith
+  have ha := coprimeSquarefreeCount_sub_partial_density_le X r s hr hs
+  have hb := squarefreeDensity_sub_partial_abs_le q D hD
+  change |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensityPartial D q| ≤ (D : ℝ)*t at ha
+  change |squarefreeDensity q - squarefreeDensityPartial D q| ≤ t / (D : ℝ) at hb
+  have hmul :
+      |(X : ℝ) * (squarefreeDensityPartial D q - squarefreeDensity q)| ≤
+        3*(D : ℝ)*t := by
+    rw [abs_mul, abs_of_nonneg hX0, abs_sub_comm]
+    calc
+      _ ≤ (X : ℝ) * (t / (D : ℝ)) := mul_le_mul_of_nonneg_left hb hX0
+      _ = ((X : ℝ) / (D : ℝ)) * t := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hXdiv ht
+  change |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensity q| ≤ 4*(D : ℝ)*t
+  calc
+    _ = |(coprimeSquarefreeCount X r s -
+        (X : ℝ) * squarefreeDensityPartial D q) +
+        (X : ℝ) * (squarefreeDensityPartial D q - squarefreeDensity q)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
 end TruncatedSieveFlux
