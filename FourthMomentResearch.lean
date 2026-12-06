@@ -3301,4 +3301,214 @@ theorem gcdEnergy_sub_densityPartial_sqrt_le (B : ℕ) :
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       exact gcdEnergyMajorant_summable.sum_le_tsum _ (fun p _ => gcdEnergyMajorant_nonneg p)
 
+/-! ## The infinite leading coefficient -/
+
+noncomputable def gcdEnergyDensityTerm (p : ℕ × ℕ) : ℝ :=
+  if p.1.Coprime p.2 then
+    (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+      (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ))
+  else 0
+
+/-- The factor containing the Möbius weights and the density has an
+absolute bound that retains the maximum in its denominator. -/
+theorem gcdEnergyDensityTerm_abs_le (r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+    (hc : r.Coprime s) :
+    |gcdEnergyDensityTerm (r,s)| ≤
+      (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+        (((r : ℝ)*(s : ℝ))*max (r : ℝ) (s : ℝ)) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  have hm : 0 < max (r : ℝ) (s : ℝ) := lt_of_lt_of_le hrR (le_max_left _ _)
+  have hrs := mul_pos hrR hsR
+  unfold gcdEnergyDensityTerm
+  dsimp only
+  rw [if_pos hc, abs_mul, abs_div, abs_of_pos hrs, abs_div, abs_of_pos hm]
+  have hw : |moebiusReal r * moebiusReal s| ≤ 1 := by
+    rw [abs_mul]
+    calc
+      _ ≤ 1*1 := mul_le_mul (moebiusReal_abs_le_one r)
+        (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+      _ = 1 := by ring
+  have hden := squarefreeDensity_abs_le (r*s)
+  rw [coprime_divisor_count_mul r s hc] at hden
+  calc
+    _ ≤ (1/((r : ℝ)*(s : ℝ))) *
+        ((2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+          max (r : ℝ) (s : ℝ)) :=
+      mul_le_mul (div_le_div_of_nonneg_right hw hrs.le)
+        (div_le_div_of_nonneg_right hden hm.le)
+        (div_nonneg (abs_nonneg _) hm.le) (by positivity)
+    _ = _ := by ring
+
+/-- Absolute comparison with the summable divisor majorant. -/
+theorem gcdEnergyDensityTerm_abs_le_majorant (p : ℕ × ℕ) :
+    |gcdEnergyDensityTerm p| ≤ 2*gcdEnergyMajorant p := by
+  rcases p with ⟨r,s⟩
+  by_cases hr : 0 < r
+  · by_cases hs : 0 < s
+    · by_cases hc : r.Coprime s
+      · have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+        have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+        let m := max (r : ℝ) (s : ℝ)
+        let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+        have hm : 1 ≤ m := by
+          have h : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+          exact h.trans (le_max_left _ _)
+        have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+        have htm : t ≤ m := by
+          apply (quarter_product_le_sqrt_max _ _ hrR hsR).trans
+          have hsq := Real.sq_sqrt (show 0 ≤ m by linarith)
+          have hn := Real.sqrt_nonneg m
+          nlinarith
+        rw [gcdEnergyMajorant_eq_div r s hr hs]
+        calc
+          _ ≤ (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+            (((r : ℝ)*(s : ℝ))*m) := gcdEnergyDensityTerm_abs_le r s hr hs hc
+          _ ≤ (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+            (((r : ℝ)*(s : ℝ))*t) := by
+            apply div_le_div_of_nonneg_left (by positivity)
+              (mul_pos (mul_pos hrR hsR) ht)
+            exact mul_le_mul_of_nonneg_left htm (by positivity)
+          _ = _ := by dsimp [t]; ring
+      · have hzero : gcdEnergyDensityTerm (r,s) = 0 := by
+          unfold gcdEnergyDensityTerm
+          exact if_neg hc
+        rw [hzero, abs_zero]
+        exact mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg _)
+    · have hzero : s = 0 := by omega
+      subst s
+      simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+  · have hzero : r = 0 := by omega
+    subst r
+    simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+
+theorem gcdEnergyDensityTerm_summable : Summable gcdEnergyDensityTerm :=
+  Summable.of_norm_bounded (gcdEnergyMajorant_summable.mul_left 2)
+    (fun p => by rw [Real.norm_eq_abs]; exact gcdEnergyDensityTerm_abs_le_majorant p)
+
+/-- The leading coefficient of the energy; the variance coefficient is
+one twelfth of this number. -/
+noncomputable def gcdEnergyDensity : ℝ := ∑' p : ℕ × ℕ, gcdEnergyDensityTerm p
+
+/-- Explicit square-root weighted bound outside the finite square. -/
+theorem gcdEnergyDensityTerm_tail_le (B r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+    (hB : B < max r s) :
+    Real.sqrt (B : ℝ) * |gcdEnergyDensityTerm (r,s)| ≤
+      2*gcdEnergyMajorant (r,s) := by
+  by_cases hc : r.Coprime s
+  · have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+    have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+    let m := max (r : ℝ) (s : ℝ)
+    let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+    have hm : 0 < m := lt_of_lt_of_le hrR (le_max_left _ _)
+    have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+    have hBm : (B : ℝ) ≤ m := by
+      by_cases h : r ≤ s
+      · have hh : B ≤ s := by simpa [max_eq_right h] using hB.le
+        have hh' : (B : ℝ) ≤ (s : ℝ) := by exact_mod_cast hh
+        exact hh'.trans (le_max_right _ _)
+      · have h' : s ≤ r := le_of_not_ge h
+        have hh : B ≤ r := by simpa [max_eq_left h'] using hB.le
+        have hh' : (B : ℝ) ≤ (r : ℝ) := by exact_mod_cast hh
+        exact hh'.trans (le_max_left _ _)
+    have htm : Real.sqrt (B : ℝ)*t ≤ m := by
+      calc
+        _ ≤ Real.sqrt m * Real.sqrt m :=
+          mul_le_mul (Real.sqrt_le_sqrt hBm)
+            (quarter_product_le_sqrt_max _ _ hrR hsR) ht.le (Real.sqrt_nonneg _)
+        _ = _ := Real.mul_self_sqrt hm.le
+    let w := 2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))/((r : ℝ)*(s : ℝ))
+    have hw : 0 ≤ w := by dsimp [w]; positivity
+    have hstep : Real.sqrt (B : ℝ)/m ≤ 1/t := by
+      apply (div_le_div_iff₀ hm ht).2
+      simpa using htm
+    rw [gcdEnergyMajorant_eq_div r s hr hs]
+    calc
+      _ ≤ Real.sqrt (B : ℝ) *
+        ((2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+          (((r : ℝ)*(s : ℝ))*m)) :=
+        mul_le_mul_of_nonneg_left (gcdEnergyDensityTerm_abs_le r s hr hs hc) (Real.sqrt_nonneg _)
+      _ = (Real.sqrt (B : ℝ)/m)*w := by dsimp [w]; ring
+      _ ≤ (1/t)*w := mul_le_mul_of_nonneg_right hstep hw
+      _ = _ := by dsimp [w,t]; ring
+  · have hzero : gcdEnergyDensityTerm (r,s) = 0 := by
+      unfold gcdEnergyDensityTerm
+      exact if_neg hc
+    rw [hzero, abs_zero, mul_zero]
+    exact mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg _)
+
+/-- The infinite leading coefficient is approximated with a quantitative
+tail bound, sufficient for the global square-root error. -/
+theorem gcdEnergyDensity_sub_partial_sqrt_le (B : ℕ) :
+    Real.sqrt (B : ℝ) * |gcdEnergyDensity - gcdEnergyDensityPartial B| ≤
+      2*gcdEnergyMajorantTotal := by
+  classical
+  let I := (Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)
+  have hsplit := gcdEnergyDensityTerm_summable.sum_add_tsum_subtype_compl I
+  have hpartial : (∑ p ∈ I, gcdEnergyDensityTerm p) = gcdEnergyDensityPartial B := rfl
+  rw [hpartial] at hsplit
+  change gcdEnergyDensityPartial B +
+      (∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p) = gcdEnergyDensity at hsplit
+  have hdiff : gcdEnergyDensity - gcdEnergyDensityPartial B =
+      ∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p := by linarith
+  rw [hdiff]
+  let g : {p // p ∉ I} → ℝ := fun p => 2*gcdEnergyMajorant p
+  let f : {p // p ∉ I} → ℝ := fun p => Real.sqrt (B : ℝ)*gcdEnergyDensityTerm p
+  have hg : Summable g := (gcdEnergyMajorant_summable.mul_left 2).subtype _
+  have hfg (p : {p // p ∉ I}) : ‖f p‖ ≤ g p := by
+    dsimp [f,g]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+    obtain ⟨⟨r,s⟩,hp⟩ := p
+    by_cases hr : 0 < r
+    · by_cases hs : 0 < s
+      · have hmax : B < max r s := by
+          by_contra hn
+          have hm : max r s ≤ B := le_of_not_gt hn
+          apply hp
+          exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr
+            ⟨hr,(le_max_left _ _).trans hm⟩,Finset.mem_Icc.mpr
+            ⟨hs,(le_max_right _ _).trans hm⟩⟩
+        exact gcdEnergyDensityTerm_tail_le B r s hr hs hmax
+      · have hzero : s = 0 := by omega
+        subst s
+        simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+    · have hzero : r = 0 := by omega
+      subst r
+      simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+  have hf : Summable f := Summable.of_norm_bounded hg hfg
+  have hbound := tsum_of_norm_bounded hg.hasSum hfg
+  have hsum : (∑' p : {p // p ∉ I}, f p) =
+      Real.sqrt (B : ℝ)*(∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p) := by
+    dsimp [f]
+    rw [tsum_mul_left]
+  rw [hsum, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)] at hbound
+  apply hbound.trans
+  have hsplit' := (gcdEnergyMajorant_summable.mul_left 2).sum_add_tsum_subtype_compl I
+  have hnon : 0 ≤ ∑ p ∈ I, 2*gcdEnergyMajorant p :=
+    Finset.sum_nonneg (fun p _ => mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg p))
+  change (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) ≤ 2*gcdEnergyMajorantTotal
+  rw [tsum_mul_left] at hsplit'
+  change (∑ p ∈ I, 2*gcdEnergyMajorant p) +
+    (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) = 2*gcdEnergyMajorantTotal at hsplit'
+  linarith
+
+/-- Global square-root asymptotic for the GCD energy with its infinite
+leading coefficient; positivity of that coefficient is separate. -/
+theorem gcdEnergy_sub_density_sqrt_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensity| ≤
+      8 * Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal := by
+  have h1 := gcdEnergy_sub_densityPartial_sqrt_le B
+  have h2 := gcdEnergyDensity_sub_partial_sqrt_le B
+  have h3 : |(B : ℝ)*(gcdEnergyDensityPartial B - gcdEnergyDensity)| ≤
+      2*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (B : ℝ)), abs_sub_comm]
+    have h := mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg (B : ℝ))
+    rw [← mul_assoc, Real.mul_self_sqrt (by positivity)] at h
+    linarith
+  calc
+    _ = |(moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B) +
+      (B : ℝ)*(gcdEnergyDensityPartial B - gcdEnergyDensity)| := by congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
 end TruncatedSieveFlux
