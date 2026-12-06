@@ -2362,4 +2362,82 @@ theorem weighted_count_error_le (I : Finset (ℕ × ℕ))
       rw [← mul_sub, abs_mul]
       exact mul_le_mul_of_nonneg_left (h p hp) (abs_nonneg _)
 
+/-! ## Squarefree weights on the GCD fibers -/
+
+/-- The squarefree indicator restricted to common factors coprime
+to both reduced moduli. -/
+noncomputable def coprimeSquarefreeWeight (g r s : ℕ) : ℝ :=
+  if g.Coprime r ∧ g.Coprime s then moebiusReal g ^ 2 else 0
+
+private theorem moebiusReal_mul_coprime_draft (g r : ℕ)
+    (h : g.Coprime r) :
+    moebiusReal (g * r) = moebiusReal g * moebiusReal r := by
+  unfold moebiusReal
+  have hm : ArithmeticFunction.moebius (g * r) =
+      ArithmeticFunction.moebius g * ArithmeticFunction.moebius r := by
+    first
+    | exact ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h
+    | exact ArithmeticFunction.isMultiplicative_moebius.2 h
+    | exact?
+  exact_mod_cast hm
+
+private theorem moebiusReal_mul_eq_zero_of_not_coprime (g r : ℕ)
+    (h : ¬ g.Coprime r) : moebiusReal (g * r) = 0 := by
+  have hn : ¬ Squarefree (g * r) := fun hs =>
+    h (Nat.coprime_of_squarefree_mul hs)
+  unfold moebiusReal
+  rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hn]
+  norm_num
+
+/-- All Möbius sign cancellations in the common factor are exact:
+only the squarefree indicator for the common factor survives. -/
+theorem moebius_common_factor_product (g r s : ℕ) :
+    moebiusReal (g * r) * moebiusReal (g * s) =
+      moebiusReal r * moebiusReal s * coprimeSquarefreeWeight g r s := by
+  classical
+  by_cases hr : g.Coprime r <;> by_cases hs : g.Coprime s
+  · rw [moebiusReal_mul_coprime_draft g r hr,
+      moebiusReal_mul_coprime_draft g s hs]
+    simp only [coprimeSquarefreeWeight, hr, hs, and_self, if_true]
+    ring
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g s hs]
+    simp [coprimeSquarefreeWeight, hs]
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
+    simp [coprimeSquarefreeWeight, hr]
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
+    simp [coprimeSquarefreeWeight, hr]
+
+/-- The weight is exactly the indicator of the arithmetic conditions;
+no probabilistic independence assumption is involved. -/
+theorem coprimeSquarefreeWeight_eq_indicator (g r s : ℕ) :
+    coprimeSquarefreeWeight g r s =
+      if g.Coprime r ∧ g.Coprime s ∧ Squarefree g then 1 else 0 := by
+  classical
+  unfold coprimeSquarefreeWeight
+  have hsq : moebiusReal g ^ 2 = if Squarefree g then 1 else 0 := by
+    by_cases h : Squarefree g
+    · simp only [if_pos h]
+      unfold moebiusReal
+      exact_mod_cast (ArithmeticFunction.moebius_sq_eq_one_of_squarefree h)
+    · simp only [if_neg h]
+      unfold moebiusReal
+      rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]
+      norm_num
+  rw [hsq]
+  by_cases hr : g.Coprime r <;> by_cases hs : g.Coprime s <;>
+    simp [hr, hs]
+
+/-- Exact GCD-energy formula with squarefree indicator weights. -/
+theorem moebiusGcdEnergy_eq_squarefree_triple_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ gcdEnergyTriples B,
+        ((moebiusReal p.2.1 * moebiusReal p.2.2) /
+          ((p.2.1 : ℝ) * (p.2.2 : ℝ))) *
+            coprimeSquarefreeWeight p.1 p.2.1 p.2.2 := by
+  rw [moebiusGcdEnergy_eq_triple_sum]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [moebius_common_factor_product]
+  ring
+
 end TruncatedSieveFlux
