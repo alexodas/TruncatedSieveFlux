@@ -365,4 +365,14 @@ theorem moebiusReal_eq_int_cast (d : ℕ) :
     moebiusReal d = ((ArithmeticFunction.moebius d : ℤ) : ℝ) := by
   rfl
 
+/-- Public finite Möbius divisor identity, used in inclusion-exclusion. -/
+theorem moebiusReal_sum_divisors (n : ℕ) :
+    (∑ d ∈ Nat.divisors n, moebiusReal d) = if n = 1 then 1 else 0 :=
+  moebius_divisor_sum n
+
+/-- Public exact count of multiples in a positive integer interval. -/
+theorem positive_multiples_card (M d : ℕ) (hd : 0 < d) :
+    ((Finset.Icc 1 M).filter (fun n => d ∣ n)).card = M / d :=
+  card_multiples_Icc M d hd
+
 end TruncatedSieveFlux
