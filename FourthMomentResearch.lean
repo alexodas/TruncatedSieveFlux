@@ -2884,6 +2884,7 @@ theorem squarefreeDensity_abs_tail_sum_le (q D N : ℕ) (hD : 0 < D) :
     linarith
 
 /-- Explicit tail bound for the infinite squarefree density. -/
+set_option maxHeartbeats 1000000 in
 theorem squarefreeDensity_sub_partial_abs_le (q D : ℕ) (hD : 0 < D) :
     |squarefreeDensity q - squarefreeDensityPartial D q| ≤
       (q.divisors.card : ℝ) / (D : ℝ) := by
@@ -2891,7 +2892,8 @@ theorem squarefreeDensity_sub_partial_abs_le (q D : ℕ) (hD : 0 < D) :
   have hs : Summable (fun n : ℕ => squarefreeDensityTerm q (n+1)) :=
     Summable.of_norm_bounded habs (fun n => by rw [Real.norm_eq_abs])
   have ht : Summable (fun n : ℕ => |squarefreeDensityTerm q (n+D+1)|) := by
-    exact (summable_nat_add_iff D).2 habs
+    exact (summable_nat_add_iff
+      (f := fun n : ℕ => |squarefreeDensityTerm q (n+1)|) D).2 habs
   have hbound : (∑' n : ℕ, |squarefreeDensityTerm q (n+D+1)|) ≤
       (q.divisors.card : ℝ) / (D : ℝ) := by
     apply le_of_tendsto' ht.hasSum.tendsto_sum_nat
