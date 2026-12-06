@@ -2997,7 +2997,7 @@ theorem divisorPSeriesWeight_summable (p : ℝ) (hp : 1 < p) :
     Summable (divisorPSeriesWeight p) := by
   let f : ℕ+ → ℝ := fun n => 1 / ((n : ℕ) : ℝ)^p
   have hf : Summable f := by
-    exact (Real.summable_one_div_nat_rpow.mpr hp).subtype
+    exact (Real.summable_one_div_nat_rpow.mpr hp).subtype (fun n : ℕ => 0 < n)
   have hnon (n : ℕ+) : 0 ≤ f n := by dsimp [f]; positivity
   have hprod : Summable (fun x : ℕ+ × ℕ+ => f x.1 * f x.2) :=
     hf.mul_of_nonneg hf hnon hnon
@@ -3012,14 +3012,15 @@ theorem divisorPSeriesWeight_summable (p : ℝ) (hp : 1 < p) :
       f (divisorsAntidiagonalFactors x.1 x.2).2 = f x.1
     dsimp [f]
     rw [one_div, one_div, one_div, ← mul_inv,
-      ← Real.mul_rpow (by positivity) (by positivity), ← Nat.cast_mul, heq]
+      ← Real.mul_rpow (by positivity) (by positivity), ← Nat.cast_mul]
+    exact congrArg (fun n : ℕ => ((n : ℝ)^p)⁻¹) heq
   have hsig' := (summable_sigma_of_nonneg (fun x => hnon x.1)).mp hsig
   apply hsig'.2.congr
   intro n
   have hcard : (n : ℕ).divisorsAntidiagonal.card = (n : ℕ).divisors.card := by
     rw [← Nat.map_div_right_divisors, Finset.card_map]
-  simp only [tsum_fintype, Finset.sum_const, nsmul_eq_mul, Fintype.card_coe, hcard,
-    divisorPSeriesWeight, f]
+  simp only [tsum_fintype, Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
+    Fintype.card_coe, hcard, divisorPSeriesWeight, f]
 
 /-- A summable product majorant at the specific exponent needed for
 the square-root error in the GCD-energy asymptotic. -/
@@ -3068,6 +3069,15 @@ theorem squarefreeCount_real_cutoff_error (B r s : ℕ)
       _ ≤ 1 * (2 * ((r*s).divisors.card : ℝ)) :=
         mul_le_mul hb' hc (abs_nonneg _) (by norm_num)
       _ = _ := by ring
+  have hmcast : (m : ℝ) = max (r : ℝ) (s : ℝ) := by
+    dsimp [m]
+    by_cases h : r ≤ s
+    · have h' : (r : ℝ) ≤ (s : ℝ) := by exact_mod_cast h
+      rw [max_eq_right h, max_eq_right h']
+    · have h' : s ≤ r := le_of_not_ge h
+      have h'' : (s : ℝ) ≤ (r : ℝ) := by exact_mod_cast h'
+      rw [max_eq_left h', max_eq_left h'']
+  rw [← hmcast]
   change |coprimeSquarefreeCount X r s -
       ((B : ℝ) / (m : ℝ)) * squarefreeDensity (r*s)| ≤ _
   calc
