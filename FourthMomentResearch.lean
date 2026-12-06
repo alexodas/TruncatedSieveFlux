@@ -3485,20 +3485,17 @@ theorem gcdEnergyDensity_sub_partial_sqrt_le (B : ℕ) :
     rw [tsum_mul_left]
   rw [hsum, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)] at hbound
   apply hbound.trans
-  have hsplit' := (gcdEnergyMajorant_summable.mul_left 2).sum_add_tsum_subtype_compl I
-  have hnon : 0 ≤ ∑ p ∈ I, 2*gcdEnergyMajorant p :=
-    Finset.sum_nonneg (fun p _ => mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg p))
+  have hsplit' := gcdEnergyMajorant_summable.sum_add_tsum_subtype_compl I
+  have hnon : 0 ≤ ∑ p ∈ I, gcdEnergyMajorant p :=
+    Finset.sum_nonneg (fun p _ => gcdEnergyMajorant_nonneg p)
   change (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) ≤ 2*gcdEnergyMajorantTotal
-  change (∑ p ∈ I, 2*gcdEnergyMajorant p) +
-    (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) =
-      (∑' p : ℕ × ℕ, 2*gcdEnergyMajorant p) at hsplit'
-  rw [tsum_mul_left] at hsplit'
-  have htail : (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) =
-      2 * (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) := by
-    rw [tsum_mul_left]
-  rw [htail]
-  unfold gcdEnergyMajorantTotal
+  rw [tsum_mul_left]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  change (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) ≤ gcdEnergyMajorantTotal
+  change (∑ p ∈ I, gcdEnergyMajorant p) +
+    (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) = gcdEnergyMajorantTotal at hsplit'
   linarith
+
 
 /-- Global square-root asymptotic for the GCD energy with its infinite
 leading coefficient; positivity of that coefficient is separate. -/
