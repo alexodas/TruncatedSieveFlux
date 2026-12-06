@@ -2192,4 +2192,63 @@ theorem empiricalModularCovariance_gcd_one_left (b H : ℕ) :
         (12 * (1 : ℝ) * (b : ℝ))) := by
   simp [empiricalModularCovariance_one_left]
 
+/-! ## Variance-to-GCD-energy transfer (research draft)
+
+These lemmas isolate the exact harmonic correction before the analytic
+squarefree counting argument. The asymptotic itself is not asserted here.
+-/
+
+/-- Uncentered Möbius-weighted GCD quadratic form. -/
+noncomputable def moebiusGcdEnergy (B : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 B,
+    (moebiusReal a * moebiusReal b) *
+      ((Nat.gcd a b : ℝ) ^ 2 / ((a : ℝ) * (b : ℝ)))
+
+/-- Finite harmonic Möbius sum, contributing the exact centering correction. -/
+noncomputable def varianceHarmonicCorrection (B : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, moebiusReal a / (a : ℝ)
+
+/-- The variance is the GCD energy minus the harmonic correction, divided by 12. -/
+theorem twelve_mul_variance_eq_gcd_energy_sub_sq
+    (B T : ℕ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    12 * empiricalSecondMoment B T =
+      moebiusGcdEnergy B - varianceHarmonicCorrection B ^ 2 := by
+  rw [empiricalSecondMoment_eq_gcd_sum B T hTpos hT]
+  unfold moebiusGcdEnergy varianceHarmonicCorrection
+  have hsq :
+      (∑ a ∈ Finset.Icc 1 B, moebiusReal a / (a : ℝ)) ^ 2 =
+        ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 B,
+          (moebiusReal a / (a : ℝ)) * (moebiusReal b / (b : ℝ)) := by
+    rw [pow_two, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro a ha
+    rw [Finset.mul_sum]
+  rw [hsq, ← Finset.sum_sub_distrib]
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro a ha
+  apply Finset.sum_congr rfl
+  intro b hb
+  have ha0 : (a : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt ((Finset.mem_Icc.mp ha).1))
+  have hb0 : (b : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt ((Finset.mem_Icc.mp hb).1))
+  field_simp [ha0, hb0] <;> ring
+
+/-- Finite quantitative transfer from GCD energy to the actual periodic
+variance. Neither of the two error estimates is silently assumed proved. -/
+theorem variance_error_le_of_gcd_energy_error
+    (B T : ℕ) (c K L : ℝ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T)
+    (hEnergy : |moebiusGcdEnergy B - c * (B : ℝ)| ≤ K)
+    (hCorrection : varianceHarmonicCorrection B ^ 2 ≤ L) :
+    |empiricalSecondMoment B T - c * (B : ℝ) / 12| ≤ (K + L) / 12 := by
+  have heq := twelve_mul_variance_eq_gcd_energy_sub_sq B T hTpos hT
+  have hlo := (abs_le.mp hEnergy).1
+  have hhi := (abs_le.mp hEnergy).2
+  have hnonneg := sq_nonneg (varianceHarmonicCorrection B)
+  apply abs_le.mpr
+  constructor <;> linarith
+
 end TruncatedSieveFlux
