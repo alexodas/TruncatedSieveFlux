@@ -360,4 +360,9 @@ theorem harmonic_floor_discrepancy_eq_mod_sum (M B : ℕ) :
   intro d hd
   exact hterm d hd
 
+/-- Public bridge to the underlying integer Möbius function for research modules. -/
+theorem moebiusReal_eq_int_cast (d : ℕ) :
+    moebiusReal d = ((ArithmeticFunction.moebius d : ℤ) : ℝ) := by
+  rfl
+
 end TruncatedSieveFlux
