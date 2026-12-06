@@ -2522,4 +2522,125 @@ theorem moebiusGcdEnergy_eq_squarefree_count_sum (B : ℕ) :
     intro g hg
     exact if_neg (fun h => hcop h.1)
 
+/-! ## Inclusion-exclusion for squarefree counting
+
+The finite identities here are preparatory to a uniform asymptotic.
+The Euler-product density and infinite-series tail are separate obligations.
+-/
+
+/-- A squarefree remainder does not contribute to the integer square part. -/
+theorem square_dvd_iff_dvd_square_part (n b a d : ℕ)
+    (hn : n ≠ 0) (hb : b ≠ 0) (hd : d ≠ 0)
+    (heq : b ^ 2 * a = n) (ha : Squarefree a) :
+    d ^ 2 ∣ n ↔ d ∣ b := by
+  have hnfac (p : ℕ) :
+      n.factorization p = 2 * b.factorization p + a.factorization p := by
+    rw [← heq, Nat.factorization_mul (pow_ne_zero _ hb) ha.ne_zero,
+      Nat.factorization_pow]
+    simp [Finsupp.add_apply, Finsupp.smul_apply, nsmul_eq_mul]
+  constructor
+  · intro h
+    apply (Nat.factorization_le_iff_dvd hd hb).mp
+    intro p
+    have hh := (Nat.factorization_le_iff_dvd (pow_ne_zero 2 hd) hn).mpr h p
+    rw [Nat.factorization_pow] at hh
+    simp only [Finsupp.smul_apply, nsmul_eq_mul] at hh
+    rw [hnfac p] at hh
+    have hsmall := ha.natFactorization_le_one p
+    omega
+  · intro h
+    exact (pow_dvd_pow_of_dvd h 2).trans (heq ▸ dvd_mul_right (b ^ 2) a)
+
+/-- Exact squarefree indicator from Möbius inversion on the square divisors. -/
+theorem squarefree_indicator_eq_moebius_square_divisors (n X : ℕ)
+    (hn : 0 < n) (hnX : n ≤ X) :
+    (if Squarefree n then (1 : ℝ) else 0) =
+      ∑ d ∈ (Finset.Icc 1 (Nat.sqrt X)).filter (fun d => d ^ 2 ∣ n),
+        moebiusReal d := by
+  obtain ⟨a, b, ha, hb, hab, hsf⟩ := Nat.sq_mul_squarefree_of_pos hn
+  have hset :
+      (Finset.Icc 1 (Nat.sqrt X)).filter (fun d => d ^ 2 ∣ n) =
+        b.divisors := by
+    ext d
+    constructor
+    · intro hd
+      obtain ⟨hdi, hdiv⟩ := Finset.mem_filter.mp hd
+      have hdpos : 0 < d := (Finset.mem_Icc.mp hdi).1
+      exact Nat.mem_divisors.mpr
+        ⟨(square_dvd_iff_dvd_square_part n b a d hn.ne' hb.ne' hdpos.ne'
+          hab hsf).mp hdiv, hb.ne'⟩
+    · intro hd
+      have hdb := Nat.dvd_of_mem_divisors hd
+      have hdpos := Nat.pos_of_mem_divisors hd
+      have hdiv := (square_dvd_iff_dvd_square_part n b a d hn.ne' hb.ne'
+        hdpos.ne' hab hsf).mpr hdb
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hdpos, ?_⟩, hdiv⟩
+      apply Nat.le_sqrt.mpr
+      simpa only [pow_two] using (Nat.le_of_dvd hn hdiv).trans hnX
+  rw [hset, moebiusReal_sum_divisors]
+  have hiff : Squarefree n ↔ b = 1 := by
+    constructor
+    · intro h
+      have hd : b * b ∣ n := ⟨a, by simpa [pow_two] using hab.symm⟩
+      exact Nat.isUnit_iff.mp (h b hd)
+    · intro h
+      have hna : n = a := by simpa [h] using hab.symm
+      rw [hna]
+      exact hsf
+  rw [hiff]
+
+/-- Exact coprimality indicator expressed by divisors of the fixed modulus. -/
+theorem coprime_indicator_eq_moebius_divisors (n q : ℕ) (hq : 0 < q) :
+    (if n.Coprime q then (1 : ℝ) else 0) =
+      ∑ e ∈ q.divisors.filter (fun e => e ∣ n), moebiusReal e := by
+  have hset : q.divisors.filter (fun e => e ∣ n) = (Nat.gcd n q).divisors := by
+    ext e
+    simp only [Finset.mem_filter, Nat.mem_divisors]
+    have hg : Nat.gcd n q ≠ 0 := (Nat.gcd_pos_of_pos_right n hq).ne'
+    constructor
+    · rintro ⟨⟨heq, _⟩, hen⟩
+      exact ⟨Nat.dvd_gcd hen heq, hg⟩
+    · rintro ⟨he, _⟩
+      exact ⟨⟨he.trans (Nat.gcd_dvd_right n q), hq.ne'⟩,
+        he.trans (Nat.gcd_dvd_left n q)⟩
+  rw [hset, moebiusReal_sum_divisors]
+  rfl
+
+/-- Uniform error at most one for an individual positive divisor. -/
+theorem integer_quotient_error_le_one (X k : ℕ) (hk : 0 < k) :
+    |((X / k : ℕ) : ℝ) - (X : ℝ) / (k : ℝ)| ≤ 1 := by
+  have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+  have hmod : (X : ℝ) =
+      ((X % k : ℕ) : ℝ) + (k : ℝ) * ((X / k : ℕ) : ℝ) := by
+    exact_mod_cast (Nat.mod_add_div X k).symm
+  have hmodLt : ((X % k : ℕ) : ℝ) < (k : ℝ) := by
+    exact_mod_cast Nat.mod_lt X hk
+  have hmodNonneg : (0 : ℝ) ≤ ((X % k : ℕ) : ℝ) := by positivity
+  have hlow : ((X / k : ℕ) : ℝ) ≤ (X : ℝ) / (k : ℝ) := by
+    apply (le_div_iff₀ hkR).2
+    nlinarith
+  have hupp : (X : ℝ) / (k : ℝ) ≤ ((X / k : ℕ) : ℝ) + 1 := by
+    apply (div_le_iff₀ hkR).2
+    nlinarith
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- The two divisibility tests in double inclusion-exclusion count
+exactly floor(X/lcm(d²,e)) positive integers. -/
+theorem square_divisor_and_divisor_card (X d e : ℕ)
+    (hd : 0 < d) (he : 0 < e) :
+    ((Finset.Icc 1 X).filter (fun n => d ^ 2 ∣ n ∧ e ∣ n)).card =
+      X / Nat.lcm (d ^ 2) e := by
+  have hs : (Finset.Icc 1 X).filter (fun n => d ^ 2 ∣ n ∧ e ∣ n) =
+      (Finset.Icc 1 X).filter (fun n => Nat.lcm (d ^ 2) e ∣ n) := by
+    ext n
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨hn, hdn, hen⟩
+      exact ⟨hn, Nat.lcm_dvd hdn hen⟩
+    · rintro ⟨hn, h⟩
+      exact ⟨hn, (Nat.dvd_lcm_left _ _).trans h,
+        (Nat.dvd_lcm_right _ _).trans h⟩
+  rw [hs]
+  exact positive_multiples_card X _ (Nat.lcm_pos (pow_pos hd _) he)
+
 end TruncatedSieveFlux
