@@ -2372,7 +2372,7 @@ noncomputable def coprimeSquarefreeWeight (g r s : ℕ) : ℝ :=
 private theorem moebiusReal_mul_coprime_draft (g r : ℕ)
     (h : g.Coprime r) :
     moebiusReal (g * r) = moebiusReal g * moebiusReal r := by
-  unfold moebiusReal
+  simp only [moebiusReal_eq_int_cast]
   have hm : ArithmeticFunction.moebius (g * r) =
       ArithmeticFunction.moebius g * ArithmeticFunction.moebius r := by
     first
@@ -2385,7 +2385,7 @@ private theorem moebiusReal_mul_eq_zero_of_not_coprime (g r : ℕ)
     (h : ¬ g.Coprime r) : moebiusReal (g * r) = 0 := by
   have hn : ¬ Squarefree (g * r) := fun hs =>
     h (Nat.coprime_of_squarefree_mul hs)
-  unfold moebiusReal
+  simp only [moebiusReal_eq_int_cast]
   rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hn]
   norm_num
 
@@ -2398,14 +2398,17 @@ theorem moebius_common_factor_product (g r s : ℕ) :
   by_cases hr : g.Coprime r <;> by_cases hs : g.Coprime s
   · rw [moebiusReal_mul_coprime_draft g r hr,
       moebiusReal_mul_coprime_draft g s hs]
-    simp only [coprimeSquarefreeWeight, hr, hs, and_self, if_true]
+    rw [coprimeSquarefreeWeight, if_pos ⟨hr, hs⟩]
     ring
   · rw [moebiusReal_mul_eq_zero_of_not_coprime g s hs]
-    simp [coprimeSquarefreeWeight, hs]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hs h.2)]
+    ring
   · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
-    simp [coprimeSquarefreeWeight, hr]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hr h.1)]
+    ring
   · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
-    simp [coprimeSquarefreeWeight, hr]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hr h.1)]
+    ring
 
 /-- The weight is exactly the indicator of the arithmetic conditions;
 no probabilistic independence assumption is involved. -/
@@ -2417,15 +2420,21 @@ theorem coprimeSquarefreeWeight_eq_indicator (g r s : ℕ) :
   have hsq : moebiusReal g ^ 2 = if Squarefree g then 1 else 0 := by
     by_cases h : Squarefree g
     · simp only [if_pos h]
-      unfold moebiusReal
+      simp only [moebiusReal_eq_int_cast]
       exact_mod_cast (ArithmeticFunction.moebius_sq_eq_one_of_squarefree h)
     · simp only [if_neg h]
-      unfold moebiusReal
+      simp only [moebiusReal_eq_int_cast]
       rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]
       norm_num
   rw [hsq]
-  by_cases hr : g.Coprime r <;> by_cases hs : g.Coprime s <;>
-    simp [hr, hs]
+  by_cases hr : g.Coprime r
+  · by_cases hs : g.Coprime s
+    · rw [if_pos ⟨hr, hs⟩]
+      by_cases hg : Squarefree g
+      · rw [if_pos hg, if_pos ⟨hr, hs, hg⟩]
+      · rw [if_neg hg, if_neg (fun h => hg h.2.2)]
+    · rw [if_neg (fun h => hs h.2), if_neg (fun h => hs h.2.1)]
+  · rw [if_neg (fun h => hr h.1), if_neg (fun h => hr h.1)]
 
 /-- Exact GCD-energy formula with squarefree indicator weights. -/
 theorem moebiusGcdEnergy_eq_squarefree_triple_sum (B : ℕ) :
