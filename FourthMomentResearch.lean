@@ -2960,4 +2960,80 @@ theorem coprimeSquarefreeCount_sub_density_le (X r s : ℕ)
     _ ≤ _ := abs_add_le _ _
     _ ≤ _ := by linarith
 
+/-! ## Summable majorants for the global variance asymptotic -/
+
+/-- The density is bounded by twice the divisor count, by its first
+coefficient and the explicit tail at cutoff one. -/
+theorem squarefreeDensity_abs_le (q : ℕ) :
+    |squarefreeDensity q| ≤ 2 * (q.divisors.card : ℝ) := by
+  have ht := squarefreeDensity_sub_partial_abs_le q 1 (by decide)
+  have h1 := squarefreeDensityTerm_abs_le q 1 (by decide)
+  have heq : squarefreeDensityPartial 1 q = squarefreeDensityTerm q 1 := by
+    rw [squarefreeDensityPartial_eq_range]
+    simp
+  rw [heq] at ht
+  norm_num at ht h1
+  calc
+    |squarefreeDensity q| =
+        |(squarefreeDensity q - squarefreeDensityTerm q 1) +
+          squarefreeDensityTerm q 1| := by congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
+/-- The nonnegative divisor-weighted p-series on positive integers. -/
+noncomputable def divisorPSeriesWeight (p : ℝ) (n : ℕ+) : ℝ :=
+  ((n : ℕ).divisors.card : ℝ) * (1 / ((n : ℕ) : ℝ)^p)
+
+theorem divisorPSeriesWeight_nonneg (p : ℝ) (n : ℕ+) :
+    0 ≤ divisorPSeriesWeight p n := by
+  unfold divisorPSeriesWeight
+  positivity
+
+set_option maxHeartbeats 1000000 in
+/-- The divisor-weighted p-series converges for every real exponent p>1.
+The proof groups the product of two ordinary p-series by the product of
+their positive integer indices. -/
+theorem divisorPSeriesWeight_summable (p : ℝ) (hp : 1 < p) :
+    Summable (divisorPSeriesWeight p) := by
+  let f : ℕ+ → ℝ := fun n => 1 / ((n : ℕ) : ℝ)^p
+  have hf : Summable f := by
+    exact (Real.summable_one_div_nat_rpow.mpr hp).subtype
+  have hnon (n : ℕ+) : 0 ≤ f n := by dsimp [f]; positivity
+  have hprod : Summable (fun x : ℕ+ × ℕ+ => f x.1 * f x.2) :=
+    hf.mul_of_nonneg hf hnon hnon
+  have hsig : Summable (fun x : (n : ℕ+) ×
+      {a // a ∈ (n : ℕ).divisorsAntidiagonal} => f x.1) := by
+    have hh := (sigmaAntidiagonalEquivProd.summable_iff
+      (f := fun x : ℕ+ × ℕ+ => f x.1 * f x.2)).2 hprod
+    apply hh.congr
+    intro x
+    have heq := divisorsAntidiagonalFactors_eq x.2
+    change f (divisorsAntidiagonalFactors x.1 x.2).1 *
+      f (divisorsAntidiagonalFactors x.1 x.2).2 = f x.1
+    dsimp [f]
+    rw [one_div, one_div, one_div, ← mul_inv,
+      ← Real.mul_rpow (by positivity) (by positivity), ← Nat.cast_mul, heq]
+  have hsig' := (summable_sigma_of_nonneg (fun x => hnon x.1)).mp hsig
+  apply hsig'.2.congr
+  intro n
+  have hcard : (n : ℕ).divisorsAntidiagonal.card = (n : ℕ).divisors.card := by
+    rw [← Nat.map_div_right_divisors, Finset.card_map]
+  simp only [tsum_fintype, Finset.sum_const, nsmul_eq_mul, Fintype.card_coe, hcard,
+    divisorPSeriesWeight, f]
+
+/-- A summable product majorant at the specific exponent needed for
+the square-root error in the GCD-energy asymptotic. -/
+theorem divisorQuarterProduct_summable :
+    Summable (fun x : ℕ+ × ℕ+ =>
+      divisorPSeriesWeight (5/4 : ℝ) x.1 * divisorPSeriesWeight (5/4 : ℝ) x.2) := by
+  have h := divisorPSeriesWeight_summable (5/4 : ℝ) (by norm_num)
+  exact h.mul_of_nonneg h (divisorPSeriesWeight_nonneg _) (divisorPSeriesWeight_nonneg _)
+
+/-- Arithmetic part of the comparison with the summable product.
+Coprimality is important: it gives exact multiplicativity of the divisor count. -/
+theorem coprime_divisor_count_mul (r s : ℕ) (h : r.Coprime s) :
+    ((r*s).divisors.card : ℝ) =
+      (r.divisors.card : ℝ) * (s.divisors.card : ℝ) := by
+  exact_mod_cast h.card_divisors_mul
+
 end TruncatedSieveFlux
