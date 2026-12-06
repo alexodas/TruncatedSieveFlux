@@ -2260,7 +2260,7 @@ estimate. No analytic remainder bound is assumed by these identities.
 /-- Triples (g,r,s) corresponding to positive pairs (g*r,g*s) at most B,
 with coprime reduced moduli. -/
 def gcdEnergyTriples (B : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  ((Finset.Icc 1 B).product ((Finset.Icc 1 B).product (Finset.Icc 1 B))).filter
+  ((Finset.Icc 1 B) ×ˢ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B))).filter
     (fun p => p.2.1.Coprime p.2.2 ∧ p.1 * p.2.1 ≤ B ∧ p.1 * p.2.2 ≤ B)
 
 /-- Exact reindexing of the uncentered GCD energy into coprime reduced
@@ -2273,7 +2273,7 @@ theorem moebiusGcdEnergy_eq_triple_sum (B : ℕ) :
   classical
   calc
     moebiusGcdEnergy B =
-        ∑ p ∈ (Finset.Icc 1 B).product (Finset.Icc 1 B),
+        ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
           (moebiusReal p.1 * moebiusReal p.2) *
             ((Nat.gcd p.1 p.2 : ℝ) ^ 2 / ((p.1 : ℝ) * (p.2 : ℝ))) := by
       simp only [moebiusGcdEnergy, Finset.sum_product]
@@ -2320,8 +2320,8 @@ theorem moebiusGcdEnergy_eq_triple_sum (B : ℕ) :
           rw [Nat.gcd_mul_left, hcop.gcd_eq_one, Nat.mul_one]
         change (Nat.gcd (g * r) (g * s), (g * r) / Nat.gcd (g * r) (g * s),
           (g * s) / Nat.gcd (g * r) (g * s)) = (g, r, s)
-        rw [h, Nat.mul_comm g r, Nat.mul_comm g s]
-        simp [Nat.mul_div_cancel r hg, Nat.mul_div_cancel s hg]
+        rw [h]
+        simp only [Nat.mul_div_cancel_left r hg, Nat.mul_div_cancel_left s hg]
       · rintro ⟨a, b⟩ hp
         change (Nat.gcd a b * (a / Nat.gcd a b),
           Nat.gcd a b * (b / Nat.gcd a b)) = (a, b)
@@ -2472,7 +2472,7 @@ This is the finite arithmetic identity needed for the asymptotic
 analysis; it contains no error term or asymptotic hypothesis. -/
 theorem moebiusGcdEnergy_eq_squarefree_count_sum (B : ℕ) :
     moebiusGcdEnergy B =
-      ∑ p ∈ (Finset.Icc 1 B).product (Finset.Icc 1 B),
+      ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
         if p.1.Coprime p.2 then
           (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
             coprimeSquarefreeCount (B / max p.1 p.2) p.1 p.2
