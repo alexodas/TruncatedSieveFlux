@@ -3253,7 +3253,9 @@ theorem gcdEnergy_pair_error_le_majorant (B r s : ℕ)
   let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
   have ha : 1 ≤ a := by
     have hpos := Nat.div_pos hm (lt_of_lt_of_le hr (le_max_left r s))
-    exact_mod_cast (Nat.sqrt_pos.mpr hpos)
+    have hn : 1 ≤ Nat.sqrt (B / max r s) := Nat.sqrt_pos.mpr hpos
+    dsimp [a]
+    exact_mod_cast hn
   have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
   have hat : a*t ≤ Real.sqrt (B : ℝ) := by
     calc
@@ -3457,7 +3459,7 @@ theorem gcdEnergyDensity_sub_partial_sqrt_le (B : ℕ) :
   have hg : Summable g := (gcdEnergyMajorant_summable.mul_left 2).subtype _
   have hfg (p : {p // p ∉ I}) : ‖f p‖ ≤ g p := by
     dsimp [f,g]
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+    rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
     obtain ⟨⟨r,s⟩,hp⟩ := p
     by_cases hr : 0 < r
     · by_cases hs : 0 < s
@@ -3487,9 +3489,15 @@ theorem gcdEnergyDensity_sub_partial_sqrt_le (B : ℕ) :
   have hnon : 0 ≤ ∑ p ∈ I, 2*gcdEnergyMajorant p :=
     Finset.sum_nonneg (fun p _ => mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg p))
   change (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) ≤ 2*gcdEnergyMajorantTotal
-  rw [tsum_mul_left] at hsplit'
   change (∑ p ∈ I, 2*gcdEnergyMajorant p) +
-    (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) = 2*gcdEnergyMajorantTotal at hsplit'
+    (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) =
+      (∑' p : ℕ × ℕ, 2*gcdEnergyMajorant p) at hsplit'
+  rw [tsum_mul_left] at hsplit'
+  have htail : (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) =
+      2 * (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) := by
+    rw [tsum_mul_left]
+  rw [htail]
+  unfold gcdEnergyMajorantTotal
   linarith
 
 /-- Global square-root asymptotic for the GCD energy with its infinite
