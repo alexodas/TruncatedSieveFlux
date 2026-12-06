@@ -2251,4 +2251,115 @@ theorem variance_error_le_of_gcd_energy_error
   apply abs_le.mpr
   constructor <;> linarith
 
+/-! ## Exact GCD reindexing (research draft)
+
+We separate the finite change of variables from the squarefree counting
+estimate. No analytic remainder bound is assumed by these identities.
+-/
+
+/-- Triples (g,r,s) corresponding to positive pairs (g*r,g*s) at most B,
+with coprime reduced moduli. -/
+def gcdEnergyTriples (B : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+  ((Finset.Icc 1 B).product ((Finset.Icc 1 B).product (Finset.Icc 1 B))).filter
+    (fun p => p.2.1.Coprime p.2.2 ∧ p.1 * p.2.1 ≤ B ∧ p.1 * p.2.2 ≤ B)
+
+/-- Exact reindexing of the uncentered GCD energy into coprime reduced
+pairs and their common factor, before applying Möbius multiplicativity. -/
+theorem moebiusGcdEnergy_eq_triple_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ gcdEnergyTriples B,
+        (moebiusReal (p.1 * p.2.1) * moebiusReal (p.1 * p.2.2)) /
+          ((p.2.1 : ℝ) * (p.2.2 : ℝ)) := by
+  classical
+  calc
+    moebiusGcdEnergy B =
+        ∑ p ∈ (Finset.Icc 1 B).product (Finset.Icc 1 B),
+          (moebiusReal p.1 * moebiusReal p.2) *
+            ((Nat.gcd p.1 p.2 : ℝ) ^ 2 / ((p.1 : ℝ) * (p.2 : ℝ))) := by
+      simp only [moebiusGcdEnergy, Finset.sum_product]
+    _ = _ := by
+      symm
+      refine Finset.sum_bij'
+        (fun p _ => (p.1 * p.2.1, p.1 * p.2.2))
+        (fun p _ => (Nat.gcd p.1 p.2, p.1 / Nat.gcd p.1 p.2,
+          p.2 / Nat.gcd p.1 p.2)) ?_ ?_ ?_ ?_ ?_
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        simp only [Finset.mem_product, Finset.mem_Icc]
+        exact ⟨⟨Nat.mul_pos (by omega) (by omega), hgr⟩,
+          ⟨Nat.mul_pos (by omega) (by omega), hgs⟩⟩
+      · rintro ⟨a, b⟩ hp
+        simp only [Finset.mem_product, Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨ha1, haB⟩, ⟨hb1, hbB⟩⟩
+        have ha : 0 < a := by omega
+        have hb : 0 < b := by omega
+        have hg := Nat.gcd_pos_of_pos_left b ha
+        have hr := Nat.div_gcd_pos_of_pos_left b ha
+        have hs := Nat.div_gcd_pos_of_pos_right a hb
+        have hagr : Nat.gcd a b * (a / Nat.gcd a b) = a :=
+          Nat.mul_div_cancel' (Nat.gcd_dvd_left a b)
+        have hbgs : Nat.gcd a b * (b / Nat.gcd a b) = b :=
+          Nat.mul_div_cancel' (Nat.gcd_dvd_right a b)
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc]
+        exact ⟨⟨⟨hg, (Nat.le_of_dvd ha (Nat.gcd_dvd_left a b)).trans haB⟩,
+          ⟨hr, (Nat.div_le_self a _).trans haB⟩,
+          ⟨hs, (Nat.div_le_self b _).trans hbB⟩⟩,
+          gcd_reduced_moduli_coprime a b ha,
+          hagr.trans_le haB, hbgs.trans_le hbB⟩
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        have hg : 0 < g := by omega
+        have h : Nat.gcd (g * r) (g * s) = g := by
+          rw [Nat.gcd_mul_left, hcop.gcd_eq_one, Nat.mul_one]
+        change (Nat.gcd (g * r) (g * s), (g * r) / Nat.gcd (g * r) (g * s),
+          (g * s) / Nat.gcd (g * r) (g * s)) = (g, r, s)
+        rw [h, Nat.mul_comm g r, Nat.mul_comm g s]
+        simp [Nat.mul_div_cancel r hg, Nat.mul_div_cancel s hg]
+      · rintro ⟨a, b⟩ hp
+        change (Nat.gcd a b * (a / Nat.gcd a b),
+          Nat.gcd a b * (b / Nat.gcd a b)) = (a, b)
+        rw [Nat.mul_div_cancel' (Nat.gcd_dvd_left a b),
+          Nat.mul_div_cancel' (Nat.gcd_dvd_right a b)]
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        have hgR : (g : ℝ) ≠ 0 := by exact_mod_cast (show g ≠ 0 by omega)
+        have hrR : (r : ℝ) ≠ 0 := by exact_mod_cast (show r ≠ 0 by omega)
+        have hsR : (s : ℝ) ≠ 0 := by exact_mod_cast (show s ≠ 0 by omega)
+        change (moebiusReal (g * r) * moebiusReal (g * s)) /
+          ((r : ℝ) * (s : ℝ)) =
+          (moebiusReal (g * r) * moebiusReal (g * s)) *
+            ((Nat.gcd (g * r) (g * s) : ℝ) ^ 2 /
+              (((g * r : ℕ) : ℝ) * ((g * s : ℕ) : ℝ)))
+        rw [Nat.gcd_mul_left, hcop.gcd_eq_one, Nat.mul_one]
+        push_cast
+        field_simp [hgR, hrR, hsR] <;> ring
+
+/-- Finite error accumulation: a pointwise squarefree counting error
+can be summed with absolute Möbius weights, without assuming cancellation. -/
+theorem weighted_count_error_le (I : Finset (ℕ × ℕ))
+    (w q main err : ℕ × ℕ → ℝ)
+    (h : ∀ p ∈ I, |q p - main p| ≤ err p) :
+    |(∑ p ∈ I, w p * q p) - ∑ p ∈ I, w p * main p| ≤
+      ∑ p ∈ I, |w p| * err p := by
+  rw [← Finset.sum_sub_distrib]
+  calc
+    |∑ p ∈ I, (w p * q p - w p * main p)| ≤
+        ∑ p ∈ I, |w p * q p - w p * main p| := by
+      exact Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro p hp
+      rw [← mul_sub, abs_mul]
+      exact mul_le_mul_of_nonneg_left (h p hp) (abs_nonneg _)
+
 end TruncatedSieveFlux
