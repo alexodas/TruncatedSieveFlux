@@ -3036,4 +3036,112 @@ theorem coprime_divisor_count_mul (r s : ℕ) (h : r.Coprime s) :
       (r.divisors.card : ℝ) * (s.divisors.card : ℝ) := by
   exact_mod_cast h.card_divisors_mul
 
+/-- Finite approximation to the leading GCD-energy coefficient. -/
+noncomputable def gcdEnergyDensityPartial (B : ℕ) : ℝ :=
+  ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+    if p.1.Coprime p.2 then
+      (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+        (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ))
+    else 0
+
+/-- Counting error after passing from an integer quotient to the
+corresponding real quotient. Both contributions are explicit. -/
+theorem squarefreeCount_real_cutoff_error (B r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) (hm : max r s ≤ B) :
+    |coprimeSquarefreeCount (B / max r s) r s -
+      ((B : ℝ) / (max r s : ℝ)) * squarefreeDensity (r*s)| ≤
+        (4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+          ((r*s).divisors.card : ℝ) := by
+  let m := max r s
+  let X := B/m
+  have hmpos : 0 < m := lt_of_lt_of_le hr (le_max_left _ _)
+  have hX : 0 < X := Nat.div_pos hm hmpos
+  have ha := coprimeSquarefreeCount_sub_density_le X r s hX hr hs
+  have hb := integer_quotient_error_le_one B m hmpos
+  have hc := squarefreeDensity_abs_le (r*s)
+  have hmul :
+      |((X : ℝ) - (B : ℝ) / (m : ℝ)) * squarefreeDensity (r*s)| ≤
+        2 * ((r*s).divisors.card : ℝ) := by
+    rw [abs_mul]
+    have hb' : |(X : ℝ) - (B : ℝ) / (m : ℝ)| ≤ 1 := hb
+    calc
+      _ ≤ 1 * (2 * ((r*s).divisors.card : ℝ)) :=
+        mul_le_mul hb' hc (abs_nonneg _) (by norm_num)
+      _ = _ := by ring
+  change |coprimeSquarefreeCount X r s -
+      ((B : ℝ) / (m : ℝ)) * squarefreeDensity (r*s)| ≤ _
+  calc
+    _ = |(coprimeSquarefreeCount X r s - (X : ℝ)*squarefreeDensity (r*s)) +
+        ((X : ℝ) - (B : ℝ)/(m : ℝ))*squarefreeDensity (r*s)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by
+      change _ ≤ (4 * (Nat.sqrt X : ℝ) + 2) * ((r*s).divisors.card : ℝ)
+      linarith
+
+/-- Exact GCD-energy formula with its leading finite coefficient
+and the summed uniform squarefree error. -/
+theorem gcdEnergy_sub_densityPartial_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B| ≤
+      ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        if p.1.Coprime p.2 then
+          ((4 * (Nat.sqrt (B / max p.1 p.2) : ℝ) + 2) *
+            ((p.1*p.2).divisors.card : ℝ)) / ((p.1 : ℝ)*(p.2 : ℝ))
+        else 0 := by
+  classical
+  rw [moebiusGcdEnergy_eq_squarefree_count_sum]
+  unfold gcdEnergyDensityPartial
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        |(if p.1.Coprime p.2 then
+            (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+              coprimeSquarefreeCount (B / max p.1 p.2) p.1 p.2 else 0) -
+          (B : ℝ)*(if p.1.Coprime p.2 then
+            (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+              (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ)) else 0)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      rintro ⟨r,s⟩ hp
+      have hr := Finset.mem_Icc.mp (Finset.mem_product.mp hp).1
+      have hs := Finset.mem_Icc.mp (Finset.mem_product.mp hp).2
+      have hR : (0 : ℝ) < (r : ℝ) * (s : ℝ) := by
+        have hr' : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr.1
+        have hs' : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs.1
+        positivity
+      by_cases hcop : r.Coprime s
+      · change |(if r.Coprime s then _ else 0) -
+          (B : ℝ)*(if r.Coprime s then _ else 0)| ≤
+          (if r.Coprime s then _ else 0)
+        rw [if_pos hcop, if_pos hcop, if_pos hcop]
+        have hrew :
+            (moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+                coprimeSquarefreeCount (B / max r s) r s -
+              (B : ℝ)*((moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+                (squarefreeDensity (r*s) / (max r s : ℝ))) =
+            (moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+              (coprimeSquarefreeCount (B / max r s) r s -
+                ((B : ℝ) / (max r s : ℝ))*squarefreeDensity (r*s)) := by ring
+        rw [hrew, abs_mul, abs_div, abs_of_pos hR]
+        have hw : |moebiusReal r * moebiusReal s| ≤ 1 := by
+          rw [abs_mul]
+          calc
+            _ ≤ 1*1 := mul_le_mul (moebiusReal_abs_le_one r)
+              (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        have he := squarefreeCount_real_cutoff_error B r s hr.1 hs.1 (max_le hr.2 hs.2)
+        calc
+          _ ≤ (1 / ((r : ℝ)*(s : ℝ))) *
+            ((4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+              ((r*s).divisors.card : ℝ)) :=
+            mul_le_mul (div_le_div_of_nonneg_right hw hR.le) he
+              (abs_nonneg _) (by positivity)
+          _ = _ := by ring
+      · change |(if r.Coprime s then _ else 0) -
+          (B : ℝ)*(if r.Coprime s then _ else 0)| ≤
+          (if r.Coprime s then _ else 0)
+        rw [if_neg hcop, if_neg hcop, if_neg hcop]
+        norm_num
+
 end TruncatedSieveFlux
