@@ -2440,4 +2440,63 @@ theorem moebiusGcdEnergy_eq_squarefree_triple_sum (B : ℕ) :
   rw [moebius_common_factor_product]
   ring
 
+/-! ## Grouping the squarefree count by the reduced pair -/
+
+/-- Count of positive squarefree g ≤ X coprime to both r and s.
+The indicator identity above identifies this real sum with a count. -/
+noncomputable def coprimeSquarefreeCount (X r s : ℕ) : ℝ :=
+  ∑ g ∈ Finset.Icc 1 X, coprimeSquarefreeWeight g r s
+
+/-- The finite cutoffs g*r ≤ B and g*s ≤ B are equivalent to
+g ≤ floor(B / max(r,s)) for positive reduced moduli. -/
+theorem gcdEnergy_cutoff_filter (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    (Finset.Icc 1 B).filter (fun g => g * r ≤ B ∧ g * s ≤ B) =
+      Finset.Icc 1 (B / max r s) := by
+  ext g
+  simp only [Finset.mem_filter, Finset.mem_Icc]
+  have hm : 0 < max r s := lt_of_lt_of_le hr (le_max_left _ _)
+  constructor
+  · rintro ⟨⟨hg1, hgB⟩, hgr, hgs⟩
+    refine ⟨hg1, (Nat.le_div_iff_mul_le hm).2 ?_⟩
+    by_cases h : r ≤ s
+    · simpa only [max_eq_right h] using hgs
+    · simpa only [max_eq_left (le_of_not_ge h)] using hgr
+  · rintro ⟨hg1, hg⟩
+    have hmul := (Nat.le_div_iff_mul_le hm).1 hg
+    refine ⟨⟨hg1, hg.trans (Nat.div_le_self B _)⟩, ?_, ?_⟩
+    · exact (Nat.mul_le_mul_left g (le_max_left r s)).trans hmul
+    · exact (Nat.mul_le_mul_left g (le_max_right r s)).trans hmul
+
+/-- Exact grouped squarefree-count formula for the Möbius GCD energy.
+This is the finite arithmetic identity needed for the asymptotic
+analysis; it contains no error term or asymptotic hypothesis. -/
+theorem moebiusGcdEnergy_eq_squarefree_count_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ (Finset.Icc 1 B).product (Finset.Icc 1 B),
+        if p.1.Coprime p.2 then
+          (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+            coprimeSquarefreeCount (B / max p.1 p.2) p.1 p.2
+        else 0 := by
+  classical
+  rw [moebiusGcdEnergy_eq_squarefree_triple_sum]
+  unfold gcdEnergyTriples
+  rw [Finset.sum_filter, Finset.sum_product, Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  rintro ⟨r, s⟩ hp
+  have hr : 0 < r := (Finset.mem_Icc.mp (Finset.mem_product.mp hp).1).1
+  have hs : 0 < s := (Finset.mem_Icc.mp (Finset.mem_product.mp hp).2).1
+  change (∑ g ∈ Finset.Icc 1 B,
+    if r.Coprime s ∧ g * r ≤ B ∧ g * s ≤ B then
+      (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+        coprimeSquarefreeWeight g r s else 0) =
+    if r.Coprime s then
+      (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+        coprimeSquarefreeCount (B / max r s) r s else 0
+  by_cases hcop : r.Coprime s
+  · simp only [hcop, true_and, if_true]
+    rw [← Finset.sum_filter, gcdEnergy_cutoff_filter B r s hr hs]
+    unfold coprimeSquarefreeCount
+    rw [Finset.mul_sum]
+  · simp [hcop]
+
 end TruncatedSieveFlux
