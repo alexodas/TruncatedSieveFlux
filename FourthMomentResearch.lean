@@ -3154,4 +3154,151 @@ theorem gcdEnergy_sub_densityPartial_le (B : ℕ) :
         rw [if_neg hcop, if_neg hcop, if_neg hcop]
         norm_num
 
+/-! ## Global square-root majorant -/
+
+/-- The divisor majorant on natural indices (the zero index contributes zero). -/
+noncomputable def divisorQuarterWeight (r : ℕ) : ℝ :=
+  (r.divisors.card : ℝ) * (1 / (r : ℝ)^(5/4 : ℝ))
+
+theorem divisorQuarterWeight_nonneg (r : ℕ) : 0 ≤ divisorQuarterWeight r := by
+  unfold divisorQuarterWeight
+  positivity
+
+theorem divisorQuarterWeight_summable : Summable divisorQuarterWeight := by
+  apply (summable_pnat_iff_summable_nat (f := divisorQuarterWeight)).mp
+  exact divisorPSeriesWeight_summable (5/4 : ℝ) (by norm_num)
+
+/-- A single nonnegative summable majorant on the entire product. -/
+noncomputable def gcdEnergyMajorant (p : ℕ × ℕ) : ℝ :=
+  divisorQuarterWeight p.1 * divisorQuarterWeight p.2
+
+theorem gcdEnergyMajorant_nonneg (p : ℕ × ℕ) : 0 ≤ gcdEnergyMajorant p :=
+  mul_nonneg (divisorQuarterWeight_nonneg _) (divisorQuarterWeight_nonneg _)
+
+theorem gcdEnergyMajorant_summable : Summable gcdEnergyMajorant :=
+  divisorQuarterWeight_summable.mul_of_nonneg divisorQuarterWeight_summable
+    divisorQuarterWeight_nonneg divisorQuarterWeight_nonneg
+
+noncomputable def gcdEnergyMajorantTotal : ℝ := ∑' p : ℕ × ℕ, gcdEnergyMajorant p
+
+theorem gcdEnergyMajorantTotal_nonneg : 0 ≤ gcdEnergyMajorantTotal :=
+  tsum_nonneg gcdEnergyMajorant_nonneg
+
+/-- Elementary comparison between the product of quarter powers and the
+square root of the maximum. -/
+theorem quarter_product_le_sqrt_max (r s : ℝ) (hr : 0 < r) (hs : 0 < s) :
+    r^(1/4 : ℝ) * s^(1/4 : ℝ) ≤ Real.sqrt (max r s) := by
+  have hm : 0 < max r s := lt_of_lt_of_le hr (le_max_left _ _)
+  calc
+    _ ≤ (max r s)^(1/4 : ℝ) * (max r s)^(1/4 : ℝ) :=
+      mul_le_mul
+        (Real.rpow_le_rpow hr.le (le_max_left _ _) (by norm_num))
+        (Real.rpow_le_rpow hs.le (le_max_right _ _) (by norm_num))
+        (Real.rpow_nonneg hs.le _) (Real.rpow_nonneg hm.le _)
+    _ = _ := by
+      rw [← Real.rpow_add hm, Real.sqrt_eq_rpow]
+      norm_num
+
+/-- The factor left after dividing by the product of the quarter powers. -/
+theorem gcdEnergyMajorant_eq_div (r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    gcdEnergyMajorant (r,s) =
+      ((r.divisors.card : ℝ)*(s.divisors.card : ℝ)) /
+        (((r : ℝ)*(s : ℝ))*((r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ))) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  have hpow (x : ℝ) (hx : 0 < x) : x^(5/4 : ℝ) = x*x^(1/4 : ℝ) := by
+    rw [show (5/4 : ℝ) = 1+1/4 by norm_num, Real.rpow_add hx, Real.rpow_one]
+  unfold gcdEnergyMajorant divisorQuarterWeight
+  dsimp only
+  rw [hpow _ hrR, hpow _ hsR]
+  ring
+
+/-- The integer square-root quotient times the square root of the
+(real) maximum is bounded by the square root of the original cutoff. -/
+theorem sqrt_quotient_mul_sqrt_max_le (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    (Nat.sqrt (B / max r s) : ℝ) * Real.sqrt (max (r : ℝ) (s : ℝ)) ≤
+      Real.sqrt (B : ℝ) := by
+  let m := max r s
+  have hmcast : (m : ℝ) = max (r : ℝ) (s : ℝ) := by
+    dsimp [m]
+    by_cases h : r ≤ s
+    · have h' : (r : ℝ) ≤ (s : ℝ) := by exact_mod_cast h
+      rw [max_eq_right h, max_eq_right h']
+    · have h' : s ≤ r := le_of_not_ge h
+      have h'' : (s : ℝ) ≤ (r : ℝ) := by exact_mod_cast h'
+      rw [max_eq_left h', max_eq_left h'']
+  have hnat : (Nat.sqrt (B/m))^2*m ≤ B :=
+    (Nat.mul_le_mul_right m (Nat.sqrt_le' (B/m))).trans (Nat.div_mul_le_self B m)
+  have hreal : ((Nat.sqrt (B/m) : ℝ)^2) * (m : ℝ) ≤ (B : ℝ) := by exact_mod_cast hnat
+  rw [← hmcast]
+  change (Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ) ≤ _
+  have hsq : ((Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ))^2 ≤
+      (Real.sqrt (B : ℝ))^2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+    exact hreal
+  have hnon : 0 ≤ (Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ) := by positivity
+  have hnon' : 0 ≤ Real.sqrt (B : ℝ) := Real.sqrt_nonneg _
+  nlinarith
+
+/-- Pointwise global majorization, including the integer cutoff rounding.
+This avoids any assumption of cancellation in the pair sum. -/
+theorem gcdEnergy_pair_error_le_majorant (B r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) (hm : max r s ≤ B) (hc : r.Coprime s) :
+    ((4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+      ((r*s).divisors.card : ℝ)) / ((r : ℝ)*(s : ℝ)) ≤
+      6 * Real.sqrt (B : ℝ) * gcdEnergyMajorant (r,s) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  let a := (Nat.sqrt (B / max r s) : ℝ)
+  let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+  have ha : 1 ≤ a := by
+    have hpos := Nat.div_pos hm (lt_of_lt_of_le hr (le_max_left r s))
+    exact_mod_cast (Nat.sqrt_pos.mpr hpos)
+  have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+  have hat : a*t ≤ Real.sqrt (B : ℝ) := by
+    calc
+      _ ≤ a*Real.sqrt (max (r : ℝ) (s : ℝ)) :=
+        mul_le_mul_of_nonneg_left (quarter_product_le_sqrt_max _ _ hrR hsR) (by linarith)
+      _ ≤ _ := sqrt_quotient_mul_sqrt_max_le B r s hr hs
+  have hstep : (4*a+2)*t ≤ 6*Real.sqrt (B : ℝ) := by
+    calc
+      _ ≤ (6*a)*t := mul_le_mul_of_nonneg_right (by linarith) ht.le
+      _ = 6*(a*t) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hat (by norm_num)
+  rw [coprime_divisor_count_mul r s hc, gcdEnergyMajorant_eq_div r s hr hs]
+  let w := ((r.divisors.card : ℝ)*(s.divisors.card : ℝ))/((r : ℝ)*(s : ℝ))
+  have hw : 0 ≤ w := by dsimp [w]; positivity
+  have hstep' : 4*a+2 ≤ 6*Real.sqrt (B : ℝ)/t := (le_div_iff₀ ht).2 hstep
+  calc
+    _ = (4*a+2)*w := by dsimp [w,a]; ring
+    _ ≤ (6*Real.sqrt (B : ℝ)/t)*w := mul_le_mul_of_nonneg_right hstep' hw
+    _ = _ := by dsimp [w,t]; ring
+
+/-- Global square-root error relative to the finite leading coefficient. -/
+theorem gcdEnergy_sub_densityPartial_sqrt_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B| ≤
+      6 * Real.sqrt (B : ℝ) * gcdEnergyMajorantTotal := by
+  classical
+  calc
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        if p.1.Coprime p.2 then
+          ((4 * (Nat.sqrt (B / max p.1 p.2) : ℝ) + 2) *
+            ((p.1*p.2).divisors.card : ℝ)) / ((p.1 : ℝ)*(p.2 : ℝ))
+        else 0 := gcdEnergy_sub_densityPartial_le B
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        6 * Real.sqrt (B : ℝ) * gcdEnergyMajorant p := by
+      apply Finset.sum_le_sum
+      rintro ⟨r,s⟩ hp
+      have hr := Finset.mem_Icc.mp (Finset.mem_product.mp hp).1
+      have hs := Finset.mem_Icc.mp (Finset.mem_product.mp hp).2
+      by_cases hc : r.Coprime s
+      · rw [if_pos hc]
+        exact gcdEnergy_pair_error_le_majorant B r s hr.1 hs.1 (max_le hr.2 hs.2) hc
+      · rw [if_neg hc]
+        exact mul_nonneg (by positivity) (gcdEnergyMajorant_nonneg _)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact gcdEnergyMajorant_summable.sum_le_tsum _ (fun p _ => gcdEnergyMajorant_nonneg p)
+
 end TruncatedSieveFlux
