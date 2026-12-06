@@ -3516,4 +3516,106 @@ theorem gcdEnergy_sub_density_sqrt_le (B : ℕ) :
     _ ≤ _ := abs_add_le _ _
     _ ≤ _ := by linarith
 
+/-! ## Transfer to the actual periodic variance -/
+
+/-- The complete Möbius floor sum is one for every positive cutoff. -/
+theorem floorWeightedMoebiusMass_self (B : ℕ) (hB : 0 < B) :
+    floorWeightedMoebiusMass B B = 1 := by
+  classical
+  let I := Finset.Icc 1 B
+  unfold floorWeightedMoebiusMass
+  calc
+    _ = ∑ d ∈ I, ∑ n ∈ I, if d ∣ n then moebiusReal d else 0 := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        positive_multiples_card B d (Finset.mem_Icc.mp hd).1]
+      ring
+    _ = ∑ n ∈ I, ∑ d ∈ I, if d ∣ n then moebiusReal d else 0 :=
+      Finset.sum_comm
+    _ = ∑ n ∈ I, ∑ d ∈ n.divisors, moebiusReal d := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [← Finset.sum_filter]
+      have hset : I.filter (fun d => d ∣ n) = n.divisors := by
+        ext d
+        have hn' := Finset.mem_Icc.mp hn
+        simp only [I, Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
+        constructor
+        · rintro ⟨_, hd⟩
+          exact ⟨hd, by omega⟩
+        · rintro ⟨hd, hn0⟩
+          exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn'.1,
+            (Nat.le_of_dvd hn'.1 hd).trans hn'.2⟩, hd⟩
+      rw [hset]
+    _ = ∑ n ∈ I, if n = 1 then (1 : ℝ) else 0 := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      exact moebiusReal_sum_divisors n
+    _ = 1 := by
+      have h1 : (1 : ℕ) ∈ I := Finset.mem_Icc.mpr ⟨le_rfl, hB⟩
+      simp [h1]
+
+/-- The harmonic correction is uniformly bounded, without any
+analytic cancellation estimate or Riemann hypothesis. -/
+theorem varianceHarmonicCorrection_abs_le_two (B : ℕ) :
+    |varianceHarmonicCorrection B| ≤ 2 := by
+  by_cases hB : 0 < B
+  · have hBR : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
+    have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
+    have hh := moebius_floor_rounding_error_le B B
+    rw [floorWeightedMoebiusMass_self B hB] at hh
+    change |1 - (B : ℝ)*varianceHarmonicCorrection B| ≤ (B : ℝ) at hh
+    have h := abs_le.mp hh
+    apply abs_le.mpr
+    constructor
+    · by_contra hn
+      have hn' : varianceHarmonicCorrection B < -2 := lt_of_not_ge hn
+      have hm := mul_lt_mul_of_pos_left hn' hBR
+      linarith [h.2]
+    · by_contra hn
+      have hn' : 2 < varianceHarmonicCorrection B := lt_of_not_ge hn
+      have hm := mul_lt_mul_of_pos_left hn' hBR
+      linarith [h.1]
+  · have hz : B = 0 := by omega
+    subst B
+    simp [varianceHarmonicCorrection]
+
+theorem varianceHarmonicCorrection_sq_le_four (B : ℕ) :
+    varianceHarmonicCorrection B ^ 2 ≤ 4 := by
+  have hh := varianceHarmonicCorrection_abs_le_two B
+  have habs := abs_le.mp hh
+  nlinarith [mul_nonneg (show 0 ≤ 2-varianceHarmonicCorrection B by linarith)
+    (show 0 ≤ 2+varianceHarmonicCorrection B by linarith)]
+
+/-- The actual periodic variance coefficient, independent of the period. -/
+noncomputable def varianceDensity : ℝ := gcdEnergyDensity / 12
+
+/-- Quantitative asymptotic for the actual periodic second moment.
+Positivity of the leading coefficient is not yet asserted here. -/
+theorem periodicVariance_sub_density_le (B T : ℕ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    |empiricalSecondMoment B T - varianceDensity*(B : ℝ)| ≤
+      (8*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal+4)/12 := by
+  have he := gcdEnergy_sub_density_sqrt_le B
+  rw [mul_comm (B : ℝ) gcdEnergyDensity] at he
+  have hh := variance_error_le_of_gcd_energy_error B T gcdEnergyDensity
+    (8*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal) 4 hTpos hT he
+    (varianceHarmonicCorrection_sq_le_four B)
+  unfold varianceDensity
+  convert hh using 1 <;> ring
+
+/-- A pure square-root error for every positive cutoff, uniformly in
+the choice of full common period. -/
+theorem periodicVariance_sub_density_sqrt_le (B T : ℕ)
+    (hB : 0 < B) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    |empiricalSecondMoment B T - varianceDensity*(B : ℝ)| ≤
+      ((8*gcdEnergyMajorantTotal+4)/12)*Real.sqrt (B : ℝ) := by
+  have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
+  have hs : 1 ≤ Real.sqrt (B : ℝ) := by
+    simpa using Real.sqrt_le_sqrt hB1
+  apply (periodicVariance_sub_density_le B T hTpos hT).trans
+  linarith
+
 end TruncatedSieveFlux
