@@ -2643,4 +2643,125 @@ theorem square_divisor_and_divisor_card (X d e : ℕ)
   rw [hs]
   exact positive_multiples_card X _ (Nat.lcm_pos (pow_pos hd _) he)
 
+/-- Double inclusion-exclusion for the actual squarefree count in the
+GCD decomposition. The inner divisor set is that of q=r*s. -/
+theorem coprimeSquarefreeCount_eq_double_floor (X r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) :
+    coprimeSquarefreeCount X r s =
+      ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ∑ e ∈ (r * s).divisors,
+        (moebiusReal d * moebiusReal e) *
+          ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) := by
+  classical
+  let D := Finset.Icc 1 (Nat.sqrt X)
+  let E := (r * s).divisors
+  let N := Finset.Icc 1 X
+  let w := fun d e : ℕ => moebiusReal d * moebiusReal e
+  have hq : 0 < r * s := Nat.mul_pos hr hs
+  unfold coprimeSquarefreeCount
+  calc
+    _ = ∑ n ∈ N, (if Squarefree n then (1 : ℝ) else 0) *
+          (if n.Coprime (r * s) then 1 else 0) := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_mul_iff_right]
+      by_cases hnr : n.Coprime r <;> by_cases hns : n.Coprime s <;>
+        by_cases hsf : Squarefree n <;> simp [hnr, hns, hsf]
+    _ = ∑ n ∈ N, ∑ d ∈ D, ∑ e ∈ E,
+          if d ^ 2 ∣ n ∧ e ∣ n then w d e else 0 := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      have hn' : 0 < n ∧ n ≤ X := Finset.mem_Icc.mp hn
+      rw [squarefree_indicator_eq_moebius_square_divisors n X hn'.1 hn'.2,
+        coprime_indicator_eq_moebius_divisors n (r * s) hq]
+      simp only [Finset.sum_filter, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro d hd
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro e he
+      by_cases hdv : d ^ 2 ∣ n <;> by_cases hev : e ∣ n <;>
+        simp [hdv, hev, w]
+    _ = ∑ d ∈ D, ∑ e ∈ E, ∑ n ∈ N,
+          if d ^ 2 ∣ n ∧ e ∣ n then w d e else 0 := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro d hd
+      exact Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      apply Finset.sum_congr rfl
+      intro e he
+      have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
+      have hepos : 0 < e := Nat.pos_of_mem_divisors he
+      rw [← Finset.sum_filter]
+      simp only [Finset.sum_const, nsmul_eq_mul]
+      rw [square_divisor_and_divisor_card X d e hdpos hepos]
+      dsimp [w]
+      ring
+
+/-- Truncated density coefficient in double inclusion-exclusion.
+Its infinite limit is not assumed to be the Euler product here. -/
+noncomputable def squarefreeDensityPartial (D q : ℕ) : ℝ :=
+  ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
+    moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
+
+/-- Uniform finite rounding estimate, with the explicit divisor-count
+factor and the integer square-root cutoff. Only the finite density
+coefficient is used; its infinite tail remains to be bounded. -/
+theorem coprimeSquarefreeCount_sub_partial_density_le (X r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) :
+    |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensityPartial (Nat.sqrt X) (r * s)| ≤
+        (Nat.sqrt X : ℝ) * ((r * s).divisors.card : ℝ) := by
+  classical
+  rw [coprimeSquarefreeCount_eq_double_floor X r s hr hs]
+  unfold squarefreeDensityPartial
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ d ∈ Finset.Icc 1 (Nat.sqrt X),
+        |∑ e ∈ (r * s).divisors,
+          (moebiusReal d * moebiusReal e) *
+              ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+            (X : ℝ) * (moebiusReal d * moebiusReal e /
+              (Nat.lcm (d ^ 2) e : ℝ))| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ((r * s).divisors.card : ℝ) := by
+      apply Finset.sum_le_sum
+      intro d hd
+      calc
+        _ ≤ ∑ e ∈ (r * s).divisors,
+            |(moebiusReal d * moebiusReal e) *
+                ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+              (X : ℝ) * (moebiusReal d * moebiusReal e /
+                (Nat.lcm (d ^ 2) e : ℝ))| :=
+          Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ e ∈ (r * s).divisors, (1 : ℝ) := by
+          apply Finset.sum_le_sum
+          intro e he
+          have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
+          have hepos : 0 < e := Nat.pos_of_mem_divisors he
+          have hk : 0 < Nat.lcm (d ^ 2) e := Nat.lcm_pos (pow_pos hdpos _) hepos
+          have hw : |moebiusReal d * moebiusReal e| ≤ 1 := by
+            rw [abs_mul]
+            calc
+              _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one d)
+                (moebiusReal_abs_le_one e) (abs_nonneg _) (by norm_num)
+              _ = 1 := by ring
+          have hrew :
+              (moebiusReal d * moebiusReal e) *
+                  ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+                (X : ℝ) * (moebiusReal d * moebiusReal e /
+                  (Nat.lcm (d ^ 2) e : ℝ)) =
+              (moebiusReal d * moebiusReal e) *
+                (((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+                  (X : ℝ) / (Nat.lcm (d ^ 2) e : ℝ)) := by ring
+          rw [hrew, abs_mul]
+          calc
+            _ ≤ 1 * 1 := mul_le_mul hw (integer_quotient_error_le_one X _ hk)
+              (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        _ = _ := by simp
+    _ = _ := by simp
+
 end TruncatedSieveFlux
