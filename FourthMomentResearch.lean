@@ -2502,10 +2502,24 @@ theorem moebiusGcdEnergy_eq_squarefree_count_sum (B : ℕ) :
       (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
         coprimeSquarefreeCount (B / max r s) r s else 0
   by_cases hcop : r.Coprime s
-  · simp only [hcop, true_and, if_true]
-    rw [← Finset.sum_filter, gcdEnergy_cutoff_filter B r s hr hs]
-    unfold coprimeSquarefreeCount
-    rw [Finset.mul_sum]
-  · simp [hcop]
+  · rw [if_pos hcop]
+    calc
+      _ = ∑ g ∈ Finset.Icc 1 B,
+          if g * r ≤ B ∧ g * s ≤ B then
+            (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+              coprimeSquarefreeWeight g r s else 0 := by
+        apply Finset.sum_congr rfl
+        intro g hg
+        by_cases hc : g * r ≤ B ∧ g * s ≤ B
+        · rw [if_pos ⟨hcop, hc⟩, if_pos hc]
+        · rw [if_neg (fun h => hc h.2), if_neg hc]
+      _ = _ := by
+        rw [← Finset.sum_filter, gcdEnergy_cutoff_filter B r s hr hs]
+        unfold coprimeSquarefreeCount
+        rw [Finset.mul_sum]
+  · rw [if_neg hcop]
+    apply Finset.sum_eq_zero
+    intro g hg
+    exact if_neg (fun h => hcop h.1)
 
 end TruncatedSieveFlux
