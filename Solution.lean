@@ -375,4 +375,16 @@ theorem positive_multiples_card (M d : ℕ) (hd : 0 < d) :
     ((Finset.Icc 1 M).filter (fun n => d ∣ n)).card = M / d :=
   card_multiples_Icc M d hd
 
+/-- Public expansion of the finite floor-weighted Möbius mass. -/
+theorem floorWeightedMoebiusMass_eq_sum (M B : ℕ) :
+    floorWeightedMoebiusMass M B =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d * ((M / d : ℕ) : ℝ) := by
+  rfl
+
+/-- Public expansion of the finite harmonic Möbius mass. -/
+theorem harmonicMoebiusMass_eq_sum (B : ℕ) :
+    harmonicMoebiusMass B =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d / (d : ℝ) := by
+  rfl
+
 end TruncatedSieveFlux
