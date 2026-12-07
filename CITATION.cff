@@ -1,42 +1,27 @@
 cff-version: 1.2.0
-message: >-
-  If you use this formalization in research, please cite the specific
-  archived release of TruncatedSieveFlux.
+message: "Please cite the specific archived release or full Git commit of TruncatedSieveFlux."
 type: software
-title: "TruncatedSieveFlux: Lean 4 Formalization of Finite Möbius Sieve Identities and Periodic Rounding-Error Moments"
+title: "TruncatedSieveFlux: A Positive Linear Variance Law for Möbius Rounding Errors"
 authors:
   - family-names: Odasso
     given-names: Alessandro
     orcid: https://orcid.org/0009-0008-1900-0330
 abstract: >-
-  Experimental AI-assisted mathematical formalization in Lean 4 and Mathlib,
-  initiated and maintained by Alessandro Odasso, a non-mathematician exploring
-  the use of large language models in scientific research. OpenAI GPT-6 series
-  carried out substantial mathematical exploration, proof construction,
-  debugging and verification work under human direction. The repository
-  contains finite Möbius sieve identities, a logarithmic-cutoff residual
-  bound, exact modular covariance and second-moment identities, and
-  fourth-moment inequalities. Completed Lean proofs compile, and selected
-  claims have documented Comparator checks. The human experimenter cannot
-  independently guarantee mathematical correctness, originality or significance;
-  independent mathematical review is invited. Stronger fourth-moment
-  estimates remain unproved.
-# The concept DOI identifies the software across releases. For reproducible
-# citation of an individual release, use its version-specific Zenodo DOI.
+  Lean 4 formalization of an unconditional positive linear variance law
+  for periodic Möbius rounding errors, with a square-root remainder
+  and leading coefficient at least 1/384. Experimental AI-assisted
+  mathematical research initiated and directed by Alessandro Odasso,
+  a non-professional mathematician and repository maintainer.
+  OpenAI GPT-6 series performed substantial mathematical exploration,
+  proof construction and debugging under human direction.
+  Independent human mathematical review remains pending; no priority
+  or publication-level novelty claim is made.
 doi: "10.5281/zenodo.23736533"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.23736533"
-    description: "Zenodo concept DOI for TruncatedSieveFlux across all versions."
+    description: "Zenodo concept DOI across project versions."
 repository-code: "https://github.com/alexodas/TruncatedSieveFlux"
 url: "https://github.com/alexodas/TruncatedSieveFlux"
 license: Apache-2.0
-keywords:
-  - Lean 4
-  - Mathlib
-  - formal verification
-  - Möbius function
-  - sieve theory
-  - number theory
-  - periodic rounding errors
-  - research software
+keywords: ["Lean 4", "Mathlib", "Möbius function", "variance", "GCD quadratic form", "formal verification", "AI-assisted research"]
