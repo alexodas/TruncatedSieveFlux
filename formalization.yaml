@@ -1,39 +1,48 @@
-version: "v0.4"
+version: "v0.5"
 
 project:
-  name: "Periodic Möbius rounding-error moments"
+  name: "Positive linear variance of periodic Möbius rounding errors"
   description: >-
-    This repository offers two separately configured Palomar
-    Comparator challenges. The original comparator.json compares
-    the finite logarithmic-cutoff Möbius residual approximation
-    in Challenge.lean and Solution.lean. The second configuration,
-    comparator-covariance.json, compares five research statements
-    defined independently using Mathlib in CovarianceChallenge.lean:
-    the general gcd covariance formula, exact Möbius second
-    moment, unconditional quartic fourth-moment bound,
-    fourth-to-second-moment inequality, and conditional cubic
-    estimate. All six selected declarations passed the Comparator
-    with Lean, NanoDa and con-ron, including the five research
-    statements in GitHub Actions run 40368689838.
-    The separate FourthMomentResearch.lean development provides
-    additional exact centering, periodicity, gcd-fiber and fourfold
-    correlation results, checked by Lean but not all separately
-    selected as Comparator declarations.
-    A linear bound for the variance, an unconditional cubic
-    fourth-moment bound, and the proposed uniform O(B^2)
-    fourth-moment bound remain unproved in Lean.
-    No new asymptotic theorem or originality claim is made.
-  authors:
-    - "Alessandro Odasso"
+    A Lean 4 proof that the variance of the signed fractional-part sum
+    E_B(m) = sum_{1 <= d <= B} mu(d) * (m mod d)/d grows linearly:
+    V_B = C B + O(sqrt(B)), with C >= 1/384 > 0.
+    More precisely, universal constants C and K satisfy
+    |V_B - C B| <= K sqrt(B) for every positive integer B and every
+    positive averaging period divisible by all integers from 1 to B.
+    The proof turns the exact GCD covariance identity into a uniform
+    squarefree counting problem, controls the sum of errors by a
+    convergent divisor series, and uses Jordan's totient to prove
+    positivity. It is unconditional and goes beyond the finite
+    covariance identity by determining the leading order of the
+    fluctuations. The same GCD quadratic form is studied in
+    Azimifard's arXiv:2611.00525, which states a 2/3+epsilon remainder;
+    this development proves a square-root remainder. No priority,
+    optimality or publication-level novelty claim is made.
+    This is an AI-assisted research experiment initiated and directed
+    by Alessandro Odasso, a non-professional mathematician and
+    repository maintainer. GPT-6 performed substantial mathematical
+    exploration and Lean proof construction under his direction.
+    Independent expert mathematical review remains pending.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
   license: "Apache-2.0"
-  responsible_maintainers:
-    - "Alessandro Odasso"
 
 classification:
   arxiv: ["math.NT", "math.LO"]
-  msc2020: ["11A25", "03B35"]
+  msc2020: ["11A25", "11N37", "03B35"]
 
 sources:
+  - title: "A power-saving asymptotic for a Möbius-weighted GCD quadratic form"
+    authors: ["Ahmadreza Azimifard"]
+    id: "https://arxiv.org/abs/2611.00525"
+    type: "preprint"
+    relationship: "related result"
+    note: >-
+      Theorem 1.1 concerns the identical GCD quadratic form S(B)
+      and gives a positive linear term with O_epsilon(B^(2/3+epsilon))
+      remainder. Here a coprime-pair squarefree counting approach gives
+      O(sqrt(B)), transferred to periodic variance. No priority claim
+      is made and equivalence of coefficient series is not formalized.
   - title: "A sum of fractional parts"
     authors: ["Robert Israel"]
     contributors:
@@ -43,197 +52,95 @@ sources:
     type: "web discussion"
     relationship: "adapts"
     note: >-
-      Robert Israel's answer (May 2012) gives the exact sum of products
-      of two modular fractional parts over the period a*b:
-      S(a,b)=(a-1)(b-1)/4+(gcd(a,b)^2-1)/12.
-      The compared gcd covariance statement subtracts the product
-      of the means, normalizes by a*b, and uses invariance under
-      positive common averaging periods. The Lean proof uses CRT
-      and gcd-fiber decomposition instead of the answer's Euclidean
-      argument. This is a web discussion, not a peer-reviewed paper,
-      and the covariance formula is not claimed as original.
+      Known uncentered product identity; centered and period-normalized
+      in the supporting covariance proof. No originality claim.
   - title: "An Introduction to the Theory of Numbers"
     authors: ["G. H. Hardy", "E. M. Wright"]
     type: "book"
     relationship: "background"
-    note: >-
-      Background for the classical Möbius divisor-sum identity
-      used in the finite sieve and exact second-moment expressions.
-      Not the source of the gcd covariance formula.
   - title: "Sieve weights and their smoothings"
     authors: ["Andrew Granville", "Dimitris Koukoulopoulos", "James Maynard"]
     id: "https://arxiv.org/abs/1606.06781"
     type: "paper"
     relationship: "background"
-    note: >-
-      Research context for higher moments of smoothed Möbius divisor
-      sums. Different sums and estimates are studied; the paper is
-      not a source for the exact discrete gcd covariance identity
-      or for a proved quadratic bound in this repository.
+    note: "Related sieve-weight moment problems, not the same variance."
 
 related_formalizations: []
 
 status:
   scope: >-
-    FourthMomentResearch.lean formalizes exact periodic Möbius
-    rounding errors, centering, covariance and fourth-moment
-    correlation expansions, and the complete centered second
-    moment as a finite gcd-weighted quadratic form.
-    The verified theorem empiricalModularCovariance_gcd_general
-    proves C(a,b;T)=(gcd(a,b)^2-1)/(12*a*b) for all positive a,b
-    and every positive common period T; no comparability or
-    coprimality between the original moduli is required.
-    Its proof splits by g=gcd(a,b), applies CRT to the
-    coprime quotients and reduces remaining correlations
-    to the verified diagonal covariance at g.
-    The theorem empiricalSecondMoment_eq_gcd_sum proves
-    the exact Möbius-weighted sum using this identity.
-    The full second and fourth moments are also invariant
-    under changing positive common periods, and
-    the full-period B^4/16 fourth-moment bound and
-    conditional fourth-to-second-moment inequality are proved.
-    The paper-level linear variance bound and resulting
-    O(B^3) fourth-moment estimate remain unformalized.
-    The uniform O(B^2) fourth-moment conjecture and its
-    potential density or Gaussian consequences remain OPEN.
-    No originality or novel asymptotic theorem is claimed.
-    The original comparator.json selects
-    TruncatedSieveFlux.moebius_log_cutoff_residual_approximation;
-    comparator-covariance.json now selects five independently
-    stated research theorem wrappers. All five comparisons have succeeded with independent kernels.
-    Challenge contains one deliberate sorry placeholder and
-    CovarianceChallenge contains five deliberate sorry placeholders,
-    as expected for Comparator statements. Solution,
-    FourthMomentResearch, and CovarianceSolution have no sorry.
-  # Per PalomarTemplate: these counts exclude the deliberately
-  # admitted statements in Challenge.lean and CovarianceChallenge.lean;
-  # they describe the completed proof modules instead.
+    The full positive-coefficient variance asymptotic and explicit
+    lower bound C >= 1/384 passed Lean build and module kernel replay
+    at commit 3362703244ace4112d25ea6a826173734b363bd1, run 47722281906.
+    The sole active Comparator selects the independently defined
+    variance_asymptotic theorem in VarianceChallenge/VarianceSolution.
+    The dedicated Comparator passed Lean, NanoDa and con-ron at
+    commit cc7c16ba5e272572b2488498bb85d84364459b58, run 47723920545.
+    Only the headline theorem is individually selected.
+    The one intentional Challenge sorry is excluded from the counts.
+    The O(B^2) fourth-moment problem is not proved.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
   main_results:
-    - "TruncatedSieveFlux.moebius_log_cutoff_residual_approximation"
-    - "TruncatedSieveFlux.empiricalModularCovariance_gcd_general"
-    - "TruncatedSieveFlux.empiricalSecondMoment_eq_gcd_sum"
+    - "TruncatedSieveFluxComparator.variance_asymptotic"
 
 automation:
   methods:
     - method: "copilot"
-  models: ["GPT-6"]
+  models: ["GPT-6", "GPT-6.2"]
   framework: "ChatGPT"
   tool_setup: >-
-    Human-directed target and ChatGPT-assisted Lean proof drafts, debugging,
-    and repository checks. The logarithmic-cutoff theorem is checked by
-    Comparator and independent Lean, NanoDa, and con-ron kernels; the
-    fourth-moment research module is compiled separately in Lean.
-    A dedicated CovarianceChallenge / CovarianceSolution pair
-    adds five separately stated research conclusions to a second
-    Comparator configuration. All five selected theorem wrappers passed independent-kernel
-    checking with Lean, NanoDa and con-ron.
+    Interactive human direction, AI-assisted mathematical exploration,
+    Lean proof construction, debugging and repository development.
+    Pinned Lean and Mathlib; CI build, module leanchecker replay,
+    Comparator with NanoDa and con-ron for the selected theorem.
   cost:
     spend_usd: "not tracked"
-    hardware: "remote model and limited sandbox; local Lean unavailable"
+    hardware: "remote model and GitHub Actions"
     wall_time: "not tracked"
   prompting_notes: >-
-    Interactive requests by Alessandro Odasso to formalize the finite Möbius
-    sieve and package the challenge and solution in a reproducible Lean repository.
-    ChatGPT GPT-6 assisted with formal proof drafting and review, as
-    documented by the contributor.
+    Alessandro Odasso initiated and directed the experiment, selected
+    objectives and iterated on verification results. GPT-6 performed
+    substantial proof strategy, formalization, coding and debugging.
   notes: >-
-    Transparency disclosure: ChatGPT GPT-6 assisted with Lean proof drafting,
-    debugging, repository configuration, and CI troubleshooting.
-    Alessandro Odasso is the human author and responsible maintainer.
-    The Challenge/Solution finite-sieve theorem has passed the
-    Comparator checks with Lean, NanoDa and con-ron. Research results
-    in FourthMomentResearch.lean passed the Lean build.
-    An independent Mathlib-only CovarianceChallenge and its
-    matching CovarianceSolution now submit five headline
-    research results for additional Comparator checks.
-    The five-theorem Comparator run passed with Lean, NanoDa
-    and con-ron on commit d7be10a. Five statements, not
-    every independent helper lemma, have been separately compared.
-    Independent mathematical review remains pending.
+    Alessandro Odasso is not a professional mathematician and cannot
+    independently guarantee mathematical correctness, originality
+    or scientific significance. The experiment is public for
+    reproducibility and independent scrutiny.
 
 fidelity:
   divergences: >-
-    Lean has verified the complete finite covariance identity
-    and the explicit gcd-weighted quadratic formula for the
-    second moment on positive common periods, using CRT and
-    the general gcd-fiber decomposition. These are classical
-    finite identities, not novel analytic cancellation.
-    The arithmetic bound V_B <= 3B/4, the unconditional
-    O(B^3) fourth-moment estimate derived at paper level,
-    and especially the desired O(B^2) fourth-moment bound
-    are NOT proved in Lean. The four-variable correlations
-    remain an independent mathematical obstacle.
-    The original Palomar Comparator configuration concerns only
-    the supporting logarithmic-cutoff error theorem.
-    The second configuration compares a centered, period-normalized
-    adaptation of Robert Israel's discrete fractional-part product
-    identity, an exact Möbius-weighted second-moment corollary,
-    and three elementary fourth-moment inequalities.
-    The source is a public mathematical discussion rather than
-    a research paper. All five statements passed independent-kernel
-    checks. This development does not establish a new asymptotic
-    bound or independently demonstrate research-paper-level
-    novelty or interest.
-    Other research lemmas are not individually selected
-    as named Comparator theorems.
+    The Challenge defines the fractional-part sum and centered second
+    moment directly from Mathlib, with no imported research results.
+    The theorem gives one pair of constants for every positive B and
+    complete positive common period. No assertion about short
+    intervals, a fourth-moment quadratic bound, or a limiting
+    distribution is made. The related preprint treats the GCD form
+    rather than the variance; their exact relation is proved here.
+    The new coefficient is defined by a convergent density series,
+    not by the preprint's series; equality of those formulas is not
+    a named formal result.
 
 review:
-  status: "unreviewed; selected research wrappers passed independent-kernel Comparator, no human mathematical review"
+  status: "unreviewed by independent human experts"
   reviewers: []
   notes: >-
-    No independent human mathematical review has been completed.
-    Research conjectures are explicitly excluded from claims of proof.
-    comparator.json selects the original finite logarithmic-cutoff
-    Challenge/Solution theorem. comparator-covariance.json selects
-    five corresponding research statements with a separate
-    Mathlib-only Challenge. All five research wrappers passed Comparator with
-    NanoDa and con-ron.
-    There is no claim that every independent helper lemma
-    is separately a named Comparator declaration.
-    The Comparator configurations do not substitute for human review.
+    Kernel verification supports formal validity, not scientific
+    originality, priority, significance or acceptance by Palomar.
+    Dedicated Comparator passed at commit cc7c16ba5e272572b2488498bb85d84364459b58
+    (GitHub Actions 47723920545). Later snapshots have their own CI.
 
-# The project-level status.main_results includes Lean research theorems.
-# alignment.statements maps the compared finite sieve result to its
-# original statement; it is not the Comparator declaration list.
-# Comparator declarations are selected by their respective JSON files.
-# alignment below records both named surfaces, not all helper lemmas.
-# The primary alignment.namespace is the finite-sieve namespace;
-# research wrapper names use the explicit TruncatedSieveFluxComparator prefix.
 alignment:
-  namespace: "TruncatedSieveFlux"
+  namespace: "TruncatedSieveFluxComparator"
   statements:
-    - source: "Classical Möbius divisor identity and quotient-remainder bound"
-      lean: "TruncatedSieveFlux.moebius_log_cutoff_residual_approximation"
-      module: "Challenge"
-      status: "proved in Solution; independent mathematical review pending"
-      note: "Finite bound at a logarithmic cutoff, with no asymptotic cancellation claim."
-    - source: "Exact gcd covariance of rational modular fractional parts"
-      lean: "TruncatedSieveFluxComparator.gcd_covariance"
-      module: "CovarianceChallenge"
-      status: "proved in CovarianceSolution; Comparator with Lean, NanoDa, con-ron passed"
-      note: "For arbitrary positive a,b and any positive common period; no additional coprimality hypothesis."
-    - source: "Exact Möbius-weighted second-moment gcd quadratic form"
-      lean: "TruncatedSieveFluxComparator.second_moment_gcd"
-      module: "CovarianceChallenge"
-      status: "proved in CovarianceSolution; Comparator with Lean, NanoDa, con-ron passed"
-      note: "Exact finite identity, not a linear-in-B variance bound."
-    - source: "Elementary fourth-moment quartic bound on common periods"
-      lean: "TruncatedSieveFluxComparator.fourth_moment_quartic"
-      module: "CovarianceChallenge"
-      status: "proved in CovarianceSolution; Comparator with NanoDa and con-ron passed"
-      note: "Unconditional B^4/16 bound, not the open B^2 target."
-    - source: "Fourth-to-second-moment inequality"
-      lean: "TruncatedSieveFluxComparator.fourth_moment_le_variance"
-      module: "CovarianceChallenge"
-      status: "proved in CovarianceSolution; Comparator with NanoDa and con-ron passed"
-      note: "Fourth moment bounded by B^2/4 times centered variance."
-    - source: "Conditional cubic fourth-moment bound"
-      lean: "TruncatedSieveFluxComparator.fourth_moment_cubic_conditional"
-      module: "CovarianceChallenge"
-      status: "proved in CovarianceSolution; Comparator with NanoDa and con-ron passed"
-      note: "Requires linear variance as a hypothesis; no unconditional cubic conclusion."
+    - source: "Positive linear variance law with square-root error (README sections 1-3)"
+      lean: "TruncatedSieveFluxComparator.variance_asymptotic"
+      module: "VarianceChallenge"
+      status: "proved; dedicated Comparator passed Lean, NanoDa and con-ron in run 47723920545"
+      note: >-
+        Exists C >= 1/384 and K >= 0, independent of B and T,
+        such that |V_(B,T) - C B| <= K sqrt(B) whenever B,T are
+        positive and every positive d <= B divides T.
 
-acknowledgements: "Mathlib, Lean, Palomar starter repository; ChatGPT GPT-6 proof and tooling assistance."
+acknowledgements: "Lean, Mathlib, Palomar; OpenAI GPT-6 series mathematical exploration and formal proof assistance under Alessandro Odasso's direction."

@@ -1,8 +1,8 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "VarianceChallenge",
+  "solution_module": "VarianceSolution",
   "theorem_names": [
-    "TruncatedSieveFlux.moebius_log_cutoff_residual_approximation"
+    "TruncatedSieveFluxComparator.variance_asymptotic"
   ],
   "definition_names": [],
   "permitted_axioms": [

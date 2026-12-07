@@ -10,10 +10,8 @@ namespace TruncatedSieveFlux
 # Truncated divisor sieve
 
 A real-valued finite divisor sieve, with an upper cutoff depending on an
-integer index. This module retains the quantitative finite approximation of the
-omitted Möbius mass, with private supporting divisor identities.
-
-No unqualified analytic asymptotic estimate is asserted.
+integer index. This supporting module supplies finite divisor and rounding identities.
+The principal asymptotic theorem is in VarianceResearch.lean.
 -/
 
 /-- A dynamic index (the concrete growth law can be changed independently). -/
@@ -359,5 +357,32 @@ theorem harmonic_floor_discrepancy_eq_mod_sum (M B : ℕ) :
   apply Finset.sum_congr rfl
   intro d hd
   exact hterm d hd
+
+/-- Public bridge to the underlying integer Möbius function for research modules. -/
+theorem moebiusReal_eq_int_cast (d : ℕ) :
+    moebiusReal d = ((ArithmeticFunction.moebius d : ℤ) : ℝ) := by
+  rfl
+
+/-- Public finite Möbius divisor identity, used in inclusion-exclusion. -/
+theorem moebiusReal_sum_divisors (n : ℕ) :
+    (∑ d ∈ Nat.divisors n, moebiusReal d) = if n = 1 then 1 else 0 :=
+  moebius_divisor_sum n
+
+/-- Public exact count of multiples in a positive integer interval. -/
+theorem positive_multiples_card (M d : ℕ) (hd : 0 < d) :
+    ((Finset.Icc 1 M).filter (fun n => d ∣ n)).card = M / d :=
+  card_multiples_Icc M d hd
+
+/-- Public expansion of the finite floor-weighted Möbius mass. -/
+theorem floorWeightedMoebiusMass_eq_sum (M B : ℕ) :
+    floorWeightedMoebiusMass M B =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d * ((M / d : ℕ) : ℝ) := by
+  rfl
+
+/-- Public expansion of the finite harmonic Möbius mass. -/
+theorem harmonicMoebiusMass_eq_sum (B : ℕ) :
+    harmonicMoebiusMass B =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d / (d : ℝ) := by
+  rfl
 
 end TruncatedSieveFlux

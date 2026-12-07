@@ -14,13 +14,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "Challenge Solution FourthMomentResearch CovarianceChallenge CovarianceSolution"
+          build-args: "SieveSupport VarianceResearch VarianceChallenge VarianceSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
-          lake env leanchecker Solution
-          lake env leanchecker FourthMomentResearch
-          lake env leanchecker CovarianceSolution
+          lake env leanchecker SieveSupport
+          lake env leanchecker VarianceResearch
+          lake env leanchecker VarianceSolution
 
   comparator:
     name: Compare statements and proofs with independent kernels
@@ -41,4 +41,3 @@ jobs:
       - name: Run Comparator and independent kernels
         run: |
           bash scripts/check.sh comparator.json
-          bash scripts/check.sh comparator-covariance.json

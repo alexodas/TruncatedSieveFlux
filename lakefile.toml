@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
-version = "0.1.0"
-defaultTargets = ["Challenge", "Solution", "FourthMomentResearch", "CovarianceChallenge", "CovarianceSolution"]
+version = "0.2.0"
+defaultTargets = ["SieveSupport", "VarianceResearch", "VarianceChallenge", "VarianceSolution"]
 
 [[require]]
 name = "mathlib"
@@ -8,21 +8,17 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.35.0-rc2"
 
 [[lean_lib]]
-name = "Challenge"
-roots = ["Challenge"]
+name = "SieveSupport"
+roots = ["SieveSupport"]
 
 [[lean_lib]]
-name = "Solution"
-roots = ["Solution"]
+name = "VarianceResearch"
+roots = ["VarianceResearch"]
 
 [[lean_lib]]
-name = "FourthMomentResearch"
-roots = ["FourthMomentResearch"]
+name = "VarianceChallenge"
+roots = ["VarianceChallenge"]
 
 [[lean_lib]]
-name = "CovarianceChallenge"
-roots = ["CovarianceChallenge"]
-
-[[lean_lib]]
-name = "CovarianceSolution"
-roots = ["CovarianceSolution"]
+name = "VarianceSolution"
+roots = ["VarianceSolution"]

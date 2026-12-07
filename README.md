@@ -1,406 +1,374 @@
-# Periodic Möbius rounding error — Lean 4 / Mathlib
-
-[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23736533.svg)](https://doi.org/10.5281/zenodo.23736533)
-
-This repository formalizes **exact periodic moments** of a truncated Möbius
-rounding error and develops a route toward a genuinely stronger oscillation
-theorem. The main research target is **open**; the verified finite identities
-are structural reductions, not yet a new asymptotic result.
-
-## Outstanding research question — not yet proved
-
-For integers `B ≥ 2` and `M ≥ 0`, define
-
-```text
-E_B(M) = sum_{1 ≤ d ≤ B} mu(d) * ((M mod d) / d),
-L_B = lcm(1, ..., B),
-mean_B = (1/L_B) * sum_{0 ≤ M < L_B} E_B(M).
-```
-
-Does there exist a constant `C4 > 0`, independent of `B`, such that
-
-```text
-(1/L_B) * sum_{0 ≤ M < L_B} (E_B(M) - mean_B)^4 ≤ C4 * B^2
-```
-
-for all `B ≥ 2`? Establishing this bound could support quantitative
-results about the frequency of large oscillations. **Neither the bound
-nor those consequences have been proved, and no originality claim is made.**
-
-## Main results actually verified in Lean
-
-**Exact periodicity and centering.** Every positive common multiple
-`T` of `1,...,B` is a period of `E_B`, and its mean is exactly
-
-```text
-E_B(M + T) = E_B(M),
-mean_(B,T) = sum_{1 ≤ d ≤ B} mu(d) * (d - 1)/(2*d),
-E_B(M) - mean_(B,T)
-  = sum_{1 ≤ d ≤ B} mu(d) * ((M mod d)/d - (d - 1)/(2*d)).
-```
-
-In particular `T = B!` works. These statements have been proved for
-arbitrary positive common periods, not only for a sample of integers.
-
-**Second moment: reduction to pair correlations.** Define
-
-```text
-r_(d,H)(M) = (M mod d)/d
-             - (1/H) * sum_{0 ≤ n < H} (n mod d)/d,
-V_(B,H) = (1/H) * sum_{0 ≤ M < H} (E_B(M)-mean_(B,H))^2.
-```
-
-Lean proves that `V_(B,H)` is nonnegative and expands exactly into
-the double sum of weighted pair correlations:
-
-```text
-V_(B,H) = (1/H) * sum_{0 ≤ M < H} sum_{1 ≤ a,b ≤ B}
-  mu(a)*mu(b)*r_(a,H)(M)*r_(b,H)(M).
-```
-
-Equivalently, with
-
-```text
-C_(a,b;H) = (1/H) * sum_{0 ≤ M < H} r_(a,H)(M) * r_(b,H)(M),
-```
-
-Lean proves the exact quadratic-form identity
-
-```text
-V_(B,H) = sum_{1 ≤ a,b ≤ B} mu(a)*mu(b)*C_(a,b;H).
-```
-
-**General gcd covariance — proved in Lean.** The theorem
-`empiricalModularCovariance_gcd_general` establishes, for every
-positive `a,b,T` with `a ∣ T` and `b ∣ T`:
-
-```text
-C_(a,b;T) = (gcd(a,b)^2 - 1)/(12*a*b).
-```
-
-There is **no coprimality or divisibility assumption between a and b**.
-The proof uses the positive gcd `g`, the coprime quotients
-`r=a/g`, `s=b/g`, an exact decomposition into `g` residue
-fibers, CRT cancellation of the reduced correlations, and the
-previously formalized diagonal covariance of `g`.
-The precise theorems are `gcd_fiber_mod`,
-`centered_residue_on_gcd_fiber`,
-`coprime_centered_shifted_product_sum`,
-`empiricalModularCovariance_mul_coprime`, and
-`empiricalModularCovariance_gcd_general`. The full gcd proof
-passed the GitHub Actions Lean `verify` job on commit `0bfbf58`.
-
-**Mathematical provenance:** Robert Israel's answer to Eric Naslund,
-["A sum of fractional parts" (2012)](https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts),
-gives the classical uncentered two-modulus product formula. The
-covariance formula above is its centered and period-normalized
-version, with a separate Lean proof using CRT and gcd fibers.
-This source and its relationship are recorded in `formalization.yaml`;
-the formalization does **not** claim to discover the identity or
-establish research-paper-level novelty.
-
-The additional theorem `empiricalSecondMoment_eq_gcd_sum`
-now makes the entire Möbius-weighted second moment an **explicit
-finite gcd quadratic form**:
-
-```text
-V_(B,T) = sum_{1 ≤ a,b ≤ B} mu(a)*mu(b)*
-          (gcd(a,b)^2 - 1)/(12*a*b)
-```
-
-for every positive common period `T` of `1,…,B`.
-This exact identity is proved in Lean and its corresponding
-independently stated result has **also passed Comparator**
-with NanoDa and con-ron (see below). The quantitative upper bound
-`V_(B,T) ≤ 3B/4` from the paper-level argument is **not**
-yet formalized. Supporting lemmas are checked by Lean and those
-needed by compared proofs are covered as dependencies, but not
-all have separate Comparator Challenge statements.
-
-**Period invariance.** Lean also proves that any two positive
-common averaging periods give the same variance and the same
-centered fourth moment, via
-`empiricalSecondMoment_eq_of_common_periods` and
-`empiricalFourthMoment_eq_of_common_periods`.
-These exact identities do **not** establish the desired
-`O(B²)` fourth-moment bound.
-
-The diagonal covariance for a complete modulus is also formalized:
-
-```text
-(1/d) * sum_{0 ≤ M < d} (M/d - (d-1)/(2*d))^2
-   = (d^2 - 1)/(12*d^2)    (d ≥ 1).
-```
-
-**Fourth moment: exact correlation expansion.** The analogous
-four-index expansion is verified in Lean. It reduces the problem to
-four-way arithmetic correlations; it does **not** bound their total
-contribution by `O(B^2)`.
-
-See [FOURTH_MOMENT_RESEARCH.md](FOURTH_MOMENT_RESEARCH.md) for the
-precise open problem, mathematical obstacles, and proof status.
-
-## A quantitative reduction (partially formalized)
-
-For every positive common period `T`, **Lean has proved** the
-pointwise and moment estimates
-
-```text
-|E_B(M) - mean_(B,T)| ≤ B/2,
-fourth_(B,T) ≤ (B²/4) * V_(B,T),
-fourth_(B,T) ≤ B⁴/16.
-```
-
-It also proves the conditional implication
-
-```text
-V_(B,T) ≤ C*B  ==>  fourth_(B,T) ≤ (C/4)*B³.
-```
-
-**Mathematical derivation, not yet fully in Lean:** combining the
-**now Lean-verified** full gcd-based covariance formula for rational
-fractional parts with a **not-yet-formalized** divisor-sum bound gives `V_(B,T) ≤ 3B/4`,
-hence `fourth_(B,T) ≤ 3B³/16`. This is a genuine exponent
-improvement from 4 to 3, but appears elementary and is **not claimed
-as a novel mathematical result**. The covariance formula is formally proved; only
-the arithmetic bound and its consequences still need formalization in Lean.
-
-The detailed argument and precise verification status appear in
-[FOURTH_MOMENT_RESEARCH.md](FOURTH_MOMENT_RESEARCH.md).
-
-### CRT and gcd-fiber method
-
-For coprime `r,s`, Mathlib's Chinese remainder equivalence
-`ZMod (r*s) ≃ ZMod r × ZMod s` factors every full-period
-product correlation into separate residue sums.
-The theorem `coprime_centered_modular_sum_zero` transfers that
-cancellation to the natural-number indexing used here.
-
-For arbitrary original moduli, factoring out `g=gcd(a,b)`
-leaves just such a coprime pair. On `m=k*g+t`,
-the centered fraction becomes its reduced-modulus counterpart
-plus `(t-(g-1)/2)/(g*r)`. The mixed terms vanish under CRT,
-and the remaining sum is the variance of residues modulo `g`.
-The general theorem and the exact finite gcd variance formula are
-Lean-verified; **the unconditional cubic and conjectured quadratic
-fourth-moment bounds remain open formalization tasks**.
-
-## Supporting lemmas and the finite-sieve theorem
-
-The file `FourthMomentResearch.lean` also proves the exact rational
-remainder representation, mean over complete modular periods,
-and elementary uniform bounds. For an **arbitrary nonempty
-averaging interval** the coarse estimate is
-
-```text
-|E_B(M)| ≤ B,
-fourth_(B,H) ≤ 16*B^4    (H ≥ 1).
-```
-
-On **positive common periods**, the stronger verified estimate
-`fourth_(B,T) ≤ B^4/16` applies, as stated above. Neither is
-the conjectured `O(B²)` bound.
-
-The `Challenge.lean` / `Solution.lean` pair has **one** submitted
-Comparator theorem, `moebius_log_cutoff_residual_approximation`.
-It links the periodic error to the omitted signed divisor mass of the
-logarithmically truncated sieve: for `x ≥ 2`,
-`B = 1+ceil((log x)^4)` and `M=ceil(x)-1`,
-
-```text
-|R(B,x) - 1 + M * sum_{1 ≤ d ≤ B} mu(d)/d| ≤ B.
-```
-
-This is a supporting **finite** approximation, not an asymptotic
-cancellation theorem. It is not the claimed resolution of the open
-fourth-moment question.
-
-## Independent Comparator checks for the principal research results
-
-A second independent statement/solution pair is provided:
-`CovarianceChallenge.lean` defines fractional-part covariance and
-the centered Möbius second moment **directly from Mathlib**, without
-importing the project research proofs. `CovarianceSolution.lean`
-supplies proofs by bridging those identical definitions to
-`FourthMomentResearch.lean`.
-
-The separate `comparator-covariance.json` explicitly selects **five**
-research declarations:
-
-- `TruncatedSieveFluxComparator.gcd_covariance` — exact covariance
-  `(gcd(a,b)^2-1)/(12ab)` for all positive a,b and common periods.
-- `TruncatedSieveFluxComparator.second_moment_gcd` — the complete
-  finite Möbius-weighted gcd quadratic form for the second moment.
-- `TruncatedSieveFluxComparator.fourth_moment_quartic` — the
-  unconditional `B⁴/16` elementary estimate on common periods.
-- `TruncatedSieveFluxComparator.fourth_moment_le_variance` — the
-  fourth-to-second-moment inequality.
-- `TruncatedSieveFluxComparator.fourth_moment_cubic_conditional` —
-  the cubic estimate **assuming** a linear variance bound, not
-  an unconditional cubic theorem.
-
-All **five** selected research claims have passed Comparator
-with independent NanoDa and con-ron kernel checks, as confirmed
-by [GitHub Actions run 40368689838](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/40368689838).
-The original `comparator.json` continues to check **only**
-the finite cutoff-sieve theorem. The two configurations can be submitted
-**separately** to Palomar using the same full commit SHA; each
-configuration corresponds to a separate registry entry.
-
-**Coverage limit:** the independent kernels also check the
-proof dependencies used by the selected research theorems.
-The CI additionally runs `leanchecker` over each completed project
-module, replaying **all** of its local proof declarations with
-Lean's kernel. That module-wide replay is not a distinct kernel
-implementation, and other theorems in `FourthMomentResearch.lean`
-are **not automatically added as named Comparator claims**. There are multiple independent
-supporting lemmas and not every Lean declaration is currently a
-separate Challenge theorem. Adding all of them would require
-additional auditable Challenge/Solution statements or other dedicated
-configs; it would be misleading to claim 100% named-theorem coverage.
-The explicit coverage inventory is in
-[COMPARATOR_COVERAGE.md](COMPARATOR_COVERAGE.md).
-
-For local use (Linux with bubblewrap and supported kernel binaries):
-
-```sh
-lake exe cache get
-lake build Challenge Solution FourthMomentResearch CovarianceChallenge CovarianceSolution
-bash scripts/check.sh comparator.json
-bash scripts/check.sh comparator-covariance.json
-```
-
-## Checking the proofs
-
-`Challenge.lean` contains **one intentional `sorry`**,
-and `CovarianceChallenge.lean` contains **five intentional
-`sorry` statements**: each one is a statement placeholder
-for a Comparator challenge. The completed proof modules
-`Solution.lean`, `FourthMomentResearch.lean`, and
-`CovarianceSolution.lean` have **no `sorry`**. Accordingly,
-`formalization.yaml` reports `status.sorry_count: 0`,
-excluding the deliberate placeholders in both Challenge modules.
-
-**Important submission scope:** the original `comparator.json`
-selects **only** `TruncatedSieveFlux.moebius_log_cutoff_residual_approximation`
-from `Challenge`/`Solution`. The separate
-`comparator-covariance.json` selects **five** research statements
-from `CovarianceChallenge`/`CovarianceSolution`, including the
-general gcd covariance and exact second moment. Both configurations
-have passed Comparator with independent kernels. To substantiate a
-particular result in Palomar, submit the corresponding configuration;
-passing one does not imply that the other was submitted.
-
-```sh
-lake exe cache get
-lake build Challenge Solution FourthMomentResearch
-bash scripts/check.sh comparator.json
-bash scripts/check.sh comparator-covariance.json
-```
-
-For a Palomar submission, use the public repository
-`alexodas/TruncatedSieveFlux` and the **full 40-character SHA
-of the commit being submitted**. Select the repository-relative
-configuration path `comparator.json` for the finite-sieve theorem,
-or `comparator-covariance.json` for the five research results.
-The metadata path is `formalization.yaml`. A branch name or
-short SHA is not a substitute for a pinned full commit identifier.
-Running Comparator locally also requires the independent-kernel
-tooling. These are two separate Comparator configurations; the
-five research claims **already have** their own Challenge/Solution
-interface and a successful independent-kernel comparison.
-
-## Next steps: formal verification and research milestones
-
-The five research Comparator statements are independently checked, but
-**machine verification is not by itself evidence of research novelty**.
-The automated Palomar review accepted the mechanical checks while finding
-that the present results had not been shown to merit a research paper or
-serious note. The next stages therefore separate new Lean proofs from a
-substantive mathematical contribution:
-
-1. **Formalize the linear variance bound.** Starting from the exact
-   gcd-weighted quadratic formula, verify the finite inequality
-   `∑_{1≤a,b≤B} gcd(a,b)^2/(a*b) ≤ 9*B` for positive `B`,
-   yielding `V_(B,T) ≤ 3*B/4` on every positive common period.
-   Combine this with the existing conditional moment inequality to
-   prove `fourth_(B,T) ≤ 3*B³/16` in Lean. These are **planned
-   proofs**, not currently established Lean results, and the
-   argument appears elementary rather than novel.
-2. **Investigate genuine fourth-order cancellation.** Use the existing
-   fourfold expansion and period invariance to study correlations
-   of four modular fractional parts weighted by Möbius coefficients.
-   Identify a rigorously testable estimate that improves on the
-   quartic/cubic bounds and, ultimately, could support the open
-   `O(B²)` fourth-moment target. A second-moment identity alone
-   does not prove such cancellation.
-3. **Audit provenance and mathematical significance.** Compare
-   the precise proposed estimate against published work on sieve
-   weights, fractional parts and gcd correlations; state exactly
-   which result is classical, a formalization, an elementary
-   consequence or potentially new. Seek independent human
-   mathematical review before claiming research-paper-level interest.
-4. **Extend formal and independent verification where useful.**
-   Check each new Lean theorem with CI, complete-module `leanchecker`,
-   and a suitable independent Comparator Challenge/Solution pair.
-   Keep an explicit [coverage inventory](COMPARATOR_COVERAGE.md);
-   do not label supporting lemmas as individually compared unless
-   they were actually selected.
-5. **Reassess Palomar submission only after substantive progress.**
-   Correct source attribution and Challenge documentation are
-   necessary, but **do not resolve the review's interest objection**.
-   Resubmit a pinned commit only when a meaningful, well-sourced
-   contribution can be justified honestly. Another mechanically
-   successful check is not sufficient on its own.
-
-The mathematical reductions and unresolved obstacles are detailed
-in [FOURTH_MOMENT_RESEARCH.md](FOURTH_MOMENT_RESEARCH.md)
-under **What must be proved next**.
-
-## Archived releases and citation
-
-This evolving research-software project is archived on Zenodo.
-
-- **All-versions (concept) DOI:** [10.5281/zenodo.23736533](https://doi.org/10.5281/zenodo.23736533).
-- **First archived release:** [v0.1.0](https://github.com/alexodas/TruncatedSieveFlux/releases/tag/v0.1.0).
-
-The concept DOI identifies the project across versions. When citing a particular
-version, use the **version-specific DOI** shown on that version's Zenodo record
-so readers can identify the exact archived snapshot. See
-[CITATION.cff](CITATION.cff) for software citation metadata.
-
-## Authorship, experimental context, and limitations
-
-**Human experimenter and repository maintainer:** Alessandro Odasso.
-
-**AI system used for mathematical exploration and formalization:** OpenAI GPT-6 series.
-
-This repository documents an experiment in the use of large language models
-(LLMs) for scientific and mathematical research. Alessandro Odasso is **not a
-professional mathematician**; his interest here is in exploring what LLMs
-can achieve in mathematical research when combined with formal proof tools.
-He initiated and directed the experiment and maintains the public repository.
-The GPT-6 series performed substantial mathematical exploration, Lean proof
-construction, code development, debugging, and iterative verification under
-that human direction.
-
-The human experimenter **cannot independently guarantee the mathematical
-correctness, originality, or significance** of the results. The evidence for
-technical correctness consists of successful Lean compilation and kernel
-checks of the completed proof modules, together with the documented
-Comparator checks for selected statements. These checks support the
-formal validity of the Lean theorems within their stated assumptions and
-trusted foundations; they do **not** establish that the formal statements
-capture every intended informal claim, that a result is new, or that it is
-mathematically important. The precise scope of independent statement
-comparison is described in [COMPARATOR_COVERAGE.md](COMPARATOR_COVERAGE.md).
-
-This work is shared openly for transparency and reproducibility. Interested
-mathematicians and formal-methods researchers are invited to examine,
-critique, reproduce, correct, or extend the results. **Independent expert
-mathematical review has not yet been performed.** The proposed stronger
-fourth-moment bound remains an open research target, not a theorem proved
-by this repository.
-
-Project metadata: [formalization.yaml](formalization.yaml).
+# A positive linear variance law for Möbius rounding errors
+
+**A theorem in number theory, proved in Lean 4 and Mathlib.**
+
+[![Zenodo concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23736533.svg)](https://doi.org/10.5281/zenodo.23736533)
+
+## 1. The result in plain English
+
+Dividing an integer by another integer and rounding down loses a fractional
+part. This project studies what happens when many such rounding errors are
+added together with the signs supplied by the Möbius function, a standard
+function in number theory.
+
+The sum is periodic. As more divisors are included, how large are its
+fluctuations around its average? It is easy to obtain a rough bound on the
+size of the sum by treating all terms separately. That does not tell us how
+the terms actually interact.
+
+The theorem proved here says that the **variance grows linearly with the
+number of divisors allowed in the sum**, up to a square-root error. The
+coefficient of the linear term is strictly positive. In particular, the
+root-mean-square fluctuation grows like the square root of the cutoff.
+
+More precisely, there are real constants $C\ge 1/384$ and $K\ge 0$ such that
+
+$$
+\boxed{|V_B-CB|\le K\sqrt B}
+$$
+
+for every positive integer cutoff $B$. Here $V_B$ is the variance over a
+complete period of the rounding error, as defined below. The same constants
+work for every positive common period, however large it is. Neither
+constant depends on $B$ or on the period.
+
+Equivalently, $V_B=CB+O(\sqrt B)$ and $V_B/B$ tends to $C>0$.
+This is an unconditional theorem: it does not assume the Riemann hypothesis
+or any conjecture about the distribution of primes.
+
+The complete mathematical development, including the positive lower bound
+for $C$, passed the Lean build and kernel replay at
+[commit 3362703](https://github.com/alexodas/TruncatedSieveFlux/commit/3362703244ace4112d25ea6a826173734b363bd1)
+([verification run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906)).
+This edition packages that result as a single independently stated
+Comparator challenge. The dedicated theorem passed Lean, NanoDa and
+con-ron in [verification run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545)
+at [commit cc7c16b](https://github.com/alexodas/TruncatedSieveFlux/commit/cc7c16ba5e272572b2488498bb85d84364459b58).
+
+## 2. What is being measured?
+
+The Möbius function $\mu(d)$ is zero if $d$ is divisible by the square of a
+prime. Otherwise it is $+1$ or $-1$ according to whether the number of
+distinct prime factors is even or odd. In particular, $\mu(1)=1$.
+
+For an integer $m\ge 0$ and a positive integer cutoff $B$, define
+
+$$
+E_B(m)=\sum_{d=1}^{B}\mu(d)\left\{\frac m d\right\},
+\qquad \left\{\frac m d\right\}=\frac{m\bmod d}{d}.
+$$
+
+The braces denote the fractional part. Equivalently, this is the
+difference between a sum using real quotients and the corresponding sum
+using integer quotients:
+
+$$
+E_B(m)=m\sum_{d\le B}\frac{\mu(d)}d
+       -\sum_{d\le B}\mu(d)\left\lfloor\frac m d\right\rfloor.
+$$
+
+This makes the connection with truncated divisor sums and sieve methods
+explicit. The error is deterministic, not noise generated by a random
+process.
+
+Every positive integer $T$ divisible by each of $1,\ldots,B$ is a period
+of $E_B$. For example, $B!$ always works. Choose an integer uniformly
+from $0,\ldots,T-1$. The mean and variance of the resulting value are
+
+$$
+\overline E_{B,T}=\frac1T\sum_{m=0}^{T-1} E_B(m),
+\qquad
+V_{B,T}=\frac1T\sum_{m=0}^{T-1}
+                 (E_B(m)-\overline E_{B,T})^2.
+$$
+
+These do not depend on which complete common period is used, so we write
+$V_B$ for the variance. The averaging condition matters: the theorem does
+not assert the same asymptotic on an arbitrary short interval.
+
+For a small example, take $B=2$. The term with $d=1$ vanishes and
+$\mu(2)=-1$. The error is zero on even integers and $-1/2$ on odd integers.
+Its mean is $-1/4$ and its variance is $1/16$, on every positive even period.
+The theorem describes the behavior of this same quantity as $B$ becomes
+large, not just for small examples.
+
+## 3. Why the theorem holds
+
+The proof has six main steps. All six are implemented in
+[VarianceResearch.lean](VarianceResearch.lean).
+
+### Step 1 — An exact formula for the variance
+
+Two modular fractional parts are correlated because their denominators
+may share prime factors. Over a common period, the centered covariance
+of the terms with denominators $a$ and $b$ is exactly
+
+$$
+\frac{\gcd(a,b)^2-1}{12ab}.
+$$
+
+This formula is valid even when $a$ and $b$ are not coprime. The Lean proof
+uses the Chinese remainder theorem after separating their common divisor.
+Expanding the square in the variance therefore gives
+
+$$
+V_B=\frac1{12}\sum_{a,b\le B}
+          \frac{\mu(a)\mu(b)(\gcd(a,b)^2-1)}{ab}.
+$$
+
+Introduce the GCD quadratic form $S(B)$ and the harmonic correction $H(B)$:
+
+$$
+S(B)=\sum_{a,b\le B}\frac{\mu(a)\mu(b)\gcd(a,b)^2}{ab},
+\qquad H(B)=\sum_{d\le B}\frac{\mu(d)}d.
+$$
+
+The exact relation is $12V_B=S(B)-H(B)^2$. This is an identity,
+not yet an estimate of the variance.
+
+### Step 2 — Count squarefree integers instead of summing correlations
+
+Write $a=gr$ and $b=gs$, where $g=\gcd(a,b)$ and $\gcd(r,s)=1$.
+Let $Q_q(X)$ count the positive squarefree integers at most the integer
+$X$ that are coprime to $q$. Möbius multiplicativity gives
+
+$$
+S(B)=\sum_{\substack{r,s\le B\\\gcd(r,s)=1}}
+ \frac{\mu(r)\mu(s)}{rs}
+ Q_{rs}\left(\left\lfloor\frac{B}{\max(r,s)}\right\rfloor\right).
+$$
+
+This reorganization is important. Instead of bounding a large signed
+double sum directly, the proof uses an ordinary counting problem.
+
+### Step 3 — Obtain a uniform counting estimate
+
+Using the classical Möbius inclusion-exclusion identities for squarefree
+integers and coprimality, the count is a finite sum of integer quotients.
+Replacing each quotient by its real counterpart and bounding the
+remaining series gives a density $\delta(q)$ with
+
+$$
+|Q_q(X)-X\delta(q)|\le 4\tau(q)\lfloor\sqrt X\rfloor
+$$
+
+for $q,X\ge1$, where $\tau(q)$ is the number of positive divisors of $q$.
+The formalization defines the density by an absolutely convergent series:
+
+$$
+\delta(q)=\sum_{d\ge1}\sum_{e\mid q}
+      \frac{\mu(d)\mu(e)}{\operatorname{lcm}(d^2,e)}.
+$$
+
+It does not need to evaluate this series as an Euler product.
+The error estimate is uniform in $q$, which is essential because
+$q=rs$ varies throughout the quadratic form.
+
+### Step 4 — Sum the errors without losing the square-root exponent
+
+Define the finite constant
+
+$$
+D=\sum_{r,s\ge1}\frac{\tau(r)\tau(s)}{(rs)^{5/4}}.
+$$
+
+The convergence follows from the divisor-weighted $p$-series
+$\sum_{n\ge1}\tau(n)n^{-p}$ for $p>1$, proved in Lean by grouping a product
+of two convergent series. The inequality
+$\max(r,s)\ge\sqrt{rs}$ lets the square-root counting errors be bounded
+by this same summable expression.
+
+The leading coefficient of $S(B)$ is given by the absolutely convergent
+series
+
+$$
+A=\sum_{\substack{r,s\ge1\\\gcd(r,s)=1}}
+ \frac{\mu(r)\mu(s)\delta(rs)}{rs\max(r,s)}.
+$$
+
+Bounding the accumulated finite counting errors contributes at most
+$6D\sqrt B$. Bounding the missing tail of the coefficient series
+contributes at most another $2D\sqrt B$. Thus
+
+$$
+|S(B)-AB|\le 8D\sqrt B.
+$$
+
+### Step 5 — Return to the variance
+
+The harmonic correction does not require an analytic hypothesis.
+The exact identity
+$\sum_{d\le B}\mu(d)\lfloor B/d\rfloor=1$ follows from the usual Möbius
+divisor-sum identity. The rounding error bound then gives $|H(B)|\le2$.
+
+Consequently, with $C=A/12$,
+
+$$
+|V_B-CB|\le\frac{8D\sqrt B+4}{12}.
+$$
+
+For $B\ge1$, we can take $K=(8D+4)/12$ in the headline theorem.
+This is an explicit choice of a finite error constant, although it
+is not claimed to be numerically optimal.
+
+### Step 6 — Prove that the linear term is genuinely positive
+
+A linear asymptotic with an unspecified coefficient would not rule out
+the possibility that the coefficient is zero.
+
+Use the second Jordan totient $J_2$, characterized by
+$\sum_{d\mid n}J_2(d)=n^2$. The GCD form becomes a sum of squares:
+
+$$
+S(B)=\sum_{d\le B}J_2(d)
+      \left(\sum_{\substack{a\le B\\d\mid a}}\frac{\mu(a)}a\right)^2.
+$$
+
+An elementary divisor-sum estimate gives $J_2(d)\ge d^2/4$.
+Every summand is nonnegative. When $B/2<d\le B$, the only positive
+multiple of $d$ at most $B$ is $d$ itself. If $d$ is squarefree, its
+summand is therefore at least $1/4$.
+
+The previously proved counting estimate, together with
+$\delta(1)\ge1/4$, supplies a positive linear number of such indices
+up to a square-root error. Comparing this lower bound with the
+asymptotic for $S(B)$ proves $A\ge1/32$, hence $C\ge1/384$.
+The Lean proof makes the comparison along cutoffs $B=2n^2$ to simplify
+the estimates, which is sufficient because $A$ is a universal constant.
+
+## 4. Why this is mathematically interesting — and what it does not prove
+
+The exact covariance formula is useful, but by itself it says nothing
+about how a sum containing approximately $B^2$ signed terms grows.
+The theorem determines its actual leading order, with a quantitative
+remainder and a nonzero leading constant. It therefore goes beyond an
+exact finite identity or an upper bound obtained by ignoring signs.
+
+One consequence is that the root-mean-square deviation is asymptotic
+to $\sqrt C\sqrt B$. The relative error in the variance tends to zero
+at least as fast as $B^{-1/2}$. These conclusions concern full-period
+averages. They do not assert that every individual error has this size,
+that a fixed proportion of errors are large, or that the normalized
+errors have a Gaussian distribution.
+
+There is also a direct connection with recent work on GCD matrices.
+Ahmadreza Azimifard's preprint,
+[*A power-saving asymptotic for a Möbius-weighted GCD quadratic form*](https://arxiv.org/abs/2611.00525)
+(31 October 2026), studies exactly the form $S(B)$ above. Its stated
+Theorem 1.1 gives a positive linear main term and a remainder
+$O_\varepsilon(B^{2/3+\varepsilon})$. The bound proved in this repository
+has exponent $1/2$ instead, using the coprime-pair squarefree counting
+decomposition before summing the errors. Both asymptotics concern the
+same function, so their leading coefficients must agree by uniqueness.
+This comparison is mathematical context, not a claim of priority or a
+complete literature review; the equivalence of the two series formulas
+for the coefficient is not separately formalized here.
+
+The covariance calculation itself has a known antecedent: Robert
+Israel's answer to Eric Naslund,
+[*A sum of fractional parts*](https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts)
+(2012). The arithmetic ingredients, including Möbius inversion and
+Jordan's identity, are classical. For a broader related research setting,
+see Granville, Koukoulopoulos and Maynard,
+[*Sieve weights and their smoothings*](https://arxiv.org/abs/1606.06781);
+their objects are different from the periodic variance studied here.
+
+The project does not claim that these classical identities are new,
+that the square-root exponent is optimal or unprecedented, or that
+the result has been independently accepted as publication-worthy.
+An independent mathematical and bibliographic assessment is invited.
+
+A stronger fourth-moment estimate of order $B^2$, which could help
+control the distribution of large fluctuations, is not proved.
+The second moment alone cannot establish that conclusion.
+
+## 5. Formal verification and reproducibility
+
+The main result is submitted as one statement in
+[VarianceChallenge.lean](VarianceChallenge.lean):
+
+    TruncatedSieveFluxComparator.variance_asymptotic
+
+The Challenge imports only Mathlib and defines the Möbius function,
+fractional-part sum, mean and variance directly. It does not import the
+research proof. Its one intentional `sorry` is the statement placeholder
+required by Comparator.
+
+[VarianceSolution.lean](VarianceSolution.lean) repeats those definitions
+and proves the statement by an exact bridge to the research module.
+The main proof and its supporting arithmetic are in
+[VarianceResearch.lean](VarianceResearch.lean) and
+[SieveSupport.lean](SieveSupport.lean). Neither completed proof module
+nor the Comparator solution is intended to contain a `sorry` or custom
+axiom. The only permitted foundational axioms in the Comparator
+configuration are `propext`, `Quot.sound` and `Classical.choice`.
+
+The repository has one active [comparator.json](comparator.json).
+It selects the headline theorem, including the explicit lower bound
+on $C$. Earlier challenge configurations are no longer active; they
+remain accessible in Git history.
+
+To reproduce the checks, use the pinned toolchain and Mathlib revision:
+
+    lake exe cache get
+    lake build SieveSupport VarianceResearch VarianceChallenge VarianceSolution
+    lake env leanchecker SieveSupport
+    lake env leanchecker VarianceResearch
+    lake env leanchecker VarianceSolution
+    bash scripts/check.sh comparator.json
+
+The last command requires Linux sandbox prerequisites and the external
+kernel binaries supplied by the pinned toolchain. GitHub Actions runs
+the build, kernel replay and Comparator with NanoDa and con-ron.
+The dedicated configuration passed in
+[run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545),
+including Lean build, module kernel replay and independent-kernel
+Comparator. Only the headline theorem is selected as a named Comparator
+claim; its proof dependencies are checked as part of that comparison.
+See [Actions](https://github.com/alexodas/TruncatedSieveFlux/actions)
+for verification of later snapshots.
+
+For Palomar, use the public repository, the full 40-character commit SHA,
+`comparator.json` as the configuration path, and
+[formalization.yaml](formalization.yaml) as the metadata path. A branch
+name does not identify a fixed proof snapshot.
+
+## 6. Human direction, AI assistance and limitations
+
+**Human experimenter and repository maintainer: Alessandro Odasso.**
+
+**AI system: OpenAI GPT-6 series, including GPT-6.2.**
+
+This repository is an experiment in the use of large language models
+for scientific and mathematical research. Alessandro Odasso is not a
+professional mathematician. He initiated the project, directed the
+research and verification process, selected its objectives, and
+maintains the public repository. His interest is in exploring what
+LLMs can achieve when mathematical reasoning is combined with formal
+proof tools.
+
+The AI performed substantial mathematical exploration, developed the
+proof strategy, constructed the Lean proofs, wrote supporting code,
+debugged compiler errors, and assisted in interpreting verification
+results and preparing the documentation, under human direction.
+
+Alessandro cannot independently guarantee mathematical correctness,
+originality or scientific significance. Lean verification provides
+evidence of the validity of the formal statements within the stated
+assumptions and foundations. It does not, by itself, establish the
+fidelity of every informal explanation, the novelty of the theorem
+or the scientific value of the work. Independent expert human review
+has not yet been completed.
+
+The project is public to make the experiment transparent and
+reproducible, and to invite mathematicians and formal-methods
+researchers to examine, criticize, reproduce or extend it.
+
+## Citation and license
+
+[Zenodo concept DOI: 10.5281/zenodo.23736533](https://doi.org/10.5281/zenodo.23736533)
+identifies the project across versions. Cite the version-specific DOI
+of the actual archived release when available, or the full Git commit
+for an exact snapshot. See [CITATION.cff](CITATION.cff).
+
 License: Apache-2.0.

@@ -1,26 +1,23 @@
 module
 
-public import Solution
+public import SieveSupport
 
 public section
 
 namespace TruncatedSieveFlux
 
 /-!
-# Research scaffold: fourth moment of Möbius rounding errors
+# Periodic Möbius rounding errors: positive linear variance asymptotic
 
-The genuine research target is a uniform bound of the form
-  centeredFourthMoment B (Nat.lcm ... ) ≤ C * (B : ℝ)^2
-with a constant C independent of B, over a full common period.
+This module proves the exact variance identity, the square-root error
+for the GCD energy, the bounded harmonic correction, and positivity of
+the leading coefficient. The final theorem is
+periodicVariance_positive_linear_asymptotic, with the explicit lower
+bound in varianceDensity_ge_one_over_384.
 
-**That target is NOT proved here.**
-
-This module establishes the much weaker, elementary O(B^4) estimate
-on arbitrary finite averaging intervals. It checks the definitions,
-the existing rounding-error bridge, and the basic normalization.
-
-The logarithmic-cutoff residual theorem in Solution.lean provides the
-finite rounding-error estimate used below.
+Supporting results include earlier fourth-moment identities and bounds.
+The stronger uniform O(B^2) fourth-moment question is not proved.
+SieveSupport supplies the finite arithmetic identities used below.
 -/
 
 /-- The finite rounding error, equal to the Möbius fractional-part sum. -/
@@ -2191,5 +2188,1822 @@ theorem empiricalModularCovariance_gcd_one_left (b H : ℕ) :
       (((Nat.gcd 1 b : ℝ) ^ 2 - 1) /
         (12 * (1 : ℝ) * (b : ℝ))) := by
   simp [empiricalModularCovariance_one_left]
+
+/-! ## Variance-to-GCD-energy transfer (research draft)
+
+These lemmas isolate the exact harmonic correction before the analytic
+squarefree counting argument. The asymptotic itself is not asserted here.
+-/
+
+/-- Uncentered Möbius-weighted GCD quadratic form. -/
+noncomputable def moebiusGcdEnergy (B : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 B,
+    (moebiusReal a * moebiusReal b) *
+      ((Nat.gcd a b : ℝ) ^ 2 / ((a : ℝ) * (b : ℝ)))
+
+/-- Finite harmonic Möbius sum, contributing the exact centering correction. -/
+noncomputable def varianceHarmonicCorrection (B : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, moebiusReal a / (a : ℝ)
+
+/-- The variance is the GCD energy minus the harmonic correction, divided by 12. -/
+theorem twelve_mul_variance_eq_gcd_energy_sub_sq
+    (B T : ℕ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    12 * empiricalSecondMoment B T =
+      moebiusGcdEnergy B - varianceHarmonicCorrection B ^ 2 := by
+  rw [empiricalSecondMoment_eq_gcd_sum B T hTpos hT]
+  unfold moebiusGcdEnergy varianceHarmonicCorrection
+  have hsq :
+      (∑ a ∈ Finset.Icc 1 B, moebiusReal a / (a : ℝ)) ^ 2 =
+        ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 B,
+          (moebiusReal a / (a : ℝ)) * (moebiusReal b / (b : ℝ)) := by
+    rw [pow_two, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro a ha
+    rw [Finset.mul_sum]
+  rw [hsq, ← Finset.sum_sub_distrib]
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro a ha
+  apply Finset.sum_congr rfl
+  intro b hb
+  have ha0 : (a : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt ((Finset.mem_Icc.mp ha).1))
+  have hb0 : (b : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt ((Finset.mem_Icc.mp hb).1))
+  field_simp [ha0, hb0] <;> ring
+
+/-- Finite quantitative transfer from GCD energy to the actual periodic
+variance. Neither of the two error estimates is silently assumed proved. -/
+theorem variance_error_le_of_gcd_energy_error
+    (B T : ℕ) (c K L : ℝ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T)
+    (hEnergy : |moebiusGcdEnergy B - c * (B : ℝ)| ≤ K)
+    (hCorrection : varianceHarmonicCorrection B ^ 2 ≤ L) :
+    |empiricalSecondMoment B T - c * (B : ℝ) / 12| ≤ (K + L) / 12 := by
+  have heq := twelve_mul_variance_eq_gcd_energy_sub_sq B T hTpos hT
+  have hlo := (abs_le.mp hEnergy).1
+  have hhi := (abs_le.mp hEnergy).2
+  have hnonneg := sq_nonneg (varianceHarmonicCorrection B)
+  apply abs_le.mpr
+  constructor <;> linarith
+
+/-! ## Exact GCD reindexing (research draft)
+
+We separate the finite change of variables from the squarefree counting
+estimate. No analytic remainder bound is assumed by these identities.
+-/
+
+/-- Triples (g,r,s) corresponding to positive pairs (g*r,g*s) at most B,
+with coprime reduced moduli. -/
+def gcdEnergyTriples (B : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+  ((Finset.Icc 1 B) ×ˢ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B))).filter
+    (fun p => p.2.1.Coprime p.2.2 ∧ p.1 * p.2.1 ≤ B ∧ p.1 * p.2.2 ≤ B)
+
+/-- Exact reindexing of the uncentered GCD energy into coprime reduced
+pairs and their common factor, before applying Möbius multiplicativity. -/
+theorem moebiusGcdEnergy_eq_triple_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ gcdEnergyTriples B,
+        (moebiusReal (p.1 * p.2.1) * moebiusReal (p.1 * p.2.2)) /
+          ((p.2.1 : ℝ) * (p.2.2 : ℝ)) := by
+  classical
+  calc
+    moebiusGcdEnergy B =
+        ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+          (moebiusReal p.1 * moebiusReal p.2) *
+            ((Nat.gcd p.1 p.2 : ℝ) ^ 2 / ((p.1 : ℝ) * (p.2 : ℝ))) := by
+      simp only [moebiusGcdEnergy, Finset.sum_product]
+    _ = _ := by
+      symm
+      refine Finset.sum_bij'
+        (fun p _ => (p.1 * p.2.1, p.1 * p.2.2))
+        (fun p _ => (Nat.gcd p.1 p.2, p.1 / Nat.gcd p.1 p.2,
+          p.2 / Nat.gcd p.1 p.2)) ?_ ?_ ?_ ?_ ?_
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        simp only [Finset.mem_product, Finset.mem_Icc]
+        exact ⟨⟨Nat.mul_pos (by omega) (by omega), hgr⟩,
+          ⟨Nat.mul_pos (by omega) (by omega), hgs⟩⟩
+      · rintro ⟨a, b⟩ hp
+        simp only [Finset.mem_product, Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨ha1, haB⟩, ⟨hb1, hbB⟩⟩
+        have ha : 0 < a := by omega
+        have hb : 0 < b := by omega
+        have hg := Nat.gcd_pos_of_pos_left b ha
+        have hr := Nat.div_gcd_pos_of_pos_left b ha
+        have hs := Nat.div_gcd_pos_of_pos_right a hb
+        have hagr : Nat.gcd a b * (a / Nat.gcd a b) = a :=
+          Nat.mul_div_cancel' (Nat.gcd_dvd_left a b)
+        have hbgs : Nat.gcd a b * (b / Nat.gcd a b) = b :=
+          Nat.mul_div_cancel' (Nat.gcd_dvd_right a b)
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc]
+        exact ⟨⟨⟨hg, (Nat.le_of_dvd ha (Nat.gcd_dvd_left a b)).trans haB⟩,
+          ⟨hr, (Nat.div_le_self a _).trans haB⟩,
+          ⟨hs, (Nat.div_le_self b _).trans hbB⟩⟩,
+          gcd_reduced_moduli_coprime a b ha,
+          hagr.trans_le haB, hbgs.trans_le hbB⟩
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        have hg : 0 < g := by omega
+        have h : Nat.gcd (g * r) (g * s) = g := by
+          rw [Nat.gcd_mul_left, hcop.gcd_eq_one, Nat.mul_one]
+        change (Nat.gcd (g * r) (g * s), (g * r) / Nat.gcd (g * r) (g * s),
+          (g * s) / Nat.gcd (g * r) (g * s)) = (g, r, s)
+        rw [h]
+        simp only [Nat.mul_div_cancel_left r hg, Nat.mul_div_cancel_left s hg]
+      · rintro ⟨a, b⟩ hp
+        change (Nat.gcd a b * (a / Nat.gcd a b),
+          Nat.gcd a b * (b / Nat.gcd a b)) = (a, b)
+        rw [Nat.mul_div_cancel' (Nat.gcd_dvd_left a b),
+          Nat.mul_div_cancel' (Nat.gcd_dvd_right a b)]
+      · rintro ⟨g, r, s⟩ hp
+        simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product,
+          Finset.mem_Icc] at hp
+        rcases hp with ⟨⟨⟨hg1, hgB⟩, ⟨hr1, hrB⟩, ⟨hs1, hsB⟩⟩,
+          hcop, hgr, hgs⟩
+        have hgR : (g : ℝ) ≠ 0 := by exact_mod_cast (show g ≠ 0 by omega)
+        have hrR : (r : ℝ) ≠ 0 := by exact_mod_cast (show r ≠ 0 by omega)
+        have hsR : (s : ℝ) ≠ 0 := by exact_mod_cast (show s ≠ 0 by omega)
+        change (moebiusReal (g * r) * moebiusReal (g * s)) /
+          ((r : ℝ) * (s : ℝ)) =
+          (moebiusReal (g * r) * moebiusReal (g * s)) *
+            ((Nat.gcd (g * r) (g * s) : ℝ) ^ 2 /
+              (((g * r : ℕ) : ℝ) * ((g * s : ℕ) : ℝ)))
+        rw [Nat.gcd_mul_left, hcop.gcd_eq_one, Nat.mul_one]
+        push_cast
+        field_simp [hgR, hrR, hsR] <;> ring
+
+/-- Finite error accumulation: a pointwise squarefree counting error
+can be summed with absolute Möbius weights, without assuming cancellation. -/
+theorem weighted_count_error_le (I : Finset (ℕ × ℕ))
+    (w q main err : ℕ × ℕ → ℝ)
+    (h : ∀ p ∈ I, |q p - main p| ≤ err p) :
+    |(∑ p ∈ I, w p * q p) - ∑ p ∈ I, w p * main p| ≤
+      ∑ p ∈ I, |w p| * err p := by
+  rw [← Finset.sum_sub_distrib]
+  calc
+    |∑ p ∈ I, (w p * q p - w p * main p)| ≤
+        ∑ p ∈ I, |w p * q p - w p * main p| := by
+      exact Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro p hp
+      rw [← mul_sub, abs_mul]
+      exact mul_le_mul_of_nonneg_left (h p hp) (abs_nonneg _)
+
+/-! ## Squarefree weights on the GCD fibers -/
+
+/-- The squarefree indicator restricted to common factors coprime
+to both reduced moduli. -/
+noncomputable def coprimeSquarefreeWeight (g r s : ℕ) : ℝ :=
+  if g.Coprime r ∧ g.Coprime s then moebiusReal g ^ 2 else 0
+
+private theorem moebiusReal_mul_coprime_draft (g r : ℕ)
+    (h : g.Coprime r) :
+    moebiusReal (g * r) = moebiusReal g * moebiusReal r := by
+  simp only [moebiusReal_eq_int_cast]
+  have hm : ArithmeticFunction.moebius (g * r) =
+      ArithmeticFunction.moebius g * ArithmeticFunction.moebius r := by
+    first
+    | exact ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h
+    | exact ArithmeticFunction.isMultiplicative_moebius.2 h
+    | exact?
+  exact_mod_cast hm
+
+private theorem moebiusReal_mul_eq_zero_of_not_coprime (g r : ℕ)
+    (h : ¬ g.Coprime r) : moebiusReal (g * r) = 0 := by
+  have hn : ¬ Squarefree (g * r) := fun hs =>
+    h (Nat.coprime_of_squarefree_mul hs)
+  simp only [moebiusReal_eq_int_cast]
+  rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hn]
+  norm_num
+
+/-- All Möbius sign cancellations in the common factor are exact:
+only the squarefree indicator for the common factor survives. -/
+theorem moebius_common_factor_product (g r s : ℕ) :
+    moebiusReal (g * r) * moebiusReal (g * s) =
+      moebiusReal r * moebiusReal s * coprimeSquarefreeWeight g r s := by
+  classical
+  by_cases hr : g.Coprime r <;> by_cases hs : g.Coprime s
+  · rw [moebiusReal_mul_coprime_draft g r hr,
+      moebiusReal_mul_coprime_draft g s hs]
+    rw [coprimeSquarefreeWeight, if_pos ⟨hr, hs⟩]
+    ring
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g s hs]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hs h.2)]
+    ring
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hr h.1)]
+    ring
+  · rw [moebiusReal_mul_eq_zero_of_not_coprime g r hr]
+    rw [coprimeSquarefreeWeight, if_neg (fun h => hr h.1)]
+    ring
+
+/-- The weight is exactly the indicator of the arithmetic conditions;
+no probabilistic independence assumption is involved. -/
+theorem coprimeSquarefreeWeight_eq_indicator (g r s : ℕ) :
+    coprimeSquarefreeWeight g r s =
+      if g.Coprime r ∧ g.Coprime s ∧ Squarefree g then 1 else 0 := by
+  classical
+  unfold coprimeSquarefreeWeight
+  have hsq : moebiusReal g ^ 2 = if Squarefree g then 1 else 0 := by
+    by_cases h : Squarefree g
+    · simp only [if_pos h]
+      simp only [moebiusReal_eq_int_cast]
+      exact_mod_cast (ArithmeticFunction.moebius_sq_eq_one_of_squarefree h)
+    · simp only [if_neg h]
+      simp only [moebiusReal_eq_int_cast]
+      rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]
+      norm_num
+  rw [hsq]
+  by_cases hr : g.Coprime r
+  · by_cases hs : g.Coprime s
+    · rw [if_pos ⟨hr, hs⟩]
+      by_cases hg : Squarefree g
+      · rw [if_pos hg, if_pos ⟨hr, hs, hg⟩]
+      · rw [if_neg hg, if_neg (fun h => hg h.2.2)]
+    · rw [if_neg (fun h => hs h.2), if_neg (fun h => hs h.2.1)]
+  · rw [if_neg (fun h => hr h.1), if_neg (fun h => hr h.1)]
+
+/-- Exact GCD-energy formula with squarefree indicator weights. -/
+theorem moebiusGcdEnergy_eq_squarefree_triple_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ gcdEnergyTriples B,
+        ((moebiusReal p.2.1 * moebiusReal p.2.2) /
+          ((p.2.1 : ℝ) * (p.2.2 : ℝ))) *
+            coprimeSquarefreeWeight p.1 p.2.1 p.2.2 := by
+  rw [moebiusGcdEnergy_eq_triple_sum]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [moebius_common_factor_product]
+  ring
+
+/-! ## Grouping the squarefree count by the reduced pair -/
+
+/-- Count of positive squarefree g ≤ X coprime to both r and s.
+The indicator identity above identifies this real sum with a count. -/
+noncomputable def coprimeSquarefreeCount (X r s : ℕ) : ℝ :=
+  ∑ g ∈ Finset.Icc 1 X, coprimeSquarefreeWeight g r s
+
+/-- The finite cutoffs g*r ≤ B and g*s ≤ B are equivalent to
+g ≤ floor(B / max(r,s)) for positive reduced moduli. -/
+theorem gcdEnergy_cutoff_filter (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    (Finset.Icc 1 B).filter (fun g => g * r ≤ B ∧ g * s ≤ B) =
+      Finset.Icc 1 (B / max r s) := by
+  ext g
+  simp only [Finset.mem_filter, Finset.mem_Icc]
+  have hm : 0 < max r s := lt_of_lt_of_le hr (le_max_left _ _)
+  constructor
+  · rintro ⟨⟨hg1, hgB⟩, hgr, hgs⟩
+    refine ⟨hg1, (Nat.le_div_iff_mul_le hm).2 ?_⟩
+    by_cases h : r ≤ s
+    · simpa only [max_eq_right h] using hgs
+    · simpa only [max_eq_left (le_of_not_ge h)] using hgr
+  · rintro ⟨hg1, hg⟩
+    have hmul := (Nat.le_div_iff_mul_le hm).1 hg
+    refine ⟨⟨hg1, hg.trans (Nat.div_le_self B _)⟩, ?_, ?_⟩
+    · exact (Nat.mul_le_mul_left g (le_max_left r s)).trans hmul
+    · exact (Nat.mul_le_mul_left g (le_max_right r s)).trans hmul
+
+/-- Exact grouped squarefree-count formula for the Möbius GCD energy.
+This is the finite arithmetic identity needed for the asymptotic
+analysis; it contains no error term or asymptotic hypothesis. -/
+theorem moebiusGcdEnergy_eq_squarefree_count_sum (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        if p.1.Coprime p.2 then
+          (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+            coprimeSquarefreeCount (B / max p.1 p.2) p.1 p.2
+        else 0 := by
+  classical
+  rw [moebiusGcdEnergy_eq_squarefree_triple_sum]
+  unfold gcdEnergyTriples
+  rw [Finset.sum_filter, Finset.sum_product, Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  rintro ⟨r, s⟩ hp
+  have hr : 0 < r := (Finset.mem_Icc.mp (Finset.mem_product.mp hp).1).1
+  have hs : 0 < s := (Finset.mem_Icc.mp (Finset.mem_product.mp hp).2).1
+  change (∑ g ∈ Finset.Icc 1 B,
+    if r.Coprime s ∧ g * r ≤ B ∧ g * s ≤ B then
+      (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+        coprimeSquarefreeWeight g r s else 0) =
+    if r.Coprime s then
+      (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+        coprimeSquarefreeCount (B / max r s) r s else 0
+  by_cases hcop : r.Coprime s
+  · rw [if_pos hcop]
+    calc
+      _ = ∑ g ∈ Finset.Icc 1 B,
+          if g * r ≤ B ∧ g * s ≤ B then
+            (moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) *
+              coprimeSquarefreeWeight g r s else 0 := by
+        apply Finset.sum_congr rfl
+        intro g hg
+        by_cases hc : g * r ≤ B ∧ g * s ≤ B
+        · rw [if_pos ⟨hcop, hc⟩, if_pos hc]
+        · rw [if_neg (fun h => hc h.2), if_neg hc]
+      _ = _ := by
+        rw [← Finset.sum_filter, gcdEnergy_cutoff_filter B r s hr hs]
+        unfold coprimeSquarefreeCount
+        rw [Finset.mul_sum]
+  · rw [if_neg hcop]
+    apply Finset.sum_eq_zero
+    intro g hg
+    exact if_neg (fun h => hcop h.1)
+
+/-! ## Inclusion-exclusion for squarefree counting
+
+The finite identities here are preparatory to a uniform asymptotic.
+The Euler-product density and infinite-series tail are separate obligations.
+-/
+
+/-- A squarefree remainder does not contribute to the integer square part. -/
+theorem square_dvd_iff_dvd_square_part (n b a d : ℕ)
+    (hn : n ≠ 0) (hb : b ≠ 0) (hd : d ≠ 0)
+    (heq : b ^ 2 * a = n) (ha : Squarefree a) :
+    d ^ 2 ∣ n ↔ d ∣ b := by
+  have hnfac (p : ℕ) :
+      n.factorization p = 2 * b.factorization p + a.factorization p := by
+    rw [← heq, Nat.factorization_mul (pow_ne_zero _ hb) ha.ne_zero,
+      Nat.factorization_pow]
+    simp [Finsupp.add_apply, Finsupp.smul_apply, nsmul_eq_mul]
+  constructor
+  · intro h
+    apply (Nat.factorization_le_iff_dvd hd hb).mp
+    intro p
+    have hh := (Nat.factorization_le_iff_dvd (pow_ne_zero 2 hd) hn).mpr h p
+    rw [Nat.factorization_pow] at hh
+    simp only [Finsupp.smul_apply, nsmul_eq_mul] at hh
+    rw [hnfac p] at hh
+    have hsmall := ha.natFactorization_le_one p
+    omega
+  · intro h
+    exact (pow_dvd_pow_of_dvd h 2).trans (heq ▸ dvd_mul_right (b ^ 2) a)
+
+/-- Exact squarefree indicator from Möbius inversion on the square divisors. -/
+theorem squarefree_indicator_eq_moebius_square_divisors (n X : ℕ)
+    (hn : 0 < n) (hnX : n ≤ X) :
+    (if Squarefree n then (1 : ℝ) else 0) =
+      ∑ d ∈ (Finset.Icc 1 (Nat.sqrt X)).filter (fun d => d ^ 2 ∣ n),
+        moebiusReal d := by
+  obtain ⟨a, b, ha, hb, hab, hsf⟩ := Nat.sq_mul_squarefree_of_pos hn
+  have hset :
+      (Finset.Icc 1 (Nat.sqrt X)).filter (fun d => d ^ 2 ∣ n) =
+        b.divisors := by
+    ext d
+    constructor
+    · intro hd
+      obtain ⟨hdi, hdiv⟩ := Finset.mem_filter.mp hd
+      have hdpos : 0 < d := (Finset.mem_Icc.mp hdi).1
+      exact Nat.mem_divisors.mpr
+        ⟨(square_dvd_iff_dvd_square_part n b a d hn.ne' hb.ne' hdpos.ne'
+          hab hsf).mp hdiv, hb.ne'⟩
+    · intro hd
+      have hdb := Nat.dvd_of_mem_divisors hd
+      have hdpos := Nat.pos_of_mem_divisors hd
+      have hdiv := (square_dvd_iff_dvd_square_part n b a d hn.ne' hb.ne'
+        hdpos.ne' hab hsf).mpr hdb
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hdpos, ?_⟩, hdiv⟩
+      apply Nat.le_sqrt.mpr
+      simpa only [pow_two] using (Nat.le_of_dvd hn hdiv).trans hnX
+  rw [hset, moebiusReal_sum_divisors]
+  have hiff : Squarefree n ↔ b = 1 := by
+    constructor
+    · intro h
+      have hd : b * b ∣ n := ⟨a, by simpa [pow_two] using hab.symm⟩
+      exact Nat.isUnit_iff.mp (h b hd)
+    · intro h
+      have hna : n = a := by simpa [h] using hab.symm
+      rw [hna]
+      exact hsf
+  by_cases hn' : Squarefree n
+  · rw [if_pos hn', if_pos (hiff.mp hn')]
+  · rw [if_neg hn', if_neg (fun hb' => hn' (hiff.mpr hb'))]
+
+/-- Exact coprimality indicator expressed by divisors of the fixed modulus. -/
+theorem coprime_indicator_eq_moebius_divisors (n q : ℕ) (hq : 0 < q) :
+    (if n.Coprime q then (1 : ℝ) else 0) =
+      ∑ e ∈ q.divisors.filter (fun e => e ∣ n), moebiusReal e := by
+  have hset : q.divisors.filter (fun e => e ∣ n) = (Nat.gcd n q).divisors := by
+    ext e
+    simp only [Finset.mem_filter, Nat.mem_divisors]
+    have hg : Nat.gcd n q ≠ 0 := (Nat.gcd_pos_of_pos_right n hq).ne'
+    constructor
+    · rintro ⟨⟨heq, _⟩, hen⟩
+      exact ⟨Nat.dvd_gcd hen heq, hg⟩
+    · rintro ⟨he, _⟩
+      exact ⟨⟨he.trans (Nat.gcd_dvd_right n q), hq.ne'⟩,
+        he.trans (Nat.gcd_dvd_left n q)⟩
+  rw [hset, moebiusReal_sum_divisors]
+
+/-- Uniform error at most one for an individual positive divisor. -/
+theorem integer_quotient_error_le_one (X k : ℕ) (hk : 0 < k) :
+    |((X / k : ℕ) : ℝ) - (X : ℝ) / (k : ℝ)| ≤ 1 := by
+  have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+  have hmod : (X : ℝ) =
+      ((X % k : ℕ) : ℝ) + (k : ℝ) * ((X / k : ℕ) : ℝ) := by
+    exact_mod_cast (Nat.mod_add_div X k).symm
+  have hmodLt : ((X % k : ℕ) : ℝ) < (k : ℝ) := by
+    exact_mod_cast Nat.mod_lt X hk
+  have hmodNonneg : (0 : ℝ) ≤ ((X % k : ℕ) : ℝ) := by positivity
+  have hlow : ((X / k : ℕ) : ℝ) ≤ (X : ℝ) / (k : ℝ) := by
+    apply (le_div_iff₀ hkR).2
+    nlinarith
+  have hupp : (X : ℝ) / (k : ℝ) ≤ ((X / k : ℕ) : ℝ) + 1 := by
+    apply (div_le_iff₀ hkR).2
+    nlinarith
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- The two divisibility tests in double inclusion-exclusion count
+exactly floor(X/lcm(d²,e)) positive integers. -/
+theorem square_divisor_and_divisor_card (X d e : ℕ)
+    (hd : 0 < d) (he : 0 < e) :
+    ((Finset.Icc 1 X).filter (fun n => d ^ 2 ∣ n ∧ e ∣ n)).card =
+      X / Nat.lcm (d ^ 2) e := by
+  have hs : (Finset.Icc 1 X).filter (fun n => d ^ 2 ∣ n ∧ e ∣ n) =
+      (Finset.Icc 1 X).filter (fun n => Nat.lcm (d ^ 2) e ∣ n) := by
+    ext n
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨hn, hdn, hen⟩
+      exact ⟨hn, Nat.lcm_dvd hdn hen⟩
+    · rintro ⟨hn, h⟩
+      exact ⟨hn, (Nat.dvd_lcm_left _ _).trans h,
+        (Nat.dvd_lcm_right _ _).trans h⟩
+  rw [hs]
+  exact positive_multiples_card X _ (Nat.lcm_pos (pow_pos hd _) he)
+
+/-- Double inclusion-exclusion for the actual squarefree count in the
+GCD decomposition. The inner divisor set is that of q=r*s. -/
+theorem coprimeSquarefreeCount_eq_double_floor (X r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) :
+    coprimeSquarefreeCount X r s =
+      ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ∑ e ∈ (r * s).divisors,
+        (moebiusReal d * moebiusReal e) *
+          ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) := by
+  classical
+  let D := Finset.Icc 1 (Nat.sqrt X)
+  let E := (r * s).divisors
+  let N := Finset.Icc 1 X
+  let w := fun d e : ℕ => moebiusReal d * moebiusReal e
+  have hq : 0 < r * s := Nat.mul_pos hr hs
+  unfold coprimeSquarefreeCount
+  calc
+    _ = ∑ n ∈ N, (if Squarefree n then (1 : ℝ) else 0) *
+          (if n.Coprime (r * s) then 1 else 0) := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      have hiff : n.Coprime (r * s) ↔ n.Coprime r ∧ n.Coprime s :=
+        Nat.coprime_mul_iff_right
+      by_cases hc : n.Coprime (r * s)
+      · obtain ⟨hnr, hns⟩ := hiff.mp hc
+        rw [if_pos hc]
+        by_cases hsf : Squarefree n
+        · rw [if_pos hsf, if_pos ⟨hnr, hns, hsf⟩, mul_one]
+        · rw [if_neg hsf, if_neg (fun h => hsf h.2.2), mul_one]
+      · rw [if_neg hc, if_neg (fun h => hc (hiff.mpr ⟨h.1, h.2.1⟩)), mul_zero]
+    _ = ∑ n ∈ N, ∑ d ∈ D, ∑ e ∈ E,
+          if d ^ 2 ∣ n ∧ e ∣ n then w d e else 0 := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      have hn' : 0 < n ∧ n ≤ X := Finset.mem_Icc.mp hn
+      rw [squarefree_indicator_eq_moebius_square_divisors n X hn'.1 hn'.2,
+        coprime_indicator_eq_moebius_divisors n (r * s) hq]
+      simp only [Finset.sum_filter, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro d hd
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro e he
+      by_cases hdv : d ^ 2 ∣ n <;> by_cases hev : e ∣ n <;>
+        simp [hdv, hev, w]
+    _ = ∑ d ∈ D, ∑ e ∈ E, ∑ n ∈ N,
+          if d ^ 2 ∣ n ∧ e ∣ n then w d e else 0 := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro d hd
+      exact Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      apply Finset.sum_congr rfl
+      intro e he
+      have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
+      have hepos : 0 < e := Nat.pos_of_mem_divisors he
+      rw [← Finset.sum_filter]
+      simp only [Finset.sum_const, nsmul_eq_mul]
+      rw [square_divisor_and_divisor_card X d e hdpos hepos]
+      dsimp [w]
+      ring
+
+/-- Truncated density coefficient in double inclusion-exclusion.
+Its infinite limit is not assumed to be the Euler product here. -/
+noncomputable def squarefreeDensityPartial (D q : ℕ) : ℝ :=
+  ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
+    moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
+
+/-- Uniform finite rounding estimate, with the explicit divisor-count
+factor and the integer square-root cutoff. Only the finite density
+coefficient is used; its infinite tail remains to be bounded. -/
+theorem coprimeSquarefreeCount_sub_partial_density_le (X r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) :
+    |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensityPartial (Nat.sqrt X) (r * s)| ≤
+        (Nat.sqrt X : ℝ) * ((r * s).divisors.card : ℝ) := by
+  classical
+  rw [coprimeSquarefreeCount_eq_double_floor X r s hr hs]
+  unfold squarefreeDensityPartial
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  let F := fun d e : ℕ =>
+    (moebiusReal d * moebiusReal e) *
+        ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+      (X : ℝ) * (moebiusReal d * moebiusReal e /
+        (Nat.lcm (d ^ 2) e : ℝ))
+  change |∑ d ∈ Finset.Icc 1 (Nat.sqrt X),
+    ∑ e ∈ (r * s).divisors, F d e| ≤ _
+  calc
+    |∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ∑ e ∈ (r * s).divisors, F d e| ≤
+        ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), |∑ e ∈ (r * s).divisors, F d e| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ d ∈ Finset.Icc 1 (Nat.sqrt X), ((r * s).divisors.card : ℝ) := by
+      apply Finset.sum_le_sum
+      intro d hd
+      calc
+        |∑ e ∈ (r * s).divisors, F d e| ≤
+            ∑ e ∈ (r * s).divisors, |F d e| :=
+          Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ e ∈ (r * s).divisors, (1 : ℝ) := by
+          apply Finset.sum_le_sum
+          intro e he
+          have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
+          have hepos : 0 < e := Nat.pos_of_mem_divisors he
+          have hk : 0 < Nat.lcm (d ^ 2) e := Nat.lcm_pos (pow_pos hdpos _) hepos
+          have hw : |moebiusReal d * moebiusReal e| ≤ 1 := by
+            rw [abs_mul]
+            calc
+              _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one d)
+                (moebiusReal_abs_le_one e) (abs_nonneg _) (by norm_num)
+              _ = 1 := by ring
+          have hrew :
+              (moebiusReal d * moebiusReal e) *
+                  ((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+                (X : ℝ) * (moebiusReal d * moebiusReal e /
+                  (Nat.lcm (d ^ 2) e : ℝ)) =
+              (moebiusReal d * moebiusReal e) *
+                (((X / Nat.lcm (d ^ 2) e : ℕ) : ℝ) -
+                  (X : ℝ) / (Nat.lcm (d ^ 2) e : ℝ)) := by ring
+          dsimp [F]
+          rw [hrew, abs_mul]
+          calc
+            _ ≤ 1 * 1 := mul_le_mul hw (integer_quotient_error_le_one X _ hk)
+              (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        _ = ((r * s).divisors.card : ℝ) := by simp
+    _ = (Nat.sqrt X : ℝ) * ((r * s).divisors.card : ℝ) := by simp
+
+/-! ## Infinite density and its quantitative tail
+
+We construct the density directly by an absolutely convergent series.
+Identification with its Euler product is not needed for this estimate.
+-/
+
+/-- The d-th coefficient of the squarefree density. -/
+noncomputable def squarefreeDensityTerm (q d : ℕ) : ℝ :=
+  ∑ e ∈ q.divisors, moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
+
+/-- Absolute coefficient bound, uniform in the modulus. -/
+theorem squarefreeDensityTerm_abs_le (q d : ℕ) (hd : 0 < d) :
+    |squarefreeDensityTerm q d| ≤ (q.divisors.card : ℝ) / (d : ℝ)^2 := by
+  unfold squarefreeDensityTerm
+  calc
+    _ ≤ ∑ e ∈ q.divisors,
+      |moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ e ∈ q.divisors, (1 : ℝ) / (d : ℝ)^2 := by
+      apply Finset.sum_le_sum
+      intro e he
+      have hepos : 0 < e := Nat.pos_of_mem_divisors he
+      have hlpos : 0 < Nat.lcm (d ^ 2) e := Nat.lcm_pos (pow_pos hd _) hepos
+      have hlR : (0 : ℝ) < (Nat.lcm (d ^ 2) e : ℝ) := by exact_mod_cast hlpos
+      have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+      have hdl : (d : ℝ)^2 ≤ (Nat.lcm (d ^ 2) e : ℝ) := by
+        exact_mod_cast Nat.le_of_dvd hlpos (Nat.dvd_lcm_left (d ^ 2) e)
+      rw [abs_div, abs_of_pos hlR, abs_mul]
+      calc
+        _ ≤ 1 / (Nat.lcm (d ^ 2) e : ℝ) := by
+          apply div_le_div_of_nonneg_right _ hlR.le
+          calc
+            _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one d)
+              (moebiusReal_abs_le_one e) (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        _ ≤ 1 / (d : ℝ)^2 := one_div_le_one_div_of_le (pow_pos hdR _) hdl
+    _ = _ := by simp [div_eq_mul_inv, nsmul_eq_mul]
+
+/-- Absolute convergence of the density series (indexed by d=n+1). -/
+theorem squarefreeDensityTerm_summable_abs (q : ℕ) :
+    Summable (fun n : ℕ => |squarefreeDensityTerm q (n+1)|) := by
+  have hp : Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ)^2) :=
+    Real.summable_one_div_nat_pow.mpr (by decide)
+  have hp' : Summable (fun n : ℕ => (1 : ℝ) / ((n+1 : ℕ) : ℝ)^2) :=
+    (summable_nat_add_iff 1).2 hp
+  apply Summable.of_norm_bounded (hp'.mul_left (q.divisors.card : ℝ))
+  intro n
+  rw [Real.norm_eq_abs, abs_abs]
+  simpa only [div_eq_mul_inv, one_mul] using
+    squarefreeDensityTerm_abs_le q (n+1) (Nat.succ_pos n)
+
+/-- The density, defined by the convergent series of arithmetic coefficients. -/
+noncomputable def squarefreeDensity (q : ℕ) : ℝ :=
+  ∑' n : ℕ, squarefreeDensityTerm q (n+1)
+
+/-- The finite density is the ordinary partial sum of the same series. -/
+theorem squarefreeDensityPartial_eq_range (D q : ℕ) :
+    squarefreeDensityPartial D q =
+      ∑ n ∈ Finset.range D, squarefreeDensityTerm q (n+1) := by
+  induction D with
+  | zero => simp [squarefreeDensityPartial]
+  | succ D ih =>
+    have hset : Finset.Icc 1 (D+1) = insert (D+1) (Finset.Icc 1 D) := by
+      ext k
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    have hnot : D+1 ∉ Finset.Icc 1 D := by
+      simp only [Finset.mem_Icc]
+      omega
+    rw [Finset.sum_range_succ, ← ih]
+    unfold squarefreeDensityPartial
+    rw [hset, Finset.sum_insert hnot]
+    unfold squarefreeDensityTerm
+    ring
+
+private theorem inv_square_le_telescoping (x : ℝ) (hx : 0 < x) :
+    1 / (x+1)^2 ≤ 1/x - 1/(x+1) := by
+  have hx1 : 0 < x+1 := by linarith
+  calc
+    _ ≤ 1 / (x*(x+1)) := by
+      apply one_div_le_one_div_of_le (mul_pos hx hx1)
+      nlinarith
+    _ = _ := by
+      field_simp [hx.ne', hx1.ne'] <;> ring
+
+/-- Finite telescoping majorant for the absolute tail of the density series. -/
+theorem squarefreeDensity_abs_tail_sum_le (q D N : ℕ) (hD : 0 < D) :
+    (∑ n ∈ Finset.range N, |squarefreeDensityTerm q (n+D+1)|) ≤
+      (q.divisors.card : ℝ) *
+        (1 / (D : ℝ) - 1 / ((N+D : ℕ) : ℝ)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ]
+    have hpos : (0 : ℝ) < ((N+D : ℕ) : ℝ) := by exact_mod_cast (show 0 < N+D by omega)
+    have hcard : (0 : ℝ) ≤ (q.divisors.card : ℝ) := by positivity
+    have hterm := squarefreeDensityTerm_abs_le q (N+D+1) (by omega)
+    have htel := mul_le_mul_of_nonneg_left (inv_square_le_telescoping _ hpos) hcard
+    have hstep : |squarefreeDensityTerm q (N+D+1)| ≤
+        (q.divisors.card : ℝ) *
+          (1 / ((N+D : ℕ) : ℝ) - 1 / (((N+1)+D : ℕ) : ℝ)) := by
+      calc
+        _ ≤ (q.divisors.card : ℝ) / ((N+D+1 : ℕ) : ℝ)^2 := hterm
+        _ ≤ _ := by
+          push_cast at htel ⊢
+          have heq : (N : ℝ) + 1 + (D : ℝ) = (N : ℝ) + (D : ℝ) + 1 := by ring
+          rw [heq]
+          simpa only [div_eq_mul_inv, one_mul] using htel
+    linarith
+
+set_option maxHeartbeats 1000000 in
+/-- Explicit tail bound for the infinite squarefree density. -/
+theorem squarefreeDensity_sub_partial_abs_le (q D : ℕ) (hD : 0 < D) :
+    |squarefreeDensity q - squarefreeDensityPartial D q| ≤
+      (q.divisors.card : ℝ) / (D : ℝ) := by
+  have habs := squarefreeDensityTerm_summable_abs q
+  have hs : Summable (fun n : ℕ => squarefreeDensityTerm q (n+1)) :=
+    Summable.of_norm_bounded habs (fun n => by rw [Real.norm_eq_abs])
+  have ht : Summable (fun n : ℕ => |squarefreeDensityTerm q (n+D+1)|) := by
+    exact (summable_nat_add_iff
+      (f := fun n : ℕ => |squarefreeDensityTerm q (n+1)|) D).2 habs
+  have hbound : (∑' n : ℕ, |squarefreeDensityTerm q (n+D+1)|) ≤
+      (q.divisors.card : ℝ) / (D : ℝ) := by
+    apply le_of_tendsto' ht.hasSum.tendsto_sum_nat
+    intro N
+    have hh := squarefreeDensity_abs_tail_sum_le q D N hD
+    have hnon : 0 ≤ (q.divisors.card : ℝ) * (1 / ((N+D : ℕ) : ℝ)) := by positivity
+    rw [mul_sub] at hh
+    simpa only [div_eq_mul_inv, one_mul] using
+      hh.trans (sub_le_self _ hnon)
+  have hshift : squarefreeDensityPartial D q +
+      (∑' n : ℕ, squarefreeDensityTerm q (n+D+1)) = squarefreeDensity q := by
+    rw [squarefreeDensityPartial_eq_range, squarefreeDensity]
+    exact hs.sum_add_tsum_nat_add D
+  have hdiff : squarefreeDensity q - squarefreeDensityPartial D q =
+      (∑' n : ℕ, squarefreeDensityTerm q (n+D+1)) := by linarith
+  rw [hdiff]
+  apply le_trans _ hbound
+  simpa only [Real.norm_eq_abs] using
+    (norm_tsum_le_tsum_norm (f := fun n : ℕ => squarefreeDensityTerm q (n+D+1))
+      (by simpa only [Real.norm_eq_abs] using ht))
+
+/-- Uniform square-root error for the genuine (infinite) density,
+with an explicit constant 4, valid for positive integer cutoffs.
+No Riemann hypothesis or Euler-product identity is needed. -/
+theorem coprimeSquarefreeCount_sub_density_le (X r s : ℕ)
+    (hX : 0 < X) (hr : 0 < r) (hs : 0 < s) :
+    |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensity (r*s)| ≤
+        4 * (Nat.sqrt X : ℝ) * ((r*s).divisors.card : ℝ) := by
+  let D := Nat.sqrt X
+  let q := r*s
+  let t : ℝ := q.divisors.card
+  have hD : 0 < D := Nat.sqrt_pos.mpr hX
+  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have hD1 : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+  have ht : 0 ≤ t := by dsimp [t]; positivity
+  have hX0 : 0 ≤ (X : ℝ) := by positivity
+  have hXle : (X : ℝ) ≤ (D : ℝ)^2 + (D : ℝ) + (D : ℝ) := by
+    have hh := Nat.sqrt_le_add X
+    exact_mod_cast (show X ≤ D^2+D+D by simpa [D, pow_two] using hh)
+  have hXdiv : (X : ℝ) / (D : ℝ) ≤ 3 * (D : ℝ) := by
+    apply (div_le_iff₀ hDR).2
+    nlinarith
+  have ha := coprimeSquarefreeCount_sub_partial_density_le X r s hr hs
+  have hb := squarefreeDensity_sub_partial_abs_le q D hD
+  change |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensityPartial D q| ≤ (D : ℝ)*t at ha
+  change |squarefreeDensity q - squarefreeDensityPartial D q| ≤ t / (D : ℝ) at hb
+  have hmul :
+      |(X : ℝ) * (squarefreeDensityPartial D q - squarefreeDensity q)| ≤
+        3*(D : ℝ)*t := by
+    rw [abs_mul, abs_of_nonneg hX0, abs_sub_comm]
+    calc
+      _ ≤ (X : ℝ) * (t / (D : ℝ)) := mul_le_mul_of_nonneg_left hb hX0
+      _ = ((X : ℝ) / (D : ℝ)) * t := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hXdiv ht
+  change |coprimeSquarefreeCount X r s -
+      (X : ℝ) * squarefreeDensity q| ≤ 4*(D : ℝ)*t
+  calc
+    _ = |(coprimeSquarefreeCount X r s -
+        (X : ℝ) * squarefreeDensityPartial D q) +
+        (X : ℝ) * (squarefreeDensityPartial D q - squarefreeDensity q)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
+/-! ## Summable majorants for the global variance asymptotic -/
+
+/-- The density is bounded by twice the divisor count, by its first
+coefficient and the explicit tail at cutoff one. -/
+theorem squarefreeDensity_abs_le (q : ℕ) :
+    |squarefreeDensity q| ≤ 2 * (q.divisors.card : ℝ) := by
+  have ht := squarefreeDensity_sub_partial_abs_le q 1 (by decide)
+  have h1 := squarefreeDensityTerm_abs_le q 1 (by decide)
+  have heq : squarefreeDensityPartial 1 q = squarefreeDensityTerm q 1 := by
+    rw [squarefreeDensityPartial_eq_range]
+    simp
+  rw [heq] at ht
+  norm_num at ht h1
+  calc
+    |squarefreeDensity q| =
+        |(squarefreeDensity q - squarefreeDensityTerm q 1) +
+          squarefreeDensityTerm q 1| := by congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
+/-- The nonnegative divisor-weighted p-series on positive integers. -/
+noncomputable def divisorPSeriesWeight (p : ℝ) (n : ℕ+) : ℝ :=
+  ((n : ℕ).divisors.card : ℝ) * (1 / ((n : ℕ) : ℝ)^p)
+
+theorem divisorPSeriesWeight_nonneg (p : ℝ) (n : ℕ+) :
+    0 ≤ divisorPSeriesWeight p n := by
+  unfold divisorPSeriesWeight
+  positivity
+
+set_option maxHeartbeats 1000000 in
+/-- The divisor-weighted p-series converges for every real exponent p>1.
+The proof groups the product of two ordinary p-series by the product of
+their positive integer indices. -/
+theorem divisorPSeriesWeight_summable (p : ℝ) (hp : 1 < p) :
+    Summable (divisorPSeriesWeight p) := by
+  let f : ℕ+ → ℝ := fun n => 1 / ((n : ℕ) : ℝ)^p
+  have hf : Summable f := by
+    exact (Real.summable_one_div_nat_rpow.mpr hp).subtype (fun n : ℕ => 0 < n)
+  have hnon (n : ℕ+) : 0 ≤ f n := by dsimp [f]; positivity
+  have hprod : Summable (fun x : ℕ+ × ℕ+ => f x.1 * f x.2) :=
+    hf.mul_of_nonneg hf hnon hnon
+  have hsig : Summable (fun x : (n : ℕ+) ×
+      {a // a ∈ (n : ℕ).divisorsAntidiagonal} => f x.1) := by
+    have hh := (sigmaAntidiagonalEquivProd.summable_iff
+      (f := fun x : ℕ+ × ℕ+ => f x.1 * f x.2)).2 hprod
+    apply hh.congr
+    intro x
+    have heq := divisorsAntidiagonalFactors_eq x.2
+    change f (divisorsAntidiagonalFactors x.1 x.2).1 *
+      f (divisorsAntidiagonalFactors x.1 x.2).2 = f x.1
+    dsimp [f]
+    rw [one_div, one_div, one_div, ← mul_inv,
+      ← Real.mul_rpow (by positivity) (by positivity), ← Nat.cast_mul]
+    exact congrArg (fun n : ℕ => ((n : ℝ)^p)⁻¹) heq
+  have hsig' := (summable_sigma_of_nonneg (fun x => hnon x.1)).mp hsig
+  apply hsig'.2.congr
+  intro n
+  have hcard : (n : ℕ).divisorsAntidiagonal.card = (n : ℕ).divisors.card := by
+    rw [← Nat.map_div_right_divisors, Finset.card_map]
+  simp only [tsum_fintype, Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
+    Fintype.card_coe, hcard, divisorPSeriesWeight, f]
+
+/-- A summable product majorant at the specific exponent needed for
+the square-root error in the GCD-energy asymptotic. -/
+theorem divisorQuarterProduct_summable :
+    Summable (fun x : ℕ+ × ℕ+ =>
+      divisorPSeriesWeight (5/4 : ℝ) x.1 * divisorPSeriesWeight (5/4 : ℝ) x.2) := by
+  have h := divisorPSeriesWeight_summable (5/4 : ℝ) (by norm_num)
+  exact h.mul_of_nonneg h (divisorPSeriesWeight_nonneg _) (divisorPSeriesWeight_nonneg _)
+
+/-- Arithmetic part of the comparison with the summable product.
+Coprimality is important: it gives exact multiplicativity of the divisor count. -/
+theorem coprime_divisor_count_mul (r s : ℕ) (h : r.Coprime s) :
+    ((r*s).divisors.card : ℝ) =
+      (r.divisors.card : ℝ) * (s.divisors.card : ℝ) := by
+  exact_mod_cast h.card_divisors_mul
+
+/-- Finite approximation to the leading GCD-energy coefficient. -/
+noncomputable def gcdEnergyDensityPartial (B : ℕ) : ℝ :=
+  ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+    if p.1.Coprime p.2 then
+      (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+        (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ))
+    else 0
+
+/-- Counting error after passing from an integer quotient to the
+corresponding real quotient. Both contributions are explicit. -/
+theorem squarefreeCount_real_cutoff_error (B r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) (hm : max r s ≤ B) :
+    |coprimeSquarefreeCount (B / max r s) r s -
+      ((B : ℝ) / (max r s : ℝ)) * squarefreeDensity (r*s)| ≤
+        (4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+          ((r*s).divisors.card : ℝ) := by
+  let m := max r s
+  let X := B/m
+  have hmpos : 0 < m := lt_of_lt_of_le hr (le_max_left _ _)
+  have hX : 0 < X := Nat.div_pos hm hmpos
+  have ha := coprimeSquarefreeCount_sub_density_le X r s hX hr hs
+  have hb := integer_quotient_error_le_one B m hmpos
+  have hc := squarefreeDensity_abs_le (r*s)
+  have hmul :
+      |((X : ℝ) - (B : ℝ) / (m : ℝ)) * squarefreeDensity (r*s)| ≤
+        2 * ((r*s).divisors.card : ℝ) := by
+    rw [abs_mul]
+    have hb' : |(X : ℝ) - (B : ℝ) / (m : ℝ)| ≤ 1 := hb
+    calc
+      _ ≤ 1 * (2 * ((r*s).divisors.card : ℝ)) :=
+        mul_le_mul hb' hc (abs_nonneg _) (by norm_num)
+      _ = _ := by ring
+  have hmcast : (m : ℝ) = max (r : ℝ) (s : ℝ) := by
+    dsimp [m]
+    by_cases h : r ≤ s
+    · have h' : (r : ℝ) ≤ (s : ℝ) := by exact_mod_cast h
+      rw [max_eq_right h, max_eq_right h']
+    · have h' : s ≤ r := le_of_not_ge h
+      have h'' : (s : ℝ) ≤ (r : ℝ) := by exact_mod_cast h'
+      rw [max_eq_left h', max_eq_left h'']
+  rw [← hmcast]
+  change |coprimeSquarefreeCount X r s -
+      ((B : ℝ) / (m : ℝ)) * squarefreeDensity (r*s)| ≤ _
+  calc
+    _ = |(coprimeSquarefreeCount X r s - (X : ℝ)*squarefreeDensity (r*s)) +
+        ((X : ℝ) - (B : ℝ)/(m : ℝ))*squarefreeDensity (r*s)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by
+      change _ ≤ (4 * (Nat.sqrt X : ℝ) + 2) * ((r*s).divisors.card : ℝ)
+      linarith
+
+/-- Exact GCD-energy formula with its leading finite coefficient
+and the summed uniform squarefree error. -/
+theorem gcdEnergy_sub_densityPartial_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B| ≤
+      ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        if p.1.Coprime p.2 then
+          ((4 * (Nat.sqrt (B / max p.1 p.2) : ℝ) + 2) *
+            ((p.1*p.2).divisors.card : ℝ)) / ((p.1 : ℝ)*(p.2 : ℝ))
+        else 0 := by
+  classical
+  rw [moebiusGcdEnergy_eq_squarefree_count_sum]
+  unfold gcdEnergyDensityPartial
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        |(if p.1.Coprime p.2 then
+            (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+              coprimeSquarefreeCount (B / max p.1 p.2) p.1 p.2 else 0) -
+          (B : ℝ)*(if p.1.Coprime p.2 then
+            (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+              (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ)) else 0)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      rintro ⟨r,s⟩ hp
+      have hr := Finset.mem_Icc.mp (Finset.mem_product.mp hp).1
+      have hs := Finset.mem_Icc.mp (Finset.mem_product.mp hp).2
+      have hR : (0 : ℝ) < (r : ℝ) * (s : ℝ) := by
+        have hr' : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr.1
+        have hs' : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs.1
+        positivity
+      by_cases hcop : r.Coprime s
+      · change |(if r.Coprime s then _ else 0) -
+          (B : ℝ)*(if r.Coprime s then _ else 0)| ≤
+          (if r.Coprime s then _ else 0)
+        rw [if_pos hcop, if_pos hcop, if_pos hcop]
+        have hrew :
+            (moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+                coprimeSquarefreeCount (B / max r s) r s -
+              (B : ℝ)*((moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+                (squarefreeDensity (r*s) / (max r s : ℝ))) =
+            (moebiusReal r * moebiusReal s / ((r : ℝ)*(s : ℝ))) *
+              (coprimeSquarefreeCount (B / max r s) r s -
+                ((B : ℝ) / (max r s : ℝ))*squarefreeDensity (r*s)) := by ring
+        rw [hrew, abs_mul, abs_div, abs_of_pos hR]
+        have hw : |moebiusReal r * moebiusReal s| ≤ 1 := by
+          rw [abs_mul]
+          calc
+            _ ≤ 1*1 := mul_le_mul (moebiusReal_abs_le_one r)
+              (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+            _ = 1 := by ring
+        have he := squarefreeCount_real_cutoff_error B r s hr.1 hs.1 (max_le hr.2 hs.2)
+        calc
+          _ ≤ (1 / ((r : ℝ)*(s : ℝ))) *
+            ((4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+              ((r*s).divisors.card : ℝ)) :=
+            mul_le_mul (div_le_div_of_nonneg_right hw hR.le) he
+              (abs_nonneg _) (by positivity)
+          _ = _ := by ring
+      · change |(if r.Coprime s then _ else 0) -
+          (B : ℝ)*(if r.Coprime s then _ else 0)| ≤
+          (if r.Coprime s then _ else 0)
+        rw [if_neg hcop, if_neg hcop, if_neg hcop]
+        norm_num
+
+/-! ## Global square-root majorant -/
+
+/-- The divisor majorant on natural indices (the zero index contributes zero). -/
+noncomputable def divisorQuarterWeight (r : ℕ) : ℝ :=
+  (r.divisors.card : ℝ) * (1 / (r : ℝ)^(5/4 : ℝ))
+
+theorem divisorQuarterWeight_nonneg (r : ℕ) : 0 ≤ divisorQuarterWeight r := by
+  unfold divisorQuarterWeight
+  positivity
+
+theorem divisorQuarterWeight_summable : Summable divisorQuarterWeight := by
+  apply (summable_pnat_iff_summable_nat (f := divisorQuarterWeight)).mp
+  exact divisorPSeriesWeight_summable (5/4 : ℝ) (by norm_num)
+
+/-- A single nonnegative summable majorant on the entire product. -/
+noncomputable def gcdEnergyMajorant (p : ℕ × ℕ) : ℝ :=
+  divisorQuarterWeight p.1 * divisorQuarterWeight p.2
+
+theorem gcdEnergyMajorant_nonneg (p : ℕ × ℕ) : 0 ≤ gcdEnergyMajorant p :=
+  mul_nonneg (divisorQuarterWeight_nonneg _) (divisorQuarterWeight_nonneg _)
+
+theorem gcdEnergyMajorant_summable : Summable gcdEnergyMajorant :=
+  divisorQuarterWeight_summable.mul_of_nonneg divisorQuarterWeight_summable
+    divisorQuarterWeight_nonneg divisorQuarterWeight_nonneg
+
+noncomputable def gcdEnergyMajorantTotal : ℝ := ∑' p : ℕ × ℕ, gcdEnergyMajorant p
+
+theorem gcdEnergyMajorantTotal_nonneg : 0 ≤ gcdEnergyMajorantTotal :=
+  tsum_nonneg gcdEnergyMajorant_nonneg
+
+/-- Elementary comparison between the product of quarter powers and the
+square root of the maximum. -/
+theorem quarter_product_le_sqrt_max (r s : ℝ) (hr : 0 < r) (hs : 0 < s) :
+    r^(1/4 : ℝ) * s^(1/4 : ℝ) ≤ Real.sqrt (max r s) := by
+  have hm : 0 < max r s := lt_of_lt_of_le hr (le_max_left _ _)
+  calc
+    _ ≤ (max r s)^(1/4 : ℝ) * (max r s)^(1/4 : ℝ) :=
+      mul_le_mul
+        (Real.rpow_le_rpow hr.le (le_max_left _ _) (by norm_num))
+        (Real.rpow_le_rpow hs.le (le_max_right _ _) (by norm_num))
+        (Real.rpow_nonneg hs.le _) (Real.rpow_nonneg hm.le _)
+    _ = _ := by
+      rw [← Real.rpow_add hm, Real.sqrt_eq_rpow]
+      norm_num
+
+/-- The factor left after dividing by the product of the quarter powers. -/
+theorem gcdEnergyMajorant_eq_div (r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    gcdEnergyMajorant (r,s) =
+      ((r.divisors.card : ℝ)*(s.divisors.card : ℝ)) /
+        (((r : ℝ)*(s : ℝ))*((r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ))) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  have hpow (x : ℝ) (hx : 0 < x) : x^(5/4 : ℝ) = x*x^(1/4 : ℝ) := by
+    rw [show (5/4 : ℝ) = 1+1/4 by norm_num, Real.rpow_add hx, Real.rpow_one]
+  unfold gcdEnergyMajorant divisorQuarterWeight
+  dsimp only
+  rw [hpow _ hrR, hpow _ hsR]
+  ring
+
+/-- The integer square-root quotient times the square root of the
+(real) maximum is bounded by the square root of the original cutoff. -/
+theorem sqrt_quotient_mul_sqrt_max_le (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    (Nat.sqrt (B / max r s) : ℝ) * Real.sqrt (max (r : ℝ) (s : ℝ)) ≤
+      Real.sqrt (B : ℝ) := by
+  let m := max r s
+  have hmcast : (m : ℝ) = max (r : ℝ) (s : ℝ) := by
+    dsimp [m]
+    by_cases h : r ≤ s
+    · have h' : (r : ℝ) ≤ (s : ℝ) := by exact_mod_cast h
+      rw [max_eq_right h, max_eq_right h']
+    · have h' : s ≤ r := le_of_not_ge h
+      have h'' : (s : ℝ) ≤ (r : ℝ) := by exact_mod_cast h'
+      rw [max_eq_left h', max_eq_left h'']
+  have hnat : (Nat.sqrt (B/m))^2*m ≤ B :=
+    (Nat.mul_le_mul_right m (Nat.sqrt_le' (B/m))).trans (Nat.div_mul_le_self B m)
+  have hreal : ((Nat.sqrt (B/m) : ℝ)^2) * (m : ℝ) ≤ (B : ℝ) := by exact_mod_cast hnat
+  rw [← hmcast]
+  change (Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ) ≤ _
+  have hsq : ((Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ))^2 ≤
+      (Real.sqrt (B : ℝ))^2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+    exact hreal
+  have hnon : 0 ≤ (Nat.sqrt (B/m) : ℝ) * Real.sqrt (m : ℝ) := by positivity
+  have hnon' : 0 ≤ Real.sqrt (B : ℝ) := Real.sqrt_nonneg _
+  nlinarith
+
+/-- Pointwise global majorization, including the integer cutoff rounding.
+This avoids any assumption of cancellation in the pair sum. -/
+theorem gcdEnergy_pair_error_le_majorant (B r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) (hm : max r s ≤ B) (hc : r.Coprime s) :
+    ((4 * (Nat.sqrt (B / max r s) : ℝ) + 2) *
+      ((r*s).divisors.card : ℝ)) / ((r : ℝ)*(s : ℝ)) ≤
+      6 * Real.sqrt (B : ℝ) * gcdEnergyMajorant (r,s) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  let a := (Nat.sqrt (B / max r s) : ℝ)
+  let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+  have ha : 1 ≤ a := by
+    have hpos := Nat.div_pos hm (lt_of_lt_of_le hr (le_max_left r s))
+    have hn : 1 ≤ Nat.sqrt (B / max r s) := Nat.sqrt_pos.mpr hpos
+    dsimp [a]
+    exact_mod_cast hn
+  have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+  have hat : a*t ≤ Real.sqrt (B : ℝ) := by
+    calc
+      _ ≤ a*Real.sqrt (max (r : ℝ) (s : ℝ)) :=
+        mul_le_mul_of_nonneg_left (quarter_product_le_sqrt_max _ _ hrR hsR) (by linarith)
+      _ ≤ _ := sqrt_quotient_mul_sqrt_max_le B r s hr hs
+  have hstep : (4*a+2)*t ≤ 6*Real.sqrt (B : ℝ) := by
+    calc
+      _ ≤ (6*a)*t := mul_le_mul_of_nonneg_right (by linarith) ht.le
+      _ = 6*(a*t) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hat (by norm_num)
+  rw [coprime_divisor_count_mul r s hc, gcdEnergyMajorant_eq_div r s hr hs]
+  let w := ((r.divisors.card : ℝ)*(s.divisors.card : ℝ))/((r : ℝ)*(s : ℝ))
+  have hw : 0 ≤ w := by dsimp [w]; positivity
+  have hstep' : 4*a+2 ≤ 6*Real.sqrt (B : ℝ)/t := (le_div_iff₀ ht).2 hstep
+  calc
+    _ = (4*a+2)*w := by dsimp [w,a]; ring
+    _ ≤ (6*Real.sqrt (B : ℝ)/t)*w := mul_le_mul_of_nonneg_right hstep' hw
+    _ = _ := by dsimp [w,t]; ring
+
+/-- Global square-root error relative to the finite leading coefficient. -/
+theorem gcdEnergy_sub_densityPartial_sqrt_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B| ≤
+      6 * Real.sqrt (B : ℝ) * gcdEnergyMajorantTotal := by
+  classical
+  calc
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        if p.1.Coprime p.2 then
+          ((4 * (Nat.sqrt (B / max p.1 p.2) : ℝ) + 2) *
+            ((p.1*p.2).divisors.card : ℝ)) / ((p.1 : ℝ)*(p.2 : ℝ))
+        else 0 := gcdEnergy_sub_densityPartial_le B
+    _ ≤ ∑ p ∈ ((Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)),
+        6 * Real.sqrt (B : ℝ) * gcdEnergyMajorant p := by
+      apply Finset.sum_le_sum
+      rintro ⟨r,s⟩ hp
+      have hr := Finset.mem_Icc.mp (Finset.mem_product.mp hp).1
+      have hs := Finset.mem_Icc.mp (Finset.mem_product.mp hp).2
+      by_cases hc : r.Coprime s
+      · rw [if_pos hc]
+        exact gcdEnergy_pair_error_le_majorant B r s hr.1 hs.1 (max_le hr.2 hs.2) hc
+      · rw [if_neg hc]
+        exact mul_nonneg (by positivity) (gcdEnergyMajorant_nonneg _)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact gcdEnergyMajorant_summable.sum_le_tsum _ (fun p _ => gcdEnergyMajorant_nonneg p)
+
+/-! ## The infinite leading coefficient -/
+
+noncomputable def gcdEnergyDensityTerm (p : ℕ × ℕ) : ℝ :=
+  if p.1.Coprime p.2 then
+    (moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ))) *
+      (squarefreeDensity (p.1*p.2) / (max p.1 p.2 : ℝ))
+  else 0
+
+/-- The factor containing the Möbius weights and the density has an
+absolute bound that retains the maximum in its denominator. -/
+theorem gcdEnergyDensityTerm_abs_le (r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+    (hc : r.Coprime s) :
+    |gcdEnergyDensityTerm (r,s)| ≤
+      (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+        (((r : ℝ)*(s : ℝ))*max (r : ℝ) (s : ℝ)) := by
+  have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+  have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+  have hm : 0 < max (r : ℝ) (s : ℝ) := lt_of_lt_of_le hrR (le_max_left _ _)
+  have hrs := mul_pos hrR hsR
+  unfold gcdEnergyDensityTerm
+  dsimp only
+  rw [if_pos hc, abs_mul, abs_div, abs_of_pos hrs, abs_div, abs_of_pos hm]
+  have hw : |moebiusReal r * moebiusReal s| ≤ 1 := by
+    rw [abs_mul]
+    calc
+      _ ≤ 1*1 := mul_le_mul (moebiusReal_abs_le_one r)
+        (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+      _ = 1 := by ring
+  have hden := squarefreeDensity_abs_le (r*s)
+  rw [coprime_divisor_count_mul r s hc] at hden
+  calc
+    _ ≤ (1/((r : ℝ)*(s : ℝ))) *
+        ((2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+          max (r : ℝ) (s : ℝ)) :=
+      mul_le_mul (div_le_div_of_nonneg_right hw hrs.le)
+        (div_le_div_of_nonneg_right hden hm.le)
+        (div_nonneg (abs_nonneg _) hm.le) (by positivity)
+    _ = _ := by ring
+
+/-- Absolute comparison with the summable divisor majorant. -/
+theorem gcdEnergyDensityTerm_abs_le_majorant (p : ℕ × ℕ) :
+    |gcdEnergyDensityTerm p| ≤ 2*gcdEnergyMajorant p := by
+  rcases p with ⟨r,s⟩
+  by_cases hr : 0 < r
+  · by_cases hs : 0 < s
+    · by_cases hc : r.Coprime s
+      · have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+        have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+        let m := max (r : ℝ) (s : ℝ)
+        let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+        have hm : 1 ≤ m := by
+          have h : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
+          exact h.trans (le_max_left _ _)
+        have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+        have htm : t ≤ m := by
+          apply (quarter_product_le_sqrt_max _ _ hrR hsR).trans
+          have hsq := Real.sq_sqrt (show 0 ≤ m by linarith)
+          have hn := Real.sqrt_nonneg m
+          nlinarith
+        rw [gcdEnergyMajorant_eq_div r s hr hs]
+        calc
+          _ ≤ (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+            (((r : ℝ)*(s : ℝ))*m) := gcdEnergyDensityTerm_abs_le r s hr hs hc
+          _ ≤ (2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+            (((r : ℝ)*(s : ℝ))*t) := by
+            apply div_le_div_of_nonneg_left (by positivity)
+              (mul_pos (mul_pos hrR hsR) ht)
+            exact mul_le_mul_of_nonneg_left htm (by positivity)
+          _ = _ := by dsimp [t]; ring
+      · have hzero : gcdEnergyDensityTerm (r,s) = 0 := by
+          unfold gcdEnergyDensityTerm
+          exact if_neg hc
+        rw [hzero, abs_zero]
+        exact mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg _)
+    · have hzero : s = 0 := by omega
+      subst s
+      simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+  · have hzero : r = 0 := by omega
+    subst r
+    simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+
+theorem gcdEnergyDensityTerm_summable : Summable gcdEnergyDensityTerm :=
+  Summable.of_norm_bounded (gcdEnergyMajorant_summable.mul_left 2)
+    (fun p => by rw [Real.norm_eq_abs]; exact gcdEnergyDensityTerm_abs_le_majorant p)
+
+/-- The leading coefficient of the energy; the variance coefficient is
+one twelfth of this number. -/
+noncomputable def gcdEnergyDensity : ℝ := ∑' p : ℕ × ℕ, gcdEnergyDensityTerm p
+
+/-- Explicit square-root weighted bound outside the finite square. -/
+theorem gcdEnergyDensityTerm_tail_le (B r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+    (hB : B < max r s) :
+    Real.sqrt (B : ℝ) * |gcdEnergyDensityTerm (r,s)| ≤
+      2*gcdEnergyMajorant (r,s) := by
+  by_cases hc : r.Coprime s
+  · have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr
+    have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
+    let m := max (r : ℝ) (s : ℝ)
+    let t := (r : ℝ)^(1/4 : ℝ)*(s : ℝ)^(1/4 : ℝ)
+    have hm : 0 < m := lt_of_lt_of_le hrR (le_max_left _ _)
+    have ht : 0 < t := mul_pos (Real.rpow_pos_of_pos hrR _) (Real.rpow_pos_of_pos hsR _)
+    have hBm : (B : ℝ) ≤ m := by
+      by_cases h : r ≤ s
+      · have hh : B ≤ s := by simpa [max_eq_right h] using hB.le
+        have hh' : (B : ℝ) ≤ (s : ℝ) := by exact_mod_cast hh
+        exact hh'.trans (le_max_right _ _)
+      · have h' : s ≤ r := le_of_not_ge h
+        have hh : B ≤ r := by simpa [max_eq_left h'] using hB.le
+        have hh' : (B : ℝ) ≤ (r : ℝ) := by exact_mod_cast hh
+        exact hh'.trans (le_max_left _ _)
+    have htm : Real.sqrt (B : ℝ)*t ≤ m := by
+      calc
+        _ ≤ Real.sqrt m * Real.sqrt m :=
+          mul_le_mul (Real.sqrt_le_sqrt hBm)
+            (quarter_product_le_sqrt_max _ _ hrR hsR) ht.le (Real.sqrt_nonneg _)
+        _ = _ := Real.mul_self_sqrt hm.le
+    let w := 2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))/((r : ℝ)*(s : ℝ))
+    have hw : 0 ≤ w := by dsimp [w]; positivity
+    have hstep : Real.sqrt (B : ℝ)/m ≤ 1/t := by
+      apply (div_le_div_iff₀ hm ht).2
+      simpa using htm
+    rw [gcdEnergyMajorant_eq_div r s hr hs]
+    calc
+      _ ≤ Real.sqrt (B : ℝ) *
+        ((2*((r.divisors.card : ℝ)*(s.divisors.card : ℝ))) /
+          (((r : ℝ)*(s : ℝ))*m)) :=
+        mul_le_mul_of_nonneg_left (gcdEnergyDensityTerm_abs_le r s hr hs hc) (Real.sqrt_nonneg _)
+      _ = (Real.sqrt (B : ℝ)/m)*w := by dsimp [w]; ring
+      _ ≤ (1/t)*w := mul_le_mul_of_nonneg_right hstep hw
+      _ = _ := by dsimp [w,t]; ring
+  · have hzero : gcdEnergyDensityTerm (r,s) = 0 := by
+      unfold gcdEnergyDensityTerm
+      exact if_neg hc
+    rw [hzero, abs_zero, mul_zero]
+    exact mul_nonneg (by norm_num) (gcdEnergyMajorant_nonneg _)
+
+/-- The infinite leading coefficient is approximated with a quantitative
+tail bound, sufficient for the global square-root error. -/
+theorem gcdEnergyDensity_sub_partial_sqrt_le (B : ℕ) :
+    Real.sqrt (B : ℝ) * |gcdEnergyDensity - gcdEnergyDensityPartial B| ≤
+      2*gcdEnergyMajorantTotal := by
+  classical
+  let I := (Finset.Icc 1 B) ×ˢ (Finset.Icc 1 B)
+  have hsplit := gcdEnergyDensityTerm_summable.sum_add_tsum_subtype_compl I
+  have hpartial : (∑ p ∈ I, gcdEnergyDensityTerm p) = gcdEnergyDensityPartial B := rfl
+  rw [hpartial] at hsplit
+  change gcdEnergyDensityPartial B +
+      (∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p) = gcdEnergyDensity at hsplit
+  have hdiff : gcdEnergyDensity - gcdEnergyDensityPartial B =
+      ∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p := by linarith
+  rw [hdiff]
+  let g : {p // p ∉ I} → ℝ := fun p => 2*gcdEnergyMajorant p
+  let f : {p // p ∉ I} → ℝ := fun p => Real.sqrt (B : ℝ)*gcdEnergyDensityTerm p
+  have hg : Summable g := (gcdEnergyMajorant_summable.mul_left 2).subtype _
+  have hfg (p : {p // p ∉ I}) : ‖f p‖ ≤ g p := by
+    dsimp [f,g]
+    rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+    obtain ⟨⟨r,s⟩,hp⟩ := p
+    by_cases hr : 0 < r
+    · by_cases hs : 0 < s
+      · have hmax : B < max r s := by
+          by_contra hn
+          have hm : max r s ≤ B := le_of_not_gt hn
+          apply hp
+          exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr
+            ⟨hr,(le_max_left _ _).trans hm⟩,Finset.mem_Icc.mpr
+            ⟨hs,(le_max_right _ _).trans hm⟩⟩
+        exact gcdEnergyDensityTerm_tail_le B r s hr hs hmax
+      · have hzero : s = 0 := by omega
+        subst s
+        simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+    · have hzero : r = 0 := by omega
+      subst r
+      simp [gcdEnergyDensityTerm, gcdEnergyMajorant, divisorQuarterWeight]
+  have hf : Summable f := Summable.of_norm_bounded hg hfg
+  have hbound := tsum_of_norm_bounded hg.hasSum hfg
+  have hsum : (∑' p : {p // p ∉ I}, f p) =
+      Real.sqrt (B : ℝ)*(∑' p : {p // p ∉ I}, gcdEnergyDensityTerm p) := by
+    dsimp [f]
+    rw [tsum_mul_left]
+  rw [hsum, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)] at hbound
+  apply hbound.trans
+  have hsplit' := gcdEnergyMajorant_summable.sum_add_tsum_subtype_compl I
+  have hnon : 0 ≤ ∑ p ∈ I, gcdEnergyMajorant p :=
+    Finset.sum_nonneg (fun p _ => gcdEnergyMajorant_nonneg p)
+  change (∑' p : {p // p ∉ I}, 2*gcdEnergyMajorant p) ≤ 2*gcdEnergyMajorantTotal
+  rw [tsum_mul_left]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  change (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) ≤ gcdEnergyMajorantTotal
+  change (∑ p ∈ I, gcdEnergyMajorant p) +
+    (∑' p : {p // p ∉ I}, gcdEnergyMajorant p) = gcdEnergyMajorantTotal at hsplit'
+  linarith
+
+
+/-- Global square-root asymptotic for the GCD energy with its infinite
+leading coefficient; positivity of that coefficient is separate. -/
+theorem gcdEnergy_sub_density_sqrt_le (B : ℕ) :
+    |moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensity| ≤
+      8 * Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal := by
+  have h1 := gcdEnergy_sub_densityPartial_sqrt_le B
+  have h2 := gcdEnergyDensity_sub_partial_sqrt_le B
+  have h3 : |(B : ℝ)*(gcdEnergyDensityPartial B - gcdEnergyDensity)| ≤
+      2*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (B : ℝ)), abs_sub_comm]
+    have h := mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg (B : ℝ))
+    rw [← mul_assoc, Real.mul_self_sqrt (by positivity)] at h
+    linarith
+  calc
+    _ = |(moebiusGcdEnergy B - (B : ℝ)*gcdEnergyDensityPartial B) +
+      (B : ℝ)*(gcdEnergyDensityPartial B - gcdEnergyDensity)| := by congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by linarith
+
+/-! ## Transfer to the actual periodic variance -/
+
+/-- The complete Möbius floor sum is one for every positive cutoff. -/
+theorem floorWeightedMoebiusMass_self (B : ℕ) (hB : 0 < B) :
+    floorWeightedMoebiusMass B B = 1 := by
+  classical
+  let I := Finset.Icc 1 B
+  rw [floorWeightedMoebiusMass_eq_sum]
+  calc
+    _ = ∑ d ∈ I, ∑ n ∈ I, if d ∣ n then moebiusReal d else 0 := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        positive_multiples_card B d (Finset.mem_Icc.mp hd).1]
+      ring
+    _ = ∑ n ∈ I, ∑ d ∈ I, if d ∣ n then moebiusReal d else 0 :=
+      Finset.sum_comm
+    _ = ∑ n ∈ I, ∑ d ∈ n.divisors, moebiusReal d := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [← Finset.sum_filter]
+      have hset : I.filter (fun d => d ∣ n) = n.divisors := by
+        ext d
+        have hn' := Finset.mem_Icc.mp hn
+        simp only [I, Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
+        constructor
+        · rintro ⟨_, hd⟩
+          exact ⟨hd, by omega⟩
+        · rintro ⟨hd, hn0⟩
+          exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn'.1,
+            (Nat.le_of_dvd hn'.1 hd).trans hn'.2⟩, hd⟩
+      rw [hset]
+    _ = ∑ n ∈ I, if n = 1 then (1 : ℝ) else 0 := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      exact moebiusReal_sum_divisors n
+    _ = 1 := by
+      have h1 : (1 : ℕ) ∈ I := Finset.mem_Icc.mpr ⟨le_rfl, hB⟩
+      simp [h1]
+
+/-- The harmonic correction is uniformly bounded, without any
+analytic cancellation estimate or Riemann hypothesis. -/
+theorem varianceHarmonicCorrection_abs_le_two (B : ℕ) :
+    |varianceHarmonicCorrection B| ≤ 2 := by
+  by_cases hB : 0 < B
+  · have hBR : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
+    have hBn : 1 ≤ B := hB
+    have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hBn
+    have hh := moebius_floor_rounding_error_le B B
+    rw [floorWeightedMoebiusMass_self B hB] at hh
+    have hbridge : harmonicMoebiusMass B = varianceHarmonicCorrection B := by
+      rw [harmonicMoebiusMass_eq_sum, varianceHarmonicCorrection]
+    rw [hbridge] at hh
+    have h := abs_le.mp hh
+    apply abs_le.mpr
+    constructor
+    · by_contra hn
+      have hn' : varianceHarmonicCorrection B < -2 := lt_of_not_ge hn
+      have hm := mul_lt_mul_of_pos_left hn' hBR
+      linarith [h.2]
+    · by_contra hn
+      have hn' : 2 < varianceHarmonicCorrection B := lt_of_not_ge hn
+      have hm := mul_lt_mul_of_pos_left hn' hBR
+      linarith [h.1]
+  · have hz : B = 0 := by omega
+    subst B
+    simp [varianceHarmonicCorrection]
+
+theorem varianceHarmonicCorrection_sq_le_four (B : ℕ) :
+    varianceHarmonicCorrection B ^ 2 ≤ 4 := by
+  have hh := varianceHarmonicCorrection_abs_le_two B
+  have habs := abs_le.mp hh
+  nlinarith [mul_nonneg (show 0 ≤ 2-varianceHarmonicCorrection B by linarith)
+    (show 0 ≤ 2+varianceHarmonicCorrection B by linarith)]
+
+/-- The actual periodic variance coefficient, independent of the period. -/
+noncomputable def varianceDensity : ℝ := gcdEnergyDensity / 12
+
+/-- Quantitative asymptotic for the actual periodic second moment.
+Positivity of the leading coefficient is not yet asserted here. -/
+theorem periodicVariance_sub_density_le (B T : ℕ) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    |empiricalSecondMoment B T - varianceDensity*(B : ℝ)| ≤
+      (8*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal+4)/12 := by
+  have he := gcdEnergy_sub_density_sqrt_le B
+  rw [mul_comm (B : ℝ) gcdEnergyDensity] at he
+  have hh := variance_error_le_of_gcd_energy_error B T gcdEnergyDensity
+    (8*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal) 4 hTpos hT he
+    (varianceHarmonicCorrection_sq_le_four B)
+  unfold varianceDensity
+  rw [show gcdEnergyDensity / 12 * (B : ℝ) = gcdEnergyDensity * (B : ℝ) / 12 by ring]
+  exact hh
+
+/-- A pure square-root error for every positive cutoff, uniformly in
+the choice of full common period. -/
+theorem periodicVariance_sub_density_sqrt_le (B T : ℕ)
+    (hB : 0 < B) (hTpos : 0 < T)
+    (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    |empiricalSecondMoment B T - varianceDensity*(B : ℝ)| ≤
+      ((8*gcdEnergyMajorantTotal+4)/12)*Real.sqrt (B : ℝ) := by
+  have hBn : 1 ≤ B := hB
+  have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hBn
+  have hs : 1 ≤ Real.sqrt (B : ℝ) := by
+    simpa using Real.sqrt_le_sqrt hB1
+  apply (periodicVariance_sub_density_le B T hTpos hT).trans
+  linarith
+
+/-! ## Positive arithmetic weights for the lower bound -/
+
+/-- Real-valued Möbius arithmetic function, used only for the
+Dirichlet-convolution proof of the Jordan square identity. -/
+noncomputable def realMoebiusAF : ArithmeticFunction ℝ :=
+  ⟨moebiusReal, by simp [moebiusReal_eq_int_cast]⟩
+
+noncomputable def realSquareAF : ArithmeticFunction ℝ :=
+  ⟨fun n => (n : ℝ)^2, by norm_num⟩
+
+/-- Jordan's second totient, expressed as a Dirichlet convolution. -/
+noncomputable def jordanSquareWeight (n : ℕ) : ℝ :=
+  (realMoebiusAF * realSquareAF) n
+
+theorem jordanSquareWeight_eq_divisor_sum (n : ℕ) :
+    jordanSquareWeight n =
+      ∑ d ∈ n.divisors, moebiusReal d * ((n/d : ℕ) : ℝ)^2 := by
+  unfold jordanSquareWeight
+  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal
+    (fun a b => realMoebiusAF a * realSquareAF b)]
+  rfl
+
+/-- Divisor sum of Jordan's second totient is the square function. -/
+theorem sum_jordanSquareWeight_divisors (n : ℕ) :
+    (∑ d ∈ n.divisors, jordanSquareWeight d) = (n : ℝ)^2 := by
+  have hm : realMoebiusAF * (ArithmeticFunction.zeta : ArithmeticFunction ℝ) = 1 := by
+    ext k
+    rw [ArithmeticFunction.coe_mul_zeta_apply]
+    change (∑ d ∈ k.divisors, moebiusReal d) = _
+    rw [moebiusReal_sum_divisors]
+    simp [ArithmeticFunction.one_apply]
+  have hz : (realMoebiusAF * realSquareAF) *
+      (ArithmeticFunction.zeta : ArithmeticFunction ℝ) = realSquareAF := by
+    rw [mul_assoc, ← ArithmeticFunction.coe_zeta_mul_comm, ← mul_assoc, hm, one_mul]
+  have he := congrArg (fun f : ArithmeticFunction ℝ => f n) hz
+  rw [ArithmeticFunction.coe_mul_zeta_apply] at he
+  exact he
+
+/-- Finite reciprocal-square sum, with an elementary telescoping bound.
+The first term at 2 contributes 1/4; the remaining tail is at most 1/2. -/
+theorem reciprocalSquare_sum_le_three_quarters (N : ℕ) :
+    (∑ d ∈ Finset.Icc 2 N, 1 / (d : ℝ)^2) ≤ 3/4 := by
+  have haux (k : ℕ) :
+      (∑ d ∈ Finset.Icc 2 (k+2), 1 / (d : ℝ)^2) ≤
+        3/4 - 1 / ((k+2 : ℕ) : ℝ) := by
+    induction k with
+    | zero => norm_num
+    | succ k ih =>
+      have hset : Finset.Icc 2 (k+1+2) =
+          insert (k+1+2) (Finset.Icc 2 (k+2)) := by
+        ext d
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hnot : k+1+2 ∉ Finset.Icc 2 (k+2) := by
+        simp only [Finset.mem_Icc]
+        omega
+      change (∑ d ∈ Finset.Icc 2 (k+1+2), 1/(d : ℝ)^2) ≤ _
+      rw [hset, Finset.sum_insert hnot]
+      have hpos : (0 : ℝ) < ((k+2 : ℕ) : ℝ) := by positivity
+      have ht := inv_square_le_telescoping _ hpos
+      push_cast at ht ih ⊢
+      have heq : (k : ℝ)+1+2 = (k : ℝ)+2+1 := by ring
+      rw [heq]
+      linarith
+  by_cases hN : 2 ≤ N
+  · obtain ⟨k,hk⟩ : ∃ k : ℕ, N = k+2 := ⟨N-2, by omega⟩
+    rw [hk]
+    exact (haux k).trans (sub_le_self _ (by positivity))
+  · have hset : Finset.Icc 2 N = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro d hd
+      have hh := Finset.mem_Icc.mp hd
+      omega
+    rw [hset]
+    norm_num
+
+/-- The density of squarefree integers is bounded below by 1/4.
+This deliberately uses only the first two terms and the proven tail. -/
+theorem squarefreeDensity_one_ge_quarter :
+    (1/4 : ℝ) ≤ squarefreeDensity 1 := by
+  have h1 : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+  have h2 : moebiusReal 2 = -1 := by
+    rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+    norm_num
+  have hp : squarefreeDensityPartial 2 1 = 3/4 := by
+    have hset : Finset.Icc 1 (2 : ℕ) = {1,2} := by decide
+    unfold squarefreeDensityPartial
+    rw [hset]
+    norm_num [h1,h2]
+  have ht := squarefreeDensity_sub_partial_abs_le 1 2 (by decide)
+  rw [hp] at ht
+  norm_num at ht
+  linarith [(abs_le.mp ht).1]
+
+/-! ## Quantitative positivity of the leading coefficient -/
+
+/-- Normalized Jordan weight, obtained by dividing the divisor expansion
+by the square of the positive argument. -/
+theorem jordanSquareWeight_eq_normalized (n : ℕ) (hn : 0 < n) :
+    jordanSquareWeight n = (n : ℝ)^2 *
+      ∑ d ∈ n.divisors, moebiusReal d / (d : ℝ)^2 := by
+  rw [jordanSquareWeight_eq_divisor_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hdpos := Nat.pos_of_mem_divisors hd
+  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hdpos)
+  have he : ((n/d : ℕ) : ℝ)*(d : ℝ) = (n : ℝ) := by
+    exact_mod_cast Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd)
+  have hdiv : ((n/d : ℕ) : ℝ) = (n : ℝ)/(d : ℝ) :=
+    (eq_div_iff hdR).2 he
+  rw [hdiv]
+  ring
+
+/-- A uniform elementary lower bound for every positive Jordan weight. -/
+theorem jordanSquareWeight_ge_quarter (n : ℕ) (hn : 0 < n) :
+    (n : ℝ)^2 / 4 ≤ jordanSquareWeight n := by
+  classical
+  have h1 : 1 ∈ n.divisors := Nat.mem_divisors.mpr ⟨one_dvd n, ne_of_gt hn⟩
+  let I := n.divisors.erase 1
+  have hsub : I ⊆ Finset.Icc 2 n := by
+    intro d hd
+    have hh := Finset.mem_erase.mp hd
+    have hpos := Nat.pos_of_mem_divisors hh.2
+    exact Finset.mem_Icc.mpr ⟨by omega, Nat.le_of_dvd hn (Nat.dvd_of_mem_divisors hh.2)⟩
+  have hrec : (∑ d ∈ I, 1/(d : ℝ)^2) ≤ 3/4 := by
+    apply le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun d _ _ => by positivity))
+    exact reciprocalSquare_sum_le_three_quarters n
+  have htail : -(∑ d ∈ I, 1/(d : ℝ)^2) ≤
+      ∑ d ∈ I, moebiusReal d/(d : ℝ)^2 := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_le_sum
+    intro d hd
+    have hmu := (abs_le.mp (moebiusReal_abs_le_one d)).1
+    rw [← neg_div]
+    exact div_le_div_of_nonneg_right hmu (sq_nonneg _)
+  have hsum : (1/4 : ℝ) ≤ ∑ d ∈ n.divisors, moebiusReal d/(d : ℝ)^2 := by
+    have he := Finset.sum_erase_add n.divisors
+      (fun d => moebiusReal d/(d : ℝ)^2) h1
+    have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+    change (∑ d ∈ I, moebiusReal d/(d : ℝ)^2) +
+      moebiusReal 1/((1 : ℕ) : ℝ)^2 = _ at he
+    rw [hm] at he
+    norm_num at he
+    linarith
+  rw [jordanSquareWeight_eq_normalized n hn]
+  have hh := mul_le_mul_of_nonneg_left hsum (sq_nonneg (n : ℝ))
+  linarith
+
+/-- The weighted harmonic sum on the multiples of a fixed divisor. -/
+noncomputable def jordanEnergyFiber (B d : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, if d ∣ a then moebiusReal a/(a : ℝ) else 0
+
+/-- Express the GCD square as a sum over the common divisors in the cutoff. -/
+theorem gcd_sq_eq_common_jordan_sum (B a b : ℕ)
+    (ha : a ∈ Finset.Icc 1 B) (hb : b ∈ Finset.Icc 1 B) :
+    (Nat.gcd a b : ℝ)^2 =
+      ∑ d ∈ Finset.Icc 1 B, if d ∣ a ∧ d ∣ b then jordanSquareWeight d else 0 := by
+  classical
+  rw [← Finset.sum_filter]
+  have ha' := Finset.mem_Icc.mp ha
+  have hg : 0 < Nat.gcd a b := Nat.gcd_pos_of_pos_left b ha'.1
+  have he : (Finset.Icc 1 B).filter (fun d => d ∣ a ∧ d ∣ b) =
+      (Nat.gcd a b).divisors := by
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
+    constructor
+    · rintro ⟨_, hda, hdb⟩
+      exact ⟨Nat.dvd_gcd hda hdb, ne_of_gt hg⟩
+    · rintro ⟨hd, _⟩
+      have hda := hd.trans (Nat.gcd_dvd_left a b)
+      exact ⟨⟨Nat.pos_of_dvd_of_pos hda ha'.1,
+        (Nat.le_of_dvd ha'.1 hda).trans ha'.2⟩,
+        hda, hd.trans (Nat.gcd_dvd_right a b)⟩
+  rw [he, sum_jordanSquareWeight_divisors]
+
+/-- Exact positive-semidefinite Jordan decomposition of the GCD energy. -/
+theorem moebiusGcdEnergy_eq_jordan_squares (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ d ∈ Finset.Icc 1 B, jordanSquareWeight d * (jordanEnergyFiber B d)^2 := by
+  classical
+  let I := Finset.Icc 1 B
+  let w := fun a : ℕ => moebiusReal a/(a : ℝ)
+  let F := fun a b d : ℕ => w a * w b *
+    (if d ∣ a ∧ d ∣ b then jordanSquareWeight d else 0)
+  unfold moebiusGcdEnergy
+  calc
+    _ = ∑ a ∈ I, ∑ b ∈ I, ∑ d ∈ I, F a b d := by
+      apply Finset.sum_congr rfl
+      intro a ha
+      apply Finset.sum_congr rfl
+      intro b hb
+      calc
+        _ = w a * w b * (Nat.gcd a b : ℝ)^2 := by dsimp [w]; ring
+        _ = _ := by
+          rw [gcd_sq_eq_common_jordan_sum B a b ha hb, Finset.mul_sum]
+    _ = ∑ a ∈ I, ∑ d ∈ I, ∑ b ∈ I, F a b d := by
+      apply Finset.sum_congr rfl
+      intro a ha
+      exact Finset.sum_comm
+    _ = ∑ d ∈ I, ∑ a ∈ I, ∑ b ∈ I, F a b d := Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      unfold jordanEnergyFiber
+      rw [pow_two, Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro a ha
+      rw [Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro b hb
+      dsimp [F,w]
+      by_cases hda : d ∣ a <;> by_cases hdb : d ∣ b <;>
+        simp [hda,hdb] <;> ring
+
+/-- In the upper half of the cutoff the only positive multiple is d. -/
+theorem jordanEnergyFiber_upper (B d : ℕ) (hd : d ∈ Finset.Icc 1 B)
+    (hlarge : B < 2*d) :
+    jordanEnergyFiber B d = moebiusReal d/(d : ℝ) := by
+  classical
+  unfold jordanEnergyFiber
+  rw [← Finset.sum_filter]
+  have hset : (Finset.Icc 1 B).filter (fun a => d ∣ a) = {d} := by
+    ext a
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+    constructor
+    · rintro ⟨⟨ha, haB⟩, hda⟩
+      obtain ⟨k,hk⟩ := hda
+      have hdpos := (Finset.mem_Icc.mp hd).1
+      have hkpos : 0 < k := by
+        by_contra hn
+        have hzero : k = 0 := by omega
+        simp [hzero] at hk
+        omega
+      have hk1 : k = 1 := by
+        by_contra hn
+        have h2 : 2 ≤ k := by omega
+        have hh := Nat.mul_le_mul_left d h2
+        omega
+      simp [hk,hk1]
+    · intro heq
+      subst a
+      exact ⟨Finset.mem_Icc.mp hd, dvd_refl d⟩
+  rw [hset, Finset.sum_singleton]
+
+/-- Every squarefree index in the upper half contributes at least 1/4. -/
+theorem jordanEnergy_upper_squarefree_ge (B d : ℕ) (hd : d ∈ Finset.Icc 1 B)
+    (hlarge : B < 2*d) (hsf : Squarefree d) :
+    (1/4 : ℝ) ≤ jordanSquareWeight d * (jordanEnergyFiber B d)^2 := by
+  have hdpos := (Finset.mem_Icc.mp hd).1
+  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hdpos)
+  have hm : moebiusReal d ^ 2 = 1 := by
+    rw [moebiusReal_eq_int_cast]
+    exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsf
+  rw [jordanEnergyFiber_upper B d hd hlarge, div_pow, hm]
+  calc
+    _ = ((d : ℝ)^2/4)*(1/(d : ℝ)^2) := by field_simp [hdR] <;> ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (jordanSquareWeight_ge_quarter d hdpos)
+      (by positivity)
+
+/-- The upper-half squarefree count supplies a positive linear
+contribution to the GCD quadratic form. -/
+theorem gcdEnergy_ge_upper_squarefree (N : ℕ) :
+    (coprimeSquarefreeCount (2*N) 1 1 - coprimeSquarefreeCount N 1 1)/4 ≤
+      moebiusGcdEnergy (2*N) := by
+  classical
+  let I := Finset.Icc 1 (2*N)
+  let J := Finset.Icc 1 N
+  let f := fun d : ℕ => coprimeSquarefreeWeight d 1 1
+  have hJI : J ⊆ I := by
+    intro d hd
+    have hh := Finset.mem_Icc.mp hd
+    exact Finset.mem_Icc.mpr ⟨hh.1, by omega⟩
+  have hsplit : (∑ d ∈ I \ J, f d) + (∑ d ∈ J, f d) = ∑ d ∈ I, f d :=
+    Finset.sum_sdiff hJI
+  have hcount : coprimeSquarefreeCount (2*N) 1 1 - coprimeSquarefreeCount N 1 1 =
+      ∑ d ∈ I \ J, f d := by
+    change (∑ d ∈ I, f d) - (∑ d ∈ J, f d) = _
+    linarith
+  rw [hcount, moebiusGcdEnergy_eq_jordan_squares]
+  calc
+    _ = ∑ d ∈ I \ J, f d / 4 := by rw [Finset.sum_div]
+    _ ≤ ∑ d ∈ I \ J, jordanSquareWeight d * (jordanEnergyFiber (2*N) d)^2 := by
+      apply Finset.sum_le_sum
+      intro d hd
+      have hi := (Finset.mem_sdiff.mp hd).1
+      have hj := (Finset.mem_sdiff.mp hd).2
+      have hp := Finset.mem_Icc.mp hi
+      have hn : N < d := by
+        by_contra h
+        exact hj (Finset.mem_Icc.mpr ⟨hp.1, le_of_not_gt h⟩)
+      change coprimeSquarefreeWeight d 1 1 / 4 ≤ _
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      by_cases hsf : Squarefree d
+      · have hc : d.Coprime 1 ∧ d.Coprime 1 ∧ Squarefree d := by
+          exact ⟨Nat.coprime_one_right _, Nat.coprime_one_right _, hsf⟩
+        rw [if_pos hc]
+        exact jordanEnergy_upper_squarefree_ge (2*N) d hi (by omega) hsf
+      · have hc : ¬(d.Coprime 1 ∧ d.Coprime 1 ∧ Squarefree d) :=
+          fun h => hsf h.2.2
+        rw [if_neg hc, zero_div]
+        exact mul_nonneg (le_trans (by positivity) (jordanSquareWeight_ge_quarter d hp.1))
+          (sq_nonneg _)
+    _ ≤ _ := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
+      intro d hd _
+      exact mul_nonneg (le_trans (by positivity)
+        (jordanSquareWeight_ge_quarter d (Finset.mem_Icc.mp hd).1)) (sq_nonneg _)
+
+/-- The energy has a positive quadratic lower bound along square cutoffs,
+with an error linear in the square-root parameter. -/
+theorem gcdEnergy_square_cutoff_lower (n : ℕ) (hn : 0 < n) :
+    (n : ℝ)^2/16 - 3*(n : ℝ) ≤ moebiusGcdEnergy (2*n^2) := by
+  have hn2 : 0 < n^2 := pow_pos hn _
+  have hn2' : 0 < 2*n^2 := by positivity
+  have h1 := coprimeSquarefreeCount_sub_density_le (n^2) 1 1 hn2 (by decide) (by decide)
+  have h2 := coprimeSquarefreeCount_sub_density_le (2*n^2) 1 1 hn2' (by decide) (by decide)
+  have hsqrt : Nat.sqrt (2*n^2) ≤ 2*n := by
+    have hh : 2*n^2 ≤ (2*n)^2 := by nlinarith
+    simpa only [Nat.sqrt_eq'] using Nat.sqrt_le_sqrt hh
+  have hsqrtR : (Nat.sqrt (2*n^2) : ℝ) ≤ 2*(n : ℝ) := by exact_mod_cast hsqrt
+  simp only [Nat.mul_one, Nat.sqrt_eq', Nat.divisors_one, Finset.card_singleton,
+    Nat.cast_one, mul_one, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat] at h1 h2
+  have hl := gcdEnergy_ge_upper_squarefree (n^2)
+  have hd := squarefreeDensity_one_ge_quarter
+  have hd' := mul_le_mul_of_nonneg_left hd (sq_nonneg (n : ℝ))
+  have he1 := (abs_le.mp h1).2
+  have he2 := (abs_le.mp h2).1
+  linarith
+
+/-- The leading coefficient of the GCD energy is bounded away from zero.
+Only the proven square-root error and the Jordan lower bound are used. -/
+theorem gcdEnergyDensity_ge_one_over_32 :
+    (1/32 : ℝ) ≤ gcdEnergyDensity := by
+  by_contra hnA
+  have hgap : 0 < 1/16 - 2*gcdEnergyDensity := by linarith
+  let L : ℝ := 3+16*gcdEnergyMajorantTotal
+  have hL : 0 ≤ L := by
+    dsimp [L]
+    linarith [gcdEnergyMajorantTotal_nonneg]
+  obtain ⟨n,hn⟩ := exists_nat_gt (L/(1/16-2*gcdEnergyDensity))
+  have hnR : 0 < (n : ℝ) :=
+    lt_of_le_of_lt (div_nonneg hL hgap.le) hn
+  have hnpos : 0 < n := by exact_mod_cast hnR
+  have hlt : L < (n : ℝ)*(1/16-2*gcdEnergyDensity) :=
+    (div_lt_iff₀ hgap).mp hn
+  have hlt' := mul_lt_mul_of_pos_left hlt hnR
+  have hlow := gcdEnergy_square_cutoff_lower n hnpos
+  have hhi := (abs_le.mp (gcdEnergy_sub_density_sqrt_le (2*n^2))).2
+  have hcast : ((2*n^2 : ℕ) : ℝ) = 2*(n : ℝ)^2 := by push_cast; ring
+  have hroot : Real.sqrt ((2*n^2 : ℕ) : ℝ) ≤ 2*(n : ℝ) := by
+    apply (Real.sqrt_le_iff).2
+    constructor
+    · positivity
+    · rw [hcast]
+      nlinarith [sq_nonneg (n : ℝ)]
+  have herr := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hroot (show (0 : ℝ) ≤ 8 by norm_num))
+    gcdEnergyMajorantTotal_nonneg
+  rw [hcast] at hhi herr
+  dsimp [L] at hlt'
+  nlinarith only [hlow, hhi, herr, hlt']
+
+/-- Explicit positive lower bound for the actual periodic variance
+coefficient. This proves that the linear main term is nonzero. -/
+theorem varianceDensity_ge_one_over_384 :
+    (1/384 : ℝ) ≤ varianceDensity := by
+  unfold varianceDensity
+  linarith [gcdEnergyDensity_ge_one_over_32]
+
+theorem varianceDensity_pos : 0 < varianceDensity :=
+  lt_of_lt_of_le (by norm_num) varianceDensity_ge_one_over_384
+
+/-- Main quantitative variance theorem, with a positive universal leading
+coefficient, an explicit finite error constant, and no RH assumption. -/
+theorem periodicVariance_positive_linear_asymptotic :
+    ∃ C K : ℝ, 0 < C ∧ 0 ≤ K ∧
+      ∀ B T : ℕ, 0 < B → 0 < T →
+        (∀ d ∈ Finset.Icc 1 B, d ∣ T) →
+        |empiricalSecondMoment B T - C*(B : ℝ)| ≤ K*Real.sqrt (B : ℝ) := by
+  refine ⟨varianceDensity, (8*gcdEnergyMajorantTotal+4)/12,
+    varianceDensity_pos, ?_, ?_⟩
+  · linarith [gcdEnergyMajorantTotal_nonneg]
+  · intro B T hB hTpos hT
+    exact periodicVariance_sub_density_sqrt_le B T hB hTpos hT
 
 end TruncatedSieveFlux
