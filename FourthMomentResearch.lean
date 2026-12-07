@@ -3717,4 +3717,215 @@ theorem squarefreeDensity_one_ge_quarter :
   norm_num at ht
   linarith [(abs_le.mp ht).1]
 
+/-! ## Quantitative positivity of the leading coefficient -/
+
+/-- Normalized Jordan weight, obtained by dividing the divisor expansion
+by the square of the positive argument. -/
+theorem jordanSquareWeight_eq_normalized (n : ℕ) (hn : 0 < n) :
+    jordanSquareWeight n = (n : ℝ)^2 *
+      ∑ d ∈ n.divisors, moebiusReal d / (d : ℝ)^2 := by
+  rw [jordanSquareWeight_eq_divisor_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hdpos := Nat.pos_of_mem_divisors hd
+  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hdpos)
+  have he : ((n/d : ℕ) : ℝ)*(d : ℝ) = (n : ℝ) := by
+    exact_mod_cast Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd)
+  have hdiv : ((n/d : ℕ) : ℝ) = (n : ℝ)/(d : ℝ) :=
+    (eq_div_iff hdR).2 he
+  rw [hdiv]
+  ring
+
+/-- A uniform elementary lower bound for every positive Jordan weight. -/
+theorem jordanSquareWeight_ge_quarter (n : ℕ) (hn : 0 < n) :
+    (n : ℝ)^2 / 4 ≤ jordanSquareWeight n := by
+  classical
+  have h1 : 1 ∈ n.divisors := Nat.mem_divisors.mpr ⟨one_dvd n, ne_of_gt hn⟩
+  let I := n.divisors.erase 1
+  have hsub : I ⊆ Finset.Icc 2 n := by
+    intro d hd
+    have hh := Finset.mem_erase.mp hd
+    have hpos := Nat.pos_of_mem_divisors hh.2
+    exact Finset.mem_Icc.mpr ⟨by omega, Nat.le_of_dvd hn (Nat.dvd_of_mem_divisors hh.2)⟩
+  have hrec : (∑ d ∈ I, 1/(d : ℝ)^2) ≤ 3/4 := by
+    apply le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun d _ _ => by positivity))
+    exact reciprocalSquare_sum_le_three_quarters n
+  have htail : -(∑ d ∈ I, 1/(d : ℝ)^2) ≤
+      ∑ d ∈ I, moebiusReal d/(d : ℝ)^2 := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_le_sum
+    intro d hd
+    have hmu := (abs_le.mp (moebiusReal_abs_le_one d)).1
+    rw [← neg_div]
+    exact div_le_div_of_nonneg_right hmu (sq_nonneg _)
+  have hsum : (1/4 : ℝ) ≤ ∑ d ∈ n.divisors, moebiusReal d/(d : ℝ)^2 := by
+    have he := Finset.sum_erase_add n.divisors
+      (fun d => moebiusReal d/(d : ℝ)^2) h1
+    have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+    change (∑ d ∈ I, moebiusReal d/(d : ℝ)^2) +
+      moebiusReal 1/(1 : ℝ)^2 = _ at he
+    rw [hm] at he
+    norm_num at he
+    linarith
+  rw [jordanSquareWeight_eq_normalized n hn]
+  have hh := mul_le_mul_of_nonneg_left hsum (sq_nonneg (n : ℝ))
+  linarith
+
+/-- The weighted harmonic sum on the multiples of a fixed divisor. -/
+noncomputable def jordanEnergyFiber (B d : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 B, if d ∣ a then moebiusReal a/(a : ℝ) else 0
+
+/-- Express the GCD square as a sum over the common divisors in the cutoff. -/
+theorem gcd_sq_eq_common_jordan_sum (B a b : ℕ)
+    (ha : a ∈ Finset.Icc 1 B) (hb : b ∈ Finset.Icc 1 B) :
+    (Nat.gcd a b : ℝ)^2 =
+      ∑ d ∈ Finset.Icc 1 B, if d ∣ a ∧ d ∣ b then jordanSquareWeight d else 0 := by
+  classical
+  rw [← Finset.sum_filter]
+  have ha' := Finset.mem_Icc.mp ha
+  have hg : 0 < Nat.gcd a b := Nat.gcd_pos_of_pos_left b ha'.1
+  have he : (Finset.Icc 1 B).filter (fun d => d ∣ a ∧ d ∣ b) =
+      (Nat.gcd a b).divisors := by
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
+    constructor
+    · rintro ⟨_, hda, hdb⟩
+      exact ⟨Nat.dvd_gcd hda hdb, ne_of_gt hg⟩
+    · rintro ⟨hd, _⟩
+      have hda := hd.trans (Nat.gcd_dvd_left a b)
+      exact ⟨⟨Nat.pos_of_dvd_of_pos hda ha'.1,
+        (Nat.le_of_dvd ha'.1 hda).trans ha'.2⟩,
+        hda, hd.trans (Nat.gcd_dvd_right a b)⟩
+  rw [he, sum_jordanSquareWeight_divisors]
+
+/-- Exact positive-semidefinite Jordan decomposition of the GCD energy. -/
+theorem moebiusGcdEnergy_eq_jordan_squares (B : ℕ) :
+    moebiusGcdEnergy B =
+      ∑ d ∈ Finset.Icc 1 B, jordanSquareWeight d * (jordanEnergyFiber B d)^2 := by
+  classical
+  let I := Finset.Icc 1 B
+  let w := fun a : ℕ => moebiusReal a/(a : ℝ)
+  let F := fun a b d : ℕ => w a * w b *
+    (if d ∣ a ∧ d ∣ b then jordanSquareWeight d else 0)
+  unfold moebiusGcdEnergy
+  calc
+    _ = ∑ a ∈ I, ∑ b ∈ I, ∑ d ∈ I, F a b d := by
+      apply Finset.sum_congr rfl
+      intro a ha
+      apply Finset.sum_congr rfl
+      intro b hb
+      calc
+        _ = w a * w b * (Nat.gcd a b : ℝ)^2 := by dsimp [w]; ring
+        _ = _ := by
+          rw [gcd_sq_eq_common_jordan_sum B a b ha hb, Finset.mul_sum]
+          rfl
+    _ = ∑ a ∈ I, ∑ d ∈ I, ∑ b ∈ I, F a b d := by
+      apply Finset.sum_congr rfl
+      intro a ha
+      exact Finset.sum_comm
+    _ = ∑ d ∈ I, ∑ a ∈ I, ∑ b ∈ I, F a b d := Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      unfold jordanEnergyFiber
+      rw [pow_two, Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro a ha
+      rw [Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro b hb
+      dsimp [F,w]
+      by_cases hda : d ∣ a <;> by_cases hdb : d ∣ b <;>
+        simp [hda,hdb] <;> ring
+
+/-- In the upper half of the cutoff the only positive multiple is d. -/
+theorem jordanEnergyFiber_upper (B d : ℕ) (hd : d ∈ Finset.Icc 1 B)
+    (hlarge : B < 2*d) :
+    jordanEnergyFiber B d = moebiusReal d/(d : ℝ) := by
+  classical
+  unfold jordanEnergyFiber
+  rw [← Finset.sum_filter]
+  have hset : (Finset.Icc 1 B).filter (fun a => d ∣ a) = {d} := by
+    ext a
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+    constructor
+    · rintro ⟨⟨ha, haB⟩, hda⟩
+      obtain ⟨k,hk⟩ := hda
+      have hdpos := (Finset.mem_Icc.mp hd).1
+      have hkpos : 0 < k := by
+        by_contra hn
+        have hzero : k = 0 := by omega
+        simp [hzero] at hk
+        omega
+      have hk1 : k = 1 := by
+        by_contra hn
+        have h2 : 2 ≤ k := by omega
+        have hh := Nat.mul_le_mul_left d h2
+        omega
+      simp [hk,hk1]
+    · rintro rfl
+      exact ⟨Finset.mem_Icc.mp hd, dvd_refl d⟩
+  rw [hset, Finset.sum_singleton]
+
+/-- Every squarefree index in the upper half contributes at least 1/4. -/
+theorem jordanEnergy_upper_squarefree_ge (B d : ℕ) (hd : d ∈ Finset.Icc 1 B)
+    (hlarge : B < 2*d) (hsf : Squarefree d) :
+    (1/4 : ℝ) ≤ jordanSquareWeight d * (jordanEnergyFiber B d)^2 := by
+  have hdpos := (Finset.mem_Icc.mp hd).1
+  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hdpos)
+  have hm : moebiusReal d ^ 2 = 1 := by
+    rw [moebiusReal_eq_int_cast]
+    exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsf
+  rw [jordanEnergyFiber_upper B d hd hlarge, div_pow, hm]
+  calc
+    _ = ((d : ℝ)^2/4)*(1/(d : ℝ)^2) := by field_simp [hdR] <;> ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (jordanSquareWeight_ge_quarter d hdpos)
+      (by positivity)
+
+/-- The upper-half squarefree count supplies a positive linear
+contribution to the GCD quadratic form. -/
+theorem gcdEnergy_ge_upper_squarefree (N : ℕ) :
+    (coprimeSquarefreeCount (2*N) 1 1 - coprimeSquarefreeCount N 1 1)/4 ≤
+      moebiusGcdEnergy (2*N) := by
+  classical
+  let I := Finset.Icc 1 (2*N)
+  let J := Finset.Icc 1 N
+  let f := fun d : ℕ => coprimeSquarefreeWeight d 1 1
+  have hJI : J ⊆ I := by
+    intro d hd
+    have hh := Finset.mem_Icc.mp hd
+    exact Finset.mem_Icc.mpr ⟨hh.1, by omega⟩
+  have hsplit : (∑ d ∈ I \ J, f d) + (∑ d ∈ J, f d) = ∑ d ∈ I, f d :=
+    Finset.sum_sdiff hJI
+  have hcount : coprimeSquarefreeCount (2*N) 1 1 - coprimeSquarefreeCount N 1 1 =
+      ∑ d ∈ I \ J, f d := by
+    change (∑ d ∈ I, f d) - (∑ d ∈ J, f d) = _
+    linarith
+  rw [hcount, moebiusGcdEnergy_eq_jordan_squares]
+  calc
+    _ = ∑ d ∈ I \ J, f d / 4 := by rw [Finset.sum_div]
+    _ ≤ ∑ d ∈ I \ J, jordanSquareWeight d * (jordanEnergyFiber (2*N) d)^2 := by
+      apply Finset.sum_le_sum
+      intro d hd
+      have hi := (Finset.mem_sdiff.mp hd).1
+      have hj := (Finset.mem_sdiff.mp hd).2
+      have hp := Finset.mem_Icc.mp hi
+      have hn : N < d := by
+        by_contra h
+        exact hj (Finset.mem_Icc.mpr ⟨hp.1, le_of_not_gt h⟩)
+      change coprimeSquarefreeWeight d 1 1 / 4 ≤ _
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      by_cases hsf : Squarefree d
+      · simp only [Nat.coprime_one_right, true_and, if_pos hsf]
+        exact jordanEnergy_upper_squarefree_ge (2*N) d hi (by omega) hsf
+      · simp only [Nat.coprime_one_right, true_and, if_neg hsf, zero_div]
+        exact mul_nonneg (le_trans (by positivity) (jordanSquareWeight_ge_quarter d hp.1))
+          (sq_nonneg _)
+    _ ≤ _ := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
+      intro d hd _
+      exact mul_nonneg (le_trans (by positivity)
+        (jordanSquareWeight_ge_quarter d (Finset.mem_Icc.mp hd).1)) (sq_nonneg _)
+
 end TruncatedSieveFlux
