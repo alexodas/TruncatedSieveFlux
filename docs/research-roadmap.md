@@ -10,6 +10,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M002 | Improve the square-root remainder | Open |
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
+| M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 
 ### M001 — Certified leading constant
 
@@ -26,3 +27,11 @@ The existing fourth-moment expansion and second-moment control do not establish 
 ### M004 — Prime counting
 
 Investigate whether full-period variance can be connected to the error in a sieve-based prime-counting formula at a fixed cutoff. Such a bridge is not known in this project. A variance estimate alone does not give a pointwise prime-counting estimate. Compare any proposed consequence with established estimates for π(N), the number of primes at most the positive integer N, before claiming scientific or computational improvement.
+
+### M005 — Dirichlet-series structure and spectral asymptotics
+
+Investigate the Dirichlet-series representation of Möbius rounding energy and its relationship with the Riemann zeta function. Study representations and certified numerical values of the associated asymptotic constants, Dickman-type laws for the distribution of recoverable arithmetic energy, and higher-order asymptotic expansions.
+
+Explore whether analytic continuation and the Riemann hypothesis can provide sharper remainder estimates. Distinguish unconditional results from conditional statements, and verify all analytic prerequisites and potential novelty against the existing literature.
+
+This exploratory milestone complements M001, M002 and M004. No new theorem or improvement is asserted at this stage.
