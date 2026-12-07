@@ -41,7 +41,9 @@ for $C$, passed the Lean build and kernel replay at
 [commit 3362703](https://github.com/alexodas/TruncatedSieveFlux/commit/3362703244ace4112d25ea6a826173734b363bd1)
 ([verification run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906)).
 This edition packages that result as a single independently stated
-Comparator challenge; see Section 5 for its separate verification scope.
+Comparator challenge. The dedicated theorem passed Lean, NanoDa and
+con-ron in [verification run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545)
+at [commit cc7c16b](https://github.com/alexodas/TruncatedSieveFlux/commit/cc7c16ba5e272572b2488498bb85d84364459b58).
 
 ## 2. What is being measured?
 
@@ -318,10 +320,13 @@ To reproduce the checks, use the pinned toolchain and Mathlib revision:
 The last command requires Linux sandbox prerequisites and the external
 kernel binaries supplied by the pinned toolchain. GitHub Actions runs
 the build, kernel replay and Comparator with NanoDa and con-ron.
-The new dedicated configuration must pass on the specific submitted
-commit; earlier verification of other statements is not a substitute.
+The dedicated configuration passed in
+[run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545),
+including Lean build, module kernel replay and independent-kernel
+Comparator. Only the headline theorem is selected as a named Comparator
+claim; its proof dependencies are checked as part of that comparison.
 See [Actions](https://github.com/alexodas/TruncatedSieveFlux/actions)
-for the current results.
+for verification of later snapshots.
 
 For Palomar, use the public repository, the full 40-character commit SHA,
 `comparator.json` as the configuration path, and

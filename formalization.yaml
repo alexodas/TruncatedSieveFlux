@@ -74,8 +74,9 @@ status:
     at commit 3362703244ace4112d25ea6a826173734b363bd1, run 47722281906.
     The sole active Comparator selects the independently defined
     variance_asymptotic theorem in VarianceChallenge/VarianceSolution.
-    The dedicated configuration is subject to its own CI verification;
-    prior checks of earlier configurations do not establish its result.
+    The dedicated Comparator passed Lean, NanoDa and con-ron at
+    commit cc7c16ba5e272572b2488498bb85d84364459b58, run 47723920545.
+    Only the headline theorem is individually selected.
     The one intentional Challenge sorry is excluded from the counts.
     The O(B^2) fourth-moment problem is not proved.
   sorry_count: 0
@@ -127,8 +128,8 @@ review:
   notes: >-
     Kernel verification supports formal validity, not scientific
     originality, priority, significance or acceptance by Palomar.
-    Dedicated Comparator status is recorded by the CI of the
-    pinned submitted commit.
+    Dedicated Comparator passed at commit cc7c16ba5e272572b2488498bb85d84364459b58
+    (GitHub Actions 47723920545). Later snapshots have their own CI.
 
 alignment:
   namespace: "TruncatedSieveFluxComparator"
@@ -136,7 +137,7 @@ alignment:
     - source: "Positive linear variance law with square-root error (README sections 1-3)"
       lean: "TruncatedSieveFluxComparator.variance_asymptotic"
       module: "VarianceChallenge"
-      status: "underlying proof Lean-verified; dedicated Comparator checked separately by CI"
+      status: "proved; dedicated Comparator passed Lean, NanoDa and con-ron in run 47723920545"
       note: >-
         Exists C >= 1/384 and K >= 0, independent of B and T,
         such that |V_(B,T) - C B| <= K sqrt(B) whenever B,T are
