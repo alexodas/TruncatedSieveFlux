@@ -3618,4 +3618,97 @@ theorem periodicVariance_sub_density_sqrt_le (B T : ℕ)
   apply (periodicVariance_sub_density_le B T hTpos hT).trans
   linarith
 
+/-! ## Positive arithmetic weights for the lower bound -/
+
+/-- Real-valued Möbius arithmetic function, used only for the
+Dirichlet-convolution proof of the Jordan square identity. -/
+noncomputable def realMoebiusAF : ArithmeticFunction ℝ :=
+  ⟨moebiusReal, by simp [moebiusReal_eq_int_cast]⟩
+
+noncomputable def realSquareAF : ArithmeticFunction ℝ :=
+  ⟨fun n => (n : ℝ)^2, by norm_num⟩
+
+/-- Jordan's second totient, expressed as a Dirichlet convolution. -/
+noncomputable def jordanSquareWeight (n : ℕ) : ℝ :=
+  (realMoebiusAF * realSquareAF) n
+
+theorem jordanSquareWeight_eq_divisor_sum (n : ℕ) :
+    jordanSquareWeight n =
+      ∑ d ∈ n.divisors, moebiusReal d * ((n/d : ℕ) : ℝ)^2 := by
+  unfold jordanSquareWeight
+  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal]
+  rfl
+
+/-- Divisor sum of Jordan's second totient is the square function. -/
+theorem sum_jordanSquareWeight_divisors (n : ℕ) :
+    (∑ d ∈ n.divisors, jordanSquareWeight d) = (n : ℝ)^2 := by
+  have hm : realMoebiusAF * (ArithmeticFunction.zeta : ArithmeticFunction ℝ) = 1 := by
+    ext k
+    rw [ArithmeticFunction.coe_mul_zeta_apply]
+    change (∑ d ∈ k.divisors, moebiusReal d) = _
+    rw [moebiusReal_sum_divisors]
+    simp [ArithmeticFunction.one_apply]
+  have hz : (realMoebiusAF * realSquareAF) *
+      (ArithmeticFunction.zeta : ArithmeticFunction ℝ) = realSquareAF := by
+    rw [mul_assoc, ← ArithmeticFunction.coe_zeta_mul_comm, ← mul_assoc, hm, one_mul]
+  have he := congrArg (fun f : ArithmeticFunction ℝ => f n) hz
+  rw [ArithmeticFunction.coe_mul_zeta_apply] at he
+  exact he
+
+/-- Finite reciprocal-square sum, with an elementary telescoping bound.
+The first term at 2 contributes 1/4; the remaining tail is at most 1/2. -/
+theorem reciprocalSquare_sum_le_three_quarters (N : ℕ) :
+    (∑ d ∈ Finset.Icc 2 N, 1 / (d : ℝ)^2) ≤ 3/4 := by
+  have haux (k : ℕ) :
+      (∑ d ∈ Finset.Icc 2 (k+2), 1 / (d : ℝ)^2) ≤
+        3/4 - 1 / ((k+2 : ℕ) : ℝ) := by
+    induction k with
+    | zero => norm_num
+    | succ k ih =>
+      have hset : Finset.Icc 2 (k+1+2) =
+          insert (k+1+2) (Finset.Icc 2 (k+2)) := by
+        ext d
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hnot : k+1+2 ∉ Finset.Icc 2 (k+2) := by
+        simp only [Finset.mem_Icc]
+        omega
+      change (∑ d ∈ Finset.Icc 2 (k+1+2), 1/(d : ℝ)^2) ≤ _
+      rw [hset, Finset.sum_insert hnot]
+      have hpos : (0 : ℝ) < ((k+2 : ℕ) : ℝ) := by positivity
+      have ht := inv_square_le_telescoping _ hpos
+      push_cast at ht ih ⊢
+      have heq : (k : ℝ)+1+2 = (k : ℝ)+2+1 := by ring
+      rw [heq]
+      linarith
+  by_cases hN : 2 ≤ N
+  · obtain ⟨k,hk⟩ : ∃ k : ℕ, N = k+2 := ⟨N-2, by omega⟩
+    rw [hk]
+    exact (haux k).trans (sub_le_self _ (by positivity))
+  · have hset : Finset.Icc 2 N = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro d hd
+      have hh := Finset.mem_Icc.mp hd
+      omega
+    rw [hset]
+    norm_num
+
+/-- The density of squarefree integers is bounded below by 1/4.
+This deliberately uses only the first two terms and the proven tail. -/
+theorem squarefreeDensity_one_ge_quarter :
+    (1/4 : ℝ) ≤ squarefreeDensity 1 := by
+  have h1 : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+  have h2 : moebiusReal 2 = -1 := by
+    rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+    norm_num
+  have hp : squarefreeDensityPartial 2 1 = 3/4 := by
+    have hset : Finset.Icc 1 (2 : ℕ) = {1,2} := by decide
+    unfold squarefreeDensityPartial
+    rw [hset]
+    norm_num [h1,h2]
+  have ht := squarefreeDensity_sub_partial_abs_le 1 2 (by decide)
+  rw [hp] at ht
+  norm_num at ht
+  linarith [(abs_le.mp ht).1]
+
 end TruncatedSieveFlux
