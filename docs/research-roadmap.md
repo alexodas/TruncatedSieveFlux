@@ -1,0 +1,28 @@
+## 5. Research roadmap and open questions
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. No new target has been designated.
+
+| ID | Objective | Status |
+| --- | --- | --- |
+| M001 | Certify or improve the leading constant C | Open |
+| M002 | Improve the square-root remainder | Open |
+| M003 | Bound the centered fourth moment by O(B²) | Open |
+| M004 | Explore a rigorous connection to prime counting | Exploratory |
+
+### M001 — Certified leading constant
+
+The established series for C converges absolutely. Derive computable tail bounds and rigorous rational enclosures for a finite truncation; investigate a stronger positive lower bound and possibly a closed form. The proved lower bound 1/384 is not asserted sharp. No certified decimal interval has been established. This is a natural first candidate because it uses the acquired series and positivity machinery.
+
+### M002 — Sharper remainder
+
+Investigate transfer of sharper squarefree counting estimates to the GCD energy. Prove a uniform-in-coprimality bound and the corresponding summability estimates. Separate unconditional estimates from any conditional results; verify the precise analytic prerequisites and literature before designation. Do not assume a conjecture as a proved dependency.
+
+### M003 — Fourth moment
+
+The existing fourth-moment expansion and second-moment control do not establish O(B²). Investigate arithmetic four-way correlations and genuine cancellation. A stronger bound may help study the frequency of large deviations; it would not itself establish a limiting Gaussian law.
+
+### M004 — Prime counting
+
+Investigate whether full-period variance can be connected to the error in a sieve-based prime-counting formula at a fixed cutoff. Such a bridge is not known in this project. A variance estimate alone does not give a pointwise prime-counting estimate. Compare any proposed consequence with established estimates for π(N) before claiming scientific or computational improvement.

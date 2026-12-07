@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check registered package and source paths
+        run: python3 scripts/check-repository.py
       - uses: leanprover/lean-action@v1
         with:
           build: "true"

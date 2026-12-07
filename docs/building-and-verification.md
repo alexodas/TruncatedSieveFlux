@@ -1,0 +1,133 @@
+## 4. Building and verification
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+### 4.1. Canonical Lean module catalogue
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+| Module | Role |
+| --- | --- |
+| [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
+| [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
+| [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
+| [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
+
+The two substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
+
+### 4.2. Lean toolchain and build commands
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain); the Mathlib revision and dependency lock are in [lakefile.toml](../lakefile.toml) and [lake-manifest.json](../lake-manifest.json). Do not run `lake update` during routine verification.
+
+```bash
+lake exe cache get
+lake build SieveSupport VarianceResearch VarianceChallenge VarianceSolution
+lake env leanchecker SieveSupport
+lake env leanchecker VarianceResearch
+lake env leanchecker VarianceSolution
+```
+
+The cache is an optional speed-up, not a substitute for compilation and kernel checking.
+
+### 4.3. Palomar and independent statement verification
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+**Selected result:** `TruncatedSieveFluxComparator.variance_asymptotic`.
+
+The main result is submitted as one statement in
+[VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
+
+    TruncatedSieveFluxComparator.variance_asymptotic
+
+The Challenge imports only Mathlib and defines the Möbius function,
+fractional-part sum, mean and variance directly. It does not import the
+research proof. Its one intentional `sorry` is the statement placeholder
+required by Comparator.
+
+[VarianceSolution.lean](../palomar/theorem-01/VarianceSolution.lean) repeats those definitions
+and proves the statement by an exact bridge to the research module.
+The main proof and its supporting arithmetic are in
+[VarianceResearch.lean](../VarianceResearch.lean) and
+[SieveSupport.lean](../SieveSupport.lean). Neither completed proof module
+nor the Comparator solution is intended to contain a `sorry` or custom
+axiom. The only permitted foundational axioms in the Comparator
+configuration are `propext`, `Quot.sound` and `Classical.choice`.
+
+Theorem 1 has its own [Comparator configuration](../palomar/theorem-01/comparator.json)
+and [formalization metadata](../palomar/theorem-01/formalization.yaml). The configuration
+selects the headline theorem, including the explicit lower bound on $C$.
+The original registration files are preserved without changes in this folder.
+The public Palomar record remains tied to its original, immutable submission.
+
+The independent check command in §4.5 requires Linux sandbox prerequisites and the external
+kernel binaries supplied by the pinned toolchain. GitHub Actions runs
+the build, kernel replay and Comparator with NanoDa and con-ron.
+The dedicated configuration passed in
+[run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545),
+including Lean build, module kernel replay and independent-kernel
+Comparator. Only the headline theorem is selected as a named Comparator
+claim; its proof dependencies are checked as part of that comparison.
+See [Actions](https://github.com/alexodas/TruncatedSieveFlux/actions)
+for verification of later snapshots.
+
+The registered version remains available at its original commit. On the
+current repository layout, the configuration and metadata are located in
+`palomar/theorem-01/`. The current CI checks the relocated Comparator files;
+it does not change the original registry entry.
+
+The full mathematical proof passed in [run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906). The reorganized package passed in [run 47796553157](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47796553157). The registration is [PALOMAR-2026-12-07-000028, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), submitted from the immutable [commit a83465bf056496334a1af008d3295a52a99917fb](https://github.com/alexodas/TruncatedSieveFlux/tree/a83465bf056496334a1af008d3295a52a99917fb). The original four package files are preserved byte-for-byte; the current layout does not alter that entry.
+
+<details>
+<summary>Exact preserved registry-facing project description</summary>
+
+A Lean 4 proof that the variance of the signed fractional-part sum E_B(m) = sum_{1 <= d <= B} mu(d) * (m mod d)/d grows linearly: V_B = C B + O(sqrt(B)), with C >= 1/384 > 0. More precisely, universal constants C and K satisfy |V_B - C B| <= K sqrt(B) for every positive integer B and every positive averaging period divisible by all integers from 1 to B. The proof turns the exact GCD covariance identity into a uniform squarefree counting problem, controls the sum of errors by a convergent divisor series, and uses Jordan's totient to prove positivity. It is unconditional and goes beyond the finite covariance identity by determining the leading order of the fluctuations. The same GCD quadratic form is studied in Azimifard's arXiv:2611.00525, which states a 2/3+epsilon remainder; this development proves a square-root remainder. No priority, optimality or publication-level novelty claim is made. This is an AI-assisted research experiment initiated and directed by Alessandro Odasso, a non-professional mathematician and repository maintainer. GPT-6 performed substantial mathematical exploration and Lean proof construction under his direction. Independent expert mathematical review remains pending.
+
+</details>
+
+### 4.4. Human direction and AI-generated mathematics
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+**Human experimenter and repository maintainer: Alessandro Odasso.**
+
+**AI system: OpenAI GPT-6 series, including GPT-6.2.**
+
+This repository is an experiment in the use of large language models
+for scientific and mathematical research. Alessandro Odasso is not a
+professional mathematician. He initiated the project, directed the
+research and verification process, selected its objectives, and
+maintains the public repository. His interest is in exploring what
+LLMs can achieve when mathematical reasoning is combined with formal
+proof tools.
+
+The AI performed substantial mathematical exploration, developed the
+proof strategy, constructed the Lean proofs, wrote supporting code,
+debugged compiler errors, and assisted in interpreting verification
+results and preparing the documentation, under human direction.
+
+Alessandro cannot independently guarantee mathematical correctness,
+originality or scientific significance. Lean verification provides
+evidence of the validity of the formal statements within the stated
+assumptions and foundations. It does not, by itself, establish the
+fidelity of every informal explanation, the novelty of the theorem
+or the scientific value of the work. Independent expert human review
+has not yet been completed.
+
+The project is public to make the experiment transparent and
+reproducible, and to invite mathematicians and formal-methods
+researchers to examine, criticize, reproduce or extend it.
+
+### 4.5. Running independent verification
+
+[↑ Back to table of contents](../README.md#table-of-contents)
+
+From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
+
+```bash
+bash scripts/check.sh palomar/theorem-01/comparator.json
+```
+
+The [workflow](../.github/workflows/lean.yml) builds and replays the substantive modules and invokes this command. The package source directories in Lake and the verification path must agree. Each future candidate must have its own immutable package and explicit selection. The general methodology in Chapter 6 sets requirements for package preservation, proof-hole and documentation checks. This repository currently uses its existing build, kernel replay and Comparator checks, plus an archive and source-consistency check; broader automated documentation and proof-hole validation is a maintenance obligation, not a claimed completed migration of the other repository's subject-specific tooling.
