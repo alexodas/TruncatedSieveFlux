@@ -3928,4 +3928,81 @@ theorem gcdEnergy_ge_upper_squarefree (N : ℕ) :
       exact mul_nonneg (le_trans (by positivity)
         (jordanSquareWeight_ge_quarter d (Finset.mem_Icc.mp hd).1)) (sq_nonneg _)
 
+/-- The energy has a positive quadratic lower bound along square cutoffs,
+with an error linear in the square-root parameter. -/
+theorem gcdEnergy_square_cutoff_lower (n : ℕ) (hn : 0 < n) :
+    (n : ℝ)^2/16 - 3*(n : ℝ) ≤ moebiusGcdEnergy (2*n^2) := by
+  have hn2 : 0 < n^2 := pow_pos hn _
+  have hn2' : 0 < 2*n^2 := by positivity
+  have h1 := coprimeSquarefreeCount_sub_density_le (n^2) 1 1 hn2 (by decide) (by decide)
+  have h2 := coprimeSquarefreeCount_sub_density_le (2*n^2) 1 1 hn2' (by decide) (by decide)
+  have hsqrt : Nat.sqrt (2*n^2) ≤ 2*n := by
+    have hh : 2*n^2 ≤ (2*n)^2 := by nlinarith
+    simpa only [Nat.sqrt_eq'] using Nat.sqrt_le_sqrt hh
+  have hsqrtR : (Nat.sqrt (2*n^2) : ℝ) ≤ 2*(n : ℝ) := by exact_mod_cast hsqrt
+  simp only [Nat.mul_one, Nat.sqrt_eq', Nat.divisors_one, Finset.card_singleton,
+    Nat.cast_one, mul_one, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat] at h1 h2
+  have hl := gcdEnergy_ge_upper_squarefree (n^2)
+  have hd := squarefreeDensity_one_ge_quarter
+  have hd' := mul_le_mul_of_nonneg_left hd (sq_nonneg (n : ℝ))
+  have he1 := (abs_le.mp h1).2
+  have he2 := (abs_le.mp h2).1
+  linarith
+
+/-- The leading coefficient of the GCD energy is bounded away from zero.
+Only the proven square-root error and the Jordan lower bound are used. -/
+theorem gcdEnergyDensity_ge_one_over_32 :
+    (1/32 : ℝ) ≤ gcdEnergyDensity := by
+  by_contra hnA
+  have hgap : 0 < 1/16 - 2*gcdEnergyDensity := by linarith
+  let L : ℝ := 3+16*gcdEnergyMajorantTotal
+  have hL : 0 ≤ L := by
+    dsimp [L]
+    linarith [gcdEnergyMajorantTotal_nonneg]
+  obtain ⟨n,hn⟩ := exists_nat_gt (L/(1/16-2*gcdEnergyDensity))
+  have hnR : 0 < (n : ℝ) :=
+    lt_of_le_of_lt (div_nonneg hL hgap.le) hn
+  have hnpos : 0 < n := by exact_mod_cast hnR
+  have hlt : L < (n : ℝ)*(1/16-2*gcdEnergyDensity) :=
+    (div_lt_iff₀ hgap).mp hn
+  have hlt' := mul_lt_mul_of_pos_left hlt hnR
+  have hlow := gcdEnergy_square_cutoff_lower n hnpos
+  have hhi := (abs_le.mp (gcdEnergy_sub_density_sqrt_le (2*n^2))).2
+  have hcast : ((2*n^2 : ℕ) : ℝ) = 2*(n : ℝ)^2 := by push_cast; ring
+  have hroot : Real.sqrt ((2*n^2 : ℕ) : ℝ) ≤ 2*(n : ℝ) := by
+    apply (Real.sqrt_le_iff).2
+    constructor
+    · positivity
+    · rw [hcast]
+      nlinarith [sq_nonneg (n : ℝ)]
+  have herr := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hroot (show (0 : ℝ) ≤ 8 by norm_num))
+    gcdEnergyMajorantTotal_nonneg
+  rw [hcast] at hhi
+  dsimp [L] at hlt'
+  nlinarith
+
+/-- Explicit positive lower bound for the actual periodic variance
+coefficient. This proves that the linear main term is nonzero. -/
+theorem varianceDensity_ge_one_over_384 :
+    (1/384 : ℝ) ≤ varianceDensity := by
+  unfold varianceDensity
+  linarith [gcdEnergyDensity_ge_one_over_32]
+
+theorem varianceDensity_pos : 0 < varianceDensity :=
+  lt_of_lt_of_le (by norm_num) varianceDensity_ge_one_over_384
+
+/-- Main quantitative variance theorem, with a positive universal leading
+coefficient, an explicit finite error constant, and no RH assumption. -/
+theorem periodicVariance_positive_linear_asymptotic :
+    ∃ C K : ℝ, 0 < C ∧ 0 ≤ K ∧
+      ∀ B T : ℕ, 0 < B → 0 < T →
+        (∀ d ∈ Finset.Icc 1 B, d ∣ T) →
+        |empiricalSecondMoment B T - C*(B : ℝ)| ≤ K*Real.sqrt (B : ℝ) := by
+  refine ⟨varianceDensity, (8*gcdEnergyMajorantTotal+4)/12,
+    varianceDensity_pos, ?_, ?_⟩
+  · linarith [gcdEnergyMajorantTotal_nonneg]
+  · intro B T hB hTpos hT
+    exact periodicVariance_sub_density_sqrt_le B T hB hTpos hT
+
 end TruncatedSieveFlux
