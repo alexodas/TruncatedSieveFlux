@@ -47,19 +47,23 @@ This section is cumulative: each formally established principal result explicitl
 
 **The mathematical object.** Let B ≥ 1 be an integer cutoff, m ≥ 0 an integer, and μ(d) the Möbius function: zero if a prime square divides d, and otherwise +1 or −1 according to whether the number of distinct prime factors is even or odd (μ(1) = 1). Define the signed rounding error
 
-    E_B(m) = Σ_{1 ≤ d ≤ B} μ(d) (m mod d)/d.
+    E(B, m) = Σ (μ(d) · (m mod d)/d),
 
-Here m mod d is the nonnegative integer remainder upon division by d. Every positive integer T divisible by 1,…,B is a period. For m = 0,…,T−1, let the mean be Ē and let V_B be the mean of (E_B(m) − Ē)². The mean and variance are independent of the chosen complete common period. See [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas) for the exact definitions and a small example.
+where Σ sums over integers d from 1 to B, and m mod d is the nonnegative remainder of division by d. Every positive integer T divisible by 1,…,B is a period. Let Ē(B, T) be the arithmetic mean of E(B, m) for m from 0 to T−1. Define V(B) as the mean of the squared deviations (E(B, m) − Ē(B, T))² over those same integers. Both the mean and variance are independent of the chosen complete common period. See [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas) for the exact definitions and a small example.
 
 **The theorem.** There exist real constants C ≥ 1/384 and K ≥ 0 such that, for every positive integer B and every positive common period T,
 
-    |V_B − CB| ≤ K√B.
+    |V(B) − C · B| ≤ K · √B.
 
-The constants are independent of B and T. Equivalently, V_B = CB + O(√B), where the big-O notation means an error bounded in absolute value by a fixed constant times √B. In particular V_B/B tends to the strictly positive number C, and the root-mean-square deviation is asymptotic to √C · √B. The result is unconditional: it assumes neither the Riemann hypothesis nor any other unproved conjecture about prime distribution.
+The constants are independent of B and T. Equivalently, V(B) = C · B + O(√B), where the big-O notation means an error bounded in absolute value by a fixed constant times √B. In particular V(B)/B tends to the strictly positive number C, and the root-mean-square deviation, √V(B), divided by √C · √B tends to 1. The result is unconditional: it assumes neither the Riemann hypothesis nor any other unproved conjecture about prime distribution.
 
-**Proof idea.** The exact covariance of the terms with denominators a and b equals (gcd(a,b)² − 1)/(12ab), where gcd is the greatest common divisor. Factoring out that common divisor converts a signed double sum into counts of squarefree integers coprime to a parameter. A uniform counting bound and a convergent divisor series give a square-root error for the resulting GCD quadratic form. A bounded harmonic correction transfers the estimate to the variance; a sum-of-squares decomposition using the second Jordan totient proves the positive lower bound for C. All these steps are proved in Lean; the full mathematical account is in [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas).
+**Proof idea.** For positive integer denominators a and b at most B, the exact covariance of the unsigned fractional parts of m/a and m/b is
 
-**Why this matters.** The theorem determines the actual leading order of a sum with roughly B² correlated contributions, rather than merely bounding it or expanding it into an exact identity. Relative variance error tends to zero at least as fast as B⁻¹ᐟ². The related GCD-form asymptotic in Azimifard's [preprint](https://arxiv.org/abs/2611.00525) has remainder Oε(B^(2/3+ε)) for each ε > 0; the present square-root remainder is stronger than that stated estimate for the same form. This is a comparison with a particular reference, not a claim of priority, optimality or publication-level novelty.
+    (gcd(a, b)² − 1)/(12 · a · b),
+
+where gcd is the greatest common divisor. Factoring out that common divisor converts a signed double sum into counts of squarefree integers coprime to a parameter. A uniform counting bound and a convergent divisor series give a square-root error for the resulting GCD quadratic form. A bounded harmonic correction transfers the estimate to the variance; a sum-of-squares decomposition using the second Jordan totient proves the positive lower bound for C. All these steps are proved in Lean; the full mathematical account is in [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas).
+
+**Why this matters.** The theorem determines the actual leading order of a sum with roughly B² correlated contributions, rather than merely bounding it or expanding it into an exact identity. The relative variance error, |V(B) − C · B|/(C · B), is bounded by a constant times 1/√B. The related GCD-form asymptotic in Azimifard's [preprint](https://arxiv.org/abs/2611.00525) states a remainder bounded by a constant times B raised to the power 2/3 + ε for every real ε > 0 (the constant may depend on ε). The present square-root remainder has the smaller exponent 1/2 for the same form. This is a comparison with a particular reference, not a claim of priority, optimality or publication-level novelty.
 
 **Scope and limits.** The theorem concerns complete-period variance. It does not determine the sharp value of C, establish a Gaussian distribution, estimate errors on arbitrary short intervals, or provide a new estimate for the number of primes. The stronger fourth-moment question remains open. See [Chapter 3](docs/scientific-audience.md) for possible relevance and limits.
 

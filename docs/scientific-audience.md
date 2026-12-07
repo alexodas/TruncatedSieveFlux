@@ -12,15 +12,13 @@
 
 ### Mathematical significance and limits
 
-The exact covariance formula is useful, but by itself it says nothing
-about how a sum containing approximately $B^2$ signed terms grows.
+Let B ≥ 1 be the integer cutoff, V(B) the complete-period variance, and C ≥ 1/384 its leading coefficient, as defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The exact covariance formula is useful, but by itself it says nothing about how a sum containing approximately B² signed terms grows.
 The theorem determines its actual leading order, with a quantitative
 remainder and a nonzero leading constant. It therefore goes beyond an
 exact finite identity or an upper bound obtained by ignoring signs.
 
 One consequence is that the root-mean-square deviation is asymptotic
-to $\sqrt C\sqrt B$. The relative error in the variance tends to zero
-at least as fast as $B^{-1/2}$. These conclusions concern full-period
+to √C · √B: the ratio of √V(B) to that quantity tends to 1. The relative variance error |V(B) − C · B|/(C · B) is bounded by a constant times 1/√B. These conclusions concern full-period
 averages. They do not assert that every individual error has this size,
 that a fixed proportion of errors are large, or that the normalized
 errors have a Gaussian distribution.
@@ -28,10 +26,8 @@ errors have a Gaussian distribution.
 There is also a direct connection with recent work on GCD matrices.
 Ahmadreza Azimifard's preprint,
 [*A power-saving asymptotic for a Möbius-weighted GCD quadratic form*](https://arxiv.org/abs/2611.00525)
-(31 October 2026), studies exactly the form $S(B)$ above. Its stated
-Theorem 1.1 gives a positive linear main term and a remainder
-$O_\varepsilon(B^{2/3+\varepsilon})$. The bound proved in this repository
-has exponent $1/2$ instead, using the coprime-pair squarefree counting
+(31 October 2026), studies exactly the GCD quadratic form S(B) defined in [§1.2.2](main-result-details.md#122-proof-of-the-variance-asymptotic). Its stated
+Theorem 1.1 gives a positive linear main term and a remainder bounded by a constant times B raised to the power 2/3 + ε, for every real ε > 0 (the constant may depend on ε). The bound proved in this repository has exponent 1/2 instead, using the coprime-pair squarefree counting
 decomposition before summing the errors. Both asymptotics concern the
 same function, so their leading coefficients must agree by uniqueness.
 This comparison is mathematical context, not a claim of priority or a
@@ -52,7 +48,7 @@ that the square-root exponent is optimal or unprecedented, or that
 the result has been independently accepted as publication-worthy.
 An independent mathematical and bibliographic assessment is invited.
 
-A stronger fourth-moment estimate of order $B^2$, which could help
+A stronger fourth-moment estimate bounded by a constant times B², which could help
 control the distribution of large fluctuations, is not proved.
 The second moment alone cannot establish that conclusion.
 

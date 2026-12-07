@@ -58,7 +58,7 @@ configuration are `propext`, `Quot.sound` and `Classical.choice`.
 
 Theorem 1 has its own [Comparator configuration](../palomar/theorem-01/comparator.json)
 and [formalization metadata](../palomar/theorem-01/formalization.yaml). The configuration
-selects the headline theorem, including the explicit lower bound on $C$.
+selects the headline theorem, including the explicit lower bound C ≥ 1/384 for the leading variance coefficient (see [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors)).
 The original registration files are preserved without changes in this folder.
 The public Palomar record remains tied to its original, immutable submission.
 
@@ -81,7 +81,7 @@ it does not change the original registry entry.
 The full mathematical proof passed in [run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906). The reorganized package passed in [run 47796553157](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47796553157). The registration is [PALOMAR-2026-12-07-000028, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), submitted from the immutable [commit a83465bf056496334a1af008d3295a52a99917fb](https://github.com/alexodas/TruncatedSieveFlux/tree/a83465bf056496334a1af008d3295a52a99917fb). The original four package files are preserved byte-for-byte; the current layout does not alter that entry.
 
 <details>
-<summary>Exact preserved registry-facing project description</summary>
+<summary>Exact preserved registry-facing project description (historical notation retained)</summary>
 
 A Lean 4 proof that the variance of the signed fractional-part sum E_B(m) = sum_{1 <= d <= B} mu(d) * (m mod d)/d grows linearly: V_B = C B + O(sqrt(B)), with C >= 1/384 > 0. More precisely, universal constants C and K satisfy |V_B - C B| <= K sqrt(B) for every positive integer B and every positive averaging period divisible by all integers from 1 to B. The proof turns the exact GCD covariance identity into a uniform squarefree counting problem, controls the sum of errors by a convergent divisor series, and uses Jordan's totient to prove positivity. It is unconditional and goes beyond the finite covariance identity by determining the leading order of the fluctuations. The same GCD quadratic form is studied in Azimifard's arXiv:2611.00525, which states a 2/3+epsilon remainder; this development proves a square-root remainder. No priority, optimality or publication-level novelty claim is made. This is an AI-assisted research experiment initiated and directed by Alessandro Odasso, a non-professional mathematician and repository maintainer. GPT-6 performed substantial mathematical exploration and Lean proof construction under his direction. Independent expert mathematical review remains pending.
 
