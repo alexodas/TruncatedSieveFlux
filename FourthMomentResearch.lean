@@ -3523,7 +3523,7 @@ theorem floorWeightedMoebiusMass_self (B : ℕ) (hB : 0 < B) :
     floorWeightedMoebiusMass B B = 1 := by
   classical
   let I := Finset.Icc 1 B
-  unfold floorWeightedMoebiusMass
+  rw [floorWeightedMoebiusMass_eq_sum]
   calc
     _ = ∑ d ∈ I, ∑ n ∈ I, if d ∣ n then moebiusReal d else 0 := by
       apply Finset.sum_congr rfl
@@ -3562,10 +3562,13 @@ theorem varianceHarmonicCorrection_abs_le_two (B : ℕ) :
     |varianceHarmonicCorrection B| ≤ 2 := by
   by_cases hB : 0 < B
   · have hBR : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
-    have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
+    have hBn : 1 ≤ B := hB
+    have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hBn
     have hh := moebius_floor_rounding_error_le B B
     rw [floorWeightedMoebiusMass_self B hB] at hh
-    change |1 - (B : ℝ)*varianceHarmonicCorrection B| ≤ (B : ℝ) at hh
+    have hbridge : harmonicMoebiusMass B = varianceHarmonicCorrection B := by
+      rw [harmonicMoebiusMass_eq_sum, varianceHarmonicCorrection]
+    rw [hbridge] at hh
     have h := abs_le.mp hh
     apply abs_le.mpr
     constructor
@@ -3603,7 +3606,8 @@ theorem periodicVariance_sub_density_le (B T : ℕ) (hTpos : 0 < T)
     (8*Real.sqrt (B : ℝ)*gcdEnergyMajorantTotal) 4 hTpos hT he
     (varianceHarmonicCorrection_sq_le_four B)
   unfold varianceDensity
-  convert hh using 1 <;> ring
+  rw [show gcdEnergyDensity / 12 * (B : ℝ) = gcdEnergyDensity * (B : ℝ) / 12 by ring]
+  exact hh
 
 /-- A pure square-root error for every positive cutoff, uniformly in
 the choice of full common period. -/
@@ -3612,7 +3616,8 @@ theorem periodicVariance_sub_density_sqrt_le (B T : ℕ)
     (hT : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
     |empiricalSecondMoment B T - varianceDensity*(B : ℝ)| ≤
       ((8*gcdEnergyMajorantTotal+4)/12)*Real.sqrt (B : ℝ) := by
-  have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
+  have hBn : 1 ≤ B := hB
+  have hB1 : (1 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hBn
   have hs : 1 ≤ Real.sqrt (B : ℝ) := by
     simpa using Real.sqrt_le_sqrt hB1
   apply (periodicVariance_sub_density_le B T hTpos hT).trans
@@ -3636,7 +3641,8 @@ theorem jordanSquareWeight_eq_divisor_sum (n : ℕ) :
     jordanSquareWeight n =
       ∑ d ∈ n.divisors, moebiusReal d * ((n/d : ℕ) : ℝ)^2 := by
   unfold jordanSquareWeight
-  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal]
+  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal
+    (fun a b => realMoebiusAF a * realSquareAF b)]
   rfl
 
 /-- Divisor sum of Jordan's second totient is the square function. -/
