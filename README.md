@@ -1,10 +1,51 @@
-# A positive linear variance law for Möbius rounding errors
+# TruncatedSieveFlux — Möbius rounding errors
 
-**A theorem in number theory, proved in Lean 4 and Mathlib.**
+**A progressive number-theory research project in Lean 4 and Mathlib.**
 
 [![Zenodo concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23736533.svg)](https://doi.org/10.5281/zenodo.23736533)
 
-## 1. The result in plain English
+## Executive summary
+
+This project studies the fluctuations of a deterministic sum of arithmetic
+rounding errors, weighted by the Möbius function. The aim is to understand
+their size, precision and underlying arithmetic structure through rigorous
+mathematical proofs and formal verification.
+
+**Theorem 1** proves that the variance over a complete period is
+$V_B=CB+O(\sqrt B)$, with $C\ge1/384>0$. Thus the root-mean-square
+fluctuation grows proportionally to $\sqrt B$. The result is unconditional,
+has passed Lean and independent-kernel Comparator checks, and was
+registered in the Palomar Registry on December 7, 2026:
+[PALOMAR-2026-12-07-000028, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1).
+
+This is a human-directed, AI-assisted research experiment initiated and
+maintained by Alessandro Odasso. The README is the central research
+document: each completed theorem has its own chapter, with its statement,
+plain-English explanation, mathematical significance, proof outline and
+verification record. Future results will be added in further chapters.
+Open questions are explicitly separated from proved results.
+
+## Table of contents
+
+- [Executive summary](#executive-summary)
+- [Theorem 1 — Positive linear variance law](#theorem-1--positive-linear-variance-law)
+  - [1.1 The result in plain English](#11-the-result-in-plain-english)
+  - [1.2 What is being measured?](#12-what-is-being-measured)
+  - [1.3 Why the theorem holds](#13-why-the-theorem-holds)
+  - [1.4 Why the result is interesting](#14-why-the-result-is-interesting)
+  - [1.5 Formal verification and reproducibility](#15-formal-verification-and-reproducibility)
+- [Future research questions](#future-research-questions)
+- [Repository organization](#repository-organization)
+- [Human direction, AI assistance and limitations](#human-direction-ai-assistance-and-limitations)
+- [Citation and license](#citation-and-license)
+
+## Theorem 1 — Positive linear variance law
+
+**Status: proved in Lean; independently checked by Comparator; registered in Palomar.**
+
+**Registry record:** [PALOMAR-2026-12-07-000028 (version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), December 7, 2026.
+
+### 1.1 The result in plain English
 
 Dividing an integer by another integer and rounding down loses a fractional
 part. This project studies what happens when many such rounding errors are
@@ -45,7 +86,7 @@ Comparator challenge. The dedicated theorem passed Lean, NanoDa and
 con-ron in [verification run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545)
 at [commit cc7c16b](https://github.com/alexodas/TruncatedSieveFlux/commit/cc7c16ba5e272572b2488498bb85d84364459b58).
 
-## 2. What is being measured?
+### 1.2 What is being measured?
 
 The Möbius function $\mu(d)$ is zero if $d$ is divisible by the square of a
 prime. Otherwise it is $+1$ or $-1$ according to whether the number of
@@ -92,12 +133,12 @@ Its mean is $-1/4$ and its variance is $1/16$, on every positive even period.
 The theorem describes the behavior of this same quantity as $B$ becomes
 large, not just for small examples.
 
-## 3. Why the theorem holds
+### 1.3 Why the theorem holds
 
 The proof has six main steps. All six are implemented in
 [VarianceResearch.lean](VarianceResearch.lean).
 
-### Step 1 — An exact formula for the variance
+#### Step 1 — An exact formula for the variance
 
 Two modular fractional parts are correlated because their denominators
 may share prime factors. Over a common period, the centered covariance
@@ -126,7 +167,7 @@ $$
 The exact relation is $12V_B=S(B)-H(B)^2$. This is an identity,
 not yet an estimate of the variance.
 
-### Step 2 — Count squarefree integers instead of summing correlations
+#### Step 2 — Count squarefree integers instead of summing correlations
 
 Write $a=gr$ and $b=gs$, where $g=\gcd(a,b)$ and $\gcd(r,s)=1$.
 Let $Q_q(X)$ count the positive squarefree integers at most the integer
@@ -141,7 +182,7 @@ $$
 This reorganization is important. Instead of bounding a large signed
 double sum directly, the proof uses an ordinary counting problem.
 
-### Step 3 — Obtain a uniform counting estimate
+#### Step 3 — Obtain a uniform counting estimate
 
 Using the classical Möbius inclusion-exclusion identities for squarefree
 integers and coprimality, the count is a finite sum of integer quotients.
@@ -164,7 +205,7 @@ It does not need to evaluate this series as an Euler product.
 The error estimate is uniform in $q$, which is essential because
 $q=rs$ varies throughout the quadratic form.
 
-### Step 4 — Sum the errors without losing the square-root exponent
+#### Step 4 — Sum the errors without losing the square-root exponent
 
 Define the finite constant
 
@@ -194,7 +235,7 @@ $$
 |S(B)-AB|\le 8D\sqrt B.
 $$
 
-### Step 5 — Return to the variance
+#### Step 5 — Return to the variance
 
 The harmonic correction does not require an analytic hypothesis.
 The exact identity
@@ -211,7 +252,7 @@ For $B\ge1$, we can take $K=(8D+4)/12$ in the headline theorem.
 This is an explicit choice of a finite error constant, although it
 is not claimed to be numerically optimal.
 
-### Step 6 — Prove that the linear term is genuinely positive
+#### Step 6 — Prove that the linear term is genuinely positive
 
 A linear asymptotic with an unspecified coefficient would not rule out
 the possibility that the coefficient is zero.
@@ -236,7 +277,7 @@ asymptotic for $S(B)$ proves $A\ge1/32$, hence $C\ge1/384$.
 The Lean proof makes the comparison along cutoffs $B=2n^2$ to simplify
 the estimates, which is sufficient because $A$ is a universal constant.
 
-## 4. Why this is mathematically interesting — and what it does not prove
+### 1.4 Why the result is interesting
 
 The exact covariance formula is useful, but by itself it says nothing
 about how a sum containing approximately $B^2$ signed terms grows.
@@ -282,10 +323,10 @@ A stronger fourth-moment estimate of order $B^2$, which could help
 control the distribution of large fluctuations, is not proved.
 The second moment alone cannot establish that conclusion.
 
-## 5. Formal verification and reproducibility
+### 1.5 Formal verification and reproducibility
 
 The main result is submitted as one statement in
-[VarianceChallenge.lean](VarianceChallenge.lean):
+[VarianceChallenge.lean](palomar/theorem-01/VarianceChallenge.lean):
 
     TruncatedSieveFluxComparator.variance_asymptotic
 
@@ -294,7 +335,7 @@ fractional-part sum, mean and variance directly. It does not import the
 research proof. Its one intentional `sorry` is the statement placeholder
 required by Comparator.
 
-[VarianceSolution.lean](VarianceSolution.lean) repeats those definitions
+[VarianceSolution.lean](palomar/theorem-01/VarianceSolution.lean) repeats those definitions
 and proves the statement by an exact bridge to the research module.
 The main proof and its supporting arithmetic are in
 [VarianceResearch.lean](VarianceResearch.lean) and
@@ -303,10 +344,11 @@ nor the Comparator solution is intended to contain a `sorry` or custom
 axiom. The only permitted foundational axioms in the Comparator
 configuration are `propext`, `Quot.sound` and `Classical.choice`.
 
-The repository has one active [comparator.json](comparator.json).
-It selects the headline theorem, including the explicit lower bound
-on $C$. Earlier challenge configurations are no longer active; they
-remain accessible in Git history.
+Theorem 1 has its own [Comparator configuration](palomar/theorem-01/comparator.json)
+and [formalization metadata](palomar/theorem-01/formalization.yaml). The configuration
+selects the headline theorem, including the explicit lower bound on $C$.
+The original registration files are preserved without changes in this folder.
+The public Palomar record remains tied to its original, immutable submission.
 
 To reproduce the checks, use the pinned toolchain and Mathlib revision:
 
@@ -315,7 +357,7 @@ To reproduce the checks, use the pinned toolchain and Mathlib revision:
     lake env leanchecker SieveSupport
     lake env leanchecker VarianceResearch
     lake env leanchecker VarianceSolution
-    bash scripts/check.sh comparator.json
+    bash scripts/check.sh palomar/theorem-01/comparator.json
 
 The last command requires Linux sandbox prerequisites and the external
 kernel binaries supplied by the pinned toolchain. GitHub Actions runs
@@ -328,12 +370,50 @@ claim; its proof dependencies are checked as part of that comparison.
 See [Actions](https://github.com/alexodas/TruncatedSieveFlux/actions)
 for verification of later snapshots.
 
-For Palomar, use the public repository, the full 40-character commit SHA,
-`comparator.json` as the configuration path, and
-[formalization.yaml](formalization.yaml) as the metadata path. A branch
-name does not identify a fixed proof snapshot.
+The registered version remains available at its original commit. On the
+current repository layout, the configuration and metadata are located in
+`palomar/theorem-01/`. The current CI checks the relocated Comparator files;
+it does not change the original registry entry.
 
-## 6. Human direction, AI assistance and limitations
+## Future research questions
+
+The following are proposed directions, **not completed theorems**. A new
+chapter will be added only when a result has been established; conditional
+results will retain their hypotheses explicitly.
+
+| Direction | Question | Status |
+| --- | --- | --- |
+| The leading constant | Can the already proved convergent series for $C$ yield a narrow certified numerical interval or stronger lower bound? | Open |
+| Sharper remainder | Can improved squarefree counting estimates, possibly conditional on the Riemann hypothesis, give a smaller error exponent? | Open |
+| Prime counting | Can a rigorous bridge connect full-period fluctuations to errors in counting primes up to a fixed cutoff? | Exploratory |
+| Fourth moment | Can the fourth centered moment be bounded by $O(B^2)$? | Open |
+
+## Repository organization
+
+The main README is the single narrative of the research. Mathematical
+proof modules remain at the repository root; the registration and
+independent verification files for each theorem have their own directory.
+
+```text
+README.md
+SieveSupport.lean
+VarianceResearch.lean
+palomar/
+  theorem-01/
+    VarianceChallenge.lean
+    VarianceSolution.lean
+    comparator.json
+    formalization.yaml
+scripts/
+  check.sh
+```
+
+Theorem 1's registration files are preserved in
+[`palomar/theorem-01/`](palomar/theorem-01/). Future theorem-specific
+registrations can use `palomar/theorem-02/`, and so on. Git history
+preserves the exact source layout of each submitted commit.
+
+## Human direction, AI assistance and limitations
 
 **Human experimenter and repository maintainer: Alessandro Odasso.**
 

@@ -17,8 +17,10 @@ roots = ["VarianceResearch"]
 
 [[lean_lib]]
 name = "VarianceChallenge"
+srcDir = "palomar/theorem-01"
 roots = ["VarianceChallenge"]
 
 [[lean_lib]]
 name = "VarianceSolution"
+srcDir = "palomar/theorem-01"
 roots = ["VarianceSolution"]

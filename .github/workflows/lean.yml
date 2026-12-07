@@ -40,4 +40,4 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run Comparator and independent kernels
         run: |
-          bash scripts/check.sh comparator.json
+          bash scripts/check.sh palomar/theorem-01/comparator.json
