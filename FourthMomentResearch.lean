@@ -3764,7 +3764,7 @@ theorem jordanSquareWeight_ge_quarter (n : ℕ) (hn : 0 < n) :
       (fun d => moebiusReal d/(d : ℝ)^2) h1
     have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
     change (∑ d ∈ I, moebiusReal d/(d : ℝ)^2) +
-      moebiusReal 1/(1 : ℝ)^2 = _ at he
+      moebiusReal 1/((1 : ℕ) : ℝ)^2 = _ at he
     rw [hm] at he
     norm_num at he
     linarith
@@ -3819,7 +3819,6 @@ theorem moebiusGcdEnergy_eq_jordan_squares (B : ℕ) :
         _ = w a * w b * (Nat.gcd a b : ℝ)^2 := by dsimp [w]; ring
         _ = _ := by
           rw [gcd_sq_eq_common_jordan_sum B a b ha hb, Finset.mul_sum]
-          rfl
     _ = ∑ a ∈ I, ∑ d ∈ I, ∑ b ∈ I, F a b d := by
       apply Finset.sum_congr rfl
       intro a ha
@@ -3864,7 +3863,8 @@ theorem jordanEnergyFiber_upper (B d : ℕ) (hd : d ∈ Finset.Icc 1 B)
         have hh := Nat.mul_le_mul_left d h2
         omega
       simp [hk,hk1]
-    · rintro rfl
+    · intro heq
+      subst a
       exact ⟨Finset.mem_Icc.mp hd, dvd_refl d⟩
   rw [hset, Finset.sum_singleton]
 
@@ -3917,9 +3917,13 @@ theorem gcdEnergy_ge_upper_squarefree (N : ℕ) :
       change coprimeSquarefreeWeight d 1 1 / 4 ≤ _
       rw [coprimeSquarefreeWeight_eq_indicator]
       by_cases hsf : Squarefree d
-      · simp only [Nat.coprime_one_right, true_and, if_pos hsf]
+      · have hc : d.Coprime 1 ∧ d.Coprime 1 ∧ Squarefree d := by
+          exact ⟨Nat.coprime_one_right _, Nat.coprime_one_right _, hsf⟩
+        rw [if_pos hc]
         exact jordanEnergy_upper_squarefree_ge (2*N) d hi (by omega) hsf
-      · simp only [Nat.coprime_one_right, true_and, if_neg hsf, zero_div]
+      · have hc : ¬(d.Coprime 1 ∧ d.Coprime 1 ∧ Squarefree d) :=
+          fun h => hsf h.2.2
+        rw [if_neg hc, zero_div]
         exact mul_nonneg (le_trans (by positivity) (jordanSquareWeight_ge_quarter d hp.1))
           (sq_nonneg _)
     _ ≤ _ := by
@@ -3978,9 +3982,9 @@ theorem gcdEnergyDensity_ge_one_over_32 :
   have herr := mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hroot (show (0 : ℝ) ≤ 8 by norm_num))
     gcdEnergyMajorantTotal_nonneg
-  rw [hcast] at hhi
+  rw [hcast] at hhi herr
   dsimp [L] at hlt'
-  nlinarith
+  nlinarith only [hlow, hhi, herr, hlt']
 
 /-- Explicit positive lower bound for the actual periodic variance
 coefficient. This proves that the linear main term is nonzero. -/
