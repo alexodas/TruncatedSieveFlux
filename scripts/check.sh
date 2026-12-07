@@ -15,10 +15,7 @@ lake exe cache get
 
 case "$config_source" in
   comparator.json)
-    lake build Challenge Solution
-    ;;
-  comparator-covariance.json)
-    lake build CovarianceChallenge CovarianceSolution
+    lake build VarianceChallenge VarianceSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2

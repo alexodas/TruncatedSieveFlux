@@ -1,26 +1,23 @@
 module
 
-public import Solution
+public import SieveSupport
 
 public section
 
 namespace TruncatedSieveFlux
 
 /-!
-# Research scaffold: fourth moment of Möbius rounding errors
+# Periodic Möbius rounding errors: positive linear variance asymptotic
 
-The genuine research target is a uniform bound of the form
-  centeredFourthMoment B (Nat.lcm ... ) ≤ C * (B : ℝ)^2
-with a constant C independent of B, over a full common period.
+This module proves the exact variance identity, the square-root error
+for the GCD energy, the bounded harmonic correction, and positivity of
+the leading coefficient. The final theorem is
+periodicVariance_positive_linear_asymptotic, with the explicit lower
+bound in varianceDensity_ge_one_over_384.
 
-**That target is NOT proved here.**
-
-This module establishes the much weaker, elementary O(B^4) estimate
-on arbitrary finite averaging intervals. It checks the definitions,
-the existing rounding-error bridge, and the basic normalization.
-
-The logarithmic-cutoff residual theorem in Solution.lean provides the
-finite rounding-error estimate used below.
+Supporting results include earlier fourth-moment identities and bounds.
+The stronger uniform O(B^2) fourth-moment question is not proved.
+SieveSupport supplies the finite arithmetic identities used below.
 -/
 
 /-- The finite rounding error, equal to the Möbius fractional-part sum. -/

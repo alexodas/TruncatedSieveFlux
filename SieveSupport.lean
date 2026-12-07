@@ -10,10 +10,8 @@ namespace TruncatedSieveFlux
 # Truncated divisor sieve
 
 A real-valued finite divisor sieve, with an upper cutoff depending on an
-integer index. This module retains the quantitative finite approximation of the
-omitted Möbius mass, with private supporting divisor identities.
-
-No unqualified analytic asymptotic estimate is asserted.
+integer index. This supporting module supplies finite divisor and rounding identities.
+The principal asymptotic theorem is in VarianceResearch.lean.
 -/
 
 /-- A dynamic index (the concrete growth law can be changed independently). -/
