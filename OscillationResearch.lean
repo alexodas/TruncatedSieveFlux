@@ -2877,4 +2877,80 @@ theorem energyRieszKernel_integral (n : ℝ) (hn : 0 < n)
   rw [← mul_div_assoc, hm]
   field_simp [hz0, hz1] <;> ring
 
+
+/-! ## Absolute integral control of the Riesz kernel -/
+
+/-- Above the cutoff the expanded complex kernel factors into a real
+weight between zero and one and the first complex power. -/
+theorem energyRieszKernel_norm_le (n t : ℝ) (hn : 0 < n) (hnt : n ≤ t)
+    (z : ℂ) :
+    ‖(t : ℂ) ^ (-z - 1) - (n : ℂ) * (t : ℂ) ^ (-z - 2)‖ ≤
+      t ^ (-z.re - 1) := by
+  have ht : 0 < t := hn.trans_le hnt
+  have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
+  have hp : (t : ℂ) ^ (-z - 2) = (t : ℂ) ^ (-z - 1) / (t : ℂ) := by
+    rw [show -z - 2 = (-z - 1) - 1 by ring,
+      Complex.cpow_sub _ _ htC, Complex.cpow_one]
+  have hfac : (t : ℂ) ^ (-z - 1) - (n : ℂ) * (t : ℂ) ^ (-z - 2) =
+      ((1 - n / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1) := by
+    rw [hp, Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_div]
+    simp only [div_eq_mul_inv]
+    ring
+  have hw : 0 ≤ 1 - n / t := sub_nonneg.mpr ((div_le_iff₀ ht).2 (by simpa using hnt))
+  have hw' : 1 - n / t ≤ 1 := by linarith [div_nonneg hn.le ht.le]
+  rw [hfac, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw,
+    Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.sub_re, Complex.neg_re,
+    Complex.one_re]
+  calc
+    _ ≤ 1 * t ^ (-z.re - 1) := mul_le_mul_of_nonneg_right hw'
+      (Real.rpow_nonneg ht.le _)
+    _ = _ := one_mul _
+
+/-- An absolute integral bound with precisely the Dirichlet weight
+at the cutoff. This supplies a majorant for the later sum-integral
+exchange. -/
+theorem energyRieszKernel_integral_norm_le (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    (∫ t : ℝ in Set.Ioi n, ‖(t : ℂ) ^ (-z - 1) -
+      (n : ℂ) * (t : ℂ) ^ (-z - 2)‖) ≤ n ^ (-z.re) / z.re := by
+  have ha : -z.re - 1 < -1 := by linarith
+  have h := setIntegral_mono_on (energyRieszKernel_integrableOn n hn z hz).norm
+    (integrableOn_Ioi_rpow_of_lt ha hn) measurableSet_Ioi
+    (fun t ht => energyRieszKernel_norm_le n t hn (le_of_lt ht) z)
+  rw [integral_Ioi_rpow_of_lt ha hn,
+    show -z.re - 1 + 1 = -z.re by ring, neg_div_neg_eq] at h
+  exact h
+
+/-- Extend the kernel by zero up to the cutoff. The endpoint itself
+has zero Riesz weight, so using a strict half-line is convenient. -/
+noncomputable def energyRieszKernel (n : ℝ) (z : ℂ) : ℝ → ℂ :=
+  (Set.Ioi n).indicator (fun t : ℝ =>
+    (t : ℂ) ^ (-z - 1) - (n : ℂ) * (t : ℂ) ^ (-z - 2))
+
+theorem energyRieszKernel_integrable (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    Integrable (energyRieszKernel n z) := by
+  unfold energyRieszKernel
+  exact (integrable_indicator_iff measurableSet_Ioi).2
+    (energyRieszKernel_integrableOn n hn z hz)
+
+theorem energyRieszKernel_integral_univ (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    (∫ t : ℝ, energyRieszKernel n z t) = (n : ℂ) ^ (-z) / (z * (z + 1)) := by
+  unfold energyRieszKernel
+  rw [integral_indicator measurableSet_Ioi]
+  exact energyRieszKernel_integral n hn z hz
+
+theorem energyRieszKernel_integral_norm_univ_le (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    (∫ t : ℝ, ‖energyRieszKernel n z t‖) ≤ n ^ (-z.re) / z.re := by
+  classical
+  have he : (fun t : ℝ => ‖energyRieszKernel n z t‖) =
+      (Set.Ioi n).indicator (fun t : ℝ =>
+        ‖(t : ℂ) ^ (-z - 1) - (n : ℂ) * (t : ℂ) ^ (-z - 2)‖) := by
+    funext t
+    by_cases ht : t ∈ Set.Ioi n <;> simp [energyRieszKernel, ht]
+  rw [he, integral_indicator measurableSet_Ioi]
+  exact energyRieszKernel_integral_norm_le n hn z hz
+
 end TruncatedSieveFlux
