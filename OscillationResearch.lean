@@ -3685,10 +3685,8 @@ theorem energyLandau_integrable_tsum
     (hS : Summable (fun n => ∫ x, ‖F n x‖ ∂μ)) :
     Integrable (fun x => ∑' n : ℕ, F n x) μ := by
   have he (n : ℕ) : (∫⁻ x, ‖F n x‖ₑ ∂μ) = ‖∫ x, ‖F n x‖ ∂μ‖ₑ := by
-    dsimp [enorm]
-    rw [lintegral_coe_eq_integral _ (hF n).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
+    rw [← ofReal_integral_norm_eq_lintegral_enorm (hF n), ← ofReal_norm,
       Real.norm_of_nonneg (integral_nonneg (fun x => norm_nonneg (F n x)))]
-    simp only [coe_nnnorm]
   have hfinite : (∑' n : ℕ, ∫⁻ x, ‖F n x‖ₑ ∂μ) ≠ ⊤ := by
     rw [funext he]
     apply tsum_enorm_ne_top_iff_summable_norm.2
