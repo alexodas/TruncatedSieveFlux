@@ -825,8 +825,9 @@ Using prime subtypes lets the finite correction share exactly the
 index type of the unrestricted Euler product. -/
 def energyExcludedPrimes (r s : ℕ) : Finset Nat.Primes :=
   (r*s).primeFactors.attach.map
-    ⟨fun p => ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩,
-      fun a b h => Subtype.ext (congrArg (fun p : Nat.Primes => p.val) h)⟩
+    (show (↥(r*s).primeFactors) ↪ Nat.Primes from
+      ⟨fun p => ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩,
+        fun a b h => Subtype.ext (congrArg (fun p : Nat.Primes => p.val) h)⟩)
 
 theorem mem_energyExcludedPrimes_iff (r s : ℕ) (p : Nat.Primes)
     (hr : 0 < r) (hs : 0 < s) :
@@ -873,28 +874,37 @@ theorem commonFactorDirichletSeries_eq_zeta_quotient (z : ℂ) (hz : 1 < z.re)
   let S := energyExcludedPrimes r s
   have hglobal := squarefree_zeta_quotient_hasProd z hz
   have hlocal := commonFactorDirichletSeries_hasProd z hz r s
-  have hcompl :
-      (∏' p : {p : Nat.Primes // p ∉ S}, (1 + ((p.val : Nat.Primes) : ℂ)^(-z))) =
-        ∑' g : ℕ, commonFactorDirichletTerm z r s g := by
-    refine (tprod_subtype ({p : Nat.Primes | p ∉ S} : Set Nat.Primes)
-      (fun p : Nat.Primes => 1 + (p : ℂ)^(-z))).trans ?_
-    rw [← hlocal.tprod_eq]
-    apply tprod_congr
-    intro p
-    by_cases hp : p ∉ S
+  let f : Nat.Primes → ℂ := fun p => 1 + (p : ℂ)^(-z)
+  have hfinite : HasProd ((S : Set Nat.Primes).mulIndicator f)
+      (∏ p ∈ S, f p) :=
+    hasProd_subtype_iff_mulIndicator.mp (S.hasProd f)
+  have hmul := hfinite.mul hlocal
+  have he : (fun p : Nat.Primes => (S : Set Nat.Primes).mulIndicator f p *
+      (if (p : ℕ).Coprime r ∧ (p : ℕ).Coprime s then f p else 1)) = f := by
+    funext p
+    by_cases hp : p ∈ S
+    · have hnot : ¬ ((p : ℕ).Coprime r ∧ (p : ℕ).Coprime s) :=
+        fun h => ((not_mem_energyExcludedPrimes_iff r s p hr hs).mpr h) hp
+      rw [Set.mulIndicator_of_mem (show p ∈ (S : Set Nat.Primes) from hp),
+        if_neg hnot, mul_one]
     · have hcop := (not_mem_energyExcludedPrimes_iff r s p hr hs).mp hp
-      rw [Set.mulIndicator_of_mem (show p ∈ {p : Nat.Primes | p ∉ S} from hp),
-        if_pos hcop]
-    · have hcop : ¬ ((p : ℕ).Coprime r ∧ (p : ℕ).Coprime s) :=
-        fun h => hp ((not_mem_energyExcludedPrimes_iff r s p hr hs).mpr h)
-      rw [Set.mulIndicator_of_notMem
-        (show p ∉ {p : Nat.Primes | p ∉ S} from hp), if_neg hcop]
-  have hsplit := hglobal.multipliable.prod_mul_tprod_subtype_compl S
-  rw [hcompl, hglobal.tprod_eq] at hsplit
+      rw [Set.mulIndicator_of_notMem (show p ∉ (S : Set Nat.Primes) from hp),
+        if_pos hcop, one_mul]
+  have hmerged : HasProd f ((∏ p ∈ S, f p) *
+      (∑' g : ℕ, commonFactorDirichletTerm z r s g)) := by
+    change HasProd (fun p : Nat.Primes => (S : Set Nat.Primes).mulIndicator f p *
+      (if (p : ℕ).Coprime r ∧ (p : ℕ).Coprime s then f p else 1))
+      ((∏ p ∈ S, f p) * (∑' g : ℕ, commonFactorDirichletTerm z r s g)) at hmul
+    rw [he] at hmul
+    exact hmul
+  have hglobal' : HasProd f (riemannZeta z / riemannZeta (2*z)) := hglobal
+  have hsplit := hmerged.unique hglobal'
   apply (eq_div_iff (energyExcludedPrimeProduct_ne_zero z (by linarith) r s)).2
-  change (∑' g : ℕ, commonFactorDirichletTerm z r s g) *
-    (∏ p ∈ S, (1 + (p : ℂ)^(-z))) = _
-  rw [mul_comm]
-  exact hsplit
+  calc
+    _ = (∏ p ∈ S, f p) * (∑' g : ℕ, commonFactorDirichletTerm z r s g) := by
+      change _ * (∏ p ∈ S, f p) = _
+      exact mul_comm _ _
+    _ = _ := hsplit
+
 
 end TruncatedSieveFlux
