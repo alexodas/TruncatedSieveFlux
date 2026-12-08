@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -3254,5 +3255,121 @@ theorem averagedEnergyRemainder_mellin (z : ℂ) (hz : 1 < z.re) :
   refine ⟨hm.sub hl, ?_⟩
   rw [MeasureTheory.integral_sub hm hl, energyRieszMean_mellin z hz,
     energyLinearTerm_mellin z hz]
+
+
+/-! ## Holomorphy in the half-plane of square-root growth -/
+
+open Filter Asymptotics
+
+/-- Shift the Mellin exponent by three so that the zero-extended
+input is itself integrable, using the already proved identity at two. -/
+noncomputable def energyMellinInput : ℝ → ℂ :=
+  (Set.Ioi (1 : ℝ)).indicator (fun t : ℝ =>
+    (averagedEnergyRemainder t : ℂ) * (t : ℂ) ^ (-(2 : ℂ) - 1))
+
+theorem energyMellinInput_integrable : Integrable energyMellinInput := by
+  unfold energyMellinInput
+  exact (integrable_indicator_iff measurableSet_Ioi).2
+    (averagedEnergyRemainder_mellin (2 : ℂ) (by norm_num)).1
+
+/-- The uniform square-root bound implies a pure power bound above one. -/
+theorem averagedEnergyRemainder_sqrt_bound (t : ℝ) (ht : 1 ≤ t) :
+    |averagedEnergyRemainder t| ≤
+      (8 * gcdEnergyMajorantTotal / 12 + 2 / 3 + varianceDensity) * Real.sqrt t := by
+  have ht0 : 0 < t := zero_lt_one.trans_le ht
+  have hs : 1 ≤ Real.sqrt t := by
+    simpa using Real.sqrt_le_sqrt ht
+  have hC : 0 ≤ 2 / 3 + varianceDensity := by
+    linarith [varianceDensity_pos]
+  calc
+    _ ≤ (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt t + 2 / 3 +
+        varianceDensity := averagedEnergyRemainder_growth t ht0
+    _ ≤ (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt t +
+        (2 / 3 + varianceDensity) * Real.sqrt t := by
+      have hh := mul_le_mul_of_nonneg_left hs hC
+      linarith
+    _ = _ := by ring
+
+theorem energyMellinInput_isBigO_top :
+    energyMellinInput =O[atTop] (fun t : ℝ => t ^ (-(5 / 2 : ℝ))) := by
+  refine Asymptotics.IsBigO.of_bound
+    (8 * gcdEnergyMajorantTotal / 12 + 2 / 3 + varianceDensity) ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with t ht
+  have ht0 : 0 < t := zero_lt_one.trans ht
+  have he : (-(2 : ℂ) - 1).re = (-3 : ℝ) := by norm_num
+  rw [energyMellinInput, Set.indicator_of_mem (show t ∈ Set.Ioi (1 : ℝ) from ht),
+    norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    Complex.norm_cpow_eq_rpow_re_of_pos ht0, he,
+    Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht0.le _)]
+  calc
+    _ ≤ (8 * gcdEnergyMajorantTotal / 12 + 2 / 3 + varianceDensity) *
+        Real.sqrt t * t ^ (-3 : ℝ) :=
+      mul_le_mul_of_nonneg_right (averagedEnergyRemainder_sqrt_bound t ht.le)
+        (Real.rpow_nonneg ht0.le _)
+    _ = _ := by
+      rw [mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_add ht0]
+      congr 1 <;> norm_num
+
+/-- The input vanishes near zero, so any power bound holds there. -/
+theorem energyMellinInput_isBigO_zero (b : ℝ) :
+    energyMellinInput =O[𝓝[Set.Ioi (0 : ℝ)] (0 : ℝ)] (fun t : ℝ => t ^ (-b)) := by
+  refine Asymptotics.IsBigO.of_bound 0 ?_
+  have h : ∀ᶠ t : ℝ in 𝓝[Set.Ioi (0 : ℝ)] (0 : ℝ), t < 1 :=
+    (eventually_lt_nhds (zero_lt_one : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+  filter_upwards [h] with t ht
+  rw [energyMellinInput, Set.indicator_of_notMem
+    (show t ∉ Set.Ioi (1 : ℝ) from not_lt_of_ge ht.le)]
+  simp
+
+/-- The actual remainder transform, written as a shifted Mellin
+transform of the integrable input. -/
+noncomputable def energyRemainderMellin (z : ℂ) : ℂ :=
+  mellin energyMellinInput (3 - z)
+
+theorem energyRemainderMellin_eq_integral (z : ℂ) :
+    energyRemainderMellin z =
+      ∫ t : ℝ in Set.Ioi 1, (averagedEnergyRemainder t : ℂ) *
+        (t : ℂ) ^ (-z - 1) := by
+  unfold energyRemainderMellin mellin
+  have he : Set.EqOn (fun t : ℝ => (t : ℂ) ^ (3 - z - 1) • energyMellinInput t)
+      ((Set.Ioi (1 : ℝ)).indicator (fun t : ℝ =>
+        (averagedEnergyRemainder t : ℂ) * (t : ℂ) ^ (-z - 1))) (Set.Ioi 0) := by
+    intro t ht
+    have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt ht)
+    by_cases h : t ∈ Set.Ioi (1 : ℝ)
+    · simp only [energyMellinInput, Set.indicator_of_mem h, smul_eq_mul]
+      rw [← mul_assoc, mul_comm ((t : ℂ) ^ (3 - z - 1))
+        (averagedEnergyRemainder t : ℂ), mul_assoc, ← Complex.cpow_add _ _ htC]
+      congr 1 <;> ring
+    · simp [energyMellinInput, h]
+  rw [setIntegral_congr_fun measurableSet_Ioi he, setIntegral_indicator measurableSet_Ioi]
+  have hset : Set.Ioi (0 : ℝ) ∩ Set.Ioi 1 = Set.Ioi 1 :=
+    Set.inter_eq_right.mpr (fun t ht => zero_lt_one.trans ht)
+  rw [hset]
+
+/-- Holomorphy follows from the Mellin theorem in the entire
+half-plane Re z > 1/2, in particular across the real point one. -/
+theorem energyRemainderMellin_differentiableAt (z : ℂ) (hz : 1 / 2 < z.re) :
+    DifferentiableAt ℂ energyRemainderMellin z := by
+  have hw : (3 - z : ℂ).re < (5 / 2 : ℝ) := by
+    rw [Complex.sub_re]
+    have h3 : (3 : ℂ).re = (3 : ℝ) := by norm_num
+    rw [h3]
+    linarith
+  have hd := mellin_differentiableAt_of_isBigO_rpow
+    (a := (5 / 2 : ℝ)) (b := (3 - z : ℂ).re - 1)
+    (s := (3 - z : ℂ))
+    (energyMellinInput_integrable.locallyIntegrable.locallyIntegrableOn (Set.Ioi 0))
+    energyMellinInput_isBigO_top hw (energyMellinInput_isBigO_zero _)
+    (by linarith)
+  exact hd.comp z (differentiableAt_const.sub differentiableAt_id)
+
+/-- The holomorphic transform agrees with the explicit Dirichlet
+formula in its initial half-plane. -/
+theorem energyRemainderMellin_eq_dirichlet (z : ℂ) (hz : 1 < z.re) :
+    energyRemainderMellin z = energyDirichletSeries z / (z * (z + 1)) -
+      (varianceDensity : ℂ) / (2 * (z - 1)) := by
+  rw [energyRemainderMellin_eq_integral]
+  exact (averagedEnergyRemainder_mellin z hz).2
 
 end TruncatedSieveFlux
