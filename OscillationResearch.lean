@@ -8,6 +8,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Analysis.Analytic.ChangeOrigin
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -3750,6 +3751,84 @@ theorem energyLandau_exp_integrable_of_moment_series
     ring
   rw [hEq] at h
   rw [h.tsum_eq, add_mul, Real.exp_add, mul_comm]
+
+
+/-- A Taylor expansion around a nearby interior exponent gives actual
+convergence at a positive displacement within its radius. -/
+theorem energyLandau_exp_integrable_of_powerSeries
+    {X : Ω → ℝ} (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {f : ℝ → ℝ} {p : FormalMultilinearSeries ℝ ℝ ℝ}
+    {v d : ℝ} {r : ℝ≥0∞}
+    (hv : v ∈ interior (integrableExpSet X μ)) (hd : 0 ≤ d)
+    (hf : HasFPowerSeriesOnBall f p v r)
+    (he : f =ᶠ[𝓝 v] mgf X μ) (hr : ‖d‖ₑ < r) :
+    v + d ∈ integrableExpSet X μ := by
+  have hp := hf.hasFPowerSeriesAt.eq_formalMultilinearSeries_of_eventually
+    (hasFPowerSeriesAt_mgf hv) he
+  have hb : d ∈ Metric.eball (0 : ℝ) r := by
+    simpa [Metric.mem_eball, edist_eq_enorm_sub] using hr
+  have hs := (hf.hasSum hb).summable
+  rw [hp] at hs
+  apply energyLandau_exp_integrable_of_moment_series hpos v d hd
+    (fun n => (energyLandau_weighted_moments hv n).1)
+  convert hs using 1
+  funext n
+  rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+  ring
+
+/-- Landau's boundary principle for a positive exponential transform:
+a finite upper convergence boundary cannot admit a real analytic
+continuation agreeing on an interval immediately to its left. -/
+theorem energyLandau_no_analytic_boundary
+    {X : Ω → ℝ} (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    (b : ℝ)
+    (hbelow : ∀ v : ℝ, v < b → v ∈ integrableExpSet X μ)
+    (habove : ∀ v : ℝ, b < v → v ∉ integrableExpSet X μ)
+    {f : ℝ → ℝ} (hf : AnalyticAt ℝ f b)
+    (ε : ℝ) (hε : 0 < ε)
+    (he : ∀ v ∈ Set.Ioo (b - ε) b, f v = mgf X μ v) : False := by
+  obtain ⟨p, r, hp⟩ := hf
+  obtain ⟨q, hq0, hqr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hp.r_pos
+  have hq : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq0
+  let δ : ℝ := min (q : ℝ) ε / 4
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have hδq : 3 * δ < (q : ℝ) := by
+    have hh := min_le_left (q : ℝ) ε
+    dsimp [δ]
+    linarith
+  have hδε : δ < ε := by
+    have hh := min_le_right (q : ℝ) ε
+    dsimp [δ]
+    linarith
+  let v : ℝ := b - δ
+  have hvb : v < b := by dsimp [v]; linarith
+  have hvε : b - ε < v := by dsimp [v]; linarith
+  have hv : v ∈ interior (integrableExpSet X μ) := by
+    rw [mem_interior_iff_mem_nhds]
+    exact Filter.mem_of_superset (Iio_mem_nhds hvb) (fun w hw => hbelow w hw)
+  have heq : f =ᶠ[𝓝 v] mgf X μ := by
+    filter_upwards [Ioo_mem_nhds hvε hvb] with w hw
+    exact he w hw
+  have hsum : ‖-δ‖ₑ + ‖2 * δ‖ₑ < r := by
+    rw [← ofReal_norm, ← ofReal_norm, Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_neg, abs_of_pos hδ, abs_of_pos (by positivity : 0 < 2 * δ),
+      ← ENNReal.ofReal_add hδ.le (by positivity)]
+    calc
+      ENNReal.ofReal (δ + 2 * δ) < ENNReal.ofReal (q : ℝ) :=
+        ENNReal.ofReal_lt_ofReal_iff hq |>.2 (by linarith)
+      _ = (q : ℝ≥0∞) := by simp
+      _ < r := hqr
+  have hshift : (‖-δ‖₊ : ℝ≥0∞) < r := by
+    exact (le_self_add).trans_lt hsum
+  have hnew := hp.changeOrigin hshift
+  have hcenter : b + -δ = v := by dsimp [v]; ring
+  rw [hcenter] at hnew
+  have hstep : ‖2 * δ‖ₑ < r - (‖-δ‖₊ : ℝ≥0∞) := by
+    rw [lt_tsub_iff_right]
+    simpa only [add_comm] using hsum
+  have hc := energyLandau_exp_integrable_of_powerSeries hpos hv
+    (show 0 ≤ 2 * δ by positivity) hnew heq hstep
+  exact habove (v + 2 * δ) (by dsimp [v]; linarith) hc
 
 end LandauPositiveMeasure
 
