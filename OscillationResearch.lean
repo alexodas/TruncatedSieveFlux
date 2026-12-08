@@ -3362,7 +3362,8 @@ theorem energyRemainderMellin_differentiableAt (z : ℂ) (hz : 1 / 2 < z.re) :
     (energyMellinInput_integrable.locallyIntegrable.locallyIntegrableOn (Set.Ioi 0))
     energyMellinInput_isBigO_top hw (energyMellinInput_isBigO_zero _)
     (by linarith)
-  exact hd.comp z (differentiableAt_const.sub differentiableAt_id)
+  have hshift : DifferentiableAt ℂ (fun w : ℂ => 3 - w) z := by fun_prop
+  exact hd.comp z hshift
 
 /-- The holomorphic transform agrees with the explicit Dirichlet
 formula in its initial half-plane. -/
