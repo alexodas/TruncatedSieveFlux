@@ -90,3 +90,17 @@ where the sum ranges over positive integers n ≤ X. Dividing by X for X > 0 giv
 Here C is the positive leading variance coefficient. This expresses the same remainder as in §2.2.2 in terms of the increments, with no error or limiting approximation. It is the finite starting point for the prospective Dirichlet series of these coefficients; no infinite-series convergence, factorization or analytic continuation is asserted by this result.
 
 **Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `scaledGcdEnergy_zero`, `energyDirichletCoefficient` (indexed by n−1), `sum_cutoffIncrement_riesz`, `scaledEnergy_integral_eq_rieszSum` and `averagedEnergyRemainder_eq_rieszSum`. These are supporting results, not a separately selected Comparator statement.
+
+#### 2.2.5. Arithmetic formula for the Dirichlet coefficients
+
+Let a(n) be the increment of the normalized GCD energy at the positive integer n, as in §2.2.4. For positive integers g, r, s define w(g,r,s) to be 1 when g is squarefree and coprime to both r and s, and 0 otherwise.
+
+The exact coefficient identity is
+
+    a(n) = (1/12) · Σ [μ(r)μ(s)/(rs)] · w(g,r,s),
+
+where the finite sum ranges over positive triples (g,r,s) satisfying gcd(r,s) = 1 and g · max(r,s) = n. In particular every index is at most n. The identity follows by subtracting the finite squarefree triple-sum expressions at cutoffs n and n−1. The triples that enter at the new cutoff are exactly those with boundary index n.
+
+This supplies the arithmetic coefficients needed for the common-factor expansion of the Dirichlet series. It does not by itself establish convergence or an Euler-product factorization.
+
+**Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux`: `mem_gcdEnergyTriples_iff` in [VarianceResearch.lean](../VarianceResearch.lean), and `gcdEnergyTriples_sdiff_succ` and `energyDirichletCoefficient_eq_boundary_sum` in [OscillationResearch.lean](../OscillationResearch.lean). These are supporting results, not a separately selected Comparator statement.

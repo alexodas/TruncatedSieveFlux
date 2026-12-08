@@ -365,4 +365,143 @@ theorem energyDirichletCoefficient_eq_boundary_sum (b : ℕ) :
   rw [← gcdEnergyTriples_sdiff_succ b]
   linarith only [hsum]
 
+
+/-! ## Absolute convergence of the common-factor expansion -/
+
+/-- The unnormalized triple term after splitting the Dirichlet weight
+between the common factor and the larger reduced modulus.
+Indices outside the positive coprime domain are assigned zero. -/
+noncomputable def energyDirichletTripleTerm (z : ℂ) (p : ℕ × ℕ × ℕ) : ℂ :=
+  if 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.2.1.Coprime p.2.2 then
+    ((moebiusReal p.2.1 * moebiusReal p.2.2 /
+      ((p.2.1 : ℝ) * (p.2.2 : ℝ)) *
+      coprimeSquarefreeWeight p.1 p.2.1 p.2.2 : ℝ) : ℂ) *
+      (p.1 : ℂ) ^ (-z) * ((max p.2.1 p.2.2 : ℕ) : ℂ) ^ (-z)
+  else 0
+
+/-- On positive coprime triples the split weight is the original
+Dirichlet weight at the exact boundary index. -/
+theorem energyDirichletTripleTerm_eq_unsplit (z : ℂ) (g r s : ℕ)
+    (hg : 0 < g) (hr : 0 < r) (hs : 0 < s) (hc : r.Coprime s) :
+    energyDirichletTripleTerm z (g,r,s) =
+      ((moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ)) *
+        coprimeSquarefreeWeight g r s : ℝ) : ℂ) *
+        ((g * max r s : ℕ) : ℂ) ^ (-z) := by
+  unfold energyDirichletTripleTerm
+  simp only [if_pos (show 0 < g ∧ 0 < r ∧ 0 < s ∧ r.Coprime s from
+    ⟨hg, hr, hs, hc⟩)]
+  rw [Nat.cast_mul]
+  -- Use the positive-real branch of complex powers.
+  simp only [← Complex.ofReal_natCast]
+  rw [Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg g)
+    (Nat.cast_nonneg (max r s))]
+  ring
+
+/-- The factor on reduced pairs has a separable p-series majorant.
+This estimate uses only a positive real exponent, not Re z > 1. -/
+theorem energyReducedPair_majorization (r s : ℕ) (hr : 0 < r) (hs : 0 < s)
+    (σ : ℝ) (hσ : 0 < σ) :
+    (1 / ((r : ℝ) * (s : ℝ))) * ((max r s : ℕ) : ℝ) ^ (-σ) ≤
+      (r : ℝ) ^ (-(1 + σ / 2)) * (s : ℝ) ^ (-(1 + σ / 2)) := by
+  have hrR : 0 < (r : ℝ) := by exact_mod_cast hr
+  have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
+  have hrm : (r : ℝ) ≤ ((max r s : ℕ) : ℝ) := by
+    exact_mod_cast (le_max_left r s)
+  have hsm : (s : ℝ) ≤ ((max r s : ℕ) : ℝ) := by
+    exact_mod_cast (le_max_right r s)
+  have hm : 0 < ((max r s : ℕ) : ℝ) := hrR.trans_le hrm
+  have ha := Real.rpow_le_rpow_of_nonpos hrR hrm (show -(σ / 2) ≤ 0 by linarith)
+  have hb := Real.rpow_le_rpow_of_nonpos hsR hsm (show -(σ / 2) ≤ 0 by linarith)
+  have hprod :
+      ((max r s : ℕ) : ℝ) ^ (-σ) ≤
+        (r : ℝ) ^ (-(σ / 2)) * (s : ℝ) ^ (-(σ / 2)) := by
+    rw [show -σ = -(σ / 2) + -(σ / 2) by ring, Real.rpow_add hm]
+    exact mul_le_mul ha hb (Real.rpow_nonneg hm.le _) (Real.rpow_nonneg hrR.le _)
+  calc
+    _ ≤ (1 / ((r : ℝ) * (s : ℝ))) *
+        ((r : ℝ) ^ (-(σ / 2)) * (s : ℝ) ^ (-(σ / 2))) :=
+      mul_le_mul_of_nonneg_left hprod (by positivity)
+    _ = _ := by
+      rw [show -(1 + σ / 2) = -1 + -(σ / 2) by ring,
+        Real.rpow_add hrR, Real.rpow_add hsR, Real.rpow_neg_one, Real.rpow_neg_one]
+      ring
+
+/-- A nonnegative summable majorant on the entire triple index type
+in the initial half-plane Re z > 1. -/
+noncomputable def energyTripleMajorant (σ : ℝ) (p : ℕ × ℕ × ℕ) : ℝ :=
+  (p.1 : ℝ) ^ (-σ) *
+    ((p.2.1 : ℝ) ^ (-(1 + σ / 2)) * (p.2.2 : ℝ) ^ (-(1 + σ / 2)))
+
+theorem energyTripleMajorant_nonneg (σ : ℝ) (p : ℕ × ℕ × ℕ) :
+    0 ≤ energyTripleMajorant σ p := by
+  unfold energyTripleMajorant
+  positivity
+
+theorem energyTripleMajorant_summable (σ : ℝ) (hσ : 1 < σ) :
+    Summable (energyTripleMajorant σ) := by
+  have hg : Summable (fun n : ℕ => (n : ℝ) ^ (-σ)) :=
+    summable_nat_rpow.mpr (by linarith)
+  have hr : Summable (fun n : ℕ => (n : ℝ) ^ (-(1 + σ / 2))) :=
+    summable_nat_rpow.mpr (by linarith)
+  have hpair := hr.mul_of_nonneg hr
+    (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
+    (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
+  exact hg.mul_of_nonneg hpair
+    (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
+    (fun p => mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg p.1) _)
+      (Real.rpow_nonneg (Nat.cast_nonneg p.2) _))
+
+/-- The split Dirichlet triple term is absolutely dominated by the
+separable majorant. Coprimality and the squarefree indicator are
+retained in the term, but no cancellation is needed for convergence. -/
+theorem energyDirichletTripleTerm_norm_le (z : ℂ) (hz : 1 < z.re)
+    (p : ℕ × ℕ × ℕ) :
+    ‖energyDirichletTripleTerm z p‖ ≤ energyTripleMajorant z.re p := by
+  rcases p with ⟨g,r,s⟩
+  unfold energyDirichletTripleTerm
+  dsimp only
+  split_ifs with h
+  · obtain ⟨hg,hr,hs,hc⟩ := h
+    have hrR : 0 < (r : ℝ) := by exact_mod_cast hr
+    have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
+    have hm : 0 < max r s := hr.trans_le (le_max_left _ _)
+    have hw : |coprimeSquarefreeWeight g r s| ≤ 1 := by
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      split_ifs <;> norm_num
+    have hμ : |moebiusReal r * moebiusReal s| ≤ 1 := by
+      rw [abs_mul]
+      calc
+        _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one r)
+          (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+        _ = 1 := by norm_num
+    have hweight : |moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ)) *
+        coprimeSquarefreeWeight g r s| ≤ 1 / ((r : ℝ) * (s : ℝ)) := by
+      rw [abs_mul, abs_div, abs_of_pos (mul_pos hrR hsR)]
+      calc
+        _ ≤ (1 / ((r : ℝ) * (s : ℝ))) * 1 :=
+          mul_le_mul (div_le_div_of_nonneg_right hμ (by positivity)) hw
+            (abs_nonneg _) (by positivity)
+        _ = _ := mul_one _
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      Complex.norm_natCast_cpow_of_pos hg, Complex.norm_natCast_cpow_of_pos hm,
+      Complex.neg_re]
+    unfold energyTripleMajorant
+    dsimp only
+    calc
+      _ ≤ (1 / ((r : ℝ) * (s : ℝ))) * (g : ℝ) ^ (-z.re) *
+          ((max r s : ℕ) : ℝ) ^ (-z.re) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hweight (by positivity)) (by positivity)
+      _ = (g : ℝ) ^ (-z.re) *
+          ((1 / ((r : ℝ) * (s : ℝ))) * ((max r s : ℕ) : ℝ) ^ (-z.re)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (energyReducedPair_majorization r s hr hs z.re (by linarith)) (by positivity)
+  · simpa only [norm_zero] using energyTripleMajorant_nonneg z.re (g,r,s)
+
+/-- Absolute convergence of the common-factor expansion in Re z > 1. -/
+theorem energyDirichletTripleTerm_summable (z : ℂ) (hz : 1 < z.re) :
+    Summable (energyDirichletTripleTerm z) :=
+  Summable.of_norm_bounded (energyTripleMajorant_summable z.re hz)
+    (energyDirichletTripleTerm_norm_le z hz)
+
 end TruncatedSieveFlux

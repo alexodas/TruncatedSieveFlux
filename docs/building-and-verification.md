@@ -104,6 +104,9 @@ on commit [3a1f320](https://github.com/alexodas/TruncatedSieveFlux/commit/3a1f32
 the existing Comparator claim also passed. The finite Riesz sum representation passed compilation and module kernel
 replay in [run 48074012680](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48074012680)
 on commit [9413e48](https://github.com/alexodas/TruncatedSieveFlux/commit/9413e486bde8e581af6258ca9575393cef84a2de).
+The existing Comparator claim also passed. The arithmetic formula for the Dirichlet coefficients passed compilation
+and module kernel replay in [run 48083843237](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48083843237)
+on commit [497e63d](https://github.com/alexodas/TruncatedSieveFlux/commit/497e63dfb0011c813030f080617f25baebe5b905).
 The existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
 
