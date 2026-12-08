@@ -4,6 +4,7 @@ public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -2952,5 +2953,82 @@ theorem energyRieszKernel_integral_norm_univ_le (n : ℝ) (hn : 0 < n)
     by_cases ht : t ∈ Set.Ioi n <;> simp [energyRieszKernel, ht]
   rw [he, integral_indicator measurableSet_Ioi]
   exact energyRieszKernel_integral_norm_le n hn z hz
+
+
+/-! ## Absolute summability and exchange of the Riesz integrals -/
+
+/-- Absolute convergence survives grouping the triple expansion by its
+boundary index. The norm series is controlled by the grouped nonnegative
+majorant, rather than by a possibly conditionally convergent series. -/
+theorem energyDirichletSeries_norm_summable (z : ℂ) (hz : 1 < z.re) :
+    Summable (fun b : ℕ => ‖(energyDirichletCoefficient b : ℂ) *
+      ((b + 1 : ℕ) : ℂ) ^ (-z)‖) := by
+  let M := energyTripleMajorant z.re
+  let G : ℕ → ℝ := fun b =>
+    ∑' p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ), M (p : ℕ × ℕ × ℕ)
+  have hM : Summable M := energyTripleMajorant_summable z.re hz
+  have hG : Summable G := (hM.hasSum.tsum_fiberwise energyBoundaryIndex).summable
+  apply Summable.of_norm_bounded (hG.div_const 12)
+  intro b
+  have hb := tsum_of_norm_bounded
+    (hM.subtype (energyBoundaryIndex ⁻¹' ({b} : Set ℕ))).hasSum
+    (fun p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ) =>
+      energyDirichletTripleTerm_norm_le z hz (p : ℕ × ℕ × ℕ))
+  rw [energyDirichletTripleTerm_tsum_fiber z b, norm_mul] at hb
+  have h12 : ‖(12 : ℂ)‖ = (12 : ℝ) := by
+    rw [show (12 : ℂ) = ((12 : ℝ) : ℂ) by norm_num,
+      Complex.norm_real, Real.norm_eq_abs]
+    norm_num
+  rw [h12] at hb
+  change 12 * ‖(energyDirichletCoefficient b : ℂ) *
+    ((b + 1 : ℕ) : ℂ) ^ (-z)‖ ≤ G b at hb
+  rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
+  exact (le_div_iff₀ (by norm_num : (0 : ℝ) < 12)).2 (by linarith)
+
+/-- Each weighted, zero-extended Riesz kernel is integrable. -/
+theorem energyRieszWeightedKernel_integrable (z : ℂ) (hz : 0 < z.re) (b : ℕ) :
+    Integrable (fun t : ℝ => (energyDirichletCoefficient b : ℂ) *
+      energyRieszKernel ((b : ℝ) + 1) z t) :=
+  (energyRieszKernel_integrable ((b : ℝ) + 1) (by positivity) z hz).const_mul _
+
+/-- The sum of the absolute integrals is finite in the initial
+Dirichlet half-plane. -/
+theorem energyRieszWeightedKernel_integral_norm_summable (z : ℂ) (hz : 1 < z.re) :
+    Summable (fun b : ℕ => ∫ t : ℝ, ‖(energyDirichletCoefficient b : ℂ) *
+      energyRieszKernel ((b : ℝ) + 1) z t‖) := by
+  have hz0 : 0 < z.re := by linarith
+  apply Summable.of_norm_bounded ((energyDirichletSeries_norm_summable z hz).div_const z.re)
+  intro b
+  have hn : 0 < (b : ℝ) + 1 := by positivity
+  have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast
+  rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg (fun _ => norm_nonneg _))]
+  simp only [norm_mul, MeasureTheory.integral_const_mul, hnC,
+    Complex.norm_cpow_eq_rpow_re_of_pos hn, Complex.neg_re]
+  rw [mul_div_assoc]
+  exact mul_le_mul_of_nonneg_left
+    (energyRieszKernel_integral_norm_univ_le ((b : ℝ) + 1) hn z hz0)
+    (norm_nonneg _)
+
+/-- The absolutely integrable coefficient kernels may be integrated
+termwise. This evaluates the integral of the infinite kernel sum
+before its pointwise identification with the normalized Riesz mean. -/
+theorem energyRieszWeightedKernel_tsum_integral (z : ℂ) (hz : 1 < z.re) :
+    (∫ t : ℝ, ∑' b : ℕ, (energyDirichletCoefficient b : ℂ) *
+      energyRieszKernel ((b : ℝ) + 1) z t) =
+      energyDirichletSeries z / (z * (z + 1)) := by
+  have hz0 : 0 < z.re := by linarith
+  rw [← integral_tsum_of_summable_integral_norm
+    (energyRieszWeightedKernel_integrable z hz0)
+    (energyRieszWeightedKernel_integral_norm_summable z hz)]
+  calc
+    _ = ∑' b : ℕ, ((energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)) / (z * (z + 1)) := by
+      apply tsum_congr
+      intro b
+      have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast
+      rw [MeasureTheory.integral_const_mul,
+        energyRieszKernel_integral_univ ((b : ℝ) + 1) (by positivity) z hz0,
+        hnC, mul_div_assoc]
+    _ = _ := by rw [tsum_div_const]; rfl
 
 end TruncatedSieveFlux
