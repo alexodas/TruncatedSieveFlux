@@ -478,3 +478,15 @@ If Re z > 0, Im z > 0, and the uncentered energy continuation has negative local
 The Mellin transform M is analytic at every point with Re z > 1/2. The identity of the meromorphic germs of G and M on that larger half-plane, removability at one, and real-axis regularity needed for the oscillation argument remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRemainderContinuation_eq_mellin`, `energyRemainderContinuation_meromorphicAt_upper`, `energyRemainderContinuation_order_of_pole`, `energyRemainderMellin_analyticAt`, `energyZeta_meromorphicAt_all`, and `energyRemainderContinuation_meromorphicAt`. Not a separately selected Comparator statement.
+
+#### 2.2.32. Meromorphic uniqueness and removal of the exceptional real singularities
+
+Write G for the centered meromorphic continuation of §2.2.31 and M for the holomorphic Mellin transform of §2.2.30. Since G and M coincide on Re z > 1, the meromorphic identity principle on the connected half-plane Re z > 1/2 proves equality of their punctured germs at every point of that half-plane.
+
+Consequently G has nonnegative meromorphic order throughout Re z > 1/2. In particular its apparent principal singularity at z = 1 is removable. This argument identifies the germ, rather than asserting equality of the totalized function values at a singular point.
+
+At z = 1/2, the reciprocal of ζ(2z) admits an analytic representative. Indeed, the normalized zeta function ζ₁(w) = (w−1)ζ(w), analytically repaired at w = 1, has ζ₁(1) = 1. Thus (2z−1)/ζ₁(2z) represents the reciprocal on a punctured neighborhood of one half. Substitution in G proves nonnegative order at z = 1/2.
+
+At every point with Re z > 0, z ≠ 1, 2z ≠ 1 and ζ(2z) ≠ 0, the explicit expression G is analytic. To obtain unconditional regularity on the entire positive real axis, it remains to exclude real zeta zeros in (0,1). The Landau oscillation argument has not yet been established.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRemainderContinuation_eventuallyEq_mellin`, `energyRemainderContinuation_order_nonneg_right`, `energyRemainderContinuation_principal_removable`, `energyRemainderContinuation_half_removable`, and `energyRemainderContinuation_analyticAt_regular`. Not a separately selected Comparator statement.
