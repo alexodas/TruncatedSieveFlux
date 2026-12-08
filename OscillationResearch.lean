@@ -2073,12 +2073,14 @@ theorem energyZetaReflect_injective : Function.Injective energyZetaReflect := by
   · have hr := congrArg Complex.re h
     change 1-z.re = 1-w.re at hr
     linarith
-  · exact congrArg Complex.im h
+  · have hi := congrArg Complex.im h
+    change z.im = w.im at hi
+    exact hi
 
+open scoped Classical in
 /-- A finite collection with reflection symmetry has at least half its
 multiplicity on the closed right side and at most half on the open left.
 Symmetry of the locations and of the weights is an explicit premise. -/
-open scoped Classical in
 theorem energyZetaWindow_half_counts (S : Finset ℂ) (w : ℂ → ℝ)
     (hn : ∀ z ∈ S, 0 ≤ w z)
     (hs : ∀ z ∈ S, z.re < 1/2 →
@@ -2114,9 +2116,9 @@ theorem energyZetaWindow_half_counts (S : Finset ℂ) (w : ℂ → ℝ)
 noncomputable def energyZetaWindowCount (L U : ℝ) (hL : 0 ≤ L) : ℝ :=
   ∑ z ∈ energyZetaWindow L U hL, (energyLocalOrder riemannZeta z : ℝ)
 
+open scoped Classical in
 /-- The actual zeta windows inherit the half-count inequalities from
 reflection symmetry of zeta zeros with multiplicity. -/
-open scoped Classical in
 theorem energyZetaWindowCount_half_counts (L U : ℝ) (hL : 0 ≤ L)
     (hsym : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → 0 < z.im → riemannZeta z = 0 →
       riemannZeta (energyZetaReflect z) = 0 ∧
