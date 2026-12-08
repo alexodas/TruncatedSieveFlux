@@ -346,3 +346,13 @@ For constants A > 0, k, C and T₀, a bound
 implies the leading dyadic asymptotic of §2.2.19, with linear error constant |C| + A|k| and threshold max(T₀,1). This supplies the interface to Riemann–von Mangoldt but does not prove that estimate. The external count theorem still requires a verified integration.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaWindow_re_pos`, `energyZetaWindowSet_eq_open`, `energyZetaLocalOrder_eq_analyticOrder_toNat`, `energyZetaWindowCount_eq_open_finsum`, and `energyZetaDyadicAsymptotic_of_log_error`. Not a separately selected Comparator statement.
+
+#### 2.2.23. Exact reduction from the classical Riemann–von Mangoldt estimate
+
+Let N_cl(L,U) be the natural sum of analytic vanishing orders over the classical open-strip window of §2.2.22. The equality N(L,U) = N_cl(L,U), with the natural count cast to a real number, holds for L ≥ 0. If constants C and T₀ satisfy
+
+    |N_cl(T,2T) − (T/(2π))(log(T/(2π)) + 2 log 2 − 1)| ≤ C log T
+
+for all T ≥ T₀, then the required leading dyadic asymptotic follows by the logarithm identity and §2.2.22. In particular for every real H the quotient expression G has a genuine pole z with 1/4 ≤ Re z < 1/2 and Im z > H. This is a verified implication from the exact classical dyadic estimate, not a proof of the estimate itself. The analytic input must still be supplied by a compatible, independently checked formal proof.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaClassicalCount`, `energyZetaWindowCount_eq_classical`, `energyZetaDyadicAsymptotic_of_classical_RvM` and `energyZetaContinuation_unbounded_poles_of_classical_RvM`. Not a separately selected Comparator statement.

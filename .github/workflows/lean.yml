@@ -90,7 +90,7 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
@@ -98,6 +98,14 @@ jobs:
           lake env leanchecker VarianceResearch
           lake env leanchecker OscillationResearch
           lake env leanchecker VarianceSolution
+          lake env leanchecker Zeta23.Defs
+          lake env leanchecker Zeta23.Hypotheses
+          lake env leanchecker Zeta23.Defs.Counting
+          lake env leanchecker Zeta23.Statement
+          lake env leanchecker Zeta23.Prelude.InstancePriorities
+          lake env leanchecker Zeta23.Statement.Seam
+          lake env leanchecker Zeta23.ZetaReflect
+          lake env leanchecker Zeta23.Statement.SeamClosed
 
   comparator:
     name: Compare statements and proofs with independent kernels

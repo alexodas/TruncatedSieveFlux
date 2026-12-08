@@ -13,6 +13,14 @@
 | [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging, exact integral representation and harmonic-correction comparison. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
+| [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Statement](../Zeta23/Statement.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Prelude.InstancePriorities](../Zeta23/Prelude/InstancePriorities.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Statement.Seam](../Zeta23/Statement/Seam.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.ZetaReflect](../Zeta23/ZetaReflect.lean) | Imported Zeta23 foundation; porting verification pending. |
+| [Zeta23.Statement.SeamClosed](../Zeta23/Statement/SeamClosed.lean) | Imported Zeta23 foundation; porting verification pending. |
 
 The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
@@ -24,11 +32,19 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution
+lake build Zeta23 SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker OscillationResearch
 lake env leanchecker VarianceSolution
+lake env leanchecker Zeta23.Defs
+lake env leanchecker Zeta23.Hypotheses
+lake env leanchecker Zeta23.Defs.Counting
+lake env leanchecker Zeta23.Statement
+lake env leanchecker Zeta23.Prelude.InstancePriorities
+lake env leanchecker Zeta23.Statement.Seam
+lake env leanchecker Zeta23.ZetaReflect
+lake env leanchecker Zeta23.Statement.SeamClosed
 ```
 
 The cache is an optional speed-up, not a substitute for compilation and kernel checking.
@@ -178,6 +194,11 @@ logarithmic error bound passed compilation and module kernel replay in
 [run 48138186731](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48138186731)
 on commit [27af8ec](https://github.com/alexodas/TruncatedSieveFlux/commit/27af8ec52ecaa9e301b89df826ba297307326529).
 The archived Comparator was skipped as intended.
+The precise classical dyadic estimate interface and its implication of unbounded poles
+passed compilation and module kernel replay in
+[run 48140354454](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48140354454)
+on commit [0786c52](https://github.com/alexodas/TruncatedSieveFlux/commit/0786c5272151a8bc1fdb80dab9e79f8eb45a9b15).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
@@ -235,9 +256,17 @@ the estimate's leading logarithm is `ell1 T = log(T/(2π)) + 2 log 2 − 1`.
 The intended next integration is a pinned, license-preserving minimal
 source closure, ported without changing this project's toolchain,
 with explicit Lake inventory, compilation, kernel replay and an axiom
-audit of the actual count theorem. No Zeta23 module is currently
-imported, and no compatibility build or transitive axiom audit of
-these 41 modules has been completed.
+audit of the actual count theorem. The first eight foundational modules are now staged as explicit Lake
+roots (see §4.1), with the original Apache-2.0 [LICENSE](../Zeta23/LICENSE)
+and [NOTICE](../Zeta23/NOTICE). Seven module blobs are unchanged from the
+pinned archive; in Hypotheses.lean only two descriptive comment phrases
+are reworded, with a modification notice, to retain the conservative
+textual guard without an exception. All eight roots must compile and pass
+module kernel replay before the next import block. Neither the remaining
+33 modules nor the final Riemann–von Mangoldt proof have been integrated;
+compatibility and the transitive axiom audit of that theorem are pending.
+The toolchain and dependency lock are unchanged. The existing Lake-change
+Comparator trigger is retained.
 
 
 ### 4.4. Human direction and AI-generated mathematics
