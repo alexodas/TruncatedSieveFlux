@@ -2219,6 +2219,7 @@ theorem energyZetaCandidates_numerator_le (T : ℝ) (hT : 0 ≤ T) :
   apply Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right
   intro z hz _
   have hm := (mem_energyZetaWindow T (2*T) hT z).mp (Finset.mem_filter.mp hz).1
+  change 0 ≤ (energyLocalOrder riemannZeta z : ℝ)
   exact_mod_cast energyZetaLocalOrder_nonneg z (hT.trans_lt hm.2.2.1)
 
 /-- The reflection hypothesis, stated with the actual local orders. -/
