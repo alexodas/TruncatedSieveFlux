@@ -296,6 +296,11 @@ passed compilation and module kernel replay in
 [run 48167823797](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48167823797)
 on commit [a8dda61](https://github.com/alexodas/TruncatedSieveFlux/commit/a8dda61fdb41b1fe19a47477c6b701bf58778d71).
 The archived Comparator was skipped as intended.
+The absolute integral control and zero extension of the first-Riesz kernel
+passed compilation and module kernel replay in
+[run 48170711166](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48170711166)
+on commit [f02ae7b](https://github.com/alexodas/TruncatedSieveFlux/commit/f02ae7b98ca0261045af0269e45aea31b7015f24).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
