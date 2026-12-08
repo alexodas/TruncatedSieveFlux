@@ -306,6 +306,11 @@ passed compilation and module kernel replay in
 [run 48173425793](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48173425793)
 on commit [ba6cb68](https://github.com/alexodas/TruncatedSieveFlux/commit/ba6cb6837bf3a6bfc1f27e19acaabe9330f8243d).
 The archived Comparator was skipped as intended.
+The pointwise Riesz kernel identification, absolute integrability, and
+centered averaged energy Mellin identity passed compilation and module kernel replay in
+[run 48176932362](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48176932362)
+on commit [5c41ca6](https://github.com/alexodas/TruncatedSieveFlux/commit/5c41ca6755f6fc7ee0e371a6d21685442fdc2b82).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
