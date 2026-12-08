@@ -144,7 +144,8 @@ private theorem floorCell_integrable_integral (f : ℕ → ℝ) (k : ℕ) (b : �
     have hnonneg : 0 ≤ t := (Nat.cast_nonneg k).trans ht.1.le
     have hk : Nat.floor t = k :=
       (Nat.floor_eq_iff hnonneg).2 ⟨ht.1.le, ht.2.trans_le hb⟩
-    rw [hk]
+    change f (Nat.floor t) = f k
+    exact congrArg f hk
   constructor
   · exact (intervalIntegrable_congr_uIoo heq).2 intervalIntegrable_const
   · rw [intervalIntegral.integral_congr_uIoo heq, intervalIntegral.integral_const]
