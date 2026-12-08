@@ -10,7 +10,7 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
-| [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging and harmonic-correction comparison. |
+| [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging, exact integral representation and harmonic-correction comparison. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
 
@@ -94,8 +94,11 @@ passed compilation and module kernel replay in
 [run 48063856505](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48063856505)
 on commit [d451e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/d451e5be76b4d04487b0e82daa175fc062f76870).
 The independent Comparator check of the first registered theorem also passed.
-The new integral-bridge development is a separate verification obligation;
-this run does not certify later revisions.
+The exact integral representation subsequently passed compilation and
+module kernel replay in [run 48066529195](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48066529195)
+on commit [5ed212a](https://github.com/alexodas/TruncatedSieveFlux/commit/5ed212afb8997132dcee2add1c8ff3dfebfb89fa).
+The independent Comparator job also passed. These runs certify their
+respective snapshots, not subsequent analytic developments.
 
 ### 4.4. Human direction and AI-generated mathematics
 
