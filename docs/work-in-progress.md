@@ -25,4 +25,27 @@ The intended conclusion is unconditional, with no assumption of the Riemann hypo
 
 ### 2.2. Intermediate results
 
-No new intermediate results have been formally established for M006 yet. The exploratory proof outline is a development plan, not an acquired result.
+#### 2.2.1. Canonical variance and bounded averaged harmonic correction
+
+Let B be a nonnegative integer. The canonical variance V(B) is defined using the positive factorial period B!. It agrees with the variance on any positive complete common period, and V(0) = 0. Write E(B) = S(B)/12 for the normalized GCD energy and H(B) for the harmonic Möbius sum defined in §1.2.2. The exact identity is
+
+    E(B) − V(B) = H(B)²/12.
+
+For a function f from the nonnegative integers to the reals, a nonnegative integer N and a real r ≥ 0 with N + r > 0, define the finite cutoff average
+
+    A(f, N, r) = (Σ f(b) + r · f(N))/(N + r),
+
+where the sum is over b = 0,…,N−1. This average is linear, preserves nonnegativity and preserves uniform upper bounds.
+
+For real X > 0, set N = ⌊X⌋ and r = X − N. With C the established variance coefficient, define the finite-cell remainders
+
+    R_V(X) = A(V, N, r) − C · X/2,
+    R_E(X) = A(E, N, r) − C · X/2.
+
+The bound H(B)² ≤ 4 yields the exact uniform comparison
+
+    0 ≤ R_E(X) − R_V(X) ≤ 1/3.
+
+Thus the harmonic correction stays bounded under cutoff averaging, independently of X. This provides the arithmetic comparison needed for transferring unbounded oscillations from the energy to the variance. The explicit integral identity and the analytic oscillation argument are separate obligations; neither is asserted by this result.
+
+**Formal references and status.** Verified by Lean compilation and module kernel replay (CI [#250](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48063856505)); the previously selected Comparator statement also passes. Declarations in [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `canonicalVariance_eq_common_period`, `canonicalVariance_zero`, `scaledEnergy_sub_canonicalVariance`, `cutoffAverage_sub`, `cutoffAverage_nonneg`, `cutoffAverage_le_const` and `averagedRemainders_comparison`. These are supporting results, not a new selected Comparator claim.
