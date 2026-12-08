@@ -49,3 +49,15 @@ The bound H(B)² ≤ 4 yields the exact uniform comparison
 Thus the harmonic correction stays bounded under cutoff averaging, independently of X. This provides the arithmetic comparison needed for transferring unbounded oscillations from the energy to the variance. The explicit integral identity and the analytic oscillation argument are separate obligations; neither is asserted by this result.
 
 **Formal references and status.** Verified by Lean compilation and module kernel replay (CI [#250](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48063856505)); the previously selected Comparator statement also passes. Declarations in [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `canonicalVariance_eq_common_period`, `canonicalVariance_zero`, `scaledEnergy_sub_canonicalVariance`, `cutoffAverage_sub`, `cutoffAverage_nonneg`, `cutoffAverage_le_const` and `averagedRemainders_comparison`. These are supporting results, not a new selected Comparator claim.
+
+#### 2.2.2. Exact integral representation
+
+For every real X ≥ 0 and every real-valued sequence f on the nonnegative integers, the function t ↦ f(⌊t⌋) is interval integrable on [0, X]. Set N = ⌊X⌋ and r = X − N. Then
+
+    ∫₀ˣ f(⌊t⌋) dt = Σ f(b) + r · f(N),
+
+where the sum ranges over b = 0,…,N−1. On each whole or partial unit cell the integrand is constant except possibly at the endpoints, which have Lebesgue measure zero. Additivity of interval integration and induction over the whole cells give the identity. No regularity assumption on f is required.
+
+For X > 0, division by X identifies the cutoff average A(f, N, r) of §2.2.1 with the normalized integral. In particular, both R_V and R_E in that section coincide exactly with the corresponding integral remainders. The bound 0 ≤ R_E(X) − R_V(X) ≤ 1/3 therefore holds for the integral remainders themselves. This closes the representation gap in the proposed statement of §2.1; it does not yet prove any unbounded oscillation.
+
+**Formal references and status.** Lean compilation and module kernel replay passed (verification evidence in [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification)). Declarations in [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `floorSequence_integrable_integral_nat`, `floorSequence_integrable_integral`, `cutoffAverage_eq_integral`, `averagedVarianceRemainder_eq_integral` and `averagedEnergyRemainder_eq_integral`. These are supporting results, not a separately selected Comparator statement.
