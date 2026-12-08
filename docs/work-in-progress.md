@@ -388,3 +388,15 @@ Integrating this uniform bound over [0,X] and dividing by X gives, for every X >
 Here R_E is the normalized integral remainder of §2.2.2. In particular R_E(X) = O(√X) as X tends to infinity. This is a growth estimate for the prospective Mellin transform; absolute integrability, holomorphy and its exact representation are separate obligations. It is not a quarter-power upper bound.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `scaledGcdEnergy_sub_linear_le`, `scaledGcdEnergy_floor_sub_linear_le`, and `averagedEnergyRemainder_growth`. Not a separately selected Comparator statement.
+
+#### 2.2.26. Mellin integral of a single first-Riesz kernel
+
+Let n > 0 be a real cutoff and z a complex number with Re z > 0. Both complex power functions in the expanded kernel are absolutely integrable on (n,∞). Their difference has the exact integral
+
+    ∫ₙ^∞ [t^(−z−1) − n · t^(−z−2)] dt = n^(−z) / [z(z+1)].
+
+Complex powers of positive reals use the real logarithm. The proof evaluates the two improper power integrals separately and combines them algebraically, using the nonvanishing of z and z+1 in the stated half-plane.
+
+This is the single-term Mellin kernel for the first Riesz mean in §2.2.4. The exchange of the infinite coefficient sum with integration, the subtraction of the leading term and the holomorphic continuation of the remainder transform are separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszKernel_integrableOn` and `energyRieszKernel_integral`. Not a separately selected Comparator statement.
