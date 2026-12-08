@@ -1295,10 +1295,10 @@ theorem energyReducedPairTerm_differentiable (p : ℕ × ℕ) :
   by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
   · have hm : 0 < max r s := hp.1.trans_le (le_max_left _ _)
     unfold energyReducedPairTerm
-    simp only [hp, if_true]
+    simp only [Prod.fst, Prod.snd, ite_eq_left hp]
     exact (differentiable_const _).mul (differentiable_natCast_neg_cpow (max r s) hm)
   · unfold energyReducedPairTerm
-    simp only [hp, if_false]
+    simp only [Prod.fst, Prod.snd, ite_eq_right hp]
     exact differentiable_const _
 
 /-- The nonvanishing of the finite correction makes every corrected
