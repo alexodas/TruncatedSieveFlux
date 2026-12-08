@@ -3033,4 +3033,123 @@ theorem energyRieszWeightedKernel_tsum_integral (z : ℂ) (hz : 1 < z.re) :
         hnC, mul_div_assoc]
     _ = _ := by rw [tsum_div_const]; rfl
 
+
+/-! ## Identification of the Mellin transform of the averaged energy -/
+
+/-- The extended kernel vanishes beyond its allowed cutoff. -/
+theorem energyRieszKernel_eq_zero_of_le (n t : ℝ) (z : ℂ) (ht : t ≤ n) :
+    energyRieszKernel n z t = 0 := by
+  unfold energyRieszKernel
+  exact Set.indicator_of_notMem (not_lt_of_ge ht) _
+
+/-- At every positive argument at or above the cutoff the kernel is
+the linear Riesz weight times the shifted complex power. The equality
+also holds at the cutoff itself, where both sides vanish. -/
+theorem energyRieszKernel_eq_weight (n t : ℝ) (z : ℂ)
+    (ht : 0 < t) (hn : n ≤ t) :
+    energyRieszKernel n z t = ((t - n : ℝ) : ℂ) * (t : ℂ) ^ (-z - 2) := by
+  rcases hn.eq_or_lt with he | he
+  · subst n
+    rw [energyRieszKernel_eq_zero_of_le t t z le_rfl, sub_self, Complex.ofReal_zero,
+      zero_mul]
+  · have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
+    have hp : (t : ℂ) ^ (-z - 1) = (t : ℂ) * (t : ℂ) ^ (-z - 2) := by
+      rw [show -z - 1 = 1 + (-z - 2) by ring, Complex.cpow_add _ _ htC,
+        Complex.cpow_one]
+    rw [energyRieszKernel, Set.indicator_of_mem (show t ∈ Set.Ioi n from he),
+      hp, Complex.ofReal_sub]
+    ring
+
+/-- For a fixed positive real argument the infinite series of kernels
+is a finite sum. It includes an integral cutoff endpoint only with
+zero weight. -/
+theorem energyRieszWeightedKernel_tsum_eq_mean (z : ℂ) (t : ℝ) (ht : 0 < t) :
+    (∑' b : ℕ, (energyDirichletCoefficient b : ℂ) *
+      energyRieszKernel ((b : ℝ) + 1) z t) =
+      ((averagedEnergyRemainder t + varianceDensity * t / 2 : ℝ) : ℂ) *
+        (t : ℂ) ^ (-z - 1) := by
+  classical
+  have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
+  have hp : (t : ℂ) ^ (-z - 1) = (t : ℂ) * (t : ℂ) ^ (-z - 2) := by
+    rw [show -z - 1 = 1 + (-z - 2) by ring, Complex.cpow_add _ _ htC,
+      Complex.cpow_one]
+  rw [tsum_eq_sum (s := Finset.range (Nat.floor t))]
+  · calc
+      _ = ∑ b ∈ Finset.range (Nat.floor t),
+          ((energyDirichletCoefficient b * (t - ((b : ℝ) + 1)) : ℝ) : ℂ) *
+            (t : ℂ) ^ (-z - 2) := by
+        apply Finset.sum_congr rfl
+        intro b hb
+        have hn : (b : ℝ) + 1 ≤ t := by
+          have h : b + 1 ≤ Nat.floor t := Nat.succ_le_of_lt (Finset.mem_range.mp hb)
+          have h' := (Nat.le_floor_iff ht.le).1 h
+          simpa only [Nat.cast_add, Nat.cast_one] using h'
+        rw [energyRieszKernel_eq_weight ((b : ℝ) + 1) t z ht hn, Complex.ofReal_mul]
+        ring
+      _ = _ := by
+        rw [← Finset.sum_mul, ← Complex.ofReal_sum,
+          averagedEnergyRemainder_eq_rieszSum t ht.le, hp]
+        push_cast
+        field_simp [htC] <;> ring
+  · intro b hb
+    have h : Nat.floor t ≤ b := Nat.le_of_not_gt (fun h => hb (Finset.mem_range.mpr h))
+    have h' : (Nat.floor t : ℝ) ≤ (b : ℝ) := by exact_mod_cast h
+    have hn : t ≤ (b : ℝ) + 1 := (Nat.lt_floor_add_one t).le.trans (by linarith)
+    rw [energyRieszKernel_eq_zero_of_le _ _ z hn, mul_zero]
+
+/-- Every weighted kernel vanishes at arguments at most one. -/
+theorem energyRieszWeightedKernel_tsum_eq_zero (z : ℂ) (t : ℝ) (ht : t ≤ 1) :
+    (∑' b : ℕ, (energyDirichletCoefficient b : ℂ) *
+      energyRieszKernel ((b : ℝ) + 1) z t) = 0 := by
+  have he (b : ℕ) : energyRieszKernel ((b : ℝ) + 1) z t = 0 :=
+    energyRieszKernel_eq_zero_of_le _ _ z (ht.trans (by positivity))
+  simp [he]
+
+/-- The integral of the normalized, uncentered energy mean agrees
+with the coefficient Dirichlet series divided by the Riesz factor. -/
+theorem energyRieszMean_mellin (z : ℂ) (hz : 1 < z.re) :
+    (∫ t : ℝ in Set.Ioi 1,
+      ((averagedEnergyRemainder t + varianceDensity * t / 2 : ℝ) : ℂ) *
+        (t : ℂ) ^ (-z - 1)) =
+      energyDirichletSeries z / (z * (z + 1)) := by
+  rw [← integral_indicator measurableSet_Ioi, ← energyRieszWeightedKernel_tsum_integral z hz]
+  apply integral_congr_ae
+  filter_upwards with t
+  by_cases ht : 1 < t
+  · rw [Set.indicator_of_mem (show t ∈ Set.Ioi (1 : ℝ) from ht)]
+    exact (energyRieszWeightedKernel_tsum_eq_mean z t (by linarith)).symm
+  · rw [Set.indicator_of_notMem (show t ∉ Set.Ioi (1 : ℝ) from ht),
+      energyRieszWeightedKernel_tsum_eq_zero z t (le_of_not_gt ht)]
+
+/-- The main linear term has an integrable Mellin kernel and its
+integral is exactly the principal subtraction. -/
+theorem energyLinearTerm_mellin (z : ℂ) (hz : 1 < z.re) :
+    (∫ t : ℝ in Set.Ioi 1,
+      ((varianceDensity * t / 2 : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) =
+      (varianceDensity : ℂ) / (2 * (z - 1)) := by
+  have hpow : ∀ t : ℝ, t ∈ Set.Ioi (1 : ℝ) →
+      ((varianceDensity * t / 2 : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1) =
+        ((varianceDensity : ℂ) / 2) * (t : ℂ) ^ (-z) := by
+    intro t ht
+    have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [show 1 < t from ht])
+    have hp : (t : ℂ) ^ (-z) = (t : ℂ) ^ (1 : ℂ) * (t : ℂ) ^ (-z - 1) := by
+      rw [← Complex.cpow_add _ _ htC]
+      congr 1 <;> ring
+    rw [hp, Complex.cpow_one]
+    push_cast
+    ring
+  rw [setIntegral_congr_fun measurableSet_Ioi hpow, MeasureTheory.integral_const_mul,
+    integral_Ioi_cpow_of_lt (show (-z).re < -1 by rw [Complex.neg_re]; linarith)
+      (by norm_num : (0 : ℝ) < 1)]
+  norm_num [Complex.one_cpow]
+  have hne : z - 1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.sub_re, Complex.one_re, Complex.zero_re] at hh
+    linarith
+  field_simp [hne, show -z + 1 ≠ 0 by
+    intro h
+    apply hne
+    linear_combination -h] <;> ring
+
 end TruncatedSieveFlux
