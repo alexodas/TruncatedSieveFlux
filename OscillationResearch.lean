@@ -3102,7 +3102,8 @@ theorem energyRieszWeightedKernel_tsum_eq_zero (z : ℂ) (t : ℝ) (ht : t ≤ 1
     (∑' b : ℕ, (energyDirichletCoefficient b : ℂ) *
       energyRieszKernel ((b : ℝ) + 1) z t) = 0 := by
   have he (b : ℕ) : energyRieszKernel ((b : ℝ) + 1) z t = 0 :=
-    energyRieszKernel_eq_zero_of_le _ _ z (ht.trans (by positivity))
+    energyRieszKernel_eq_zero_of_le _ _ z
+      (ht.trans (by linarith [Nat.cast_nonneg (α := ℝ) b]))
   simp [he]
 
 /-- The integral of the normalized, uncentered energy mean agrees
