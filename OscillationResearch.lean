@@ -3,6 +3,7 @@ module
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -2812,5 +2813,66 @@ theorem averagedEnergyRemainder_growth (X : ℝ) (hX : 0 < X) :
   apply (div_le_iff₀ hX).2
   change |∫ t in (0 : ℝ)..X, f t| ≤ M * X
   simpa only [mul_comm] using hi
+
+
+/-! ## Mellin kernel for the first Riesz mean -/
+
+/-- The two complex powers in the expanded Mellin kernel are integrable
+on the positive half-line starting at the cutoff. -/
+theorem energyRieszKernel_integrableOn (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    IntegrableOn (fun t : ℝ => (t : ℂ) ^ (-z - 1) -
+      (n : ℂ) * (t : ℂ) ^ (-z - 2)) (Set.Ioi n) := by
+  have h1 : (-z - 1 : ℂ).re < -1 := by
+    simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
+    linarith
+  have h2 : (-z - 2 : ℂ).re < -1 := by
+    simp only [Complex.sub_re, Complex.neg_re, Complex.ofNat_re]
+    linarith
+  exact (integrableOn_Ioi_cpow_of_lt h1 hn).sub
+    ((integrableOn_Ioi_cpow_of_lt h2 hn).const_mul (n : ℂ))
+
+/-- The Mellin integral of a single expanded first-Riesz kernel.
+The cutoff may be any positive real number. -/
+theorem energyRieszKernel_integral (n : ℝ) (hn : 0 < n)
+    (z : ℂ) (hz : 0 < z.re) :
+    (∫ t : ℝ in Set.Ioi n, (t : ℂ) ^ (-z - 1) -
+      (n : ℂ) * (t : ℂ) ^ (-z - 2)) =
+      (n : ℂ) ^ (-z) / (z * (z + 1)) := by
+  have h1 : (-z - 1 : ℂ).re < -1 := by
+    simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
+    linarith
+  have h2 : (-z - 2 : ℂ).re < -1 := by
+    simp only [Complex.sub_re, Complex.neg_re, Complex.ofNat_re]
+    linarith
+  have hi1 := integrableOn_Ioi_cpow_of_lt h1 hn
+  have hi2 := integrableOn_Ioi_cpow_of_lt h2 hn
+  have hnC : (n : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn.ne'
+  have hz0 : z ≠ 0 := by
+    intro h
+    rw [h, Complex.zero_re] at hz
+    exact (lt_irrefl 0) hz
+  have hz1 : z + 1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at hh
+    linarith
+  have hp : (n : ℂ) * (n : ℂ) ^ (-z - 1) = (n : ℂ) ^ (-z) := by
+    calc
+      _ = (n : ℂ) ^ (-z - 1) * (n : ℂ) ^ (1 : ℂ) := by
+        rw [Complex.cpow_one, mul_comm]
+      _ = (n : ℂ) ^ ((-z - 1) + 1) :=
+        (Complex.cpow_add (-z - 1) 1 hnC).symm
+      _ = _ := by rw [sub_add_cancel]
+  rw [MeasureTheory.integral_sub hi1 (hi2.const_mul (n : ℂ)),
+    MeasureTheory.integral_const_mul, integral_Ioi_cpow_of_lt h1 hn,
+    integral_Ioi_cpow_of_lt h2 hn]
+  rw [show -z - 1 + 1 = -z by ring,
+      show -z - 2 + 1 = -z - 1 by ring]
+  rw [show -z - 1 = -(z + 1) by ring] at *
+  have hm : (n : ℂ) * (n : ℂ) ^ (-(z + 1)) = (n : ℂ) ^ (-z) := hp
+  simp only [neg_div_neg_eq]
+  rw [← mul_div_assoc, hm]
+  field_simp [hz0, hz1] <;> ring
 
 end TruncatedSieveFlux
