@@ -464,3 +464,17 @@ The shifted Mellin transform M(z) = mellin(f, 3−z) is holomorphic throughout R
 In the initial half-plane Re z > 1 it agrees with the Dirichlet expression of §2.2.29. In particular M is holomorphic in a neighborhood of z = 1. Identification of the explicit meromorphic continuation across that point, and the subsequent oscillation argument, remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyMellinInput_integrable`, `averagedEnergyRemainder_sqrt_bound`, `energyMellinInput_isBigO_top`, `energyMellinInput_isBigO_zero`, `energyRemainderMellin_eq_integral`, `energyRemainderMellin_differentiableAt`, and `energyRemainderMellin_eq_dirichlet`. Not a separately selected Comparator statement.
+
+#### 2.2.31. Meromorphic continuation and preservation of nonreal poles
+
+Let F be the arithmetic factor of the energy Dirichlet series, C the variance density, and M the centered remainder Mellin transform of §2.2.30. Define the meromorphic expression
+
+    G(z) = ζ(z) F(z) / [z(z+1) ζ(2z)] − C/[2(z−1)].
+
+For Re z > 1 this expression agrees with M. The verified residue of ζ at one, together with the removable singularity theorem applied to its normalized numerator with its value repaired at one, establishes meromorphy of ζ at every complex point. The arithmetic factor is holomorphic on Re z > 0, so G is meromorphic throughout that half-plane, in the sense of punctured germs even at singular points.
+
+If Re z > 0, Im z > 0, and the uncentered energy continuation has negative local order at z, then the centered continuation has exactly the same order: division by z(z+1) changes no order there, and subtraction of the principal term, which is analytic at z, cannot cancel a pole. Thus the previously established nonreal poles of the energy continuation survive centering.
+
+The Mellin transform M is analytic at every point with Re z > 1/2. The identity of the meromorphic germs of G and M on that larger half-plane, removability at one, and real-axis regularity needed for the oscillation argument remain separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRemainderContinuation_eq_mellin`, `energyRemainderContinuation_meromorphicAt_upper`, `energyRemainderContinuation_order_of_pole`, `energyRemainderMellin_analyticAt`, `energyZeta_meromorphicAt_all`, and `energyRemainderContinuation_meromorphicAt`. Not a separately selected Comparator statement.
