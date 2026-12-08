@@ -3777,7 +3777,7 @@ theorem energyLandau_exp_integrable_of_powerSeries
   ring
 
 /-- Landau's boundary principle for a positive exponential transform:
-a finite upper convergence boundary cannot admit a real analytic
+a finite upper convergence boundary cannot have a real analytic
 continuation agreeing on an interval immediately to its left. -/
 theorem energyLandau_no_analytic_boundary
     {X : Ω → ℝ} (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
