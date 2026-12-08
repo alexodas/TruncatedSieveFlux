@@ -160,3 +160,23 @@ where the product ranges over primes p not dividing rs. Indeed the indicator is 
 The extraction of the quotient of zeta functions and the resulting reduced-pair factor are separate subsequent obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `coprimeSquarefreeWeight_mul`, `commonFactorDirichletTerm_mul`, `commonFactorDirichletTerm_norm_summable`, `commonFactorDirichletTerm_prime_pow_eq_zero`, `commonFactorDirichletTerm_local_sum`, and `commonFactorDirichletSeries_hasProd`. Not a separately selected Comparator statement.
+
+#### 2.2.9. The zeta quotient and finite prime correction
+
+Let Q(z;r,s) be the restricted squarefree series of §2.2.8, with r,s positive integers. For Re z > 1, the unrestricted squarefree Euler product is
+
+    ∏ₚ (1 + p^(−z)) = ζ(z)/ζ(2z),
+
+where ζ is the Riemann zeta function and p ranges over primes. This follows by dividing the two convergent zeta Euler products, using the nonvanishing of ζ on Re z > 1 and the local identity 1 − p^(−2z) = (1 − p^(−z))(1 + p^(−z)).
+
+Define the finite correction
+
+    P(z;r,s) = ∏_{p | rs} (1 + p^(−z)),
+
+over the distinct prime divisors of rs, with the empty product equal to 1. Each factor is nonzero for Re z > 0, since |p^(−z)| = p^(−Re z) < 1. Thus P is nonzero on that half-plane. Multiplying the restricted product by the finite product at the excluded primes restores the unrestricted Euler product. Consequently, on Re z > 1,
+
+    Q(z;r,s) = [ζ(z)/ζ(2z)] / P(z;r,s).
+
+No assumption on the nontrivial zeros of ζ is used. This identifies the analytic factor for each fixed reduced pair; the factorization of the full outer series and its continuation remain separate steps. In particular, nonvanishing of each finite correction does not imply nonvanishing of their weighted infinite sum.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `prime_neg_cpow_norm_lt_one`, `prime_one_add_neg_cpow_ne_zero`, `squarefree_zeta_quotient_hasProd`, `energyExcludedPrimes`, `mem_energyExcludedPrimes_iff`, `not_mem_energyExcludedPrimes_iff`, `energyExcludedPrimeProduct`, `energyExcludedPrimeProduct_ne_zero`, and `commonFactorDirichletSeries_eq_zeta_quotient`. Not a separately selected Comparator statement.

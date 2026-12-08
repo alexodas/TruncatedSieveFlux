@@ -907,4 +907,113 @@ theorem commonFactorDirichletSeries_eq_zeta_quotient (z : ℂ) (hz : 1 < z.re)
     _ = _ := hsplit
 
 
+
+/-! ## Factorization of the energy Dirichlet series -/
+
+/-- The reduced-pair weight before the finite excluded-prime correction. -/
+noncomputable def energyReducedPairTerm (z : ℂ) (p : ℕ × ℕ) : ℂ :=
+  if 0 < p.1 ∧ 0 < p.2 ∧ p.1.Coprime p.2 then
+    ((moebiusReal p.1 * moebiusReal p.2 / ((p.1 : ℝ) * (p.2 : ℝ)) : ℝ) : ℂ) *
+      ((max p.1 p.2 : ℕ) : ℂ)^(-z)
+  else 0
+
+/-- Separate the reduced-pair term from the common-factor term, including
+the zero-index and noncoprime cases. -/
+theorem energyDirichletTripleTerm_eq_pair_mul_common (z : ℂ)
+    (g : ℕ) (p : ℕ × ℕ) :
+    energyDirichletTripleTerm z (g,p) =
+      energyReducedPairTerm z p * commonFactorDirichletTerm z p.1 p.2 g := by
+  rcases p with ⟨r,s⟩
+  by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+  · by_cases hg : 0 < g
+    · have h : 0 < g ∧ 0 < r ∧ 0 < s ∧ r.Coprime s := ⟨hg,hp⟩
+      unfold energyDirichletTripleTerm energyReducedPairTerm commonFactorDirichletTerm
+      dsimp only
+      rw [if_pos h, if_pos hp, Complex.ofReal_mul]
+      ring
+    · have he : g = 0 := by omega
+      subst g
+      rw [commonFactorDirichletTerm_zero, mul_zero]
+      unfold energyDirichletTripleTerm
+      simp
+  · have h : ¬ (0 < g ∧ 0 < r ∧ 0 < s ∧ r.Coprime s) := fun h => hp h.2
+    unfold energyDirichletTripleTerm energyReducedPairTerm
+    dsimp only
+    rw [if_neg h, if_neg hp, zero_mul]
+
+/-- The arithmetic factor is given by the corrected reduced-pair series.
+Its definition is independent of the zeta quotient. -/
+noncomputable def energyArithmeticFactorTerm (z : ℂ) (p : ℕ × ℕ) : ℂ :=
+  energyReducedPairTerm z p / energyExcludedPrimeProduct z p.1 p.2
+
+noncomputable def energyArithmeticFactor (z : ℂ) : ℂ :=
+  (1 / 12 : ℂ) * ∑' p : ℕ × ℕ, energyArithmeticFactorTerm z p
+
+/-- Evaluate each inner sum using the restricted squarefree Euler product. -/
+theorem energyDirichletTripleTerm_inner_eq (z : ℂ) (hz : 1 < z.re)
+    (p : ℕ × ℕ) :
+    (∑' g : ℕ, energyDirichletTripleTerm z (g,p)) =
+      (riemannZeta z / riemannZeta (2*z)) * energyArithmeticFactorTerm z p := by
+  rcases p with ⟨r,s⟩
+  calc
+    _ = ∑' g : ℕ, energyReducedPairTerm z (r,s) * commonFactorDirichletTerm z r s g :=
+      tsum_congr (fun g => energyDirichletTripleTerm_eq_pair_mul_common z g (r,s))
+    _ = energyReducedPairTerm z (r,s) *
+        (∑' g : ℕ, commonFactorDirichletTerm z r s g) := tsum_mul_left
+    _ = _ := by
+      by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+      · rw [commonFactorDirichletSeries_eq_zeta_quotient z hz r s hp.1 hp.2.1]
+        unfold energyArithmeticFactorTerm
+        simp only [div_eq_mul_inv]
+        ring
+      · have he : energyReducedPairTerm z (r,s) = 0 := by
+          unfold energyReducedPairTerm
+          exact if_neg hp
+        unfold energyArithmeticFactorTerm
+        rw [he, zero_mul, zero_div, mul_zero]
+
+/-- Summability of the corrected reduced-pair series in the initial
+half-plane. The zeta quotient is nonzero here. -/
+theorem energyArithmeticFactorTerm_summable (z : ℂ) (hz : 1 < z.re) :
+    Summable (energyArithmeticFactorTerm z) := by
+  have ht := (energyDirichletTripleTerm_summable z hz).prod_symm.prod
+  have hinner : Summable (fun p : ℕ × ℕ => ∑' g : ℕ,
+      energyDirichletTripleTerm z (g,p)) := ht
+  have he : (fun p : ℕ × ℕ => ∑' g : ℕ, energyDirichletTripleTerm z (g,p)) =
+      (fun p : ℕ × ℕ => (riemannZeta z / riemannZeta (2*z)) *
+        energyArithmeticFactorTerm z p) :=
+    funext (energyDirichletTripleTerm_inner_eq z hz)
+  rw [he] at hinner
+  have htwo : 1 < (2*z).re := by
+    rw [show (2 : ℂ)*z = z+z by ring, Complex.add_re]
+    linarith
+  have hq : riemannZeta z / riemannZeta (2*z) ≠ 0 :=
+    div_ne_zero (riemannZeta_ne_zero_of_one_lt_re hz)
+      (riemannZeta_ne_zero_of_one_lt_re htwo)
+  have hc := hinner.mul_left (riemannZeta z / riemannZeta (2*z))⁻¹
+  have he' : (fun p : ℕ × ℕ => (riemannZeta z / riemannZeta (2*z))⁻¹ *
+      ((riemannZeta z / riemannZeta (2*z)) * energyArithmeticFactorTerm z p)) =
+      energyArithmeticFactorTerm z := by
+    funext p
+    rw [← mul_assoc, inv_mul_cancel₀ hq, one_mul]
+  rw [he'] at hc
+  exact hc
+
+/-- The energy Dirichlet series factors as the quotient of two zeta
+functions times the explicit arithmetic factor on Re z > 1. -/
+theorem energyDirichletSeries_eq_zeta_mul_arithmeticFactor (z : ℂ)
+    (hz : 1 < z.re) :
+    energyDirichletSeries z =
+      (riemannZeta z / riemannZeta (2*z)) * energyArithmeticFactor z := by
+  rw [energyDirichletSeries_eq_pair_tsum z hz]
+  calc
+    _ = (1 / 12 : ℂ) * ∑' p : ℕ × ℕ,
+        (riemannZeta z / riemannZeta (2*z)) * energyArithmeticFactorTerm z p := by
+      congr 1
+      exact tsum_congr (energyDirichletTripleTerm_inner_eq z hz)
+    _ = _ := by
+      rw [tsum_mul_left]
+      unfold energyArithmeticFactor
+      ring
+
 end TruncatedSieveFlux

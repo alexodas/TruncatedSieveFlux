@@ -114,7 +114,14 @@ on commit [6671713](https://github.com/alexodas/TruncatedSieveFlux/commit/667171
 The existing Comparator claim also passed. The squarefree common-factor Euler product passed compilation and module kernel replay in
 [run 48093617189](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48093617189)
 on commit [3184dcd](https://github.com/alexodas/TruncatedSieveFlux/commit/3184dcd779ce0e894301ebb30b4753c9af1b7b1c).
-The existing Comparator claim also passed. These runs certify their
+The existing Comparator claim also passed. The updated research workflow passed
+the ordinary verification checks in [run 48095545682](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48095545682)
+on commit [4eb29d5](https://github.com/alexodas/TruncatedSieveFlux/commit/4eb29d5b9cd62b4641a336777f791629e18c544f).
+The zeta quotient and the finite excluded-prime correction passed compilation and
+module kernel replay in [run 48100713945](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48100713945)
+on commit [d9cc0c5](https://github.com/alexodas/TruncatedSieveFlux/commit/d9cc0c58041623c38317879ba95e3d074e74fd3c).
+In these two runs, the archived Comparator was skipped as intended.
+These runs certify their
 respective snapshots, not subsequent analytic developments.
 
 For the M006 analytic dependency audit, the pinned Mathlib provides
