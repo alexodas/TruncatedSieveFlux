@@ -2374,11 +2374,11 @@ theorem energyZetaFunctionalFactor_ne_zero (z : ℂ) (hz : 0 < z.im) :
 theorem energyZetaFunctionalFactor_analyticAt (z : ℂ) (hz : 0 < z.im) :
     AnalyticAt ℂ energyZetaFunctionalFactor z := by
   have hp : AnalyticAt ℂ (fun w : ℂ => (2*(Real.pi : ℂ)) ^ (-w)) z := by
-    rw [analyticAt_iff_eventually_differentiableAt]
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
     filter_upwards with w
     exact (differentiableAt_id.neg).const_cpow (Or.inl energyZeta_two_pi_ne_zero)
   have hg : AnalyticAt ℂ Complex.Gamma z := by
-    rw [analyticAt_iff_eventually_differentiableAt]
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
     have hopen : IsOpen {w : ℂ | 0 < w.im} :=
       isOpen_lt continuous_const Complex.continuous_im
     filter_upwards [hopen.mem_nhds hz] with w hw
