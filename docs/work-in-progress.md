@@ -144,3 +144,19 @@ The same absolute convergence permits another grouping, by the reduced pair:
 where the outer sum is over positive coprime r,s and the inner sum is over positive g. The formal equality uses the iterated sum of T, which includes the pair factor inside the inner sum. This is the exact starting point for the Euler product of the squarefree common-factor series. No factorization by zeta functions or continuation to a larger domain is asserted here.
 
 **Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletSeries`, `energyBoundaryIndex`, `energyDirichletTripleTerm_tsum_fiber`, `energyDirichletSeries_hasSum`, `energyDirichletSeries_summable`, `energyDirichletSeries_eq_triple_tsum` and `energyDirichletSeries_eq_pair_tsum`. These are supporting results, not a separately selected Comparator statement.
+
+#### 2.2.8. Euler product for the squarefree common factor
+
+For fixed positive reduced moduli r,s, let w(g,r,s) be the indicator of §2.2.5. For Re z > 1, the common-factor series
+
+    Q(z;r,s) = Σ w(g,r,s) · g^(−z),  g ≥ 1,
+
+has the convergent Euler product
+
+    Q(z;r,s) = ∏ (1 + p^(−z)),
+
+where the product ranges over primes p not dividing rs. Indeed the indicator is multiplicative in g, its value at 1 is 1, and its values at prime powers with exponent at least 2 are zero. At an excluded prime the local factor is 1. The Dirichlet terms are absolutely summable by comparison with the convergent p-series of exponent Re z. This proves the product using Mathlib's general Euler-product theorem, without any condition on zeta zeros.
+
+The extraction of the quotient of zeta functions and the resulting reduced-pair factor are separate subsequent obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `coprimeSquarefreeWeight_mul`, `commonFactorDirichletTerm_mul`, `commonFactorDirichletTerm_norm_summable`, `commonFactorDirichletTerm_prime_pow_eq_zero`, `commonFactorDirichletTerm_local_sum`, and `commonFactorDirichletSeries_hasProd`. Not a separately selected Comparator statement.

@@ -2,16 +2,90 @@ name: Verify Lean proofs
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'research/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_comparator:
+        description: 'Also verify the selected candidate with independent kernels'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
+  changes:
+    name: Determine verification inputs
+    # Same-repository research pushes already check the exact head; keep
+    # pull-request verification for forks and branches without push checks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || (github.head_ref != 'main' && !startsWith(github.head_ref, 'research/'))
+    runs-on: ubuntu-latest
+    outputs:
+      proof: ${{ steps.paths.outputs.proof }}
+      comparator: ${{ steps.paths.outputs.comparator }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed paths
+        id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.after || github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          MANUAL_COMPARATOR: ${{ inputs.run_comparator }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          event = os.environ["EVENT"]
+          if event == "workflow_dispatch":
+              proof = True
+              comparator = os.environ["MANUAL_COMPARATOR"].lower() == "true"
+          else:
+              head = os.environ["HEAD_SHA"]
+              if event == "pull_request":
+                  base = git("merge-base", os.environ["BASE_SHA"], head).decode().strip()
+              else:
+                  base = os.environ["BEFORE"]
+                  if not base or base == "0" * 40:
+                      base = git("merge-base", "origin/" + os.environ["DEFAULT_BRANCH"], head).decode().strip()
+                  elif subprocess.run(["git", "cat-file", "-e", base + "^{commit}"],
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+                      git("fetch", "--no-tags", "origin", base)
+              paths = git("diff", "--name-only", "--no-renames", "-z", base, head).decode().split(chr(0))
+              # Only candidate/package, toolchain or independent verification
+              # changes trigger Comparator, not substantive research edits.
+              comparator = any(
+                  p.startswith("palomar/") or p in {
+                      "lean-toolchain", "lakefile.toml", "lake-manifest.json",
+                      "scripts/check.sh", "formalization.yaml", "comparator.json"
+                  } for p in paths
+              )
+              proof = comparator or any(
+                  p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                  for p in paths
+              )
+          print("Lean verification:", proof, "Comparator:", comparator)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("proof=" + str(proof).lower(), file=out)
+              print("comparator=" + str(comparator).lower(), file=out)
+          PY
+
   verify:
+    needs: changes
+    if: needs.changes.outputs.proof == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check registered package and source paths
+      - name: Check registered package, source paths and proof holes
         run: python3 scripts/check-repository.py
       - uses: leanprover/lean-action@v1
         with:
@@ -27,6 +101,8 @@ jobs:
 
   comparator:
     name: Compare statements and proofs with independent kernels
+    needs: [changes, verify]
+    if: needs.changes.outputs.comparator == 'true' && needs.verify.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

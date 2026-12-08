@@ -2,6 +2,7 @@
 """Check the registered package and consistency of the active verification paths."""
 import json
 import pathlib
+import re
 import subprocess
 import tomllib
 
@@ -36,3 +37,21 @@ for key in ("challenge_module", "solution_module"):
     if libs[module].get("srcDir") != package:
         raise SystemExit(f"Lake/Comparator package mismatch: {module}")
 print("Registered Theorem 1 package intact; active Lake and Comparator paths agree.")
+
+# All tracked Lean source files must be represented by the explicit
+# current Lake root inventory. Extend this check when introducing submodules.
+sources = set(git("ls-files", "*.lean").splitlines())
+expected_sources = {
+    str(pathlib.PurePosixPath(lib.get("srcDir", ".")) / (module.replace(".", "/") + ".lean"))
+    for lib in libs.values() for module in lib.get("roots", [lib["name"]])
+}
+if sources != expected_sources:
+    raise SystemExit(f"Lean source inventory mismatch: {sources ^ expected_sources}")
+# The immutable Challenge has the one authorized statement placeholder.
+# Conservative textual guard, including comments; not a transitive axiom audit.
+challenge = f"{package}/VarianceChallenge.lean"
+for name in sorted(sources - {challenge}):
+    for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
+        if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):
+            raise SystemExit(f"{name}:{line_no}: forbidden proof-source token")
+print("Tracked Lean root inventory complete; no forbidden proof-source tokens.")

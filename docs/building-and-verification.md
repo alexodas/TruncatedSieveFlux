@@ -65,8 +65,7 @@ The original registration files are preserved without changes in this folder.
 The public Palomar record remains tied to its original, immutable submission.
 
 The independent check command in §4.5 requires Linux sandbox prerequisites and the external
-kernel binaries supplied by the pinned toolchain. GitHub Actions runs
-the build, kernel replay and Comparator with NanoDa and con-ron.
+kernel binaries supplied by the pinned toolchain. GitHub Actions runs the build and module kernel replay for research changes; independent Comparator checks with NanoDa and con-ron are conditional (see §4.5).
 The dedicated configuration passed in
 [run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545),
 including Lean build, module kernel replay and independent-kernel
@@ -77,8 +76,7 @@ for verification of later snapshots.
 
 The registered version remains available at its original commit. On the
 current repository layout, the configuration and metadata are located in
-`palomar/theorem-01/`. The current CI checks the relocated Comparator files;
-it does not change the original registry entry.
+`palomar/theorem-01/`. The current CI checks the integrity of the relocated package; conditional independent verification uses those same files. It does not change the original registry entry.
 
 The full mathematical proof passed in [run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906). The reorganized package passed in [run 47796553157](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47796553157). The registration is [PALOMAR-2026-12-07-000028, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), submitted from the immutable [commit a83465bf056496334a1af008d3295a52a99917fb](https://github.com/alexodas/TruncatedSieveFlux/tree/a83465bf056496334a1af008d3295a52a99917fb). The original four package files are preserved byte-for-byte; the current layout does not alter that entry.
 
@@ -113,6 +111,9 @@ on commit [36a5390](https://github.com/alexodas/TruncatedSieveFlux/commit/36a539
 The existing Comparator claim also passed. The identification and regrouping of the coefficient series passed
 compilation and module kernel replay in [run 48092264221](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48092264221)
 on commit [6671713](https://github.com/alexodas/TruncatedSieveFlux/commit/667171380678e1d1456b591b2aff0ff9f4eb438c).
+The existing Comparator claim also passed. The squarefree common-factor Euler product passed compilation and module kernel replay in
+[run 48093617189](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48093617189)
+on commit [3184dcd](https://github.com/alexodas/TruncatedSieveFlux/commit/3184dcd779ce0e894301ebb30b4753c9af1b7b1c).
 The existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
 
@@ -176,4 +177,6 @@ From the repository root, with the pinned toolchain, Linux sandbox prerequisites
 bash scripts/check.sh palomar/theorem-01/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) builds and replays the substantive modules and invokes this command. The package source directories in Lake and the verification path must agree. Each future candidate must have its own immutable package and explicit selection. The general methodology in Chapter 6 sets requirements for package preservation, proof-hole and documentation checks. This repository currently uses its existing build, kernel replay and Comparator checks, plus an archive and source-consistency check; broader automated documentation and proof-hole validation is a maintenance obligation, not a claimed completed migration of the other repository's subject-specific tooling.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths; duplicate same-repository research pull-request builds are skipped in favor of exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes do not repeat proof checking. The immutable Challenge is excluded from the textual proof-hole check because its statement placeholder is authorized. This guard supplements, rather than replaces, kernel checking and independent axiom verification.
+
+Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the previous Comparator. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
