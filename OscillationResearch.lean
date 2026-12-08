@@ -1904,7 +1904,7 @@ theorem energyZetaContinuation_meromorphicAt (z : ℂ)
     (hre : 0 < z.re) (him : 0 < z.im) :
     MeromorphicAt energyZetaContinuation z := by
   have h2im : 0 < (2*z).im := by
-    simp only [Complex.mul_im, Complex.ofNat_re, Complex.ofNat_im, zero_mul, add_zero]
+    rw [two_mul, Complex.add_im]
     linarith
   have hn := energyZeta_analytic_upper z him
   have hd := energyZeta_analytic_upper (2*z) h2im
@@ -1926,11 +1926,12 @@ theorem energyZetaContinuation_order (z : ℂ) (hre : 0 < z.re) (him : 0 < z.im)
         energyLocalOrder riemannZeta (2*z) +
         energyLocalOrder energyArithmeticFactor z : ℤ) : WithTop ℤ) := by
   have h2im : 0 < (2*z).im := by
-    simp only [Complex.mul_im, Complex.ofNat_re, Complex.ofNat_im, zero_mul, add_zero]
+    rw [two_mul, Complex.add_im]
     linarith
   have hn := (energyZeta_analytic_upper z him).meromorphicAt
   have hdouble : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
-  have hd := (energyZeta_analytic_upper (2*z) h2im).meromorphicAt.comp_analyticAt hdouble
+  have hd : MeromorphicAt (fun w : ℂ => riemannZeta (2*w)) z :=
+    (energyZeta_analytic_upper (2*z) h2im).meromorphicAt.comp_analyticAt hdouble
   have hf := (energyArithmeticFactor_analyticOnNhd z hre).meromorphicAt
   change meromorphicOrderAt
       ((riemannZeta / (fun w : ℂ => riemannZeta (2*w))) * energyArithmeticFactor) z = _
