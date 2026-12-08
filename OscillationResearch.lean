@@ -2,6 +2,7 @@ module
 
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -2734,5 +2735,82 @@ theorem energyZetaClassicalCount_eq_finsum (L U : ℝ) :
       ∑ᶠ z ∈ {z : ℂ | riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧
         L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat := by
   rfl
+
+
+/-! ## Growth of the averaged energy remainder -/
+
+/-- The square-root energy error follows from the verified variance
+bound and the uniformly bounded harmonic correction. -/
+theorem scaledGcdEnergy_sub_linear_le (B : ℕ) :
+    |scaledGcdEnergy B - varianceDensity * (B : ℝ)| ≤
+      (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt (B : ℝ) + 2 / 3 := by
+  have hv := periodicVariance_sub_density_le B B.factorial
+    (Nat.factorial_pos B)
+    (fun d hd => Nat.dvd_factorial (Finset.mem_Icc.mp hd).1
+      (Finset.mem_Icc.mp hd).2)
+  change |canonicalVariance B - varianceDensity * (B : ℝ)| ≤ _ at hv
+  rw [show (8 * Real.sqrt (B : ℝ) * gcdEnergyMajorantTotal + 4) / 12 =
+    (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt (B : ℝ) + 1 / 3 by ring] at hv
+  have he := scaledEnergy_sub_canonicalVariance B
+  have hh := varianceHarmonicCorrection_sq_le_four B
+  have hn := sq_nonneg (varianceHarmonicCorrection B)
+  rw [abs_le] at hv ⊢
+  constructor <;> linarith [hv.1, hv.2]
+
+/-- A uniform error on a finite real cutoff interval, including the
+loss from replacing the real argument by its natural floor. -/
+theorem scaledGcdEnergy_floor_sub_linear_le (X t : ℝ)
+    (ht : 0 ≤ t) (htX : t ≤ X) :
+    |scaledGcdEnergy (Nat.floor t) - varianceDensity * t| ≤
+      (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt X + 2 / 3 + varianceDensity := by
+  have hfloor := Nat.floor_le ht
+  have hlt := Nat.lt_floor_add_one t
+  have hk : 0 ≤ 8 * gcdEnergyMajorantTotal / 12 := by
+    exact div_nonneg (mul_nonneg (by norm_num) gcdEnergyMajorantTotal_nonneg) (by norm_num)
+  have hc := varianceDensity_pos
+  have hroot := Real.sqrt_le_sqrt (hfloor.trans htX)
+  have hm := mul_le_mul_of_nonneg_left hroot hk
+  have hdiff : 0 ≤ varianceDensity * (t - (Nat.floor t : ℝ)) :=
+    mul_nonneg hc.le (sub_nonneg.mpr hfloor)
+  have hdiff' : varianceDensity * (t - (Nat.floor t : ℝ)) ≤ varianceDensity := by
+    calc
+      _ ≤ varianceDensity * 1 := mul_le_mul_of_nonneg_left (by linarith) hc.le
+      _ = _ := mul_one _
+  have h := scaledGcdEnergy_sub_linear_le (Nat.floor t)
+  rw [abs_le] at h ⊢
+  have he : scaledGcdEnergy (Nat.floor t) - varianceDensity * t =
+    scaledGcdEnergy (Nat.floor t) - varianceDensity * (Nat.floor t : ℝ) -
+      varianceDensity * (t - (Nat.floor t : ℝ)) := by ring
+  constructor <;> linarith [h.1, h.2]
+
+/-- The averaged energy remainder has the inherited square-root
+growth bound. This does not claim a matching upper bound at exponent
+one quarter. -/
+theorem averagedEnergyRemainder_growth (X : ℝ) (hX : 0 < X) :
+    |averagedEnergyRemainder X| ≤
+      (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt X + 2 / 3 + varianceDensity := by
+  let f : ℝ → ℝ := fun t => scaledGcdEnergy (Nat.floor t) - varianceDensity * t
+  let M : ℝ := (8 * gcdEnergyMajorantTotal / 12) * Real.sqrt X + 2 / 3 + varianceDensity
+  have hE := (floorSequence_integrable_integral scaledGcdEnergy X hX.le).1
+  have hlin : IntervalIntegrable (fun t : ℝ => varianceDensity * t) volume 0 X :=
+    (continuous_const.mul continuous_id).intervalIntegrable _ _
+  have hf : IntervalIntegrable f volume 0 X := hE.sub hlin
+  have hM : IntervalIntegrable (fun _ : ℝ => M) volume 0 X := intervalIntegrable_const
+  have hb : ∀ t ∈ Set.Icc (0 : ℝ) X, |f t| ≤ M := by
+    intro t ht
+    exact scaledGcdEnergy_floor_sub_linear_le X t ht.1 ht.2
+  have hi := (intervalIntegral.abs_integral_le_integral_abs (f := f) (μ := volume)
+    hX.le).trans (intervalIntegral.integral_mono_on hX.le hf.abs hM hb)
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hi
+  have hre : averagedEnergyRemainder X = (∫ t in (0 : ℝ)..X, f t) / X := by
+    rw [averagedEnergyRemainder_eq_integral X hX.le]
+    dsimp [f]
+    rw [intervalIntegral.integral_sub hE hlin, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_id]
+    field_simp [hX.ne'] <;> ring
+  rw [hre, abs_div, abs_of_pos hX]
+  apply (div_le_iff₀ hX).2
+  change |∫ t in (0 : ℝ)..X, f t| ≤ M * X
+  simpa only [mul_comm] using hi
 
 end TruncatedSieveFlux
