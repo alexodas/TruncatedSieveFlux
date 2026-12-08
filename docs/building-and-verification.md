@@ -291,6 +291,11 @@ compilation and module kernel replay in
 [run 48164468338](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48164468338)
 on commit [3c16fdc](https://github.com/alexodas/TruncatedSieveFlux/commit/3c16fdc03ae966f62ad7bf6469fb3fa04cb48cfd).
 The archived Comparator was skipped as intended.
+The integrability and exact evaluation of the first-Riesz Mellin kernel
+passed compilation and module kernel replay in
+[run 48167823797](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48167823797)
+on commit [a8dda61](https://github.com/alexodas/TruncatedSieveFlux/commit/a8dda61fdb41b1fe19a47477c6b701bf58778d71).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
