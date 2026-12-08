@@ -428,3 +428,23 @@ Consequently, the theorem on exchanging summation and integration for a series o
 where D is the energy Dirichlet series of §2.2.4. The pointwise identification of the kernel sum with the normalized Riesz mean, subtraction of the leading term, and analytic continuation of the remainder transform remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletSeries_norm_summable`, `energyRieszWeightedKernel_integrable`, `energyRieszWeightedKernel_integral_norm_summable`, and `energyRieszWeightedKernel_tsum_integral`. Not a separately selected Comparator statement.
+
+#### 2.2.29. Exact Mellin representation of the centered averaged energy
+
+Write C for the positive variance density, R_E for the averaged energy remainder, D for the energy Dirichlet series, and z for a complex variable with Re z > 1.
+
+At every positive real argument t, the zero-extended weighted kernel series reduces to the finite Riesz sum over positive integers n ≤ t. The endpoint term, when t is an integer, vanishes. The series equals
+
+    [R_E(t) + C t/2] t^(−z−1).
+
+It vanishes for t ≤ 1. The summability of the absolute integrals established in §2.2.28 implies genuine Lebesgue integrability of the summed kernel, not just an equality of totalized integrals. The linear main term is also integrable for Re z > 1 and satisfies
+
+    ∫₁^∞ (C t/2) t^(−z−1) dt = C/[2(z−1)].
+
+Subtracting this integral from the termwise Mellin–Riesz identity proves both absolute integrability of the centered integrand and the exact representation
+
+    ∫₁^∞ R_E(t) t^(−z−1) dt = D(z)/[z(z+1)] − C/[2(z−1)].
+
+The identity is unconditional on the initial half-plane Re z > 1. Holomorphy on the larger half-plane permitted by the square-root growth estimate, removability of the principal singularity, and the oscillation argument are not asserted by this result.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszWeightedKernel_tsum_eq_mean`, `energyRieszMean_mellin`, `energyLinearTerm_mellin`, `energy_integrable_tsum_of_summable_integral_norm`, `energyRieszMean_mellin_integrable`, `energyLinearTerm_mellin_integrable`, and `averagedEnergyRemainder_mellin`. Not a separately selected Comparator statement.
