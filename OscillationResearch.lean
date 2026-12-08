@@ -1344,4 +1344,174 @@ theorem energyArithmeticFactor_analyticOnNhd :
   energyArithmeticFactor_differentiableOn.analyticOnNhd
     (isOpen_lt continuous_const Complex.continuous_re)
 
+
+/-! ## Uniform approach to the nonzero constant on the right -/
+
+/-- The unique admissible reduced pair of maximum one contributes
+exactly one to the series before its normalization. -/
+theorem energyArithmeticFactorTerm_one_one (z : ℂ) :
+    energyArithmeticFactorTerm z (1,1) = 1 := by
+  have hμ : moebiusReal 1 = 1 := by
+    simpa using moebiusReal_sum_divisors 1
+  unfold energyArithmeticFactorTerm energyReducedPairTerm
+  rw [energyExcludedPrimeProduct_eq_nat_prod]
+  simp [hμ]
+
+/-- On all other admissible pairs, an extra factor of exponential
+decay can be extracted from the uncorrected weight. -/
+theorem energyReducedPairTerm_norm_le_right (z : ℂ) (hz : 1 ≤ z.re)
+    (r s : ℕ) (hr : 0 < r) (hs : 0 < s) (hpair : (r,s) ≠ (1,1)) :
+    ‖energyReducedPairTerm z (r,s)‖ ≤
+      (2 : ℝ)^(1 - z.re) *
+        ((r : ℝ)^(-(1 + (1 : ℝ)/2)) * (s : ℝ)^(-(1 + (1 : ℝ)/2))) := by
+  have hm : 0 < max r s := hr.trans_le (le_max_left _ _)
+  have hm2 : 2 ≤ max r s := by
+    by_contra! h
+    have hr1 : r = 1 := by have := le_max_left r s; omega
+    have hs1 : s = 1 := by have := le_max_right r s; omega
+    exact hpair (by rw [hr1,hs1])
+  have hmR : 0 < ((max r s : ℕ) : ℝ) := by exact_mod_cast hm
+  have hm2R : (2 : ℝ) ≤ ((max r s : ℕ) : ℝ) := by exact_mod_cast hm2
+  have hpow : ((max r s : ℕ) : ℝ)^(-z.re) ≤
+      ((max r s : ℕ) : ℝ)^(-1 : ℝ) * (2 : ℝ)^(1-z.re) := by
+    rw [show -z.re = -1 + (1-z.re) by ring, Real.rpow_add hmR]
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_nonpos (by norm_num) hm2R (by linarith)) (by positivity)
+  have hbase := energyReducedPairTerm_norm_le 1 (by norm_num) (1 : ℂ)
+    (by norm_num) r s hr hs
+  unfold energyReducedPairTerm at hbase ⊢
+  dsimp only at hbase ⊢
+  by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+  · rw [ite_eq_left hp] at hbase ⊢
+    simp only [norm_mul, Complex.norm_natCast_cpow_of_pos hm, Complex.neg_re,
+      Complex.one_re] at hbase ⊢
+    calc
+      _ ≤ ‖(((moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) : ℝ) : ℂ)‖ *
+          (((max r s : ℕ) : ℝ)^(-1 : ℝ) * (2 : ℝ)^(1-z.re)) :=
+        mul_le_mul_of_nonneg_left hpow (norm_nonneg _)
+      _ = (2 : ℝ)^(1-z.re) *
+          (‖(((moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))) : ℝ) : ℂ)‖ *
+            ((max r s : ℕ) : ℝ)^(-1 : ℝ)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hbase (by positivity)
+  · rw [ite_eq_right hp, norm_zero]
+    positivity
+
+/-- The nonconstant part of the arithmetic series is uniformly
+dominated by a fixed summable majorant times an exponentially
+decaying factor. -/
+theorem energyArithmeticFactorTerm_tail_majorant :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : ℂ) (p : ℕ × ℕ), 1 ≤ z.re →
+      ‖if p = (1,1) then 0 else energyArithmeticFactorTerm z p‖ ≤
+        (2 : ℝ)^(1-z.re) * energyArithmeticMajorant 1 C p := by
+  obtain ⟨C,hC,hcorr⟩ :=
+    energyExcludedPrimeProduct_inv_subpolynomial 1 (1/4) (by norm_num) (by norm_num)
+  refine ⟨C,hC,?_⟩
+  intro z p hz
+  rcases p with ⟨r,s⟩
+  by_cases hpair : (r,s) = (1,1)
+  · rw [ite_eq_left hpair, norm_zero]
+    unfold energyArithmeticMajorant
+    positivity
+  · rw [ite_eq_right hpair]
+    by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+    · have hr := hp.1
+      have hs := hp.2.1
+      have hrR : 0 < (r : ℝ) := by exact_mod_cast hr
+      have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
+      have hc := hcorr z r s hz hr hs
+      rw [Nat.cast_mul, Real.mul_rpow hrR.le hsR.le] at hc
+      unfold energyArithmeticFactorTerm energyArithmeticMajorant
+      dsimp only
+      rw [div_eq_mul_inv, norm_mul]
+      calc
+        _ ≤ ((2 : ℝ)^(1-z.re) *
+              ((r : ℝ)^(-(1 + (1 : ℝ)/2)) * (s : ℝ)^(-(1 + (1 : ℝ)/2)))) *
+              (C * ((r : ℝ)^(1/4 : ℝ) * (s : ℝ)^(1/4 : ℝ))) :=
+          mul_le_mul (energyReducedPairTerm_norm_le_right z hz r s hr hs hpair)
+            hc (norm_nonneg _) (by positivity)
+        _ = (2 : ℝ)^(1-z.re) *
+            (C * (((r : ℝ)^(-(1 + (1 : ℝ)/2)) * (r : ℝ)^(1/4 : ℝ)) *
+              ((s : ℝ)^(-(1 + (1 : ℝ)/2)) * (s : ℝ)^(1/4 : ℝ)))) := by ring
+        _ = _ := by
+          rw [← Real.rpow_add hrR, ← Real.rpow_add hsR]
+          norm_num
+    · have he : energyReducedPairTerm z (r,s) = 0 := by
+        unfold energyReducedPairTerm
+        exact ite_eq_right hp
+      unfold energyArithmeticFactorTerm energyArithmeticMajorant
+      dsimp only
+      rw [he, zero_div, norm_zero]
+      positivity
+
+/-- Exponential convergence to 1/12 as the real part increases,
+uniformly without any restriction on the imaginary part. -/
+theorem energyArithmeticFactor_right_decay :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ z : ℂ, 1 ≤ z.re →
+      ‖energyArithmeticFactor z - 1/12‖ ≤ K * (2 : ℝ)^(1-z.re) := by
+  classical
+  obtain ⟨C,hC,hbound⟩ := energyArithmeticFactorTerm_tail_majorant
+  have hs := energyArithmeticMajorant_summable 1 C (by norm_num)
+  have hm : ∀ p : ℕ × ℕ, 0 ≤ energyArithmeticMajorant 1 C p := by
+    intro p
+    unfold energyArithmeticMajorant
+    positivity
+  refine ⟨‖(1/12 : ℂ)‖ * (∑' p, energyArithmeticMajorant 1 C p),
+    mul_nonneg (norm_nonneg _) (tsum_nonneg hm), ?_⟩
+  intro z hz
+  have hsum := energyArithmeticFactorTerm_summable_of_pos z (by linarith)
+  have hsplit := hsum.tsum_eq_add_tsum_ite (1,1)
+  rw [energyArithmeticFactorTerm_one_one] at hsplit
+  have he : energyArithmeticFactor z - 1/12 =
+      (1/12 : ℂ) * ∑' p : ℕ × ℕ, if p = (1,1) then 0 else energyArithmeticFactorTerm z p := by
+    unfold energyArithmeticFactor
+    rw [hsplit]
+    ring
+  have hscaled := hs.mul_left ((2 : ℝ)^(1-z.re))
+  have htail := tsum_of_norm_bounded hscaled.hasSum (fun p => hbound z p hz)
+  rw [tsum_mul_left] at htail
+  rw [he, norm_mul]
+  calc
+    _ ≤ ‖(1/12 : ℂ)‖ * ((2 : ℝ)^(1-z.re) * ∑' p, energyArithmeticMajorant 1 C p) :=
+      mul_le_mul_of_nonneg_left htail (norm_nonneg _)
+    _ = _ := by ring
+
+/-- The right-half-plane limit, in a uniform epsilon formulation. -/
+theorem energyArithmeticFactor_uniform_right_limit (ε : ℝ) (hε : 0 < ε) :
+    ∃ R : ℝ, 1 ≤ R ∧ ∀ z : ℂ, R ≤ z.re →
+      ‖energyArithmeticFactor z - 1/12‖ < ε := by
+  obtain ⟨K,hK,hdecay⟩ := energyArithmeticFactor_right_decay
+  have hK1 : 0 < K + 1 := by linarith
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  let R : ℝ := max 1 (2 - Real.log (ε/(K+1)) / Real.log 2)
+  refine ⟨R, le_max_left _ _, ?_⟩
+  intro z hz
+  have hz1 : 1 ≤ z.re := (le_max_left _ _).trans hz
+  have hz2 : 2 - Real.log (ε/(K+1)) / Real.log 2 ≤ z.re :=
+    (le_max_right _ _).trans hz
+  have hlin : (2-z.re) * Real.log 2 ≤ Real.log (ε/(K+1)) :=
+    (le_div_iff₀ hlog).mp (by linarith [hz2])
+  have hp : (2 : ℝ)^(1-z.re) < ε/(K+1) :=
+    (Real.rpow_lt_iff_lt_log (by norm_num) (div_pos hε hK1)).2 (by nlinarith)
+  calc
+    _ ≤ K * (2 : ℝ)^(1-z.re) := hdecay z hz1
+    _ ≤ (K+1) * (2 : ℝ)^(1-z.re) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    _ < (K+1) * (ε/(K+1)) := mul_lt_mul_of_pos_left hp hK1
+    _ = ε := by field_simp
+
+/-- A fixed positive lower bound on the modulus far enough to the right,
+uniform in height. This supplies nonzero centers for Jensen's formula. -/
+theorem energyArithmeticFactor_right_norm_lower :
+    ∃ R : ℝ, 1 ≤ R ∧ ∀ z : ℂ, R ≤ z.re →
+      (1/24 : ℝ) ≤ ‖energyArithmeticFactor z‖ := by
+  obtain ⟨R,hR,hlim⟩ := energyArithmeticFactor_uniform_right_limit (1/24) (by norm_num)
+  refine ⟨R,hR,?_⟩
+  intro z hz
+  have h := norm_sub_norm_le (1/12 : ℂ) (energyArithmeticFactor z)
+  rw [norm_sub_rev] at h
+  have hconst : ‖(1/12 : ℂ)‖ = (1/12 : ℝ) := by
+    norm_num [norm_div]
+  rw [hconst] at h
+  linarith [hlim z hz]
+
 end TruncatedSieveFlux

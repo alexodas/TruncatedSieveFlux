@@ -133,6 +133,10 @@ The absolute and uniform convergence and half-plane boundedness of the arithmeti
 passed compilation and module kernel replay in [run 48108442309](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48108442309)
 on commit [91b715f](https://github.com/alexodas/TruncatedSieveFlux/commit/91b715fbaa683f5a1ec2e85a8a80582880908d85).
 The archived Comparator was skipped as intended.
+Holomorphy of the arithmetic factor throughout the open positive half-plane passed compilation and
+module kernel replay in [run 48110399663](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48110399663)
+on commit [265886f](https://github.com/alexodas/TruncatedSieveFlux/commit/265886f2422200192a63a7c5ed0abdeb96f5fcf7).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
