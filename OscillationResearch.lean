@@ -3152,4 +3152,104 @@ theorem energyLinearTerm_mellin (z : ℂ) (hz : 1 < z.re) :
     apply hne
     linear_combination -h] <;> ring
 
+open scoped ENNReal Topology
+
+
+/-- A series of integrable complex-valued functions with summable norm
+integrals has an integrable pointwise sum. This explicitly establishes
+integrability, not merely an identity between totalized integrals. -/
+theorem energy_integrable_tsum_of_summable_integral_norm
+    (F : ℕ → ℝ → ℂ) (hF : ∀ b, Integrable (F b))
+    (hS : Summable (fun b => ∫ t : ℝ, ‖F b t‖)) :
+    Integrable (fun t : ℝ => ∑' b : ℕ, F b t) := by
+  have he (b : ℕ) : (∫⁻ t : ℝ, ‖F b t‖ₑ) = ‖∫ t : ℝ, ‖F b t‖‖ₑ := by
+    dsimp [enorm]
+    rw [lintegral_coe_eq_integral _ (hF b).norm, coe_nnreal_eq, coe_nnnorm,
+      Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (F b t)))]
+    simp only [coe_nnnorm]
+  have hfinite : (∑' b : ℕ, ∫⁻ t : ℝ, ‖F b t‖ₑ) ≠ ⊤ := by
+    rw [funext he]
+    apply tsum_enorm_ne_top_iff_summable_norm.2
+    simpa only [Real.norm_eq_abs] using hS.abs
+  have hm (b : ℕ) : AEMeasurable (fun t : ℝ => ‖F b t‖ₑ) volume :=
+    (hF b).aestronglyMeasurable.enorm
+  have hb : (∫⁻ t : ℝ, ∑' b : ℕ, ‖F b t‖ₑ) < ⊤ := by
+    rw [lintegral_tsum hm]
+    exact lt_top_iff_ne_top.mpr hfinite
+  have hs : ∀ᵐ t : ℝ ∂volume, Summable (fun b : ℕ => ‖F b t‖) := by
+    have hh := ae_lt_top' (AEMeasurable.tsum hm) hb.ne
+    filter_upwards [hh] with t ht
+    exact tsum_enorm_ne_top_iff_summable_norm.1 ht.ne
+  have hmeas : AEStronglyMeasurable (fun t : ℝ => ∑' b : ℕ, F b t) volume := by
+    apply aestronglyMeasurable_of_tendsto_ae Filter.atTop
+      (f := fun N : ℕ => fun t : ℝ => ∑ b ∈ Finset.range N, F b t)
+    · intro N
+      exact (integrable_finsetSum (Finset.range N) (fun b _ => hF b)).aestronglyMeasurable
+    · filter_upwards [hs] with t ht
+      exact ht.of_norm.tendsto_sum_tsum_nat
+  refine ⟨hmeas, hasFiniteIntegral_iff_enorm.2 ?_⟩
+  exact lt_of_le_of_lt (lintegral_mono (fun t => enorm_tsum_le_tsum_enorm)) hb
+
+/-- The uncentered averaged energy Mellin integrand is genuinely
+integrable in the initial half-plane. -/
+theorem energyRieszMean_mellin_integrable (z : ℂ) (hz : 1 < z.re) :
+    IntegrableOn (fun t : ℝ =>
+      ((averagedEnergyRemainder t + varianceDensity * t / 2 : ℝ) : ℂ) *
+        (t : ℂ) ^ (-z - 1)) (Set.Ioi 1) := by
+  have hz0 : 0 < z.re := by linarith
+  have hi := energy_integrable_tsum_of_summable_integral_norm _
+    (energyRieszWeightedKernel_integrable z hz0)
+    (energyRieszWeightedKernel_integral_norm_summable z hz)
+  apply (integrable_indicator_iff measurableSet_Ioi).1
+  apply hi.congr
+  filter_upwards with t
+  by_cases ht : 1 < t
+  · rw [Set.indicator_of_mem (show t ∈ Set.Ioi (1 : ℝ) from ht)]
+    exact energyRieszWeightedKernel_tsum_eq_mean z t (by linarith)
+  · rw [Set.indicator_of_notMem (show t ∉ Set.Ioi (1 : ℝ) from ht),
+      energyRieszWeightedKernel_tsum_eq_zero z t (le_of_not_gt ht)]
+
+/-- The linear main term is also genuinely integrable. -/
+theorem energyLinearTerm_mellin_integrable (z : ℂ) (hz : 1 < z.re) :
+    IntegrableOn (fun t : ℝ =>
+      ((varianceDensity * t / 2 : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) (Set.Ioi 1) := by
+  have hi := (integrableOn_Ioi_cpow_of_lt (show (-z).re < -1 by
+    rw [Complex.neg_re]; linarith) (by norm_num : (0 : ℝ) < 1)).const_mul
+      ((varianceDensity : ℂ) / 2)
+  apply hi.congr_fun _ measurableSet_Ioi
+  intro t ht
+  have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [show 1 < t from ht])
+  have hp : (t : ℂ) ^ (-z) = (t : ℂ) ^ (1 : ℂ) * (t : ℂ) ^ (-z - 1) := by
+    rw [← Complex.cpow_add _ _ htC]
+    congr 1 <;> ring
+  rw [hp, Complex.cpow_one]
+  push_cast
+  ring
+
+/-- The centered averaged energy has its exact initial Mellin
+representation, with the same leading coefficient as the variance
+asymptotic. Both integrability and the identity are asserted. -/
+theorem averagedEnergyRemainder_mellin (z : ℂ) (hz : 1 < z.re) :
+    IntegrableOn (fun t : ℝ => (averagedEnergyRemainder t : ℂ) *
+      (t : ℂ) ^ (-z - 1)) (Set.Ioi 1) ∧
+    (∫ t : ℝ in Set.Ioi 1, (averagedEnergyRemainder t : ℂ) *
+      (t : ℂ) ^ (-z - 1)) =
+      energyDirichletSeries z / (z * (z + 1)) -
+        (varianceDensity : ℂ) / (2 * (z - 1)) := by
+  have hm := energyRieszMean_mellin_integrable z hz
+  have hl := energyLinearTerm_mellin_integrable z hz
+  have he : (fun t : ℝ => (averagedEnergyRemainder t : ℂ) *
+      (t : ℂ) ^ (-z - 1)) =
+      (fun t : ℝ =>
+        ((averagedEnergyRemainder t + varianceDensity * t / 2 : ℝ) : ℂ) *
+          (t : ℂ) ^ (-z - 1) -
+        ((varianceDensity * t / 2 : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) := by
+    funext t
+    push_cast
+    ring
+  rw [he]
+  refine ⟨hm.sub hl, ?_⟩
+  rw [MeasureTheory.integral_sub hm hl, energyRieszMean_mellin z hz,
+    energyLinearTerm_mellin z hz]
+
 end TruncatedSieveFlux
