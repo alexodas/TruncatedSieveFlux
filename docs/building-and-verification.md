@@ -301,6 +301,11 @@ passed compilation and module kernel replay in
 [run 48170711166](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48170711166)
 on commit [f02ae7b](https://github.com/alexodas/TruncatedSieveFlux/commit/f02ae7b98ca0261045af0269e45aea31b7015f24).
 The archived Comparator was skipped as intended.
+The absolute coefficient convergence and termwise Mellin–Riesz integration
+passed compilation and module kernel replay in
+[run 48173425793](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48173425793)
+on commit [ba6cb68](https://github.com/alexodas/TruncatedSieveFlux/commit/ba6cb6837bf3a6bfc1f27e19acaabe9330f8243d).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
