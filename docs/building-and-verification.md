@@ -97,8 +97,29 @@ The independent Comparator check of the first registered theorem also passed.
 The exact integral representation subsequently passed compilation and
 module kernel replay in [run 48066529195](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48066529195)
 on commit [5ed212a](https://github.com/alexodas/TruncatedSieveFlux/commit/5ed212afb8997132dcee2add1c8ff3dfebfb89fa).
-The independent Comparator job also passed. These runs certify their
+The independent Comparator job also passed. The conditional transfer of
+quarter-power oscillations passed compilation and module kernel replay in
+[run 48068469156](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48068469156)
+on commit [3a1f320](https://github.com/alexodas/TruncatedSieveFlux/commit/3a1f320ac5909586af21437c1f49cdef0f8678d8);
+the existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
+
+For the M006 analytic dependency audit, the pinned Mathlib provides
+`AnalyticOnNhd.circleAverage_log_norm` in
+[Complex/JensenFormula.lean](https://github.com/leanprover-community/mathlib4/blob/v4.35.0-rc2/Mathlib/Analysis/Complex/JensenFormula.lean)
+and `analyticOn_riemannZeta`, `riemannZeta_one_sub` in
+[RiemannZeta.lean](https://github.com/leanprover-community/mathlib4/blob/v4.35.0-rc2/Mathlib/NumberTheory/LSeries/RiemannZeta.lean).
+The external Apache-2.0 Zeta23 archive contains
+[`Zeta23.RvM.rvM_main`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/RvM/MainTerm.lean),
+a dyadic zero-count estimate with logarithmic error, taking a `GammaFacts`
+argument; [`Zeta23.gammaFacts`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/GammaFacts/Complete.lean)
+constructs that argument unconditionally in the external development.
+[`zeta_reflect_zero` and `zeta_mult_reflect`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/ZetaReflect.lean)
+address zero reflection and multiplicities. This is a source-level
+dependency identification only: Zeta23 uses Lean/Mathlib 4.33.0-rc2,
+whereas this project uses 4.35.0-rc2. The transitive dependency closure,
+axiom audit, adaptation and build compatibility have not been established.
+No external code has been incorporated.
 
 ### 4.4. Human direction and AI-generated mathematics
 
