@@ -11,6 +11,7 @@
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging, exact integral representation and harmonic-correction comparison. |
+| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Adapter from the verified Zeta23 zero-count estimate to the project's unconditional pole theorem; verification pending. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -65,10 +66,11 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution
+lake build Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker OscillationResearch
+lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
 lake env leanchecker Zeta23.Defs
 lake env leanchecker Zeta23.Hypotheses
@@ -376,7 +378,11 @@ All 41 modules passed compilation and module kernel replay on the pinned
 toolchain. The log of run 48156080060 reports exactly the three permitted
 foundations for each of the two theorem inputs.
 The unconditional bridge to the project's own count and pole theorems is
-now staged in OscillationResearch.lean; its verification is pending.
+now staged in OscillationZetaBridge.lean; its verification is pending.
+This adapter uses ordinary Lean imports because the verified Zeta23
+sources use the legacy import system. OscillationResearch retains its
+existing module boundary and exports a count-definition equation for
+the adapter; no verified external source is changed by this separation.
 CI also prints the transitive foundational dependencies of
 `energyZetaClassical_RvM` and
 `energyZetaContinuation_unbounded_poles`. Inspect the actual output

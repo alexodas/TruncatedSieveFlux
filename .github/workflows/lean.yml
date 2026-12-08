@@ -90,13 +90,14 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "Zeta23 SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
           lake env leanchecker OscillationResearch
+          lake env leanchecker OscillationZetaBridge
           lake env leanchecker VarianceSolution
           lake env leanchecker Zeta23.Defs
           lake env leanchecker Zeta23.Hypotheses
@@ -143,7 +144,7 @@ jobs:
         run: |
           audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
           trap 'rm -f "$audit_file"' EXIT
-          printf '%s\n' 'import OscillationResearch' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' '#print axioms TruncatedSieveFlux.energyZetaClassical_RvM' '#print axioms TruncatedSieveFlux.energyZetaContinuation_unbounded_poles' > "$audit_file"
+          printf '%s\n' 'import OscillationZetaBridge' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' '#print axioms TruncatedSieveFlux.energyZetaClassical_RvM' '#print axioms TruncatedSieveFlux.energyZetaContinuation_unbounded_poles' > "$audit_file"
           lake env lean "$audit_file"
 
   comparator:
