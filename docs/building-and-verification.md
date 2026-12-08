@@ -154,6 +154,11 @@ non-cancellation criterion, passed compilation and module kernel replay in
 [run 48121400244](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48121400244)
 on commit [81bf64c](https://github.com/alexodas/TruncatedSieveFlux/commit/81bf64c3c26984f2a58de80037c5a341e5b7d68b).
 The archived Comparator was skipped as intended.
+The finite zeta zero windows, local order properties and conditional half-strip
+multiplicity comparison passed compilation and module kernel replay in
+[run 48124925261](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48124925261)
+on commit [e3f87b0](https://github.com/alexodas/TruncatedSieveFlux/commit/e3f87b021909f7dd043b5d2b17cd77be7712166d).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

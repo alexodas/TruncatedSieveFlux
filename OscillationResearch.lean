@@ -2142,4 +2142,181 @@ theorem energyZetaWindowCount_half_counts (L U : ℝ) (hL : 0 ≤ L)
       riemannZeta (energyZetaReflect z) = 0
     exact ⟨by linarith [hm.2.1],by linarith [hm.1],hm.2.2.1,hm.2.2.2.1,hzero⟩
 
+
+/-! ## From dyadic zero windows to uncancelled poles -/
+
+/-- Halving distinct right-half zeros preserves distinct locations. -/
+theorem energyZetaHalf_injective : Function.Injective (fun z : ℂ => z/2) := by
+  intro z w h
+  calc
+    z = 2*(z/2) := by ring
+    _ = 2*(w/2) := congrArg (fun u : ℂ => 2*u) h
+    _ = w := by ring
+
+/-- Candidate pole locations obtained by halving the right-half zeta
+zeros in the window (2T,4T]. -/
+noncomputable def energyZetaCandidates (T : ℝ) (hT : 0 ≤ T) : Finset ℂ := by
+  classical
+  exact ((energyZetaWindow (2*T) (2*(2*T)) (by linarith)).filter
+    (fun z => 1/2 ≤ z.re)).image (fun z => z/2)
+
+theorem energyZetaCandidates_location (T : ℝ) (hT : 0 ≤ T) (z : ℂ)
+    (hz : z ∈ energyZetaCandidates T hT) :
+    (1/4 : ℝ) ≤ z.re ∧ z.re < 1/2 ∧ T < z.im ∧ z.im ≤ 2*T := by
+  classical
+  unfold energyZetaCandidates at hz
+  obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hz
+  have hw' := Finset.mem_filter.mp hw
+  have hm := (mem_energyZetaWindow (2*T) (2*(2*T)) (by linarith) w).mp hw'.1
+  have hr := energyZetaWindow_re_lt_one (2*T) (2*(2*T)) (by linarith) w hw'.1
+  have he : 2*(w/2) = w := by ring
+  have hre := congrArg Complex.re he
+  have him := congrArg Complex.im he
+  rw [two_mul, Complex.add_re] at hre
+  rw [two_mul, Complex.add_im] at him
+  exact ⟨by linarith [hw'.2],by linarith,by linarith [hm.2.2.1],
+    by linarith [hm.2.2.2.1]⟩
+
+open scoped Classical in
+/-- The denominator multiplicity on the candidate set is exactly
+the multiplicity of the right-half zeros of the higher window. -/
+theorem energyZetaCandidates_denominator_count (T : ℝ) (hT : 0 ≤ T) :
+    (∑ z ∈ energyZetaCandidates T hT, (energyLocalOrder riemannZeta (2*z) : ℝ)) =
+      ∑ w ∈ (energyZetaWindow (2*T) (2*(2*T)) (by linarith)).filter
+        (fun z => 1/2 ≤ z.re), (energyLocalOrder riemannZeta w : ℝ) := by
+  classical
+  unfold energyZetaCandidates
+  rw [Finset.sum_image energyZetaHalf_injective.injOn]
+  apply Finset.sum_congr rfl
+  intro w _
+  rw [show 2*(w/2 : ℂ) = w by ring]
+
+open scoped Classical in
+/-- Only zeros in the open left half of the lower window can
+contribute to the numerator multiplicity on the candidate set. -/
+theorem energyZetaCandidates_numerator_le (T : ℝ) (hT : 0 ≤ T) :
+    (∑ z ∈ energyZetaCandidates T hT, (energyLocalOrder riemannZeta z : ℝ)) ≤
+      ∑ z ∈ (energyZetaWindow T (2*T) hT).filter (fun z => z.re < 1/2),
+        (energyLocalOrder riemannZeta z : ℝ) := by
+  classical
+  let S := energyZetaCandidates T hT
+  let L := (energyZetaWindow T (2*T) hT).filter (fun z => z.re < 1/2)
+  let w : ℂ → ℝ := fun z => energyLocalOrder riemannZeta z
+  have heq : (∑ z ∈ S ∩ L, w z) = ∑ z ∈ S, w z := by
+    apply Finset.sum_subset Finset.inter_subset_left
+    intro z hz hnot
+    have hl := energyZetaCandidates_location T hT z hz
+    have hn : riemannZeta z ≠ 0 := by
+      intro hzero
+      apply hnot
+      refine Finset.mem_inter.mpr ⟨hz,Finset.mem_filter.mpr ⟨?_,hl.2.1⟩⟩
+      exact (mem_energyZetaWindow T (2*T) hT z).mpr
+        ⟨by linarith [hl.1],by linarith [hl.2.1],hl.2.2.1,hl.2.2.2,hzero⟩
+    have hzero := energyZetaLocalOrder_eq_zero_of_ne_zero z (hT.trans_lt hl.2.2.1) hn
+    simp [w,hzero]
+  change (∑ z ∈ S, w z) ≤ ∑ z ∈ L, w z
+  rw [← heq]
+  apply Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right
+  intro z hz _
+  have hm := (mem_energyZetaWindow T (2*T) hT z).mp (Finset.mem_filter.mp hz).1
+  exact_mod_cast energyZetaLocalOrder_nonneg z (hT.trans_lt hm.2.2.1)
+
+/-- The reflection hypothesis, stated with the actual local orders. -/
+def energyZetaMultiplicitySymmetry : Prop :=
+  ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → 0 < z.im → riemannZeta z = 0 →
+    riemannZeta (energyZetaReflect z) = 0 ∧
+      energyLocalOrder riemannZeta (energyZetaReflect z) =
+        energyLocalOrder riemannZeta z
+
+/-- A surplus between the full counts in consecutive dyadic windows,
+together with multiplicity symmetry, gives an uncancelled pole. -/
+theorem energyZetaContinuation_pole_of_dyadic_gap
+    (hsym : energyZetaMultiplicitySymmetry) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (T : ℝ) (hT : 0 ≤ T),
+      energyZetaWindowCount T (2*T) hT + 2*C*(2*T+1) <
+        energyZetaWindowCount (2*T) (2*(2*T)) (by linarith) →
+      ∃ z : ℂ, (1/4 : ℝ) ≤ z.re ∧ z.re < 1/2 ∧ T < z.im ∧
+        z.im ≤ 2*T ∧ meromorphicOrderAt energyZetaContinuation z < 0 := by
+  classical
+  obtain ⟨C,hC,hcriterion⟩ := energyZetaContinuation_pole_of_count_gap
+  refine ⟨C,hC,?_⟩
+  intro T hT hgap
+  let S := energyZetaCandidates T hT
+  have hS : ∀ z ∈ S, z ∈ energyArithmeticStrip (1/4) (1/2) (2*T) ∧ 0 < z.im := by
+    intro z hz
+    have hl := energyZetaCandidates_location T hT z hz
+    exact ⟨⟨hl.1,hl.2.1.le,hT.trans hl.2.2.1.le,hl.2.2.2⟩,
+      hT.trans_lt hl.2.2.1⟩
+  have hlow := (energyZetaWindowCount_half_counts T (2*T) hT hsym).1
+  have hhigh := (energyZetaWindowCount_half_counts (2*T) (2*(2*T))
+    (by linarith) hsym).2
+  have hnum := energyZetaCandidates_numerator_le T hT
+  have hden := energyZetaCandidates_denominator_count T hT
+  have hg : (∑ z ∈ S, (energyLocalOrder riemannZeta z : ℝ)) + C*(2*T+1) <
+      ∑ z ∈ S, (energyLocalOrder riemannZeta (2*z) : ℝ) := by
+    dsimp only [S]
+    linarith
+  obtain ⟨z,hz,hpole⟩ := hcriterion (2*T) S (by linarith) hS hg
+  have hl := energyZetaCandidates_location T hT z hz
+  exact ⟨z,hl.1,hl.2.1,hl.2.2.1,hl.2.2.2,hpole⟩
+
+/-- The leading dyadic-window asymptotic needed from Riemann--von
+Mangoldt. A linear error is sufficient; the full logarithmic error
+bound is not needed by this implication. -/
+def energyZetaDyadicAsymptotic : Prop :=
+  ∃ A B T₀ : ℝ, 0 < A ∧ 0 ≤ B ∧ 1 ≤ T₀ ∧
+    ∀ (T : ℝ) (hT : 0 ≤ T), T₀ ≤ T →
+      |energyZetaWindowCount T (2*T) hT - A*T*Real.log T| ≤ B*T
+
+/-- The leading dyadic asymptotic supplies a count surplus dominating
+any prescribed linear budget at all sufficiently large heights. -/
+theorem energyZetaDyadicAsymptotic_gap (h : energyZetaDyadicAsymptotic)
+    (C : ℝ) (hC : 0 ≤ C) :
+    ∃ T₁ : ℝ, 1 ≤ T₁ ∧ ∀ (T : ℝ) (hT : 0 ≤ T), T₁ ≤ T →
+      energyZetaWindowCount T (2*T) hT + 2*C*(2*T+1) <
+        energyZetaWindowCount (2*T) (2*(2*T)) (by linarith) := by
+  obtain ⟨A,B,T₀,hA,hB,hT₀,hest⟩ := h
+  let q : ℝ := (3*B+6*C+1)/A
+  let T₁ : ℝ := max T₀ (Real.exp q)
+  have h1 : 1 ≤ T₁ := hT₀.trans (le_max_left _ _)
+  refine ⟨T₁,h1,?_⟩
+  intro T hT hlarge
+  have hT1 : 1 ≤ T := h1.trans hlarge
+  have hTp : 0 < T := by linarith
+  have hbase : T₀ ≤ T := (le_max_left _ _).trans hlarge
+  have hbase2 : T₀ ≤ 2*T := by linarith
+  have hlog : q ≤ Real.log T := by
+    have ht : Real.exp q ≤ T := (le_max_right _ _).trans hlarge
+    have hh := Real.log_le_log (Real.exp_pos q) ht
+    rwa [Real.log_exp] at hh
+  have hAlog : 3*B+6*C+1 ≤ A*Real.log T := by
+    dsimp [q] at hlog
+    have hh := (div_le_iff₀ hA).mp hlog
+    linarith
+  have hlog2 : Real.log T ≤ Real.log (2*T) :=
+    Real.log_le_log hTp (by linarith)
+  have hmul := mul_le_mul_of_nonneg_left hlog2 (show 0 ≤ A*(2*T) by positivity)
+  have hmul2 := mul_le_mul_of_nonneg_right hAlog hT
+  have hbudget : 0 ≤ 2*C*(T-1) :=
+    mul_nonneg (by positivity) (sub_nonneg.mpr hT1)
+  have hlo := (abs_le.mp (hest T hT hbase)).2
+  have hhi := (abs_le.mp (hest (2*T) (by linarith) hbase2)).1
+  nlinarith
+
+/-- Conditional only on the two explicit analytic zero-counting
+inputs, there are genuine poles in the target strip at arbitrarily
+large positive heights. -/
+theorem energyZetaContinuation_unbounded_poles_of_zeta_inputs
+    (hsym : energyZetaMultiplicitySymmetry) (hcount : energyZetaDyadicAsymptotic) :
+    ∀ H : ℝ, ∃ z : ℂ, (1/4 : ℝ) ≤ z.re ∧ z.re < 1/2 ∧ H < z.im ∧
+      meromorphicOrderAt energyZetaContinuation z < 0 := by
+  obtain ⟨C,hC,hpole⟩ := energyZetaContinuation_pole_of_dyadic_gap hsym
+  obtain ⟨T₁,hT₁,hgap⟩ := energyZetaDyadicAsymptotic_gap hcount C hC
+  intro H
+  let T := max T₁ H
+  have ht : T₁ ≤ T := le_max_left _ _
+  have hT : 0 ≤ T := by linarith
+  obtain ⟨z,hr,hr',hi,_,hp⟩ := hpole T hT (hgap T hT ht)
+  exact ⟨z,hr,hr',(le_max_right T₁ H).trans_lt hi,hp⟩
+
 end TruncatedSieveFlux
