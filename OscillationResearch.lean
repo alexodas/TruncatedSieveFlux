@@ -506,4 +506,135 @@ theorem energyDirichletTripleTerm_summable (z : ℂ) (hz : 1 < z.re) :
   Summable.of_norm_bounded (energyTripleMajorant_summable z.re hz)
     (energyDirichletTripleTerm_norm_le z hz)
 
+
+/-! ## Regrouping the convergent expansion by the cutoff index -/
+
+/-- The normalized Dirichlet series of the increments, indexed by b=n−1. -/
+noncomputable def energyDirichletSeries (z : ℂ) : ℂ :=
+  ∑' b : ℕ, (energyDirichletCoefficient b : ℂ) * ((b + 1 : ℕ) : ℂ) ^ (-z)
+
+/-- The zero-based boundary index. Terms with a zero modulus vanish
+by the definition of the triple term. -/
+def energyBoundaryIndex (p : ℕ × ℕ × ℕ) : ℕ :=
+  p.1 * max p.2.1 p.2.2 - 1
+
+/-- On each boundary fibre, the nonzero terms lie in the finite cutoff
+set. Regrouping the fibre gives exactly the weighted energy increment. -/
+theorem energyDirichletTripleTerm_tsum_fiber (z : ℂ) (b : ℕ) :
+    (∑' p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ),
+      energyDirichletTripleTerm z (p : ℕ × ℕ × ℕ)) =
+      12 * ((energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)) := by
+  classical
+  let S := (gcdEnergyTriples (b + 1)).filter
+    (fun p => p.1 * max p.2.1 p.2.2 = b + 1)
+  have hmem (p : ℕ × ℕ × ℕ) (hp : p ∈ S) :
+      0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧
+        p.2.1.Coprime p.2.2 ∧ p.1 * max p.2.1 p.2.2 = b + 1 := by
+    rcases p with ⟨g,r,s⟩
+    have hh := Finset.mem_filter.mp hp
+    have h := (mem_gcdEnergyTriples_iff (b + 1) g r s).mp hh.1
+    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, hh.2⟩
+  have hfinite :
+      (∑' p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ),
+        energyDirichletTripleTerm z (p : ℕ × ℕ × ℕ)) =
+        ∑ p ∈ S, energyDirichletTripleTerm z p := by
+    rw [tsum_subtype]
+    rw [tsum_eq_sum (s := S)]
+    · apply Finset.sum_congr rfl
+      intro p hp
+      have hh := hmem p hp
+      have hf : p ∈ energyBoundaryIndex ⁻¹' ({b} : Set ℕ) := by
+        change energyBoundaryIndex p = b
+        unfold energyBoundaryIndex
+        omega
+      exact Set.indicator_of_mem hf _
+    · intro p hp
+      by_cases hf : p ∈ energyBoundaryIndex ⁻¹' ({b} : Set ℕ)
+      · rw [Set.indicator_of_mem hf]
+        rcases p with ⟨g,r,s⟩
+        by_cases h : 0 < g ∧ 0 < r ∧ 0 < s ∧ r.Coprime s
+        · obtain ⟨hg,hr,hs,hc⟩ := h
+          have hpos : 0 < g * max r s :=
+            Nat.mul_pos hg (hr.trans_le (le_max_left _ _))
+          change g * max r s - 1 = b at hf
+          have he : g * max r s = b + 1 := by omega
+          apply (hp ?_).elim
+          apply Finset.mem_filter.mpr
+          exact ⟨(mem_gcdEnergyTriples_iff (b + 1) g r s).mpr
+            ⟨hg, hr, hs, hc, he.le⟩, he⟩
+        · unfold energyDirichletTripleTerm
+          exact if_neg h
+      · exact Set.indicator_of_notMem hf _
+  rw [hfinite]
+  let w : ℕ × ℕ × ℕ → ℝ := fun p =>
+    (moebiusReal p.2.1 * moebiusReal p.2.2 /
+      ((p.2.1 : ℝ) * (p.2.2 : ℝ))) *
+      coprimeSquarefreeWeight p.1 p.2.1 p.2.2
+  have hcoef : energyDirichletCoefficient b = (∑ p ∈ S, w p) / 12 :=
+    energyDirichletCoefficient_eq_boundary_sum b
+  calc
+    _ = ∑ p ∈ S, (w p : ℂ) * ((b + 1 : ℕ) : ℂ) ^ (-z) := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      rcases p with ⟨g,r,s⟩
+      obtain ⟨hg,hr,hs,hc,he⟩ := hmem (g,r,s) hp
+      rw [energyDirichletTripleTerm_eq_unsplit z g r s hg hr hs hc, he]
+      rfl
+    _ = 12 * ((energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)) := by
+      rw [← Finset.sum_mul, hcoef]
+      push_cast
+      ring
+
+/-- Absolute convergence justifies grouping the triple expansion by its
+finite boundary fibres. The factor 1/12 is the energy normalization. -/
+theorem energyDirichletSeries_hasSum (z : ℂ) (hz : 1 < z.re) :
+    HasSum (fun b : ℕ => (energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z))
+      ((1 / 12 : ℂ) * ∑' p : ℕ × ℕ × ℕ, energyDirichletTripleTerm z p) := by
+  have h := (energyDirichletTripleTerm_summable z hz).hasSum.tsum_fiberwise
+    energyBoundaryIndex
+  have he : (fun b : ℕ => ∑' p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ),
+      energyDirichletTripleTerm z (p : ℕ × ℕ × ℕ)) =
+      (fun b : ℕ => 12 * ((energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z))) := by
+    funext b
+    exact energyDirichletTripleTerm_tsum_fiber z b
+  rw [he] at h
+  have hnorm := h.mul_left (1 / 12 : ℂ)
+  have hcancel : (fun b : ℕ => (1 / 12 : ℂ) *
+      (12 * ((energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)))) =
+      (fun b : ℕ => (energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)) := by
+    funext b
+    ring
+  rw [hcancel] at hnorm
+  exact hnorm
+
+theorem energyDirichletSeries_summable (z : ℂ) (hz : 1 < z.re) :
+    Summable (fun b : ℕ => (energyDirichletCoefficient b : ℂ) *
+        ((b + 1 : ℕ) : ℂ) ^ (-z)) :=
+  (energyDirichletSeries_hasSum z hz).summable
+
+theorem energyDirichletSeries_eq_triple_tsum (z : ℂ) (hz : 1 < z.re) :
+    energyDirichletSeries z =
+      (1 / 12 : ℂ) * ∑' p : ℕ × ℕ × ℕ, energyDirichletTripleTerm z p :=
+  (energyDirichletSeries_hasSum z hz).tsum_eq
+
+/-- Fubini in the initial half-plane, with the reduced pair as outer
+index and the common factor as inner index. -/
+theorem energyDirichletSeries_eq_pair_tsum (z : ℂ) (hz : 1 < z.re) :
+    energyDirichletSeries z =
+      (1 / 12 : ℂ) * ∑' p : ℕ × ℕ, ∑' g : ℕ,
+        energyDirichletTripleTerm z (g, p) := by
+  rw [energyDirichletSeries_eq_triple_tsum z hz]
+  congr 1
+  calc
+    (∑' p : ℕ × ℕ × ℕ, energyDirichletTripleTerm z p) =
+        ∑' p : (ℕ × ℕ) × ℕ, energyDirichletTripleTerm z p.swap :=
+      ((Equiv.prodComm (ℕ × ℕ) ℕ).tsum_eq (energyDirichletTripleTerm z)).symm
+    _ = _ := (energyDirichletTripleTerm_summable z hz).prod_symm.tsum_prod
+
 end TruncatedSieveFlux

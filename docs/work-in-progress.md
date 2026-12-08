@@ -104,3 +104,23 @@ where the finite sum ranges over positive triples (g,r,s) satisfying gcd(r,s) = 
 This supplies the arithmetic coefficients needed for the common-factor expansion of the Dirichlet series. It does not by itself establish convergence or an Euler-product factorization.
 
 **Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux`: `mem_gcdEnergyTriples_iff` in [VarianceResearch.lean](../VarianceResearch.lean), and `gcdEnergyTriples_sdiff_succ` and `energyDirichletCoefficient_eq_boundary_sum` in [OscillationResearch.lean](../OscillationResearch.lean). These are supporting results, not a separately selected Comparator statement.
+
+#### 2.2.6. Absolute convergence of the common-factor expansion
+
+Write z for a complex variable and σ for its real part. On positive triples (g,r,s) with gcd(r,s) = 1, define the unnormalized complex term
+
+    T(z;g,r,s) = [μ(r)μ(s)/(rs)] · w(g,r,s) · g^(−z) · max(r,s)^(−z).
+
+Outside that domain the term is zero. Complex powers of positive integers use the real logarithm of the base. The split complex weight agrees with (g · max(r,s))^(−z).
+
+For every σ > 0 and positive r,s the reduced-pair majorization is
+
+    max(r,s)^(−σ)/(rs) ≤ r^(−1−σ/2) · s^(−1−σ/2).
+
+The product on the right is summable over positive pairs, by the p-series test. Using |μ| ≤ 1 and 0 ≤ w ≤ 1 yields a summable separable majorant for the triple terms when σ > 1:
+
+    |T(z;g,r,s)| ≤ g^(−σ) · r^(−1−σ/2) · s^(−1−σ/2).
+
+The formal triple family, including zero-index conventions, is therefore summable in the complex numbers throughout Re z > 1. This establishes the absolute convergence needed for rearranging the common-factor expansion. The identification with the coefficient series, the Euler-product factorization and continuation outside this half-plane are separate obligations.
+
+**Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletTripleTerm_eq_unsplit`, `energyReducedPair_majorization`, `energyTripleMajorant_summable`, `energyDirichletTripleTerm_norm_le` and `energyDirichletTripleTerm_summable`. These are supporting results, not a separately selected Comparator statement.

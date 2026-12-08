@@ -107,6 +107,9 @@ on commit [9413e48](https://github.com/alexodas/TruncatedSieveFlux/commit/9413e4
 The existing Comparator claim also passed. The arithmetic formula for the Dirichlet coefficients passed compilation
 and module kernel replay in [run 48083843237](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48083843237)
 on commit [497e63d](https://github.com/alexodas/TruncatedSieveFlux/commit/497e63dfb0011c813030f080617f25baebe5b905).
+The existing Comparator claim also passed. The common-factor triple expansion and its absolute convergence passed
+compilation and module kernel replay in [run 48090008151](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48090008151)
+on commit [36a5390](https://github.com/alexodas/TruncatedSieveFlux/commit/36a53900fc1ae42c2a557858192d4c2db9875dbe).
 The existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
 
