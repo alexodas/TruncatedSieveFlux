@@ -2,6 +2,8 @@
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
+Modified 2026 by TruncatedSieveFlux: explicit pointwise-product form for
+logarithmic derivative rewrites on Mathlib 4.35; statements unchanged.
 -/
 /-
 Zeta23/RvM/GammaSide.lean — the Γ-factor side of the folded contour is
@@ -80,7 +82,9 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
     DifferentiableAt.const_cpow (by fun_prop) (Or.inl hπ)
   have hdg : DifferentiableAt ℂ (fun s : ℂ => Complex.Gamma (s / 2)) s :=
     (Gamma_half_differentiableAt hs).comp s (by fun_prop)
-  rw [e, logDeriv_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) (g := fun s : ℂ => Complex.Gamma (s / 2)) s hf hg hdf hdg]
+  rw [e]
+   change logDeriv ((fun x : ℂ => (Real.pi : ℂ) ^ (-x / 2)) * (fun x : ℂ => Complex.Gamma (x / 2))) s = _
+   rw [logDeriv_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) (g := fun s : ℂ => Complex.Gamma (s / 2)) s hf hg hdf hdg]
   -- first factor
   have h1 : logDeriv (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) s = -(Real.log Real.pi : ℂ) / 2 := by
     have hder : HasDerivAt (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
