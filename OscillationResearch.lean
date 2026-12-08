@@ -1,6 +1,7 @@
 module
 
 public import VarianceResearch
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 public section
 
@@ -10,8 +11,8 @@ namespace TruncatedSieveFlux
 # Foundations for the averaged variance remainder (M006)
 
 A fixed representative of the complete-period variance and its finite
-piecewise-constant averaging formula. The exact integral bridge and the
-analytic oscillation argument are separate tasks.
+piecewise-constant averaging formula. The integral bridge is developed below; the
+analytic oscillation argument remains separate.
 -/
 
 /-- The complete-period variance, using the canonical factorial period. -/
@@ -124,5 +125,84 @@ theorem averagedRemainders_comparison (X : ℝ) (hX : 0 < X) :
   · apply cutoffAverage_le_const _ N r _ hr hden
     intro B
     linarith [varianceHarmonicCorrection_sq_le_four B]
+
+
+/-! ## Exact integral representation of cutoff averages -/
+
+open MeasureTheory
+
+/-- On one whole or partial unit cell, the floor-indexed function is
+constant away from the endpoints. No regularity of the sequence is needed. -/
+private theorem floorCell_integrable_integral (f : ℕ → ℝ) (k : ℕ) (b : ℝ)
+    (hkb : (k : ℝ) ≤ b) (hb : b ≤ (k : ℝ) + 1) :
+    IntervalIntegrable (fun t : ℝ => f (Nat.floor t)) volume (k : ℝ) b ∧
+      (∫ t in (k : ℝ)..b, f (Nat.floor t)) = (b - (k : ℝ)) * f k := by
+  have heq : Set.EqOn (fun t : ℝ => f (Nat.floor t)) (fun _ : ℝ => f k)
+      (Set.uIoo (k : ℝ) b) := by
+    rw [Set.uIoo_of_le hkb]
+    intro t ht
+    have hnonneg : 0 ≤ t := (Nat.cast_nonneg k).trans ht.1.le
+    have hk : Nat.floor t = k :=
+      (Nat.floor_eq_iff hnonneg).2 ⟨ht.1.le, ht.2.trans_le hb⟩
+    rw [hk]
+  constructor
+  · exact (intervalIntegrable_congr_uIoo heq).2 intervalIntegrable_const
+  · rw [intervalIntegral.integral_congr_uIoo heq, intervalIntegral.integral_const]
+    simp [smul_eq_mul]
+
+/-- Integrating a floor-indexed sequence up to a natural endpoint gives
+the sum of its values over the preceding whole unit cells. -/
+theorem floorSequence_integrable_integral_nat (f : ℕ → ℝ) (N : ℕ) :
+    IntervalIntegrable (fun t : ℝ => f (Nat.floor t)) volume 0 (N : ℝ) ∧
+      (∫ t in (0 : ℝ)..(N : ℝ), f (Nat.floor t)) = ∑ b ∈ Finset.range N, f b := by
+  induction N with
+  | zero => simp
+  | succ n ih =>
+    have hk := floorCell_integrable_integral f n ((n : ℝ) + 1)
+      (by linarith) (le_refl _)
+    simp only [Nat.cast_succ]
+    constructor
+    · exact ih.1.trans hk.1
+    · rw [← intervalIntegral.integral_add_adjacent_intervals ih.1 hk.1,
+        ih.2, hk.2, Finset.sum_range_succ]
+      <;> ring
+
+/-- The final partial cell supplies the exact fractional-endpoint term. -/
+theorem floorSequence_integrable_integral (f : ℕ → ℝ) (X : ℝ) (hX : 0 ≤ X) :
+    IntervalIntegrable (fun t : ℝ => f (Nat.floor t)) volume 0 X ∧
+      (∫ t in (0 : ℝ)..X, f (Nat.floor t)) =
+        (∑ b ∈ Finset.range (Nat.floor X), f b) +
+          (X - (Nat.floor X : ℝ)) * f (Nat.floor X) := by
+  have hn := floorSequence_integrable_integral_nat f (Nat.floor X)
+  have hk := floorCell_integrable_integral f (Nat.floor X) X
+    (Nat.floor_le hX) (Nat.lt_floor_add_one X).le
+  constructor
+  · exact hn.1.trans hk.1
+  · rw [← intervalIntegral.integral_add_adjacent_intervals hn.1 hk.1,
+      hn.2, hk.2]
+
+/-- The finite cutoff average is exactly the normalized real integral. -/
+theorem cutoffAverage_eq_integral (f : ℕ → ℝ) (X : ℝ) (hX : 0 ≤ X) :
+    cutoffAverage f (Nat.floor X) (X - (Nat.floor X : ℝ)) =
+      (∫ t in (0 : ℝ)..X, f (Nat.floor t)) / X := by
+  rw [(floorSequence_integrable_integral f X hX).2]
+  unfold cutoffAverage
+  rw [show (Nat.floor X : ℝ) + (X - (Nat.floor X : ℝ)) = X by ring]
+
+/-- Exact agreement with the integral definition of the M006 remainder. -/
+theorem averagedVarianceRemainder_eq_integral (X : ℝ) (hX : 0 ≤ X) :
+    averagedVarianceRemainder X =
+      (∫ t in (0 : ℝ)..X, canonicalVariance (Nat.floor t)) / X -
+        varianceDensity * X / 2 := by
+  unfold averagedVarianceRemainder
+  rw [cutoffAverage_eq_integral canonicalVariance X hX]
+
+/-- The energy remainder has the corresponding exact integral form. -/
+theorem averagedEnergyRemainder_eq_integral (X : ℝ) (hX : 0 ≤ X) :
+    averagedEnergyRemainder X =
+      (∫ t in (0 : ℝ)..X, scaledGcdEnergy (Nat.floor t)) / X -
+        varianceDensity * X / 2 := by
+  unfold averagedEnergyRemainder
+  rw [cutoffAverage_eq_integral scaledGcdEnergy X hX]
 
 end TruncatedSieveFlux
