@@ -3,6 +3,7 @@ module
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.PSeries
+public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
 public section
@@ -1132,5 +1133,130 @@ theorem energyExcludedPrimeProduct_inv_subpolynomial
     _ = (∏ p ∈ S, a p) * (∏ p ∈ S, (p : ℝ)^ε) := Finset.prod_mul_distrib
     _ ≤ K^N * ((r*s : ℕ) : ℝ)^ε :=
       mul_le_mul hsmall hpowprod (by positivity) (by positivity)
+
+
+/-! ## Absolute and uniform convergence on positive half-planes -/
+
+/-- The uncorrected reduced-pair term has a uniform separable
+majorant on Re z ≥ δ > 0. -/
+theorem energyReducedPairTerm_norm_le (δ : ℝ) (hδ : 0 < δ)
+    (z : ℂ) (hz : δ ≤ z.re) (r s : ℕ)
+    (hr : 0 < r) (hs : 0 < s) :
+    ‖energyReducedPairTerm z (r,s)‖ ≤
+      (r : ℝ)^(-(1 + δ / 2)) * (s : ℝ)^(-(1 + δ / 2)) := by
+  unfold energyReducedPairTerm
+  dsimp only
+  split_ifs with h
+  · have hrR : 0 < (r : ℝ) := by exact_mod_cast hr
+    have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
+    have hm : 0 < max r s := hr.trans_le (le_max_left _ _)
+    have hm1 : (1 : ℝ) ≤ ((max r s : ℕ) : ℝ) := by exact_mod_cast hm
+    have hμ : |moebiusReal r * moebiusReal s| ≤ 1 := by
+      rw [abs_mul]
+      calc
+        _ ≤ 1 * 1 := mul_le_mul (moebiusReal_abs_le_one r)
+          (moebiusReal_abs_le_one s) (abs_nonneg _) (by norm_num)
+        _ = 1 := by norm_num
+    have hw : |moebiusReal r * moebiusReal s / ((r : ℝ) * (s : ℝ))| ≤
+        1 / ((r : ℝ) * (s : ℝ)) := by
+      rw [abs_div, abs_of_pos (mul_pos hrR hsR)]
+      exact div_le_div_of_nonneg_right hμ (by positivity)
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      Complex.norm_natCast_cpow_of_pos hm, Complex.neg_re]
+    calc
+      _ ≤ (1 / ((r : ℝ) * (s : ℝ))) * ((max r s : ℕ) : ℝ)^(-δ) :=
+        mul_le_mul hw (Real.rpow_le_rpow_of_exponent_le hm1 (by linarith))
+          (by positivity) (by positivity)
+      _ ≤ _ := energyReducedPair_majorization r s hr hs δ hδ
+  · rw [norm_zero]
+    positivity
+
+/-- A summable majorant for the corrected pair terms, independent of z
+on the entire half-plane Re z ≥ δ. -/
+noncomputable def energyArithmeticMajorant (δ C : ℝ) (p : ℕ × ℕ) : ℝ :=
+  C * ((p.1 : ℝ)^(-(1 + δ / 4)) * (p.2 : ℝ)^(-(1 + δ / 4)))
+
+theorem energyArithmeticMajorant_summable (δ C : ℝ) (hδ : 0 < δ) :
+    Summable (energyArithmeticMajorant δ C) := by
+  have h : Summable (fun n : ℕ => (n : ℝ)^(-(1 + δ / 4))) :=
+    Real.summable_nat_rpow.mpr (by linarith)
+  exact (h.mul_of_nonneg h (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
+    (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)).mul_left C
+
+theorem energyArithmeticFactorTerm_uniform_majorant (δ : ℝ) (hδ : 0 < δ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : ℂ) (p : ℕ × ℕ), δ ≤ z.re →
+      ‖energyArithmeticFactorTerm z p‖ ≤ energyArithmeticMajorant δ C p := by
+  obtain ⟨C,hC,hcorr⟩ :=
+    energyExcludedPrimeProduct_inv_subpolynomial δ (δ / 4) hδ (by linarith)
+  refine ⟨C,hC,?_⟩
+  intro z p hz
+  rcases p with ⟨r,s⟩
+  by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+  · have hr := hp.1
+    have hs := hp.2.1
+    have hrR : 0 < (r : ℝ) := by exact_mod_cast hr
+    have hsR : 0 < (s : ℝ) := by exact_mod_cast hs
+    have hc := hcorr z r s hz hr hs
+    rw [Nat.cast_mul, Real.mul_rpow hrR.le hsR.le] at hc
+    unfold energyArithmeticFactorTerm energyArithmeticMajorant
+    dsimp only
+    rw [div_eq_mul_inv, norm_mul]
+    calc
+      _ ≤ ((r : ℝ)^(-(1 + δ / 2)) * (s : ℝ)^(-(1 + δ / 2))) *
+          (C * ((r : ℝ)^(δ / 4) * (s : ℝ)^(δ / 4))) :=
+        mul_le_mul (energyReducedPairTerm_norm_le δ hδ z hz r s hr hs)
+          hc (norm_nonneg _) (by positivity)
+      _ = C * (((r : ℝ)^(-(1 + δ / 2)) * (r : ℝ)^(δ / 4)) *
+          ((s : ℝ)^(-(1 + δ / 2)) * (s : ℝ)^(δ / 4))) := by ring
+      _ = _ := by
+        rw [← Real.rpow_add hrR, ← Real.rpow_add hsR,
+          show -(1 + δ / 2) + δ / 4 = -(1 + δ / 4) by ring]
+  · have he : energyReducedPairTerm z (r,s) = 0 := by
+      unfold energyReducedPairTerm
+      exact if_neg hp
+    unfold energyArithmeticFactorTerm energyArithmeticMajorant
+    dsimp only
+    rw [he, zero_div, norm_zero]
+    positivity
+
+/-- Absolute convergence throughout Re z > 0. -/
+theorem energyArithmeticFactorTerm_norm_summable (z : ℂ) (hz : 0 < z.re) :
+    Summable (fun p : ℕ × ℕ => ‖energyArithmeticFactorTerm z p‖) := by
+  obtain ⟨C,hC,hbound⟩ := energyArithmeticFactorTerm_uniform_majorant z.re hz
+  exact Summable.of_norm_bounded (energyArithmeticMajorant_summable z.re C hz)
+    (fun p => by simpa only [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
+      using hbound z p le_rfl)
+
+theorem energyArithmeticFactorTerm_summable_of_pos (z : ℂ) (hz : 0 < z.re) :
+    Summable (energyArithmeticFactorTerm z) :=
+  (energyArithmeticFactorTerm_norm_summable z hz).of_norm
+
+/-- Uniform convergence of the corrected pair series on each closed
+positive half-plane, as an actual uniform limit of finite sums. -/
+theorem energyArithmeticFactorTerm_hasSumUniformlyOn (δ : ℝ) (hδ : 0 < δ) :
+    HasSumUniformlyOn (fun (p : ℕ × ℕ) (z : ℂ) => energyArithmeticFactorTerm z p)
+      (fun z : ℂ => ∑' p : ℕ × ℕ, energyArithmeticFactorTerm z p)
+      {z : ℂ | δ ≤ z.re} := by
+  obtain ⟨C,hC,hbound⟩ := energyArithmeticFactorTerm_uniform_majorant δ hδ
+  exact HasSumUniformlyOn.of_norm_le_summable (energyArithmeticMajorant_summable δ C hδ)
+    (fun p z hz => hbound z p hz)
+
+/-- Uniform boundedness of the arithmetic factor, including along
+vertical lines, on each closed positive half-plane. -/
+theorem energyArithmeticFactor_bounded_halfPlane (δ : ℝ) (hδ : 0 < δ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℂ, δ ≤ z.re → ‖energyArithmeticFactor z‖ ≤ M := by
+  obtain ⟨C,hC,hbound⟩ := energyArithmeticFactorTerm_uniform_majorant δ hδ
+  have hs := energyArithmeticMajorant_summable δ C hδ
+  have hm : ∀ p : ℕ × ℕ, 0 ≤ energyArithmeticMajorant δ C p := by
+    intro p
+    unfold energyArithmeticMajorant
+    positivity
+  refine ⟨‖(1 / 12 : ℂ)‖ * (∑' p, energyArithmeticMajorant δ C p),
+    mul_nonneg (norm_nonneg _) (tsum_nonneg hm), ?_⟩
+  intro z hz
+  unfold energyArithmeticFactor
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left (tsum_of_norm_bounded hs.hasSum
+    (fun p => hbound z p hz)) (norm_nonneg _)
 
 end TruncatedSieveFlux

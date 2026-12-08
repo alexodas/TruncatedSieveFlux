@@ -125,6 +125,10 @@ The factorization of the energy Dirichlet series passed compilation and module k
 in [run 48102269742](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48102269742)
 on commit [c24410f](https://github.com/alexodas/TruncatedSieveFlux/commit/c24410f010947e723f1e6dd96f4806ad0f8ab791).
 The archived Comparator was skipped as intended.
+The uniform subpolynomial estimate for the finite prime correction passed compilation and
+module kernel replay in [run 48106225442](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48106225442)
+on commit [ab4bb57](https://github.com/alexodas/TruncatedSieveFlux/commit/ab4bb57f776d4976387cd8274d8e283e5634e9dd).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

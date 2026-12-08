@@ -196,3 +196,17 @@ The corrected reduced-pair series is summable in this initial half-plane: the it
 The definition of F uses only the explicit arithmetic terms, independently of the quotient of zeta functions. This makes it possible to investigate F on a larger half-plane. The identity here does not yet assert convergence, holomorphy or boundedness of F on Re z > 0, nor the existence of uncancelled poles of the continuation of D.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyReducedPairTerm`, `energyDirichletTripleTerm_eq_pair_mul_common`, `energyArithmeticFactorTerm`, `energyArithmeticFactor`, `energyDirichletTripleTerm_inner_eq`, `energyArithmeticFactorTerm_summable`, and `energyDirichletSeries_eq_zeta_mul_arithmeticFactor`. Not a separately selected Comparator statement.
+
+#### 2.2.11. Uniform subpolynomial bound for the finite prime correction
+
+For every δ > 0 and ε > 0, there is a constant K(δ,ε) > 0 such that, for all positive integers r,s and all complex z with Re z ≥ δ,
+
+    |1/P(z;r,s)| ≤ K(δ,ε) (rs)^ε,
+
+where P is the finite excluded-prime product of §2.2.9.
+
+Indeed, each local inverse factor is bounded in modulus by A = (1 − 2^(−δ))⁻¹ ≥ 1, uniformly in z. Choose an integer N > A^(1/ε). For each prime p ≥ N this local bound is at most p^ε; for p < N it is at most A p^ε. The small-prime contribution is bounded by A^N. The product of distinct prime divisors of rs divides rs and is at most rs, yielding the bound with K(δ,ε) = A^N. No estimate for the distribution of primes is required.
+
+This bound allows the finite correction to be absorbed into the decaying reduced-pair weight with an arbitrarily small loss of exponent. It is an ingredient for absolute and uniform convergence of the arithmetic factor on each closed positive half-plane, not by itself a proof of holomorphy or noncancellation of poles.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `primeCorrection_inv_norm_le`, `primeCorrection_bound_one_le`, `energyExcludedPrimeProduct_eq_nat_prod`, and `energyExcludedPrimeProduct_inv_subpolynomial`. Not a separately selected Comparator statement.
