@@ -331,6 +331,11 @@ continuation passed compilation and module kernel replay in
 [run 48186475476](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48186475476)
 on commit [03cbc70](https://github.com/alexodas/TruncatedSieveFlux/commit/03cbc7049099122ecdeee80c28a8e0930c2b3e6d).
 The archived Comparator was skipped as intended.
+The positive exponential transform convergence and moment-series criterion
+passed compilation and module kernel replay in
+[run 48188745822](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48188745822)
+on commit [fc8f85d](https://github.com/alexodas/TruncatedSieveFlux/commit/fc8f85d582d9afde8ed88db319df58a273bc7064).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
