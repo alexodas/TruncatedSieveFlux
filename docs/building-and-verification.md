@@ -316,6 +316,11 @@ passed compilation and module kernel replay in
 [run 48179605278](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48179605278)
 on commit [04a2585](https://github.com/alexodas/TruncatedSieveFlux/commit/04a2585c7a850474839e243ba15e465e7aa03af5).
 The archived Comparator was skipped as intended.
+The centered meromorphic continuation on Re z > 0 and preservation of nonreal
+pole orders passed compilation and module kernel replay in
+[run 48181766863](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48181766863)
+on commit [b7329b1](https://github.com/alexodas/TruncatedSieveFlux/commit/b7329b1823d38efc94e74f8f4832b9e639c3809c).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
