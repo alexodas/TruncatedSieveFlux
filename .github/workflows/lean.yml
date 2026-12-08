@@ -113,6 +113,16 @@ jobs:
           lake env leanchecker Zeta23.GammaFacts.IntMu
           lake env leanchecker Zeta23.GammaFacts.StirlingVert
           lake env leanchecker Zeta23.GammaFacts.Complete
+          lake env leanchecker Zeta23.FromPNTPlus.StrongPNTPrefix
+          lake env leanchecker Zeta23.FromPNTPlus.ResidueCalcOnRectangles
+          lake env leanchecker Zeta23.FromPNTPlus.ZetaConj
+          lake env leanchecker Zeta23.FromPNTPlus.Rectangle
+          lake env leanchecker Zeta23.FromPNTPlus.Tactic.AdditiveCombination
+          lake env leanchecker Zeta23.FromPNTPlus.Auxiliary
+          lake env leanchecker Zeta23.FromPNTPlus.Fourier
+          lake env leanchecker Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
+          lake env leanchecker Zeta23.FromPNTPlus.EulerMaclaurin
+          lake env leanchecker Zeta23.FromPNTPlus.Sobolev
 
   comparator:
     name: Compare statements and proofs with independent kernels
