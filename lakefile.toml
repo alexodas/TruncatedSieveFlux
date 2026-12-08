@@ -40,4 +40,11 @@ roots = [
   "Zeta23.Statement.Seam",
   "Zeta23.ZetaReflect",
   "Zeta23.Statement.SeamClosed",
+  "Zeta23.GammaFacts",
+  "Zeta23.GammaFacts.Series",
+  "Zeta23.Analytic.Stirling",
+  "Zeta23.GammaFacts.Mu",
+  "Zeta23.GammaFacts.IntMu",
+  "Zeta23.GammaFacts.StirlingVert",
+  "Zeta23.GammaFacts.Complete",
 ]

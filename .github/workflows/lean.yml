@@ -106,6 +106,13 @@ jobs:
           lake env leanchecker Zeta23.Statement.Seam
           lake env leanchecker Zeta23.ZetaReflect
           lake env leanchecker Zeta23.Statement.SeamClosed
+          lake env leanchecker Zeta23.GammaFacts
+          lake env leanchecker Zeta23.GammaFacts.Series
+          lake env leanchecker Zeta23.Analytic.Stirling
+          lake env leanchecker Zeta23.GammaFacts.Mu
+          lake env leanchecker Zeta23.GammaFacts.IntMu
+          lake env leanchecker Zeta23.GammaFacts.StirlingVert
+          lake env leanchecker Zeta23.GammaFacts.Complete
 
   comparator:
     name: Compare statements and proofs with independent kernels
