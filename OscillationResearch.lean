@@ -8,6 +8,7 @@ public import Mathlib.Analysis.Complex.JensenFormula
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
+public import Mathlib.NumberTheory.LSeries.ZetaZeros
 
 public section
 
@@ -1996,5 +1997,147 @@ theorem energyZetaContinuation_pole_of_count_gap :
     Finset.sum_le_sum (fun z hz => by exact_mod_cast hpoint z hz)
   rw [Finset.sum_add_distrib] at hsum
   linarith [hlinear T hT]
+
+
+/-! ## Finite zeta zero windows and their multiplicity comparison -/
+
+/-- The closed rectangle containing the zero windows. -/
+theorem energyZetaWindow_rectangle_compact (U : ℝ) :
+    IsCompact (energyArithmeticStrip 0 1 U) := by
+  have hc : IsClosed (energyArithmeticStrip 0 1 U) := by
+    change IsClosed ({z : ℂ | 0 ≤ z.re} ∩ ({z : ℂ | z.re ≤ 1} ∩
+      ({z : ℂ | 0 ≤ z.im} ∩ {z : ℂ | z.im ≤ U})))
+    exact (isClosed_le continuous_const Complex.continuous_re).inter
+      ((isClosed_le Complex.continuous_re continuous_const).inter
+        ((isClosed_le continuous_const Complex.continuous_im).inter
+          (isClosed_le Complex.continuous_im continuous_const)))
+  apply (isCompact_closedBall (0 : ℂ) (1+U)).of_isClosed_subset hc
+  intro z hz
+  change 0 ≤ z.re ∧ z.re ≤ 1 ∧ 0 ≤ z.im ∧ z.im ≤ U at hz
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hn := Complex.norm_le_abs_re_add_abs_im z
+  rw [abs_of_nonneg hz.1, abs_of_nonneg hz.2.2.1] at hn
+  linarith [hz.2.1, hz.2.2.2]
+
+/-- Distinct zeta zero locations in the closed critical strip and
+half-open positive height window (L,U]. -/
+def energyZetaWindowSet (L U : ℝ) : Set ℂ :=
+  {z : ℂ | 0 ≤ z.re ∧ z.re ≤ 1 ∧ L < z.im ∧ z.im ≤ U ∧ riemannZeta z = 0}
+
+theorem energyZetaWindowSet_finite (L U : ℝ) (hL : 0 ≤ L) :
+    (energyZetaWindowSet L U).Finite := by
+  apply ((energyZetaWindow_rectangle_compact U).inter_riemannZetaZeros_finite).subset
+  intro z hz
+  change 0 ≤ z.re ∧ z.re ≤ 1 ∧ L < z.im ∧ z.im ≤ U ∧ riemannZeta z = 0 at hz
+  exact ⟨⟨hz.1,hz.2.1,hL.trans hz.2.2.1.le,hz.2.2.2.1⟩,
+    mem_riemannZetaZeros.mpr hz.2.2.2.2⟩
+
+noncomputable def energyZetaWindow (L U : ℝ) (hL : 0 ≤ L) : Finset ℂ :=
+  (energyZetaWindowSet_finite L U hL).toFinset
+
+theorem mem_energyZetaWindow (L U : ℝ) (hL : 0 ≤ L) (z : ℂ) :
+    z ∈ energyZetaWindow L U hL ↔
+      0 ≤ z.re ∧ z.re ≤ 1 ∧ L < z.im ∧ z.im ≤ U ∧ riemannZeta z = 0 := by
+  unfold energyZetaWindow
+  rw [Set.Finite.mem_toFinset]
+  rfl
+
+theorem energyZetaWindow_re_lt_one (L U : ℝ) (hL : 0 ≤ L) (z : ℂ)
+    (hz : z ∈ energyZetaWindow L U hL) : z.re < 1 := by
+  have hm := (mem_energyZetaWindow L U hL z).mp hz
+  by_contra! h
+  exact riemannZeta_ne_zero_of_one_le_re h hm.2.2.2.2
+
+/-- Zeta's integer order is nonnegative at positive heights. -/
+theorem energyZetaLocalOrder_nonneg (z : ℂ) (hz : 0 < z.im) :
+    0 ≤ energyLocalOrder riemannZeta z := by
+  have hn := (energyZeta_analytic_upper z hz).meromorphicOrderAt_nonneg
+  have he := WithTop.coe_untop₀_of_ne_top (energyZeta_order_ne_top z hz)
+  rw [← he] at hn
+  unfold energyLocalOrder
+  exact_mod_cast hn
+
+theorem energyZetaLocalOrder_eq_zero_of_ne_zero (z : ℂ) (hz : 0 < z.im)
+    (hn : riemannZeta z ≠ 0) : energyLocalOrder riemannZeta z = 0 := by
+  have ha := energyZeta_analytic_upper z hz
+  unfold energyLocalOrder
+  rw [ha.meromorphicOrderAt_eq, ha.analyticOrderAt_eq_zero.mpr hn]
+  simp
+
+/-- Reflection in the critical line preserves height. -/
+def energyZetaReflect (z : ℂ) : ℂ := ⟨1-z.re,z.im⟩
+
+theorem energyZetaReflect_injective : Function.Injective energyZetaReflect := by
+  intro z w h
+  apply Complex.ext
+  · have hr := congrArg Complex.re h
+    change 1-z.re = 1-w.re at hr
+    linarith
+  · exact congrArg Complex.im h
+
+/-- A finite collection with reflection symmetry has at least half its
+multiplicity on the closed right side and at most half on the open left.
+Symmetry of the locations and of the weights is an explicit premise. -/
+open scoped Classical in
+theorem energyZetaWindow_half_counts (S : Finset ℂ) (w : ℂ → ℝ)
+    (hn : ∀ z ∈ S, 0 ≤ w z)
+    (hs : ∀ z ∈ S, z.re < 1/2 →
+      energyZetaReflect z ∈ S ∧ w (energyZetaReflect z) = w z) :
+    2 * (∑ z ∈ S.filter (fun z => z.re < 1/2), w z) ≤ ∑ z ∈ S, w z ∧
+      (∑ z ∈ S, w z) ≤ 2 * (∑ z ∈ S.filter (fun z => 1/2 ≤ z.re), w z) := by
+  classical
+  let L := S.filter (fun z => z.re < 1/2)
+  let R := S.filter (fun z => 1/2 ≤ z.re)
+  have hsub : L.image energyZetaReflect ⊆ R := by
+    intro z hz
+    obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hz
+    have hu' := Finset.mem_filter.mp hu
+    refine Finset.mem_filter.mpr ⟨(hs u hu'.1 hu'.2).1,?_⟩
+    change (1/2 : ℝ) ≤ 1-u.re
+    linarith [hu'.2]
+  have heq : (∑ z ∈ L.image energyZetaReflect, w z) = ∑ z ∈ L, w z := by
+    rw [Finset.sum_image energyZetaReflect_injective.injOn]
+    exact Finset.sum_congr rfl (fun z hz =>
+      (hs z (Finset.mem_filter.mp hz).1 (Finset.mem_filter.mp hz).2).2)
+  have hle : (∑ z ∈ L, w z) ≤ ∑ z ∈ R, w z := by
+    rw [← heq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun z hz _ => hn z (Finset.mem_filter.mp hz).1)
+  have htotal : (∑ z ∈ L, w z) + (∑ z ∈ R, w z) = ∑ z ∈ S, w z := by
+    simpa only [L,R,not_lt] using
+      Finset.sum_filter_add_sum_filter_not S (fun z => z.re < 1/2) w
+  change 2 * (∑ z ∈ L, w z) ≤ ∑ z ∈ S, w z ∧
+      (∑ z ∈ S, w z) ≤ 2 * (∑ z ∈ R, w z)
+  constructor <;> linarith
+
+/-- Window multiplicities, counted with analytic orders. -/
+noncomputable def energyZetaWindowCount (L U : ℝ) (hL : 0 ≤ L) : ℝ :=
+  ∑ z ∈ energyZetaWindow L U hL, (energyLocalOrder riemannZeta z : ℝ)
+
+/-- The actual zeta windows inherit the half-count inequalities from
+reflection symmetry of zeta zeros with multiplicity. -/
+open scoped Classical in
+theorem energyZetaWindowCount_half_counts (L U : ℝ) (hL : 0 ≤ L)
+    (hsym : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → 0 < z.im → riemannZeta z = 0 →
+      riemannZeta (energyZetaReflect z) = 0 ∧
+        energyLocalOrder riemannZeta (energyZetaReflect z) =
+          energyLocalOrder riemannZeta z) :
+    2 * (∑ z ∈ (energyZetaWindow L U hL).filter (fun z => z.re < 1/2),
+      (energyLocalOrder riemannZeta z : ℝ)) ≤ energyZetaWindowCount L U hL ∧
+      energyZetaWindowCount L U hL ≤
+        2 * (∑ z ∈ (energyZetaWindow L U hL).filter (fun z => 1/2 ≤ z.re),
+          (energyLocalOrder riemannZeta z : ℝ)) := by
+  classical
+  apply energyZetaWindow_half_counts
+  · intro z hz
+    have hm := (mem_energyZetaWindow L U hL z).mp hz
+    exact_mod_cast energyZetaLocalOrder_nonneg z (hL.trans_lt hm.2.2.1)
+  · intro z hz _
+    have hm := (mem_energyZetaWindow L U hL z).mp hz
+    obtain ⟨hzero,hord⟩ := hsym z hm.1 hm.2.1 (hL.trans_lt hm.2.2.1) hm.2.2.2.2
+    refine ⟨(mem_energyZetaWindow L U hL _).mpr ?_,by exact_mod_cast hord⟩
+    change 0 ≤ 1-z.re ∧ 1-z.re ≤ 1 ∧ L < z.im ∧ z.im ≤ U ∧
+      riemannZeta (energyZetaReflect z) = 0
+    exact ⟨by linarith [hm.2.1],by linarith [hm.1],hm.2.2.1,hm.2.2.2.1,hzero⟩
 
 end TruncatedSieveFlux

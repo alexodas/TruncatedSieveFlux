@@ -149,6 +149,11 @@ The global linear multiplicity bound for zeros of the arithmetic factor in a fix
 passed compilation and module kernel replay in [run 48118578982](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48118578982)
 on commit [929c42f](https://github.com/alexodas/TruncatedSieveFlux/commit/929c42fd33175e0b8ccdda08de9438071cdf6016).
 The archived Comparator was skipped as intended.
+The finite-order and meromorphic multiplicity-balance results, together with the conditional
+non-cancellation criterion, passed compilation and module kernel replay in
+[run 48121400244](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48121400244)
+on commit [81bf64c](https://github.com/alexodas/TruncatedSieveFlux/commit/81bf64c3c26984f2a58de80037c5a341e5b7d68b).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

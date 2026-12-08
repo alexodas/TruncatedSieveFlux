@@ -266,3 +266,19 @@ The cover of §2.2.15 can be chosen with its entire inner disk in Re z ≥ δ/2.
 This supplies the O(T) budget for cancellation by F in the strip where denominator zeros are to be compared with numerator zeros. The comparison with the zeta zero count and the existence of an uncancelled pole are separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticDiskZeroCount_strip_cover_inside`, `energyArithmeticStrip`, `energyArithmeticStrip_isCompact`, `energyArithmeticStripZeroCount`, `energyDivisor_finset_sum_le`, `energyHeightGrid_cover`, `energyArithmeticZeroCount_le_disk_cover`, and `energyArithmeticStripZeroCount_linear`. Not a separately selected Comparator statement.
+
+#### 2.2.17. Meromorphic local orders and a conditional non-cancellation criterion
+
+Write D for the Dirichlet series of §2.2.10 and G(z) = ζ(z) F(z)/ζ(2z) for its quotient expression, agreeing with D when Re z > 1. In the region Re z > 0, Im z > 0, the quotient expression is meromorphic. Its local order is the integer
+
+    ord_z G = ord_z ζ − ord_(2z) ζ + ord_z F.
+
+Here the local order of a meromorphic germ is positive at a zero, zero at a regular nonzero germ, and negative at a pole. The three factor orders are finite: each analytic factor is nonzero somewhere in its connected domain. The substitution z ↦ 2z preserves the local order because its derivative is nonzero. The totalized value of a quotient at a denominator zero is not the meromorphic germ's order.
+
+There is a constant C ≥ 0 such that, for every T ≥ 0 and every finite set S of complex points with 1/4 ≤ Re z ≤ 1/2 and 0 < Im z ≤ T, the strict inequality
+
+    Σ_(z∈S) ord_(2z) ζ > Σ_(z∈S) ord_z ζ + C(T+1)
+
+implies that at least one z in S satisfies ord_z G < 0. Indeed, the sum of orders of F on S is bounded by the strip count of §2.2.16. If every point had nonnegative quotient order, summing the exact local order identities would contradict the strict inequality. This is a proved conditional implication. It requires no simplicity of zeros or Riemann hypothesis, but it does not yet establish the required strict inequality for a particular set of zeta zeros. The zeta zero-counting and symmetry results must still be connected to the formal criterion.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaContinuation`, `energyZetaContinuation_eq_dirichletSeries`, `analytic_meromorphicOrderAt_ne_top_of_nonzero`, `energyArithmeticFactor_order_ne_top`, `energyZeta_analytic_upper`, `energyZeta_order_ne_top`, `energyZeta_double_order`, `energyZetaContinuation_meromorphicAt`, `energyLocalOrder`, `energyZetaContinuation_order`, `energyArithmeticLocalOrder_sum_le_strip`, and `energyZetaContinuation_pole_of_count_gap`. Not a separately selected Comparator statement.
