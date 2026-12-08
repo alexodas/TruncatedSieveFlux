@@ -2827,7 +2827,8 @@ theorem energyRieszKernel_integrableOn (n : ℝ) (hn : 0 < n)
     simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
     linarith
   have h2 : (-z - 2 : ℂ).re < -1 := by
-    simp only [Complex.sub_re, Complex.neg_re, Complex.ofNat_re]
+    rw [Complex.sub_re, Complex.neg_re, show (2 : ℂ) = 1 + 1 by norm_num,
+      Complex.add_re, Complex.one_re]
     linarith
   exact (integrableOn_Ioi_cpow_of_lt h1 hn).sub
     ((integrableOn_Ioi_cpow_of_lt h2 hn).const_mul (n : ℂ))
@@ -2843,7 +2844,8 @@ theorem energyRieszKernel_integral (n : ℝ) (hn : 0 < n)
     simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
     linarith
   have h2 : (-z - 2 : ℂ).re < -1 := by
-    simp only [Complex.sub_re, Complex.neg_re, Complex.ofNat_re]
+    rw [Complex.sub_re, Complex.neg_re, show (2 : ℂ) = 1 + 1 by norm_num,
+      Complex.add_re, Complex.one_re]
     linarith
   have hi1 := integrableOn_Ioi_cpow_of_lt h1 hn
   have hi2 := integrableOn_Ioi_cpow_of_lt h2 hn
