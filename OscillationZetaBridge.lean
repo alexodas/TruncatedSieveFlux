@@ -66,8 +66,9 @@ theorem energyZeta_real_re_neg (u : ℝ) (hu : 0 < u) (hu1 : u < 1) :
     have hh := congrArg Complex.re h
     simp at hh
     linarith
+  have hexp : -((u : ℂ) + 1) = -(u : ℂ) - 1 := by ring
   have hf : IntegrableOn f (Ioi (1 : ℝ)) := by
-    simpa only [f, Nat.cast_one, neg_add_rev, add_comm] using
+    simpa only [f, Nat.cast_one, hexp] using
       (integrableOn_of_Zeta0_fun (N := 1) (s := (u : ℂ)) (by norm_num)
         (by simpa using hu))
   have hp : -u - 1 < -1 := by linarith
@@ -82,7 +83,8 @@ theorem energyZeta_real_re_neg (u : ℝ) (hu : 0 < u) (hu1 : u < 1) :
         (( (⌊t⌋ : ℝ) + 1 / 2 - t : ℝ) : ℂ) := by
       push_cast
       norm_num
-    rw [f, norm_mul, hcast, Complex.norm_real,
+    change ‖((⌊t⌋ : ℂ) + 1 / 2 - (t : ℂ)) * (t : ℂ) ^ (-(u : ℂ) - 1)‖ ≤ _
+    rw [norm_mul, hcast, Complex.norm_real,
       Complex.norm_cpow_eq_rpow_re_of_pos ht0, Complex.sub_re, Complex.neg_re,
       Complex.ofReal_re, Complex.one_re]
     exact mul_le_mul_of_nonneg_right (ZetaSum_aux1_3 t)
@@ -100,11 +102,11 @@ theorem energyZeta_real_re_neg (u : ℝ) (hu : 0 < u) (hu1 : u < 1) :
       _ = _ := by field_simp [hu.ne']
   have he := Zeta0EqZeta (N := 1) (s := (u : ℂ)) (by norm_num)
     (by simpa using hu) huC1
-  rw [riemannZeta0_apply] at he
+  rw [riemannZeta0_apply, hexp] at he
   have he' : riemannZeta (u : ℂ) =
       1 / 2 - 1 / (1 - (u : ℂ)) + (u : ℂ) * ∫ t in Ioi (1 : ℝ), f t := by
     rw [← he]
-    simp [Finset.sum_range_succ, Complex.zero_cpow huC, f, neg_add_rev, add_comm]
+    simp [Finset.sum_range_succ, Complex.zero_cpow huC, f]
     <;> ring
   have hreal : (1 / (1 - (u : ℂ))).re = 1 / (1 - u) := by
     norm_cast
