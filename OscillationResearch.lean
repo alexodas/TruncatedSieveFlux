@@ -4,6 +4,7 @@ public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Complex.JensenFormula
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
@@ -1513,5 +1514,112 @@ theorem energyArithmeticFactor_right_norm_lower :
     norm_num [norm_div]
   rw [hconst] at h
   linarith [hlim z hz]
+
+
+/-! ## Jensen bounds for the arithmetic factor -/
+
+/-- The zero divisor of F on a closed disk, summed with multiplicities.
+In the applications the disk lies in the positive half-plane and the
+center is nonzero, so there are no poles or identically zero germs. -/
+noncomputable def energyArithmeticDiskZeroCount (c : ℂ) (r : ℝ) : ℤ :=
+  ∑ᶠ u, MeromorphicOn.divisor energyArithmeticFactor (Metric.closedBall c r) u
+
+/-- A disk stays in the indicated closed positive half-plane when its
+radius is no greater than the distance to the bounding vertical line. -/
+theorem energyClosedBall_re_lower (c : ℂ) (r δ : ℝ)
+    (h : r ≤ c.re - δ) (z : ℂ) (hz : z ∈ Metric.closedBall c r) :
+    δ ≤ z.re := by
+  have hd : ‖z-c‖ ≤ r := by
+    simpa only [Metric.mem_closedBall, dist_eq_norm] using hz
+  have ha := (Complex.abs_re_le_norm (z-c)).trans hd
+  rw [Complex.sub_re] at ha
+  have hl := (abs_le.mp ha).1
+  linarith
+
+/-- Jensen's inequality, with constants independent of height.
+The center is taken in the region where the uniform lower bound for F
+is available; the outer disk is contained in Re z ≥ δ. -/
+theorem energyArithmeticDiskZeroCount_jensen (δ : ℝ) (hδ : 0 < δ) :
+    ∃ A M : ℝ, 1 ≤ A ∧ 1 ≤ M ∧
+      ∀ (c : ℂ) (r R : ℝ), A ≤ c.re → 0 < r → r < R →
+        R ≤ c.re - δ →
+        (energyArithmeticDiskZeroCount c r : ℝ) ≤
+          Real.log (24 * M) / Real.log (R/r) := by
+  obtain ⟨A,hA,hcenter⟩ := energyArithmeticFactor_right_norm_lower
+  obtain ⟨M,hM,hbound⟩ := energyArithmeticFactor_bounded_halfPlane δ hδ
+  let L : ℝ := max 1 M
+  have hL : 1 ≤ L := le_max_left _ _
+  refine ⟨A,L,hA,hL,?_⟩
+  intro c r R hc hr hrR hR
+  have hRpos : 0 < R := hr.trans hrR
+  have hlow : (1/24 : ℝ) ≤ ‖energyArithmeticFactor c‖ := hcenter c hc
+  have hnorm : 0 < ‖energyArithmeticFactor c‖ := by linarith
+  have hne : energyArithmeticFactor c ≠ 0 := norm_ne_zero_iff.mp hnorm.ne'
+  have hana : AnalyticOnNhd ℂ energyArithmeticFactor (Metric.closedBall c |R|) := by
+    apply energyArithmeticFactor_analyticOnNhd.mono
+    intro z hz
+    rw [abs_of_pos hRpos] at hz
+    exact hδ.trans_le (energyClosedBall_re_lower c R δ hR z hz)
+  have hsphere : ∀ z ∈ Metric.sphere c |R|, ‖energyArithmeticFactor z‖ ≤ L := by
+    intro z hz
+    have hz' : z ∈ Metric.closedBall c R := by
+      rw [← abs_of_pos hRpos]
+      exact Metric.sphere_subset_closedBall hz
+    exact (hbound z (energyClosedBall_re_lower c R δ hR z hz')).trans
+      (le_max_right _ _)
+  have hj := AnalyticOnNhd.sum_divisor_le
+    (c := c) (r := r) (R := R) (M := L)
+    (by simpa only [abs_of_pos hr] using hr)
+    (by simpa only [abs_of_pos hr, abs_of_pos hRpos] using hrR)
+    hL hana hne hsphere
+  have hlog : 0 < Real.log (R/r) := Real.log_pos ((one_lt_div hr).2 hrR)
+  have hratio : L / ‖energyArithmeticFactor c‖ ≤ 24 * L := by
+    calc
+      _ ≤ L / (1/24 : ℝ) :=
+        div_le_div_of_nonneg_left (by linarith) (by norm_num) hlow
+      _ = _ := by ring
+  have hlogratio : Real.log (L / ‖energyArithmeticFactor c‖) ≤
+      Real.log (24 * L) :=
+    Real.log_le_log (div_pos (by linarith) hnorm) hratio
+  calc
+    _ ≤ Real.log (L / ‖energyArithmeticFactor c‖) / Real.log (R/r) := by
+      simpa only [energyArithmeticDiskZeroCount, abs_of_pos hr] using hj
+    _ ≤ _ := div_le_div_of_nonneg_right hlogratio hlog.le
+
+/-- Choose a fixed pair of concentric radii for a strip δ ≤ Re z ≤ b.
+Each rectangle of height δ/2 centered at height t lies in the inner
+disk, whose zero divisor is uniformly bounded in t by Jensen.
+The outer disk remains in Re z ≥ δ/2. -/
+theorem energyArithmeticDiskZeroCount_strip_cover (δ b : ℝ)
+    (hδ : 0 < δ) (hδb : δ ≤ b) :
+    ∃ a r K : ℝ, b ≤ a ∧ 0 < r ∧ 0 ≤ K ∧
+      (∀ t : ℝ, (energyArithmeticDiskZeroCount (⟨a,t⟩ : ℂ) r : ℝ) ≤ K) ∧
+      (∀ (t : ℝ) (z : ℂ), δ ≤ z.re → z.re ≤ b → |z.im-t| ≤ δ/4 →
+        z ∈ Metric.closedBall (⟨a,t⟩ : ℂ) r) := by
+  obtain ⟨A,M,hA,hM,hj⟩ :=
+    energyArithmeticDiskZeroCount_jensen (δ/2) (by linarith)
+  let a : ℝ := max A (max b (δ+1))
+  let r : ℝ := a - 3*δ/4
+  let R : ℝ := a - δ/2
+  have hab : b ≤ a := (le_max_left _ _).trans (le_max_right _ _)
+  have haA : A ≤ a := le_max_left _ _
+  have haδ : δ+1 ≤ a := (le_max_right _ _).trans (le_max_right _ _)
+  have hr : 0 < r := by dsimp [r]; linarith
+  have hrR : r < R := by dsimp [r,R]; linarith
+  let K : ℝ := max 0 (Real.log (24*M) / Real.log (R/r))
+  refine ⟨a,r,K,hab,hr,le_max_left _ _,?_,?_⟩
+  · intro t
+    have hc : A ≤ (⟨a,t⟩ : ℂ).re := haA
+    have hR : R ≤ (⟨a,t⟩ : ℂ).re - δ/2 := le_rfl
+    exact (hj ⟨a,t⟩ r R hc hr hrR hR).trans (le_max_right _ _)
+  · intro t z hzδ hzb hzIm
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    have hn := Complex.norm_le_abs_re_add_abs_im (z-(⟨a,t⟩ : ℂ))
+    rw [Complex.sub_re, Complex.sub_im] at hn
+    change ‖z-(⟨a,t⟩ : ℂ)‖ ≤ |z.re-a|+|z.im-t| at hn
+    rw [abs_of_nonpos (sub_nonpos.mpr (hzb.trans hab))] at hn
+    dsimp [r]
+    linarith
+
 
 end TruncatedSieveFlux

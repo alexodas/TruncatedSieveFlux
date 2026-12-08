@@ -230,3 +230,15 @@ The arithmetic factor F is holomorphic throughout the open half-plane Re z > 0. 
 This establishes the analytic regularity required for the proposed meromorphic continuation and for Jensen's formula on disks contained in the positive half-plane. It does not assert nonvanishing of F in that half-plane or the existence of uncancelled poles.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `differentiable_natCast_neg_cpow`, `energyExcludedPrimeProduct_differentiable`, `energyReducedPairTerm_differentiable`, `energyArithmeticFactorTerm_differentiableAt`, `energyArithmeticFactor_differentiableOn`, and `energyArithmeticFactor_analyticOnNhd`. Not a separately selected Comparator statement.
+
+#### 2.2.14. Uniform approach to a nonzero constant on the right
+
+There is a constant K ≥ 0 such that
+
+    |F(z) − 1/12| ≤ K · 2^(1−Re z)     for Re z ≥ 1.
+
+The corrected pair (1,1) contributes exactly one to the unnormalized series. All other admissible pairs have max(r,s) ≥ 2. Splitting the power at real exponent 1 extracts the factor 2^(1−Re z), while the finite prime correction is controlled by the bound in §2.2.11 with δ = 1 and ε = 1/4. The resulting majorant is summable by §2.2.12. This gives a rate of convergence to 1/12 independent of the imaginary part.
+
+In particular, for every ε > 0 there is R ≥ 1 such that |F(z) − 1/12| < ε whenever Re z ≥ R. Taking ε = 1/24 also gives a threshold R ≥ 1 such that |F(z)| ≥ 1/24 throughout Re z ≥ R. Together with the half-plane bound and holomorphy, this supplies centers for Jensen's inequality at arbitrary heights. It does not exclude zeros further to the left in Re z > 0.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticFactorTerm_one_one`, `energyReducedPairTerm_norm_le_right`, `energyArithmeticFactorTerm_tail_majorant`, `energyArithmeticFactor_right_decay`, `energyArithmeticFactor_uniform_right_limit`, and `energyArithmeticFactor_right_norm_lower`. Not a separately selected Comparator statement.

@@ -137,6 +137,10 @@ Holomorphy of the arithmetic factor throughout the open positive half-plane pass
 module kernel replay in [run 48110399663](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48110399663)
 on commit [265886f](https://github.com/alexodas/TruncatedSieveFlux/commit/265886f2422200192a63a7c5ed0abdeb96f5fcf7).
 The archived Comparator was skipped as intended.
+The exponential rightward decay, uniform limit and positive modulus bound for the arithmetic factor
+passed compilation and module kernel replay in [run 48112059779](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48112059779)
+on commit [4cb2d4d](https://github.com/alexodas/TruncatedSieveFlux/commit/4cb2d4dfcac6f281736e77904c411c4c9fda7dda).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
