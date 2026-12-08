@@ -123,6 +123,28 @@ jobs:
           lake env leanchecker Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
           lake env leanchecker Zeta23.FromPNTPlus.EulerMaclaurin
           lake env leanchecker Zeta23.FromPNTPlus.Sobolev
+          lake env leanchecker Zeta23.FromPNTPlus.ZetaBounds
+          lake env leanchecker Zeta23.Analytic.RectangleLogDeriv
+          lake env leanchecker Zeta23.WeilEF.XiLogDeriv
+          lake env leanchecker Zeta23.RvM.Defs
+          lake env leanchecker Zeta23.RvM.LocalCount
+          lake env leanchecker Zeta23.RvM.GammaSide
+          lake env leanchecker Zeta23.RvM.Backlund
+          lake env leanchecker Zeta23.RvM.Fold
+          lake env leanchecker Zeta23.RvM.NcountWindow
+          lake env leanchecker Zeta23.RvM.ZetaGrowth
+          lake env leanchecker Zeta23.RvM.Halving
+          lake env leanchecker Zeta23.RvM.BacklundDefs
+          lake env leanchecker Zeta23.RvM.ReZeroCount
+          lake env leanchecker Zeta23.RvM.CountByIntegral
+          lake env leanchecker Zeta23.RvM.MainTerm
+          lake env leanchecker Zeta23.RvM.Statement
+      - name: Print transitive axioms of Riemann–von Mangoldt inputs
+        run: |
+          audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
+          trap 'rm -f "$audit_file"' EXIT
+          printf '%s\n' 'import Zeta23.RvM.MainTerm' 'import Zeta23.GammaFacts.Complete' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' > "$audit_file"
+          lake env lean "$audit_file"
 
   comparator:
     name: Compare statements and proofs with independent kernels

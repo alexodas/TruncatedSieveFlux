@@ -28,16 +28,32 @@
 | [Zeta23.GammaFacts.IntMu](../Zeta23/GammaFacts/IntMu.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
 | [Zeta23.GammaFacts.StirlingVert](../Zeta23/GammaFacts/StirlingVert.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
 | [Zeta23.GammaFacts.Complete](../Zeta23/GammaFacts/Complete.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
-| [Zeta23.FromPNTPlus.StrongPNTPrefix](../Zeta23/FromPNTPlus/StrongPNTPrefix.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.ResidueCalcOnRectangles](../Zeta23/FromPNTPlus/ResidueCalcOnRectangles.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.ZetaConj](../Zeta23/FromPNTPlus/ZetaConj.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Rectangle](../Zeta23/FromPNTPlus/Rectangle.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Tactic.AdditiveCombination](../Zeta23/FromPNTPlus/Tactic/AdditiveCombination.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Auxiliary](../Zeta23/FromPNTPlus/Auxiliary.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Fourier](../Zeta23/FromPNTPlus/Fourier.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic](../Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.EulerMaclaurin](../Zeta23/FromPNTPlus/EulerMaclaurin.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
-| [Zeta23.FromPNTPlus.Sobolev](../Zeta23/FromPNTPlus/Sobolev.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; verification pending. |
+| [Zeta23.FromPNTPlus.StrongPNTPrefix](../Zeta23/FromPNTPlus/StrongPNTPrefix.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ResidueCalcOnRectangles](../Zeta23/FromPNTPlus/ResidueCalcOnRectangles.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ZetaConj](../Zeta23/FromPNTPlus/ZetaConj.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Rectangle](../Zeta23/FromPNTPlus/Rectangle.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Tactic.AdditiveCombination](../Zeta23/FromPNTPlus/Tactic/AdditiveCombination.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Auxiliary](../Zeta23/FromPNTPlus/Auxiliary.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Fourier](../Zeta23/FromPNTPlus/Fourier.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic](../Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.EulerMaclaurin](../Zeta23/FromPNTPlus/EulerMaclaurin.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Sobolev](../Zeta23/FromPNTPlus/Sobolev.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ZetaBounds](../Zeta23/FromPNTPlus/ZetaBounds.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.Analytic.RectangleLogDeriv](../Zeta23/Analytic/RectangleLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.WeilEF.XiLogDeriv](../Zeta23/WeilEF/XiLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.Defs](../Zeta23/RvM/Defs.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.LocalCount](../Zeta23/RvM/LocalCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.GammaSide](../Zeta23/RvM/GammaSide.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.Backlund](../Zeta23/RvM/Backlund.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.Fold](../Zeta23/RvM/Fold.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.NcountWindow](../Zeta23/RvM/NcountWindow.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.ZetaGrowth](../Zeta23/RvM/ZetaGrowth.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.Halving](../Zeta23/RvM/Halving.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.BacklundDefs](../Zeta23/RvM/BacklundDefs.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.ReZeroCount](../Zeta23/RvM/ReZeroCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.CountByIntegral](../Zeta23/RvM/CountByIntegral.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
 
 The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
@@ -79,6 +95,22 @@ lake env leanchecker Zeta23.FromPNTPlus.Fourier
 lake env leanchecker Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
 lake env leanchecker Zeta23.FromPNTPlus.EulerMaclaurin
 lake env leanchecker Zeta23.FromPNTPlus.Sobolev
+lake env leanchecker Zeta23.FromPNTPlus.ZetaBounds
+lake env leanchecker Zeta23.Analytic.RectangleLogDeriv
+lake env leanchecker Zeta23.WeilEF.XiLogDeriv
+lake env leanchecker Zeta23.RvM.Defs
+lake env leanchecker Zeta23.RvM.LocalCount
+lake env leanchecker Zeta23.RvM.GammaSide
+lake env leanchecker Zeta23.RvM.Backlund
+lake env leanchecker Zeta23.RvM.Fold
+lake env leanchecker Zeta23.RvM.NcountWindow
+lake env leanchecker Zeta23.RvM.ZetaGrowth
+lake env leanchecker Zeta23.RvM.Halving
+lake env leanchecker Zeta23.RvM.BacklundDefs
+lake env leanchecker Zeta23.RvM.ReZeroCount
+lake env leanchecker Zeta23.RvM.CountByIntegral
+lake env leanchecker Zeta23.RvM.MainTerm
+lake env leanchecker Zeta23.RvM.Statement
 ```
 
 The cache is an optional speed-up, not a substitute for compilation and kernel checking.
@@ -241,6 +273,10 @@ The seven Gamma and Stirling modules passed compilation and module kernel replay
 and the archived Comparator also passed, in
 [run 48143065349](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48143065349)
 on commit [b45aacc](https://github.com/alexodas/TruncatedSieveFlux/commit/b45aacc08d68aadca6c124ac4829dbd44c4708cd).
+The ten FromPNTPlus auxiliary modules passed compilation and module kernel replay in
+[run 48146738653](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48146738653)
+on commit [db98180](https://github.com/alexodas/TruncatedSieveFlux/commit/db98180e48b8d8b9de442ea9bda9db0fb80fc4b9).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
@@ -315,11 +351,26 @@ Eight original Git blobs are unchanged. StrongPNTPrefix and
 Tactic/AdditiveCombination have only comment changes, documented in
 their headers: a descriptive phrase is reworded, and a fenced
 documentation example uses explicit parameters instead of global
-postulates. The executable Lean code and original attribution are
-unchanged. The existing source-token guard remains in force without
-exceptions. Compilation and module kernel replay are pending for this block.
-Twenty-five of the 41 modules are now present, and 16 remain to be integrated.
-The final Riemann–von Mangoldt proof and its transitive axiom audit remain pending.
+postulates. The executable Lean code was initially unchanged. The Mathlib 4.35 port
+then replaced two applications of finite-product monotonicity in
+StrongPNTPrefix with the nonnegative-factor variant
+`Finset.prod_le_prod₀`; the mathematical statements are unchanged.
+Original attribution is preserved and the modification is documented in
+the file header. The existing source-token guard remains in force without
+exceptions. Compilation and module kernel replay passed for this block.
+The final staged block adds the remaining 16 archive modules, including
+the zeta growth estimates, rectangle logarithmic derivative, Backlund
+bounds, local zero counts and Riemann–von Mangoldt assembly. All 16
+original blob identities match the pinned archive. All 41 modules in
+the identified closure are now present. Compilation and kernel replay of
+the final block are pending. CI additionally prints the transitive
+foundational dependencies of `Zeta23.RvM.rvM_main` and
+`Zeta23.gammaFacts` using Lean's `#print axioms` command.
+The output must be inspected against the permitted foundations
+(propext, Quot.sound, Classical.choice); a successful command alone
+does not establish that the dependency list is admissible.
+The direct unconditional bridge to the project's count and pole theorems
+is a subsequent verification step.
 The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
