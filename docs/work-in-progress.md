@@ -356,3 +356,17 @@ Let N_cl(L,U) be the natural sum of analytic vanishing orders over the classical
 for all T ≥ T₀, then the required leading dyadic asymptotic follows by the logarithm identity and §2.2.22. In particular for every real H the quotient expression G has a genuine pole z with 1/4 ≤ Re z < 1/2 and Im z > H. This is a verified implication from the exact classical dyadic estimate, not a proof of the estimate itself. The analytic input must still be supplied by a compatible, independently checked formal proof.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaClassicalCount`, `energyZetaWindowCount_eq_classical`, `energyZetaDyadicAsymptotic_of_classical_RvM` and `energyZetaContinuation_unbounded_poles_of_classical_RvM`. Not a separately selected Comparator statement.
+
+#### 2.2.24. Unconditional poles at arbitrarily large heights
+
+The classical dyadic Riemann–von Mangoldt estimate of §2.2.23 is now supplied by the verified Zeta23 port. Its zero window and natural analytic multiplicities agree exactly with those of the project's classical count. The imported theorem `Zeta23.RvM.rvM_main`, applied to the unconditionally constructed `Zeta23.gammaFacts`, therefore discharges the remaining premise of the non-cancellation argument.
+
+Consequently, for every real H there exists a complex point z such that
+
+    1/4 ≤ Re z < 1/2,    Im z > H,    ord_z G < 0,
+
+where G(z) = ζ(z) F(z)/ζ(2z) is the continued energy Dirichlet series and ord_z G is its meromorphic local order. Thus infinitely many genuine poles survive cancellation, with unbounded positive imaginary parts. This result is unconditional, counts multiplicities, and uses neither the Riemann hypothesis nor simple or numerically certified zeta zeros.
+
+The existence of these poles does not itself establish oscillations of the averaged variance. The remaining analytic obligations include identifying the Mellin transform of the averaged energy remainder, cancelling the principal pole at z = 1 with the correct leading coefficient, establishing regularity on the relevant positive real axis, and proving the two-sided Landau oscillation argument.
+
+**Formal references and status.** Verified by compilation, module kernel replay and transitive axiom inspection; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energyZetaClassicalCount_eq_zeta23`, `energyZetaClassical_RvM`, `energyZetaDyadicAsymptotic_proved`, and `energyZetaContinuation_unbounded_poles`. Not a separately selected Comparator statement.
