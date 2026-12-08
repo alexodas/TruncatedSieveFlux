@@ -258,4 +258,54 @@ theorem variance_quarterPower_oscillation_of_energy
   · linarith only [hplus, hcp.2, hbig]
   · linarith only [hminus, hcm.1, hnonneg]
 
+
+/-! ## Finite Riesz sums and Dirichlet coefficients -/
+
+/-- The normalized energy vanishes at the zero cutoff. -/
+theorem scaledGcdEnergy_zero : scaledGcdEnergy 0 = 0 := by
+  have h := gcdEnergy_sub_density_sqrt_le 0
+  have hzero : |moebiusGcdEnergy 0| ≤ 0 := by simpa using h
+  have he : moebiusGcdEnergy 0 = 0 := le_antisymm
+    (abs_le.mp hzero).2 (by simpa using (abs_le.mp hzero).1)
+  unfold scaledGcdEnergy
+  rw [he, zero_div]
+
+/-- The coefficient indexed by b is the energy increment at cutoff b+1.
+The zero-based index avoids a separate convention at denominator zero. -/
+noncomputable def energyDirichletCoefficient (b : ℕ) : ℝ :=
+  scaledGcdEnergy (b + 1) - scaledGcdEnergy b
+
+/-- Finite summation by parts with the first Riesz weight. -/
+theorem sum_cutoffIncrement_riesz (f : ℕ → ℝ) (N : ℕ) (X : ℝ) :
+    (∑ b ∈ Finset.range N, (f (b + 1) - f b) * (X - ((b : ℝ) + 1))) =
+      (∑ b ∈ Finset.range N, f b) + (X - (N : ℝ)) * f N - X * f 0 := by
+  induction N with
+  | zero => simp
+  | succ n ih =>
+    simp only [Finset.sum_range_succ, Nat.cast_succ]
+    rw [ih]
+    ring
+
+/-- The integrated energy is the finite first Riesz sum of its
+Dirichlet coefficients, including the last partial unit cell. -/
+theorem scaledEnergy_integral_eq_rieszSum (X : ℝ) (hX : 0 ≤ X) :
+    (∫ t in (0 : ℝ)..X, scaledGcdEnergy (Nat.floor t)) =
+      ∑ b ∈ Finset.range (Nat.floor X),
+        energyDirichletCoefficient b * (X - ((b : ℝ) + 1)) := by
+  rw [(floorSequence_integrable_integral scaledGcdEnergy X hX).2]
+  symm
+  unfold energyDirichletCoefficient
+  rw [sum_cutoffIncrement_riesz, scaledGcdEnergy_zero]
+  ring
+
+/-- The normalized first Riesz sum, minus its main term, is exactly the
+energy remainder used in the oscillation transfer theorem. -/
+theorem averagedEnergyRemainder_eq_rieszSum (X : ℝ) (hX : 0 ≤ X) :
+    averagedEnergyRemainder X =
+      (∑ b ∈ Finset.range (Nat.floor X),
+        energyDirichletCoefficient b * (X - ((b : ℝ) + 1))) / X -
+          varianceDensity * X / 2 := by
+  rw [averagedEnergyRemainder_eq_integral X hX,
+    scaledEnergy_integral_eq_rieszSum X hX]
+
 end TruncatedSieveFlux
