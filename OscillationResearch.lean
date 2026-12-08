@@ -1624,4 +1624,196 @@ theorem energyArithmeticDiskZeroCount_strip_cover (δ b : ℝ)
     linarith
 
 
+
+/-! ## Global multiplicity bound in a fixed vertical strip -/
+
+/-- The geometric cover can be chosen with its entire inner disk
+contained in the closed half-plane Re z ≥ δ/2. -/
+theorem energyArithmeticDiskZeroCount_strip_cover_inside (δ b : ℝ)
+    (hδ : 0 < δ) (hδb : δ ≤ b) :
+    ∃ a r K : ℝ, b ≤ a ∧ 0 < r ∧ r ≤ a - δ/2 ∧ 0 ≤ K ∧
+      (∀ t : ℝ, (energyArithmeticDiskZeroCount (⟨a,t⟩ : ℂ) r : ℝ) ≤ K) ∧
+      (∀ (t : ℝ) (z : ℂ), δ ≤ z.re → z.re ≤ b → |z.im-t| ≤ δ/4 →
+        z ∈ Metric.closedBall (⟨a,t⟩ : ℂ) r) := by
+  obtain ⟨A,M,hA,hM,hj⟩ :=
+    energyArithmeticDiskZeroCount_jensen (δ/2) (by linarith)
+  let a : ℝ := max A (max b (δ+1))
+  let r : ℝ := a - 3*δ/4
+  let R : ℝ := a - δ/2
+  have hab : b ≤ a := (le_max_left _ _).trans (le_max_right _ _)
+  have haA : A ≤ a := le_max_left _ _
+  have haδ : δ+1 ≤ a := (le_max_right _ _).trans (le_max_right _ _)
+  have hr : 0 < r := by dsimp [r]; linarith
+  have hrR : r < R := by dsimp [r,R]; linarith
+  let K : ℝ := max 0 (Real.log (24*M) / Real.log (R/r))
+  refine ⟨a,r,K,hab,hr,by dsimp [r]; linarith,le_max_left _ _,?_,?_⟩
+  · intro t
+    have hc : A ≤ (⟨a,t⟩ : ℂ).re := haA
+    have hR : R ≤ (⟨a,t⟩ : ℂ).re - δ/2 := le_rfl
+    exact (hj ⟨a,t⟩ r R hc hr hrR hR).trans (le_max_right _ _)
+  · intro t z hzδ hzb hzIm
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    have hn := Complex.norm_le_abs_re_add_abs_im (z-(⟨a,t⟩ : ℂ))
+    rw [Complex.sub_re, Complex.sub_im] at hn
+    change ‖z-(⟨a,t⟩ : ℂ)‖ ≤ |z.re-a|+|z.im-t| at hn
+    rw [abs_of_nonpos (sub_nonpos.mpr (hzb.trans hab))] at hn
+    dsimp [r]
+    linarith
+
+/-- The compact rectangle used to count zeros at nonnegative heights. -/
+def energyArithmeticStrip (δ b T : ℝ) : Set ℂ :=
+  {z : ℂ | δ ≤ z.re ∧ z.re ≤ b ∧ 0 ≤ z.im ∧ z.im ≤ T}
+
+theorem energyArithmeticStrip_isCompact (δ b T : ℝ) (hδ : 0 < δ) :
+    IsCompact (energyArithmeticStrip δ b T) := by
+  have hc : IsClosed (energyArithmeticStrip δ b T) := by
+    change IsClosed ({z : ℂ | δ ≤ z.re} ∩ ({z : ℂ | z.re ≤ b} ∩
+      ({z : ℂ | 0 ≤ z.im} ∩ {z : ℂ | z.im ≤ T})))
+    exact (isClosed_le continuous_const Complex.continuous_re).inter
+      ((isClosed_le Complex.continuous_re continuous_const).inter
+        ((isClosed_le continuous_const Complex.continuous_im).inter
+          (isClosed_le Complex.continuous_im continuous_const)))
+  apply (isCompact_closedBall (0 : ℂ) (b+T)).of_isClosed_subset hc
+  intro z hz
+  change δ ≤ z.re ∧ z.re ≤ b ∧ 0 ≤ z.im ∧ z.im ≤ T at hz
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hn := Complex.norm_le_abs_re_add_abs_im z
+  rw [abs_of_nonneg (hδ.le.trans hz.1), abs_of_nonneg hz.2.2.1] at hn
+  linarith [hz.2.1, hz.2.2.2]
+
+/-- Count the zeros, with their analytic multiplicities, in the closed
+rectangle δ ≤ Re z ≤ b, 0 ≤ Im z ≤ T. -/
+noncomputable def energyArithmeticStripZeroCount (δ b T : ℝ) : ℤ :=
+  ∑ᶠ u, MeromorphicOn.divisor energyArithmeticFactor (energyArithmeticStrip δ b T) u
+
+/-- A finite sum over points is bounded by the full sum of a
+nonnegative divisor with finite support. -/
+theorem energyDivisor_finset_sum_le (U : Set ℂ) (hU : IsCompact U)
+    (hana : AnalyticOnNhd ℂ energyArithmeticFactor U) (S : Finset ℂ) :
+    (∑ z ∈ S, MeromorphicOn.divisor energyArithmeticFactor U z) ≤
+      ∑ᶠ z, MeromorphicOn.divisor energyArithmeticFactor U z := by
+  classical
+  let d := MeromorphicOn.divisor energyArithmeticFactor U
+  have hd : ∀ z : ℂ, 0 ≤ d z := fun z => hana.divisor_nonneg z
+  have hf := d.finiteSupport hU
+  let H := S ∪ hf.toFinset
+  have hsub : (Function.support (fun z : ℂ => d z)) ⊆ (H : Set ℂ) := by
+    intro z hz
+    change z ∈ H
+    exact Finset.mem_union.mpr (Or.inr (hf.mem_toFinset.mpr hz))
+  change (∑ z ∈ S, d z) ≤ ∑ᶠ z, d z
+  rw [finsum_eq_sum_of_support_subset _ hsub]
+  exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
+    (fun z _ _ => hd z)
+
+/-- The floor-indexed grid covers every height between zero and T,
+with at most ceil(T/h)+1 grid points. -/
+theorem energyHeightGrid_cover (h T y : ℝ) (hh : 0 < h)
+    (hy : 0 ≤ y) (hyT : y ≤ T) :
+    ∃ j ∈ Finset.range (Nat.ceil (T/h)+1), |y-(j : ℝ)*h| ≤ h := by
+  let j := Nat.floor (y/h)
+  have hyh : 0 ≤ y/h := div_nonneg hy hh.le
+  have hjle : (j : ℝ) ≤ y/h := Nat.floor_le hyh
+  have hjlt : y/h < (j : ℝ)+1 := Nat.lt_floor_add_one _
+  have hceil : y/h ≤ (Nat.ceil (T/h) : ℝ) :=
+    (div_le_div_of_nonneg_right hyT hh.le).trans (Nat.le_ceil _)
+  have hjN : j ≤ Nat.ceil (T/h) := by exact_mod_cast hjle.trans hceil
+  refine ⟨j,Finset.mem_range.mpr (Nat.lt_succ_of_le hjN),?_⟩
+  have hlo := (le_div_iff₀ hh).mp hjle
+  have hhi := (div_lt_iff₀ hh).mp hjlt
+  rw [abs_of_nonneg (sub_nonneg.mpr hlo)]
+  linarith
+
+/-- A finite disk cover bounds the zero count of a compact set by the
+sum of the disk counts. Overlaps only enlarge the upper bound. -/
+theorem energyArithmeticZeroCount_le_disk_cover
+    (U : Set ℂ) (hU : IsCompact U)
+    (hpos : U ⊆ {z : ℂ | 0 < z.re})
+    (J : Finset ℕ) (c : ℕ → ℂ) (r : ℝ)
+    (hdisks : ∀ j ∈ J, Metric.closedBall (c j) r ⊆ {z : ℂ | 0 < z.re})
+    (hcover : ∀ z ∈ U, ∃ j ∈ J, z ∈ Metric.closedBall (c j) r) :
+    (∑ᶠ z, MeromorphicOn.divisor energyArithmeticFactor U z) ≤
+      ∑ j ∈ J, energyArithmeticDiskZeroCount (c j) r := by
+  classical
+  let d := MeromorphicOn.divisor energyArithmeticFactor U
+  let D := fun j : ℕ =>
+    MeromorphicOn.divisor energyArithmeticFactor (Metric.closedBall (c j) r)
+  have hana := energyArithmeticFactor_analyticOnNhd.mono hpos
+  have hDa (j : ℕ) (hj : j ∈ J) :=
+    energyArithmeticFactor_analyticOnNhd.mono (hdisks j hj)
+  have hf := d.finiteSupport hU
+  let S := hf.toFinset
+  have hsub : Function.support (fun z : ℂ => d z) ⊆ (S : Set ℂ) := by
+    intro z hz
+    exact hf.mem_toFinset.mpr hz
+  change (∑ᶠ z, d z) ≤ ∑ j ∈ J, energyArithmeticDiskZeroCount (c j) r
+  rw [finsum_eq_sum_of_support_subset _ hsub]
+  calc
+    _ ≤ ∑ z ∈ S, ∑ j ∈ J, D j z := by
+      apply Finset.sum_le_sum
+      intro z hz
+      have hzU : z ∈ U := d.supportWithinDomain (hf.mem_toFinset.mp hz)
+      obtain ⟨j,hj,hzj⟩ := hcover z hzU
+      have he : d z = D j z := by
+        dsimp only [d,D]
+        rw [hana.meromorphicOn.divisor_apply hzU,
+          (hDa j hj).meromorphicOn.divisor_apply hzj]
+      rw [he]
+      exact Finset.single_le_sum (fun i hi => (hDa i hi).divisor_nonneg z) hj
+    _ = ∑ j ∈ J, ∑ z ∈ S, D j z := Finset.sum_comm
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact energyDivisor_finset_sum_le _ (isCompact_closedBall _ _) (hDa j hj) S
+
+/-- Global linear bound on the number of zeros of F in any fixed
+closed strip in the positive half-plane, with multiplicities.
+The constants are independent of T. -/
+theorem energyArithmeticStripZeroCount_linear (δ b : ℝ) (hδ : 0 < δ)
+    (hδb : δ ≤ b) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ T : ℝ, 0 ≤ T →
+      (energyArithmeticStripZeroCount δ b T : ℝ) ≤ C * (T+1) := by
+  obtain ⟨a,r,K,hab,hr,hrinside,hK,hcount,hcover⟩ :=
+    energyArithmeticDiskZeroCount_strip_cover_inside δ b hδ hδb
+  let h : ℝ := δ/4
+  have hh : 0 < h := by dsimp [h]; linarith
+  refine ⟨K*(1/h+2), by positivity, ?_⟩
+  intro T hT
+  let N := Nat.ceil (T/h)+1
+  let J := Finset.range N
+  let c : ℕ → ℂ := fun j => ⟨a,(j : ℝ)*h⟩
+  have hU : energyArithmeticStrip δ b T ⊆ {z : ℂ | 0 < z.re} :=
+    fun z hz => hδ.trans_le hz.1
+  have hdisk (j : ℕ) (_hj : j ∈ J) :
+      Metric.closedBall (c j) r ⊆ {z : ℂ | 0 < z.re} := by
+    intro z hz
+    exact (show 0 < δ/2 by linarith).trans_le
+      (energyClosedBall_re_lower (c j) r (δ/2) hrinside z hz)
+  have hc : ∀ z ∈ energyArithmeticStrip δ b T,
+      ∃ j ∈ J, z ∈ Metric.closedBall (c j) r := by
+    intro z hz
+    obtain ⟨j,hj,hzj⟩ := energyHeightGrid_cover h T z.im hh hz.2.2.1 hz.2.2.2
+    exact ⟨j,hj,hcover ((j : ℝ)*h) z hz.1 hz.2.1 hzj⟩
+  have hle := energyArithmeticZeroCount_le_disk_cover
+    (energyArithmeticStrip δ b T) (energyArithmeticStrip_isCompact δ b T hδ)
+    hU J c r hdisk hc
+  have hleR : (energyArithmeticStripZeroCount δ b T : ℝ) ≤
+      ∑ j ∈ J, (energyArithmeticDiskZeroCount (c j) r : ℝ) := by
+    unfold energyArithmeticStripZeroCount
+    exact_mod_cast hle
+  have hN : (N : ℝ) ≤ T/h+2 := by
+    dsimp [N]
+    push_cast
+    linarith [Nat.ceil_lt_add_one (div_nonneg hT hh.le)]
+  calc
+    _ ≤ ∑ j ∈ J, (energyArithmeticDiskZeroCount (c j) r : ℝ) := hleR
+    _ ≤ ∑ _j ∈ J, K := Finset.sum_le_sum (fun j _ => hcount ((j : ℝ)*h))
+    _ = (N : ℝ)*K := by simp [J, nsmul_eq_mul]
+    _ ≤ (T/h+2)*K := mul_le_mul_of_nonneg_right hN hK
+    _ ≤ K*(1/h+2)*(T+1) := by
+      have hinv : 0 ≤ 1/h := by positivity
+      have he : 0 ≤ K*(1/h + 2*T) := by positivity
+      rw [div_eq_mul_inv, one_div] at *
+      nlinarith
+
 end TruncatedSieveFlux

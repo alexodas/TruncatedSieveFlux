@@ -242,3 +242,15 @@ The corrected pair (1,1) contributes exactly one to the unnormalized series. All
 In particular, for every ε > 0 there is R ≥ 1 such that |F(z) − 1/12| < ε whenever Re z ≥ R. Taking ε = 1/24 also gives a threshold R ≥ 1 such that |F(z)| ≥ 1/24 throughout Re z ≥ R. Together with the half-plane bound and holomorphy, this supplies centers for Jensen's inequality at arbitrary heights. It does not exclude zeros further to the left in Re z > 0.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticFactorTerm_one_one`, `energyReducedPairTerm_norm_le_right`, `energyArithmeticFactorTerm_tail_majorant`, `energyArithmeticFactor_right_decay`, `energyArithmeticFactor_uniform_right_limit`, and `energyArithmeticFactor_right_norm_lower`. Not a separately selected Comparator statement.
+
+#### 2.2.15. Uniform local zero-count bound from Jensen's inequality
+
+Let δ > 0. There are constants A ≥ 1 and M ≥ 1 such that, if the center c satisfies Re c ≥ A, the inner and outer radii satisfy 0 < r < R, and the outer disk satisfies R ≤ Re c − δ, the sum of the zero divisor of F on the closed inner disk is bounded by
+
+    N_F(c,r) ≤ log(24 M) / log(R/r).
+
+The bound counts zeros with their analytic multiplicities. Indeed, the uniform bound on the outer circle is M, while the modulus at the center is at least 1/24 by §2.2.14. Jensen's inequality applies because F is holomorphic throughout the outer disk. All constants are independent of the height of the center.
+
+For a fixed strip δ ≤ Re z ≤ b with b ≥ δ, choose a ≥ max(A,b,δ+1), r = a − 3δ/4 and R = a − δ/2, using the constants for the half-plane Re z ≥ δ/2. Then for every real t, the closed inner disk centered at a + it contains the part of the strip with |Im z − t| ≤ δ/4 and its zero count is bounded uniformly in t. The outer disk remains in the positive half-plane. This establishes the local bound and the geometric cover, not yet the global count or a comparison with the zeta zero divisor.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticDiskZeroCount`, `energyClosedBall_re_lower`, `energyArithmeticDiskZeroCount_jensen`, and `energyArithmeticDiskZeroCount_strip_cover`. Not a separately selected Comparator statement.

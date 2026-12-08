@@ -141,6 +141,10 @@ The exponential rightward decay, uniform limit and positive modulus bound for th
 passed compilation and module kernel replay in [run 48112059779](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48112059779)
 on commit [4cb2d4d](https://github.com/alexodas/TruncatedSieveFlux/commit/4cb2d4dfcac6f281736e77904c411c4c9fda7dda).
 The archived Comparator was skipped as intended.
+The local Jensen zero-count bound and geometric strip cover passed compilation and
+module kernel replay in [run 48114752115](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48114752115)
+on commit [39ef060](https://github.com/alexodas/TruncatedSieveFlux/commit/39ef0608c8f83218ebeafbb71a9530df4a701fe7).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
