@@ -1694,7 +1694,7 @@ theorem energyDivisor_finset_sum_le (U : Set ℂ) (hU : IsCompact U)
       ∑ᶠ z, MeromorphicOn.divisor energyArithmeticFactor U z := by
   classical
   let d := MeromorphicOn.divisor energyArithmeticFactor U
-  have hd : ∀ z : ℂ, 0 ≤ d z := fun z => hana.divisor_nonneg z
+  have hd : ∀ z : ℂ, 0 ≤ d z := fun z => MeromorphicOn.AnalyticOnNhd.divisor_nonneg hana z
   have hf := d.finiteSupport hU
   let H := S ∪ hf.toFinset
   have hsub : (Function.support (fun z : ℂ => d z)) ⊆ (H : Set ℂ) := by
@@ -1759,7 +1759,7 @@ theorem energyArithmeticZeroCount_le_disk_cover
         rw [hana.meromorphicOn.divisor_apply hzU,
           (hDa j hj).meromorphicOn.divisor_apply hzj]
       rw [he]
-      exact Finset.single_le_sum (fun i hi => (hDa i hi).divisor_nonneg z) hj
+      exact Finset.single_le_sum (fun i hi => MeromorphicOn.AnalyticOnNhd.divisor_nonneg (hDa i hi) z) hj
     _ = ∑ j ∈ J, ∑ z ∈ S, D j z := Finset.sum_comm
     _ ≤ _ := by
       apply Finset.sum_le_sum
