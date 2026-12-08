@@ -1583,7 +1583,9 @@ theorem energyArithmeticDiskZeroCount_jensen (δ : ℝ) (hδ : 0 < δ) :
     Real.log_le_log (div_pos (by linarith) hnorm) hratio
   calc
     _ ≤ Real.log (L / ‖energyArithmeticFactor c‖) / Real.log (R/r) := by
-      simpa only [energyArithmeticDiskZeroCount, abs_of_pos hr] using hj
+      rw [abs_of_pos hr] at hj
+      unfold energyArithmeticDiskZeroCount
+      exact hj
     _ ≤ _ := div_le_div_of_nonneg_right hlogratio hlog.le
 
 /-- Choose a fixed pair of concentric radii for a strip δ ≤ Re z ≤ b.
