@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["SieveSupport", "VarianceResearch", "VarianceChallenge", "VarianceSolution"]
+defaultTargets = ["SieveSupport", "VarianceResearch", "OscillationResearch", "VarianceChallenge", "VarianceSolution"]
 
 [[require]]
 name = "mathlib"
@@ -24,3 +24,7 @@ roots = ["VarianceChallenge"]
 name = "VarianceSolution"
 srcDir = "palomar/theorem-01"
 roots = ["VarianceSolution"]
+
+[[lean_lib]]
+name = "OscillationResearch"
+roots = ["OscillationResearch"]

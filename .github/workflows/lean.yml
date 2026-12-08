@@ -16,12 +16,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "SieveSupport VarianceResearch VarianceChallenge VarianceSolution"
+          build-args: "SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
+          lake env leanchecker OscillationResearch
           lake env leanchecker VarianceSolution
 
   comparator:

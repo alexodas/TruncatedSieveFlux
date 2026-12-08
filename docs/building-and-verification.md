@@ -10,10 +10,11 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
+| [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging and harmonic-correction comparison. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
 
-The two substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
+The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -23,9 +24,10 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build SieveSupport VarianceResearch VarianceChallenge VarianceSolution
+lake build SieveSupport VarianceResearch OscillationResearch VarianceChallenge VarianceSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
+lake env leanchecker OscillationResearch
 lake env leanchecker VarianceSolution
 ```
 
