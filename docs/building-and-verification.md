@@ -286,6 +286,11 @@ on commit [88a10c0](https://github.com/alexodas/TruncatedSieveFlux/commit/88a10c
 The actual log output for both `Zeta23.RvM.rvM_main` and
 `Zeta23.gammaFacts` lists exactly propext, Classical.choice and Quot.sound.
 The archived Comparator was skipped as intended.
+The square-root growth bound for the averaged energy remainder passed
+compilation and module kernel replay in
+[run 48164468338](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48164468338)
+on commit [3c16fdc](https://github.com/alexodas/TruncatedSieveFlux/commit/3c16fdc03ae966f62ad7bf6469fb3fa04cb48cfd).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
