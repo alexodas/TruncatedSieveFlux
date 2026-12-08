@@ -3219,6 +3219,8 @@ theorem energyLinearTerm_mellin_integrable (z : ℂ) (hz : 1 < z.re) :
       ((varianceDensity : ℂ) / 2)
   apply IntegrableOn.congr_fun hi _ measurableSet_Ioi
   intro t ht
+  change ((varianceDensity : ℂ) / 2) * (t : ℂ) ^ (-z) =
+    ((varianceDensity * t / 2 : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)
   have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [show 1 < t from ht])
   have hp : (t : ℂ) ^ (-z) = (t : ℂ) ^ (1 : ℂ) * (t : ℂ) ^ (-z - 1) := by
     rw [← Complex.cpow_add _ _ htC]
