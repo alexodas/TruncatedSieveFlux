@@ -370,3 +370,21 @@ where G(z) = ζ(z) F(z)/ζ(2z) is the continued energy Dirichlet series and ord_
 The existence of these poles does not itself establish oscillations of the averaged variance. The remaining analytic obligations include identifying the Mellin transform of the averaged energy remainder, cancelling the principal pole at z = 1 with the correct leading coefficient, establishing regularity on the relevant positive real axis, and proving the two-sided Landau oscillation argument.
 
 **Formal references and status.** Verified by compilation, module kernel replay and transitive axiom inspection; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energyZetaClassicalCount_eq_zeta23`, `energyZetaClassical_RvM`, `energyZetaDyadicAsymptotic_proved`, and `energyZetaContinuation_unbounded_poles`. Not a separately selected Comparator statement.
+
+#### 2.2.25. Square-root growth of the averaged energy remainder
+
+Write C for the established positive variance coefficient and K = 8 D/12, where D is the convergent nonnegative divisor majorant of §1.2.2. For every nonnegative integer B, the normalized GCD energy E satisfies
+
+    |E(B) − C B| ≤ K √B + 2/3.
+
+This follows from the established variance estimate and the bounded harmonic correction. For real 0 ≤ t ≤ X, the floor inequalities 0 ≤ t − ⌊t⌋ < 1 and monotonicity of the square root imply
+
+    |E(⌊t⌋) − C t| ≤ K √X + 2/3 + C.
+
+Integrating this uniform bound over [0,X] and dividing by X gives, for every X > 0,
+
+    |R_E(X)| ≤ K √X + 2/3 + C.
+
+Here R_E is the normalized integral remainder of §2.2.2. In particular R_E(X) = O(√X) as X tends to infinity. This is a growth estimate for the prospective Mellin transform; absolute integrability, holomorphy and its exact representation are separate obligations. It is not a quarter-power upper bound.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `scaledGcdEnergy_sub_linear_le`, `scaledGcdEnergy_floor_sub_linear_le`, and `averagedEnergyRemainder_growth`. Not a separately selected Comparator statement.
