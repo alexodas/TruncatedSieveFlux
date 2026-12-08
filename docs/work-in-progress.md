@@ -332,3 +332,17 @@ Conjugating a local analytic factorization preserves its vanishing order, includ
 The proposition expressing the actual window multiplicity symmetry of §2.2.19 is therefore proved unconditionally. The unbounded-pole implication now has only one remaining premise: the leading dyadic-window asymptotic. The actual Riemann–von Mangoldt estimate has not yet been imported or certified in this project.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZeta_conj_right`, `energyZeta_conj_ne_one`, `energyZeta_conj`, `energyConj_tendsto`, `energyAnalyticAt_conj_conj`, `energyAnalyticOrderAt_conj_conj`, `energyZeta_analyticOrder_conj`, `energyZeta_order_conj`, `energyZetaReflect_eq_conj_one_sub`, `energyZetaMultiplicitySymmetry_proved`, and `energyZetaContinuation_unbounded_poles_of_count`. The proof strategy is adapted from [Zeta23/ZetaReflect.lean](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/Zeta23/ZetaReflect.lean) (Anthropic, PBC, Apache-2.0) using only Mathlib imports. Not a separately selected Comparator statement.
+
+#### 2.2.22. Compatibility with the classical open-strip zero count
+
+For L ≥ 0, the zero window of §2.2.18 has no points on either real-part boundary: nonvanishing for Re z ≥ 1 excludes the right boundary, and the proved reflection symmetry excludes the left boundary. Hence the closed-strip window coincides exactly with the classical window of zeros in 0 < Re z < 1 and L < Im z ≤ U.
+
+At every positive-height point the integer meromorphic order of ζ equals the natural analytic order (which is finite). Consequently the real-valued count N(L,U) is exactly the cast of the natural multiplicity sum over the classical open-strip window. There is no discrepancy in window endpoints or multiplicities.
+
+For constants A > 0, k, C and T₀, a bound
+
+    |N(T,2T) − A T (log T + k)| ≤ C log T     (T ≥ T₀, T ≥ 0)
+
+implies the leading dyadic asymptotic of §2.2.19, with linear error constant |C| + A|k| and threshold max(T₀,1). This supplies the interface to Riemann–von Mangoldt but does not prove that estimate. The external count theorem still requires a verified integration.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaWindow_re_pos`, `energyZetaWindowSet_eq_open`, `energyZetaLocalOrder_eq_analyticOrder_toNat`, `energyZetaWindowCount_eq_open_finsum`, and `energyZetaDyadicAsymptotic_of_log_error`. Not a separately selected Comparator statement.

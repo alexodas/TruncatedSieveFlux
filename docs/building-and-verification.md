@@ -173,6 +173,11 @@ with only the dyadic count premise passed compilation and module kernel replay i
 [run 48134351883](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48134351883)
 on commit [92d1cab](https://github.com/alexodas/TruncatedSieveFlux/commit/92d1cabe6485f02205a95df3c3d8a4d60bd7ac27).
 The archived Comparator was skipped as intended.
+The open-strip count equivalence, multiplicity compatibility and reduction of the
+logarithmic error bound passed compilation and module kernel replay in
+[run 48138186731](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48138186731)
+on commit [27af8ec](https://github.com/alexodas/TruncatedSieveFlux/commit/27af8ec52ecaa9e301b89df826ba297307326529).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
@@ -189,9 +194,51 @@ constructs that argument unconditionally in the external development.
 [`zeta_reflect_zero` and `zeta_mult_reflect`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/ZetaReflect.lean)
 address zero reflection and multiplicities. This is a source-level
 dependency identification only: Zeta23 uses Lean/Mathlib 4.33.0-rc2,
-whereas this project uses 4.35.0-rc2. The transitive dependency closure,
-axiom audit, adaptation and build compatibility have not been established.
-No external code has been incorporated.
+whereas this project uses 4.35.0-rc2. The initial identification did not establish the transitive dependency closure,
+axiom audit, adaptation or build compatibility. No external module was imported.
+
+The source-level dependency closure for the two entry points
+`Zeta23.RvM.riemannVonMangoldt` and `Zeta23.gammaFacts` was subsequently
+traced at the immutable [Zeta23 revision cec57f9](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/tree/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e).
+The 41 distinct local modules identified (excluding Mathlib and Batteries)
+are listed below by path relative to the `Zeta23/` directory, omitting
+the `.lean` suffix:
+
+- RvM: Statement, MainTerm, Defs, LocalCount, GammaSide, Backlund, Fold,
+  NcountWindow, ZetaGrowth, Halving, BacklundDefs, ReZeroCount, CountByIntegral.
+- GammaFacts: GammaFacts (root), Complete, Mu, IntMu, StirlingVert, Series.
+- Analytic: RectangleLogDeriv, Stirling.
+- Other roots: Defs, Defs/Counting, Hypotheses, Statement, Statement/Seam,
+  Statement/SeamClosed, ZetaReflect, Prelude/InstancePriorities, WeilEF/XiLogDeriv.
+- FromPNTPlus: StrongPNTPrefix, ResidueCalcOnRectangles, ZetaConj, Rectangle,
+  Tactic/AdditiveCombination, ZetaBounds, Auxiliary, Fourier,
+  Mathlib/Analysis/SpecialFunctions/Log/Basic, EulerMaclaurin, Sobolev.
+
+These modules include upstream PrimeNumberTheoremAnd code. Preserve the
+original file headers and both upstream and archive attribution,
+including the archive's [LICENSE](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/LICENSE)
+and [NOTICE](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/NOTICE).
+An initial line-oriented source screen found no active proof placeholders
+or new foundational declarations in the inspected closure; the two
+declarations named `qc` and `hqc` in the additive-combination tactic
+are part of a fenced example inside a block comment. This is not a
+parser-based or transitive kernel audit. The existing conservative
+repository guard also scans comments, so any future import must reconcile
+that guard with preserved attribution and document the treatment of
+comment-only matches; do not silently weaken proof checking.
+
+The exact count bridge is now verified in §2.2.22, including open-strip
+boundaries, half-open height endpoints and agreement of analytic and
+meromorphic multiplicities. Zeta23's `rvM_main` estimate uses
+`zetaZeroConfig.N`, which is equal to `Ncount` by `zetaZeroConfig_N`;
+the estimate's leading logarithm is `ell1 T = log(T/(2π)) + 2 log 2 − 1`.
+The intended next integration is a pinned, license-preserving minimal
+source closure, ported without changing this project's toolchain,
+with explicit Lake inventory, compilation, kernel replay and an axiom
+audit of the actual count theorem. No Zeta23 module is currently
+imported, and no compatibility build or transitive axiom audit of
+these 41 modules has been completed.
+
 
 ### 4.4. Human direction and AI-generated mathematics
 

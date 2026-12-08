@@ -2667,4 +2667,53 @@ theorem energyZetaDyadicAsymptotic_of_log_error
       rw [abs_mul, abs_mul, abs_of_pos hA, abs_of_nonneg hT]
       ring
 
+
+/-! ## Exact interface for the classical dyadic Riemann--von Mangoldt estimate -/
+
+/-- The classical natural multiplicity count on the half-open height window. -/
+noncomputable def energyZetaClassicalCount (L U : ℝ) : ℕ :=
+  ∑ᶠ z ∈ {z : ℂ | riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧
+    L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat
+
+theorem energyZetaWindowCount_eq_classical (L U : ℝ) (hL : 0 ≤ L) :
+    energyZetaWindowCount L U hL = (energyZetaClassicalCount L U : ℝ) :=
+  energyZetaWindowCount_eq_open_finsum L U hL
+
+/-- The precise classical dyadic estimate implies our leading asymptotic.
+Its hypothesis is a theorem-shaped interface, not an additional foundation. -/
+theorem energyZetaDyadicAsymptotic_of_classical_RvM
+    (hRvM : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      |(energyZetaClassicalCount T (2*T) : ℝ) -
+        T / (2*Real.pi) * (Real.log (T/(2*Real.pi)) + 2*Real.log 2 - 1)| ≤
+        C*Real.log T) :
+    energyZetaDyadicAsymptotic := by
+  obtain ⟨C,T₀,hest⟩ := hRvM
+  have hp : 0 < 2*Real.pi := by positivity
+  apply energyZetaDyadicAsymptotic_of_log_error
+    (1/(2*Real.pi)) (-Real.log (2*Real.pi)+2*Real.log 2-1) C (max T₀ 1)
+    (by positivity)
+  intro T hT hlarge
+  have hbase : T₀ ≤ T := (le_max_left _ _).trans hlarge
+  have h1 : 1 ≤ T := (le_max_right T₀ (1 : ℝ)).trans hlarge
+  have hpos : 0 < T := by linarith
+  have hm := hest T hbase
+  rw [← energyZetaWindowCount_eq_classical T (2*T) hT] at hm
+  have he : T / (2*Real.pi) * (Real.log (T/(2*Real.pi)) + 2*Real.log 2 - 1) =
+      (1/(2*Real.pi))*T*(Real.log T+(-Real.log (2*Real.pi)+2*Real.log 2-1)) := by
+    rw [Real.log_div hpos.ne' hp.ne']
+    ring
+  rwa [he] at hm
+
+/-- The classical dyadic estimate alone implies unbounded genuine poles
+of the energy quotient in the target strip. -/
+theorem energyZetaContinuation_unbounded_poles_of_classical_RvM
+    (hRvM : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      |(energyZetaClassicalCount T (2*T) : ℝ) -
+        T / (2*Real.pi) * (Real.log (T/(2*Real.pi)) + 2*Real.log 2 - 1)| ≤
+        C*Real.log T) :
+    ∀ H : ℝ, ∃ z : ℂ, (1/4 : ℝ) ≤ z.re ∧ z.re < 1/2 ∧ H < z.im ∧
+      meromorphicOrderAt energyZetaContinuation z < 0 :=
+  energyZetaContinuation_unbounded_poles_of_count
+    (energyZetaDyadicAsymptotic_of_classical_RvM hRvM)
+
 end TruncatedSieveFlux
