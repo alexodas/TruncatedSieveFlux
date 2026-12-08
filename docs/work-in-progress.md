@@ -308,3 +308,17 @@ forces a genuine pole of the quotient expression G at a candidate point. A leadi
 The resulting verified conditional implication asserts that for every real H there exists a pole z with 1/4 ≤ Re z < 1/2 and Im z > H. The two premises are represented by explicit propositions: reflection symmetry with local orders and the leading dyadic asymptotic for the actual window count. Neither premise has yet been discharged. No Riemann hypothesis, simplicity assumption or numerical zero certification is used. This is not yet a proof of the unconditional pole claim or of M006.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaHalf_injective`, `energyZetaCandidates`, `energyZetaCandidates_location`, `energyZetaCandidates_denominator_count`, `energyZetaCandidates_numerator_le`, `energyZetaMultiplicitySymmetry`, `energyZetaContinuation_pole_of_dyadic_gap`, `energyZetaDyadicAsymptotic`, `energyZetaDyadicAsymptotic_gap`, and `energyZetaContinuation_unbounded_poles_of_zeta_inputs`. Not a separately selected Comparator statement.
+
+#### 2.2.20. Preservation of local orders by the functional equation
+
+For Im z > 0, Mathlib's functional equation for the uncompleted zeta function reads
+
+    ζ(1−z) = E(z) ζ(z),
+
+where E(z) = 2(2π)^(−z) Γ(z) cos(πz/2). The multiplier is analytic and nonzero throughout this upper half-plane: the base of the complex power is nonzero, the exceptional Gamma arguments are nonpositive integers, and the zeros of the cosine factor occur only at real arguments z. The map z ↦ 1−z is analytic with derivative −1. Therefore multiplication by E and composition with this map preserve the local order, giving
+
+    ord_(1−z) ζ = ord_z ζ.
+
+This transfers the multiplicity to the point 1−z, which lies in the lower half-plane. The additional conjugation symmetry is needed to transfer it to 1−conj(z), at the original height. The functional-equation order result itself has no additional analytic premise.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaFunctionalFactor`, `energyZeta_two_pi_ne_zero`, `energyZeta_ne_neg_nat_of_im_pos`, `energyZeta_ne_one_of_im_pos`, `energyZetaFunctionalFactor_ne_zero`, `energyZetaFunctionalFactor_analyticAt`, `energyZeta_functionalEquation`, and `energyZeta_order_one_sub`. The functional-equation proof uses Mathlib, with the reflection strategy also informed by [Zeta23/ZetaReflect.lean](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/Zeta23/ZetaReflect.lean) (Apache-2.0); no external module is imported. Not a separately selected Comparator statement.

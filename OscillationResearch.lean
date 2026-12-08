@@ -12,6 +12,9 @@ public import Mathlib.NumberTheory.LSeries.ZetaZeros
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.Analytic.Uniqueness
 
 public section
 
@@ -2423,5 +2426,153 @@ theorem energyZeta_order_one_sub (z : ℂ) (hz : 0 < z.im) :
     _ = meromorphicOrderAt riemannZeta z :=
       meromorphicOrderAt_mul_of_ne_zero (energyZetaFunctionalFactor_analyticAt z hz)
         (energyZetaFunctionalFactor_ne_zero z hz)
+
+
+/-! ## Conjugation symmetry and reflection in the critical line
+
+Proof strategy informed by Zeta23/ZetaReflect.lean (Anthropic, PBC,
+Copyright 2026, Apache-2.0), archived at commit
+cec57f919ccf34e5fa5372b4ba332f7c848bbb6e.
+The lemmas below are adapted to Mathlib's meromorphic order and to
+our closed-strip windows. No Zeta23 module is imported.
+-/
+
+open scoped ComplexConjugate
+
+/-- Schwarz symmetry in the half-plane of absolute convergence. -/
+theorem energyZeta_conj_right (z : ℂ) (hz : 1 < z.re) :
+    conj (riemannZeta (conj z)) = riemannZeta z := by
+  have hz' : 1 < (conj z).re := by simpa only [Complex.conj_re] using hz
+  rw [zeta_eq_tsum_one_div_nat_cpow hz', zeta_eq_tsum_one_div_nat_cpow hz]
+  change star (∑' n : ℕ, (1 : ℂ) / (n : ℂ) ^ (conj z)) = _
+  rw [tsum_star]
+  apply tsum_congr
+  intro n
+  have harg : (n : ℂ).arg ≠ Real.pi := by
+    rw [Complex.natCast_arg]
+    exact Ne.symm Real.pi_ne_zero
+  have hp := Complex.cpow_conj (n : ℂ) z harg
+  rw [Complex.conj_natCast] at hp
+  rw [star_div₀, star_one, hp]
+  simp
+
+theorem energyZeta_conj_ne_one (z : ℂ) (hz : z ≠ 1) : conj z ≠ 1 := by
+  intro he
+  have hc := congrArg (starRingEnd ℂ) he
+  simp only [Complex.conj_conj, map_one] at hc
+  exact hz hc
+
+/-- The identity theorem extends Schwarz symmetry away from the pole. -/
+theorem energyZeta_conj (z : ℂ) (hz : z ≠ 1) :
+    riemannZeta (conj z) = conj (riemannZeta z) := by
+  let U : Set ℂ := ({(1 : ℂ)}ᶜ)
+  have hc : IsPreconnected U := by
+    apply (isConnected_compl_singleton_of_one_lt_rank (by simp) (1 : ℂ)).isPreconnected
+  have ha : AnalyticOnNhd ℂ (fun w : ℂ => conj (riemannZeta (conj w))) U := by
+    apply DifferentiableOn.analyticOnNhd _ isOpen_compl_singleton
+    intro w hw
+    have hw' : w ≠ 1 := by simpa [U] using hw
+    have hd := (differentiableAt_riemannZeta (energyZeta_conj_ne_one w hw')).conj_conj
+    rw [Complex.conj_conj] at hd
+    exact hd.differentiableWithinAt
+  have h2 : (2 : ℂ) ∈ U := by
+    change (2 : ℂ) ∈ ({(1 : ℂ)}ᶜ : Set ℂ)
+    simp
+  have he : (fun w : ℂ => conj (riemannZeta (conj w))) =ᶠ[nhds (2 : ℂ)]
+      riemannZeta := by
+    have hopen : IsOpen {w : ℂ | 1 < w.re} :=
+      isOpen_lt continuous_const Complex.continuous_re
+    have hmem : (2 : ℂ) ∈ {w : ℂ | 1 < w.re} := by norm_num
+    filter_upwards [hopen.mem_nhds hmem] with w hw
+    exact energyZeta_conj_right w hw
+  have hEq := ha.eqOn_of_preconnected_of_eventuallyEq
+    analyticOn_riemannZeta hc h2 he
+  have hval : conj (riemannZeta (conj z)) = riemannZeta z := hEq (by simpa [U] using hz)
+  calc
+    riemannZeta (conj z) = conj (conj (riemannZeta (conj z))) :=
+      (Complex.conj_conj _).symm
+    _ = conj (riemannZeta z) := by rw [hval]
+
+theorem energyConj_tendsto (z : ℂ) :
+    Filter.Tendsto (fun w : ℂ => conj w) (nhds (conj z)) (nhds z) := by
+  have h := Complex.continuous_conj.tendsto (conj z)
+  rwa [Complex.conj_conj] at h
+
+/-- Double conjugation transports analyticity. -/
+theorem energyAnalyticAt_conj_conj (f : ℂ → ℂ) (z : ℂ) (hf : AnalyticAt ℂ f z) :
+    AnalyticAt ℂ (fun w : ℂ => conj (f (conj w))) (conj z) := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt] at hf ⊢
+  filter_upwards [(energyConj_tendsto z).eventually hf] with w hw
+  have hd := hw.conj_conj
+  rw [Complex.conj_conj] at hd
+  exact hd
+
+/-- Conjugating a local analytic factorization leaves its integer
+vanishing exponent unchanged. This includes the identically-zero case. -/
+theorem energyAnalyticOrderAt_conj_conj (f : ℂ → ℂ) (z : ℂ) (hf : AnalyticAt ℂ f z) :
+    analyticOrderAt (fun w : ℂ => conj (f (conj w))) (conj z) = analyticOrderAt f z := by
+  by_cases ht : analyticOrderAt f z = ⊤
+  · rw [ht, analyticOrderAt_eq_top]
+    filter_upwards [(energyConj_tendsto z).eventually (analyticOrderAt_eq_top.mp ht)] with w hw
+    simp [hw]
+  · obtain ⟨n,hn⟩ := ENat.ne_top_iff_exists.mp ht
+    have he : analyticOrderAt f z = (n : ℕ∞) := hn.symm
+    obtain ⟨g,hg,hgne,hfac⟩ := hf.analyticOrderAt_eq_natCast.mp he
+    rw [he, (energyAnalyticAt_conj_conj f z hf).analyticOrderAt_eq_natCast]
+    refine ⟨fun w => conj (g (conj w)),energyAnalyticAt_conj_conj g z hg,by simpa using hgne,?_⟩
+    filter_upwards [(energyConj_tendsto z).eventually hfac] with w hw
+    change conj (f (conj w)) = (w-conj z)^n • conj (g (conj w))
+    rw [hw]
+    simp only [smul_eq_mul, map_mul, map_pow, map_sub, Complex.conj_conj]
+
+/-- The zeta analytic order is invariant under conjugation. -/
+theorem energyZeta_analyticOrder_conj (z : ℂ) (hz : z ≠ 1) :
+    analyticOrderAt riemannZeta (conj z) = analyticOrderAt riemannZeta z := by
+  have ha : AnalyticAt ℂ riemannZeta z := analyticOn_riemannZeta z (by simpa using hz)
+  have hn := energyZeta_conj_ne_one z hz
+  have he : (fun w : ℂ => conj (riemannZeta (conj w))) =ᶠ[nhds (conj z)] riemannZeta := by
+    filter_upwards [isOpen_compl_singleton.mem_nhds
+      (by simpa using hn : conj z ∈ ({(1 : ℂ)}ᶜ : Set ℂ))] with w hw
+    rw [energyZeta_conj w (by simpa using hw), Complex.conj_conj]
+  exact (analyticOrderAt_congr he).symm.trans (energyAnalyticOrderAt_conj_conj riemannZeta z ha)
+
+/-- Meromorphic orders agree as well, because both germs are analytic. -/
+theorem energyZeta_order_conj (z : ℂ) (hz : z ≠ 1) :
+    meromorphicOrderAt riemannZeta (conj z) = meromorphicOrderAt riemannZeta z := by
+  have ha : AnalyticAt ℂ riemannZeta z := analyticOn_riemannZeta z (by simpa using hz)
+  have hb : AnalyticAt ℂ riemannZeta (conj z) :=
+    analyticOn_riemannZeta (conj z) (by simpa using energyZeta_conj_ne_one z hz)
+  rw [hb.meromorphicOrderAt_eq, ha.meromorphicOrderAt_eq, energyZeta_analyticOrder_conj z hz]
+
+theorem energyZetaReflect_eq_conj_one_sub (z : ℂ) :
+    energyZetaReflect z = conj (1-z) := by
+  apply Complex.ext
+  · simp [energyZetaReflect, Complex.sub_re]
+  · simp [energyZetaReflect, Complex.sub_im]
+
+/-- Unconditional multiplicity symmetry of the actual zeta zero windows,
+including any possible boundary location. -/
+theorem energyZetaMultiplicitySymmetry_proved : energyZetaMultiplicitySymmetry := by
+  intro z _ _ hz hzero
+  have hn : (1 : ℂ)-z ≠ 1 := by
+    intro he
+    have hi := congrArg Complex.im he
+    rw [Complex.sub_im, Complex.one_im] at hi
+    linarith
+  constructor
+  · rw [energyZetaReflect_eq_conj_one_sub, energyZeta_conj (1-z) hn,
+      energyZeta_functionalEquation z hz, hzero]
+    simp
+  · unfold energyLocalOrder
+    rw [energyZetaReflect_eq_conj_one_sub, energyZeta_order_conj (1-z) hn,
+      energyZeta_order_one_sub z hz]
+
+/-- Only the leading dyadic count remains as a premise for unbounded poles. -/
+theorem energyZetaContinuation_unbounded_poles_of_count
+    (hcount : energyZetaDyadicAsymptotic) :
+    ∀ H : ℝ, ∃ z : ℂ, (1/4 : ℝ) ≤ z.re ∧ z.re < 1/2 ∧ H < z.im ∧
+      meromorphicOrderAt energyZetaContinuation z < 0 :=
+  energyZetaContinuation_unbounded_poles_of_zeta_inputs
+    energyZetaMultiplicitySymmetry_proved hcount
 
 end TruncatedSieveFlux

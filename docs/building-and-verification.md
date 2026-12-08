@@ -163,6 +163,11 @@ The dyadic candidate-set comparison and conditional unbounded-pole implication p
 compilation and module kernel replay in [run 48127379258](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48127379258)
 on commit [9a8b709](https://github.com/alexodas/TruncatedSieveFlux/commit/9a8b709b65a9ce0eac9b42177659143d56b2403d).
 The archived Comparator was skipped as intended.
+The nonvanishing analytic functional multiplier and local order transport under
+z ↦ 1−z passed compilation and module kernel replay in
+[run 48130985341](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48130985341)
+on commit [3364521](https://github.com/alexodas/TruncatedSieveFlux/commit/3364521404d4f8bb9e6af3fd2623ea4a5a2bc31c).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
