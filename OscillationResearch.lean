@@ -2732,6 +2732,7 @@ precise window and natural analytic multiplicities. -/
 theorem energyZetaClassicalCount_eq_finsum (L U : ℝ) :
     energyZetaClassicalCount L U =
       ∑ᶠ z ∈ {z : ℂ | riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧
-        L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat := rfl
+        L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat := by
+  rfl
 
 end TruncatedSieveFlux
