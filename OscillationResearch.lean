@@ -769,4 +769,131 @@ theorem commonFactorDirichletSeries_hasProd (z : ℂ) (hz : 1 < z.re)
   rw [he] at h
   exact h
 
+
+/-! ## The zeta quotient and finite excluded-prime correction -/
+
+/-- Each prime power weight has modulus strictly below one on the
+positive half-plane. In particular all finite correction factors
+1+p^(-z) are nonzero there. -/
+theorem prime_neg_cpow_norm_lt_one (z : ℂ) (hz : 0 < z.re)
+    (p : ℕ) (hp : p.Prime) : ‖(p : ℂ)^(-z)‖ < 1 := by
+  rw [Complex.norm_natCast_cpow_of_pos hp.pos, Complex.neg_re]
+  exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp.one_lt) (by linarith)
+
+theorem prime_one_add_neg_cpow_ne_zero (z : ℂ) (hz : 0 < z.re)
+    (p : ℕ) (hp : p.Prime) : 1 + (p : ℂ)^(-z) ≠ 0 := by
+  intro h
+  have he : (p : ℂ)^(-z) = -1 := by linear_combination h
+  have hn := prime_neg_cpow_norm_lt_one z hz p hp
+  rw [he, norm_neg, norm_one] at hn
+  exact (lt_irrefl _ hn)
+
+/-- The unrestricted squarefree Euler product is the quotient of the
+two ordinary zeta Euler products in their common convergence domain. -/
+theorem squarefree_zeta_quotient_hasProd (z : ℂ) (hz : 1 < z.re) :
+    HasProd (fun p : Nat.Primes => 1 + (p : ℂ)^(-z))
+      (riemannZeta z / riemannZeta (2*z)) := by
+  have htwo : 1 < (2*z).re := by
+    rw [show (2 : ℂ)*z = z+z by ring, Complex.add_re]
+    linarith
+  have h := (riemannZeta_eulerProduct_hasProd hz).div₀
+    (riemannZeta_eulerProduct_hasProd htwo)
+    (riemannZeta_ne_zero_of_one_lt_re htwo)
+  have he : (fun p : Nat.Primes =>
+      (1 - (p : ℂ)^(-z))⁻¹ / (1 - (p : ℂ)^(-(2*z)))⁻¹) =
+      (fun p : Nat.Primes => 1 + (p : ℂ)^(-z)) := by
+    funext p
+    have hp : (p : ℂ) ≠ 0 := by exact_mod_cast p.prop.ne_zero
+    have hn := prime_neg_cpow_norm_lt_one z (by linarith) p p.prop
+    have hminus : 1 - (p : ℂ)^(-z) ≠ 0 := by
+      intro hh
+      have hh' : (p : ℂ)^(-z) = 1 := by linear_combination -hh
+      rw [hh', norm_one] at hn
+      exact lt_irrefl _ hn
+    have hplus := prime_one_add_neg_cpow_ne_zero z (by linarith) p p.prop
+    rw [show -(2*z) = -z + -z by ring, Complex.cpow_add _ _ hp]
+    have hprod : 1 - (p : ℂ)^(-z) * (p : ℂ)^(-z) ≠ 0 := by
+      rw [show 1 - (p : ℂ)^(-z) * (p : ℂ)^(-z) =
+        (1 - (p : ℂ)^(-z)) * (1 + (p : ℂ)^(-z)) by ring]
+      exact mul_ne_zero hminus hplus
+    field_simp [hminus, hprod] <;> ring
+  rw [he] at h
+  exact h
+
+/-- Finite prime support of the product of the two reduced moduli.
+Using prime subtypes lets the finite correction share exactly the
+index type of the unrestricted Euler product. -/
+def energyExcludedPrimes (r s : ℕ) : Finset Nat.Primes :=
+  (r*s).primeFactors.attach.map
+    ⟨fun p => ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩,
+      fun a b h => Subtype.ext (congrArg Subtype.val h)⟩
+
+theorem mem_energyExcludedPrimes_iff (r s : ℕ) (p : Nat.Primes)
+    (hr : 0 < r) (hs : 0 < s) :
+    p ∈ energyExcludedPrimes r s ↔ (p : ℕ) ∣ r*s := by
+  classical
+  unfold energyExcludedPrimes
+  constructor
+  · intro h
+    obtain ⟨a, ha, he⟩ := Finset.mem_map.mp h
+    have he' : a.val = (p : ℕ) := congrArg Subtype.val he
+    rw [← he']
+    exact Nat.dvd_of_mem_primeFactors a.property
+  · intro h
+    have hm : (p : ℕ) ∈ (r*s).primeFactors :=
+      p.prop.mem_primeFactors h (Nat.mul_ne_zero hr.ne' hs.ne')
+    apply Finset.mem_map.mpr
+    refine ⟨⟨p.val, hm⟩, Finset.mem_attach _ _, ?_⟩
+    exact Subtype.ext rfl
+
+theorem not_mem_energyExcludedPrimes_iff (r s : ℕ) (p : Nat.Primes)
+    (hr : 0 < r) (hs : 0 < s) :
+    p ∉ energyExcludedPrimes r s ↔ (p : ℕ).Coprime r ∧ (p : ℕ).Coprime s := by
+  rw [mem_energyExcludedPrimes_iff r s p hr hs, p.prop.dvd_mul,
+    not_or, p.prop.coprime_iff_not_dvd, p.prop.coprime_iff_not_dvd]
+
+/-- The finite excluded-prime product has no zero on Re z > 0. -/
+noncomputable def energyExcludedPrimeProduct (z : ℂ) (r s : ℕ) : ℂ :=
+  ∏ p ∈ energyExcludedPrimes r s, (1 + (p : ℂ)^(-z))
+
+theorem energyExcludedPrimeProduct_ne_zero (z : ℂ) (hz : 0 < z.re)
+    (r s : ℕ) : energyExcludedPrimeProduct z r s ≠ 0 := by
+  unfold energyExcludedPrimeProduct
+  exact Finset.prod_ne_zero_iff.mpr (fun p _ =>
+    prime_one_add_neg_cpow_ne_zero z hz p p.prop)
+
+/-- The restricted squarefree Dirichlet series equals the global zeta
+quotient divided by the finite product at the excluded primes. -/
+theorem commonFactorDirichletSeries_eq_zeta_quotient (z : ℂ) (hz : 1 < z.re)
+    (r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
+    (∑' g : ℕ, commonFactorDirichletTerm z r s g) =
+      (riemannZeta z / riemannZeta (2*z)) / energyExcludedPrimeProduct z r s := by
+  classical
+  let S := energyExcludedPrimes r s
+  have hglobal := squarefree_zeta_quotient_hasProd z hz
+  have hlocal := commonFactorDirichletSeries_hasProd z hz r s
+  have hcompl :
+      (∏' p : {p : Nat.Primes // p ∉ S}, (1 + ((p.val : Nat.Primes) : ℂ)^(-z))) =
+        ∑' g : ℕ, commonFactorDirichletTerm z r s g := by
+    change (∏' p : ({p : Nat.Primes | p ∉ S} : Set Nat.Primes),
+      (1 + ((p.val : Nat.Primes) : ℂ)^(-z))) = _
+    rw [tprod_subtype, ← hlocal.tprod_eq]
+    apply tprod_congr
+    intro p
+    by_cases hp : p ∉ S
+    · have hcop := (not_mem_energyExcludedPrimes_iff r s p hr hs).mp hp
+      rw [Set.mulIndicator_of_mem (show p ∈ {p : Nat.Primes | p ∉ S} from hp),
+        if_pos hcop]
+    · have hcop : ¬ ((p : ℕ).Coprime r ∧ (p : ℕ).Coprime s) :=
+        fun h => hp ((not_mem_energyExcludedPrimes_iff r s p hr hs).mpr h)
+      rw [Set.mulIndicator_of_notMem
+        (show p ∉ {p : Nat.Primes | p ∉ S} from hp), if_neg hcop]
+  have hsplit := hglobal.multipliable.prod_mul_tprod_subtype_compl S
+  rw [hcompl, hglobal.tprod_eq] at hsplit
+  apply (eq_div_iff (energyExcludedPrimeProduct_ne_zero z (by linarith) r s)).2
+  change (∑' g : ℕ, commonFactorDirichletTerm z r s g) *
+    (∏ p ∈ S, (1 + (p : ℂ)^(-z))) = _
+  rw [mul_comm]
+  exact hsplit
+
 end TruncatedSieveFlux
