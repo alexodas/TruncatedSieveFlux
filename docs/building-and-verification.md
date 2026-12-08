@@ -168,6 +168,11 @@ z ↦ 1−z passed compilation and module kernel replay in
 [run 48130985341](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48130985341)
 on commit [3364521](https://github.com/alexodas/TruncatedSieveFlux/commit/3364521404d4f8bb9e6af3fd2623ea4a5a2bc31c).
 The archived Comparator was skipped as intended.
+The unconditional conjugation and reflection symmetry results and the pole implication
+with only the dyadic count premise passed compilation and module kernel replay in
+[run 48134351883](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48134351883)
+on commit [92d1cab](https://github.com/alexodas/TruncatedSieveFlux/commit/92d1cabe6485f02205a95df3c3d8a4d60bd7ac27).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

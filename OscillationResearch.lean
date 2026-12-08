@@ -2575,4 +2575,96 @@ theorem energyZetaContinuation_unbounded_poles_of_count
   energyZetaContinuation_unbounded_poles_of_zeta_inputs
     energyZetaMultiplicitySymmetry_proved hcount
 
+
+/-! ## Compatibility with the classical open-strip zero count -/
+
+/-- The left boundary also contains no positive-height zeros,
+by the proved reflection and nonvanishing on the right boundary. -/
+theorem energyZetaWindow_re_pos (L U : ℝ) (hL : 0 ≤ L) (z : ℂ)
+    (hz : z ∈ energyZetaWindow L U hL) : 0 < z.re := by
+  have hm := (mem_energyZetaWindow L U hL z).mp hz
+  by_contra! h
+  have hs := (energyZetaMultiplicitySymmetry_proved z hm.1 hm.2.1
+    (hL.trans_lt hm.2.2.1) hm.2.2.2.2).1
+  have hr : 1 ≤ (energyZetaReflect z).re := by
+    change 1 ≤ 1-z.re
+    linarith
+  exact riemannZeta_ne_zero_of_one_le_re hr hs
+
+/-- The window defined with closed real-part bounds equals the usual
+open-strip window at nonnegative lower heights. -/
+theorem energyZetaWindowSet_eq_open (L U : ℝ) (hL : 0 ≤ L) :
+    energyZetaWindowSet L U =
+      {z : ℂ | riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ L < z.im ∧ z.im ≤ U} := by
+  ext z
+  change (0 ≤ z.re ∧ z.re ≤ 1 ∧ L < z.im ∧ z.im ≤ U ∧ riemannZeta z = 0) ↔ _
+  constructor
+  · intro hm
+    have hz := (mem_energyZetaWindow L U hL z).mpr hm
+    exact ⟨hm.2.2.2.2,energyZetaWindow_re_pos L U hL z hz,
+      energyZetaWindow_re_lt_one L U hL z hz,hm.2.2.1,hm.2.2.2.1⟩
+  · rintro ⟨hz,hr,hr',hi,hi'⟩
+    exact ⟨hr.le,hr'.le,hi,hi',hz⟩
+
+/-- At positive height the integer meromorphic order agrees with
+the natural analytic multiplicity used in classical zero counts. -/
+theorem energyZetaLocalOrder_eq_analyticOrder_toNat (z : ℂ) (hz : 0 < z.im) :
+    energyLocalOrder riemannZeta z = ((analyticOrderAt riemannZeta z).toNat : ℤ) := by
+  have ha := energyZeta_analytic_upper z hz
+  have ht : analyticOrderAt riemannZeta z ≠ ⊤ := by
+    intro he
+    have hn := energyZeta_order_ne_top z hz
+    rw [ha.meromorphicOrderAt_eq, he, ENat.map_top] at hn
+    exact hn rfl
+  obtain ⟨n,hn⟩ := ENat.ne_top_iff_exists.mp ht
+  unfold energyLocalOrder
+  rw [ha.meromorphicOrderAt_eq, ← hn, ENat.map_natCast]
+  simp
+
+/-- Exact agreement with the natural multiplicity sum over the open
+critical strip. This is the interface for a classical zero-count theorem. -/
+theorem energyZetaWindowCount_eq_open_finsum (L U : ℝ) (hL : 0 ≤ L) :
+    energyZetaWindowCount L U hL =
+      ((∑ᶠ z ∈ {z : ℂ | riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧
+        L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat) : ℝ) := by
+  classical
+  rw [← energyZetaWindowSet_eq_open L U hL]
+  rw [finsum_mem_eq_finite_toFinset_sum _ (energyZetaWindowSet_finite L U hL)]
+  unfold energyZetaWindowCount
+  push_cast
+  change (∑ z ∈ energyZetaWindow L U hL, (energyLocalOrder riemannZeta z : ℝ)) =
+    ∑ z ∈ energyZetaWindow L U hL, ((analyticOrderAt riemannZeta z).toNat : ℝ)
+  apply Finset.sum_congr rfl
+  intro z hz
+  have hm := (mem_energyZetaWindow L U hL z).mp hz
+  exact_mod_cast energyZetaLocalOrder_eq_analyticOrder_toNat z (hL.trans_lt hm.2.2.1)
+
+/-- A logarithmic-error dyadic estimate with a fixed constant in
+the logarithm implies the weaker leading asymptotic needed here. -/
+theorem energyZetaDyadicAsymptotic_of_log_error
+    (A k C T₀ : ℝ) (hA : 0 < A)
+    (hest : ∀ (T : ℝ) (hT : 0 ≤ T), T₀ ≤ T →
+      |energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)| ≤ C*Real.log T) :
+    energyZetaDyadicAsymptotic := by
+  refine ⟨A,|C|+A*|k|,max T₀ 1,hA,by positivity,le_max_right _ _,?_⟩
+  intro T hT hlarge
+  have hbase : T₀ ≤ T := (le_max_left _ _).trans hlarge
+  have h1 : 1 ≤ T := (le_max_right T₀ (1 : ℝ)).trans hlarge
+  have hlog := Real.log_nonneg h1
+  have hlogle := Real.log_le_self hT
+  have hC : C*Real.log T ≤ |C|*T :=
+    (mul_le_mul_of_nonneg_right (le_abs_self C) hlog).trans
+      (mul_le_mul_of_nonneg_left hlogle (abs_nonneg C))
+  have he : energyZetaWindowCount T (2*T) hT - A*T*Real.log T =
+      (energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)) + A*T*k := by ring
+  rw [he]
+  calc
+    |(energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)) + A*T*k| ≤
+        |energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)| + |A*T*k| :=
+      abs_add_le _ _
+    _ ≤ |C|*T + |A*T*k| := add_le_add_right ((hest T hT hbase).trans hC) _
+    _ = (|C|+A*|k|)*T := by
+      rw [abs_mul, abs_mul, abs_of_pos hA, abs_of_nonneg hT]
+      ring
+
 end TruncatedSieveFlux
