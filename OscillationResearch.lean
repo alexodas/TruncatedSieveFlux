@@ -2662,7 +2662,7 @@ theorem energyZetaDyadicAsymptotic_of_log_error
     |(energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)) + A*T*k| ≤
         |energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)| + |A*T*k| :=
       abs_add_le _ _
-    _ ≤ (abs C)*T + |A*T*k| := add_le_add_right ((hest T hT hbase).trans hC) _
+    _ ≤ (abs C)*T + |A*T*k| := add_le_add ((hest T hT hbase).trans hC) (le_refl _)
     _ = ((abs C)+A*(abs k))*T := by
       rw [abs_mul, abs_mul, abs_of_pos hA, abs_of_nonneg hT]
       ring
