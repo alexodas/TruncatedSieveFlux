@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -3372,5 +3373,133 @@ theorem energyRemainderMellin_eq_dirichlet (z : ℂ) (hz : 1 < z.re) :
       (varianceDensity : ℂ) / (2 * (z - 1)) := by
   rw [energyRemainderMellin_eq_integral]
   exact (averagedEnergyRemainder_mellin z hz).2
+
+
+/-! ## Meromorphic continuation of the centered transform -/
+
+/-- The explicit continuation of the centered Mellin transform.
+Values at singular points are understood through punctured germs. -/
+noncomputable def energyRemainderContinuation (z : ℂ) : ℂ :=
+  energyZetaContinuation z / (z * (z + 1)) -
+    (varianceDensity : ℂ) / (2 * (z - 1))
+
+theorem energyRemainderContinuation_eq_mellin (z : ℂ) (hz : 1 < z.re) :
+    energyRemainderContinuation z = energyRemainderMellin z := by
+  rw [energyRemainderContinuation, energyZetaContinuation_eq_dirichletSeries z hz,
+    energyRemainderMellin_eq_dirichlet z hz]
+
+/-- At every point of the positive upper half-plane the centered
+continuation is meromorphic. -/
+theorem energyRemainderContinuation_meromorphicAt_upper (z : ℂ)
+    (hre : 0 < z.re) (him : 0 < z.im) :
+    MeromorphicAt energyRemainderContinuation z := by
+  have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
+  have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
+  change MeromorphicAt (energyZetaContinuation / (fun w : ℂ => w * (w + 1)) -
+    ((fun _ : ℂ => (varianceDensity : ℂ)) / (fun w : ℂ => 2 * (w - 1)))) z
+  exact ((energyZetaContinuation_meromorphicAt z hre him).div ha.meromorphicAt).sub
+    (hc.meromorphicAt.div hb.meromorphicAt)
+
+/-- An analytic, nonvanishing Riesz divisor cannot remove a pole;
+nor can subtraction of the analytic principal term at a nonreal point. -/
+theorem energyRemainderContinuation_order_of_pole (z : ℂ)
+    (hre : 0 < z.re) (him : 0 < z.im)
+    (hp : meromorphicOrderAt energyZetaContinuation z < 0) :
+    meromorphicOrderAt energyRemainderContinuation z =
+      meromorphicOrderAt energyZetaContinuation z := by
+  have hz0 : z ≠ 0 := by
+    intro h
+    rw [h, Complex.zero_re] at hre
+    linarith
+  have hz1 : z + 1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at hh
+    linarith
+  have hzm : z - 1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.im h
+    simp only [Complex.sub_im, Complex.one_im, Complex.zero_im, sub_zero] at hh
+    linarith
+  have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
+  have ha0 : meromorphicOrderAt (fun w : ℂ => w * (w + 1)) z = 0 := by
+    rw [ha.meromorphicOrderAt_eq, ha.analyticOrderAt_eq_zero.mpr (mul_ne_zero hz0 hz1)]
+    simp
+  have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
+  have hmain : AnalyticAt ℂ
+      (fun w : ℂ => -((varianceDensity : ℂ) / (2 * (w - 1)))) z :=
+    (hc.div hb (mul_ne_zero (by norm_num) hzm)).neg
+  have hq : meromorphicOrderAt
+      (energyZetaContinuation / (fun w : ℂ => w * (w + 1))) z =
+        meromorphicOrderAt energyZetaContinuation z := by
+    rw [meromorphicOrderAt_div (energyZetaContinuation_meromorphicAt z hre him)
+      ha.meromorphicAt, ha0, sub_zero]
+  change meromorphicOrderAt
+    (energyZetaContinuation / (fun w : ℂ => w * (w + 1)) +
+      (fun w : ℂ => -((varianceDensity : ℂ) / (2 * (w - 1))))) z = _
+  rw [meromorphicOrderAt_add_eq_left_of_lt hmain.meromorphicAt, hq]
+  rw [hq]
+  exact hp.trans_le hmain.meromorphicOrderAt_nonneg
+
+/-- The actual Mellin transform is analytic at all points of its
+square-root half-plane. -/
+theorem energyRemainderMellin_analyticAt (z : ℂ) (hz : 1 / 2 < z.re) :
+    AnalyticAt ℂ energyRemainderMellin z := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt]
+  have h : {w : ℂ | (1 / 2 : ℝ) < w.re} ∈ 𝓝 z :=
+    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz
+  filter_upwards [h] with w hw
+  exact energyRemainderMellin_differentiableAt w hw
+
+/-- The zeta function is meromorphic also at its principal pole.
+The normalized numerator is repaired at one using the verified residue. -/
+theorem energyZeta_meromorphicAt_all (z : ℂ) : MeromorphicAt riemannZeta z := by
+  by_cases hz : z = 1
+  · subst z
+    classical
+    let g : ℂ → ℂ := Function.update (fun w : ℂ => (w - 1) * riemannZeta w) 1 1
+    have hgC : ContinuousAt g 1 := by
+      unfold g
+      exact continuousAt_update_same.mpr riemannZeta_residue_one
+    have hgD : ∀ᶠ w : ℂ in 𝓝[≠] (1 : ℂ), DifferentiableAt ℂ g w := by
+      filter_upwards [self_mem_nhdsWithin] with w hw
+      have hw1 : w ≠ (1 : ℂ) := hw
+      have hbase : DifferentiableAt ℂ (fun v : ℂ => (v - 1) * riemannZeta v) w := by
+        have hlin : DifferentiableAt ℂ (fun v : ℂ => v - 1) w := by fun_prop
+        exact hlin.mul (differentiableAt_riemannZeta hw1)
+      apply hbase.congr_of_eventuallyEq
+      filter_upwards [(isOpen_ne.mem_nhds hw1 : {v : ℂ | v ≠ 1} ∈ 𝓝 w)] with v hv
+      simp [g, Function.update_of_ne hv]
+    have hg : AnalyticAt ℂ g 1 :=
+      Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt hgD hgC
+    have hlin : AnalyticAt ℂ (fun w : ℂ => w - 1) 1 := by fun_prop
+    apply (hg.meromorphicAt.div hlin.meromorphicAt).congr
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    have hw1 : w ≠ (1 : ℂ) := hw
+    change g w / (w - 1) = riemannZeta w
+    simp only [g, Function.update_of_ne hw1]
+    field_simp [sub_ne_zero.mpr hw1]
+    <;> ring
+  · exact (analyticOn_riemannZeta z (by simpa using hz)).meromorphicAt
+
+/-- The centered expression is meromorphic on the entire positive
+half-plane, including the real points one and one half. -/
+theorem energyRemainderContinuation_meromorphicAt (z : ℂ)
+    (hre : 0 < z.re) : MeromorphicAt energyRemainderContinuation z := by
+  have hdouble : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd : MeromorphicAt (fun w : ℂ => riemannZeta (2*w)) z :=
+    (energyZeta_meromorphicAt_all (2*z)).comp_analyticAt hdouble
+  have hf := (energyArithmeticFactor_analyticOnNhd z hre).meromorphicAt
+  have hG : MeromorphicAt energyZetaContinuation z := by
+    unfold energyZetaContinuation
+    exact ((energyZeta_meromorphicAt_all z).div hd).mul hf
+  have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
+  have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
+  change MeromorphicAt (energyZetaContinuation / (fun w : ℂ => w * (w + 1)) -
+    ((fun _ : ℂ => (varianceDensity : ℂ)) / (fun w : ℂ => 2 * (w - 1)))) z
+  exact (hG.div ha.meromorphicAt).sub (hc.meromorphicAt.div hb.meromorphicAt)
 
 end TruncatedSieveFlux
