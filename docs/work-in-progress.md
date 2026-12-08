@@ -512,3 +512,29 @@ Moreover, pole-order preservation and the unconditional zero-count argument of �
 Thus the centered continuation has arbitrarily high nonreal poles in the target strip and no positive real poles. This establishes the spectral hypotheses needed for the planned Landau argument. It does not by itself establish the two-sided oscillation bound, a complete characterization of which zeta zeros survive cancellation, or the Riemann hypothesis.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energyZeta_real_re_neg`, `energyZeta_real_ne_zero`, `energyRemainderContinuation_real_order_nonneg`, and `energyRemainderContinuation_unbounded_poles`. Not a separately selected Comparator statement.
+
+#### 2.2.34. Positive exponential transforms and the moment convergence criterion
+
+Let μ be a positive measure and let X be a real-valued measurable function that is nonnegative almost everywhere. Define the convergence set
+
+    S = {v ∈ ℝ : ∫ exp(v X) dμ is absolutely integrable}.
+
+This set is downward closed: if b ∈ S and a ≤ b, then a ∈ S. In particular every a < b belongs to the interior of S. The complex exponential transform
+
+    L(z) = ∫ exp(z X) dμ
+
+is analytic at every point with Re z < b whenever b ∈ S. No probability normalization is required.
+
+For v in the interior of S, all exponentially weighted moments
+
+    mₙ(v) = ∫ Xⁿ exp(v X) dμ
+
+are integrable, and they equal the corresponding real derivatives of the exponential transform. If d ≥ 0, the weighted moments are integrable, and the series
+
+    ∑ₙ [dⁿ/n!] mₙ(v)
+
+is summable, then v+d ∈ S. Indeed, each term of the pointwise exponential series is nonnegative almost everywhere; summability of the integrals of the norms implies integrability of the sum, which is exp((v+d) X). This is a genuine convergence conclusion rather than an identity of totalized integrals.
+
+These results supply the positivity and moment-series step of the planned Landau argument. The contradiction at a finite regular convergence boundary, the identification with the particular centered Mellin continuation, and the quantitative two-sided oscillation conclusion remain to be established.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_integrableExpSet_mono`, `energyLandau_mem_interior`, `energyLandau_complexMGF_analyticAt`, `energyLandau_weighted_moments`, `energyLandau_integrable_tsum`, and `energyLandau_exp_integrable_of_moment_series`. Not a separately selected Comparator statement.
