@@ -124,3 +124,23 @@ The product on the right is summable over positive pairs, by the p-series test. 
 The formal triple family, including zero-index conventions, is therefore summable in the complex numbers throughout Re z > 1. This establishes the absolute convergence needed for rearranging the common-factor expansion. The identification with the coefficient series, the Euler-product factorization and continuation outside this half-plane are separate obligations.
 
 **Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletTripleTerm_eq_unsplit`, `energyReducedPair_majorization`, `energyTripleMajorant_summable`, `energyDirichletTripleTerm_norm_le` and `energyDirichletTripleTerm_summable`. These are supporting results, not a separately selected Comparator statement.
+
+#### 2.2.7. Identification and regrouping of the Dirichlet series
+
+Let a(n) be the coefficients of §2.2.5 and T(z;g,r,s) the unnormalized terms of §2.2.6. For Re z > 1, the coefficient series
+
+    D(z) = Σ a(n) · n^(−z),  n ≥ 1,
+
+is summable and has the exact value
+
+    D(z) = (1/12) · Σ T(z;g,r,s),
+
+where the latter sum ranges over positive triples, with T zero on inadmissible triples. Indeed, the absolute convergence of the triple family permits grouping by the index g · max(r,s); each positive-index fibre is supported on the finite boundary set of §2.2.5 and yields the corresponding weighted coefficient. The formal indexing starts at zero and represents the positive index n by n−1; all terms with a zero modulus vanish.
+
+The same absolute convergence permits another grouping, by the reduced pair:
+
+    D(z) = (1/12) · Σ [μ(r)μ(s)/(rs)] · max(r,s)^(−z) · Σ w(g,r,s) · g^(−z),
+
+where the outer sum is over positive coprime r,s and the inner sum is over positive g. The formal equality uses the iterated sum of T, which includes the pair factor inside the inner sum. This is the exact starting point for the Euler product of the squarefree common-factor series. No factorization by zeta functions or continuation to a larger domain is asserted here.
+
+**Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletSeries`, `energyBoundaryIndex`, `energyDirichletTripleTerm_tsum_fiber`, `energyDirichletSeries_hasSum`, `energyDirichletSeries_summable`, `energyDirichletSeries_eq_triple_tsum` and `energyDirichletSeries_eq_pair_tsum`. These are supporting results, not a separately selected Comparator statement.

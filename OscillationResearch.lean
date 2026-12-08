@@ -3,6 +3,7 @@ module
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.PSeries
+public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
 public section
 
@@ -635,5 +636,137 @@ theorem energyDirichletSeries_eq_pair_tsum (z : ℂ) (hz : 1 < z.re) :
         ∑' p : (ℕ × ℕ) × ℕ, energyDirichletTripleTerm z p.swap :=
       ((Equiv.prodComm (ℕ × ℕ) ℕ).tsum_eq (energyDirichletTripleTerm z)).symm
     _ = _ := (energyDirichletTripleTerm_summable z hz).prod_symm.tsum_prod
+
+
+/-! ## Euler product for the squarefree common factor -/
+
+/-- The squarefree common-factor weight is multiplicative in its first
+argument. The two fixed reduced moduli are arbitrary. -/
+theorem coprimeSquarefreeWeight_mul (r s m n : ℕ) (h : m.Coprime n) :
+    coprimeSquarefreeWeight (m*n) r s =
+      coprimeSquarefreeWeight m r s * coprimeSquarefreeWeight n r s := by
+  classical
+  simp only [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_mul_iff_left,
+    Nat.squarefree_mul h]
+  by_cases hm : m.Coprime r ∧ m.Coprime s ∧ Squarefree m
+  · by_cases hn : n.Coprime r ∧ n.Coprime s ∧ Squarefree n
+    · have hmn : (m.Coprime r ∧ n.Coprime r) ∧
+          (m.Coprime s ∧ n.Coprime s) ∧ (Squarefree m ∧ Squarefree n) := by
+        tauto
+      simp only [if_pos hm, if_pos hn, if_pos hmn, mul_one]
+    · have hmn : ¬ ((m.Coprime r ∧ n.Coprime r) ∧
+          (m.Coprime s ∧ n.Coprime s) ∧ (Squarefree m ∧ Squarefree n)) := by
+        tauto
+      simp only [if_pos hm, if_neg hn, if_neg hmn, mul_zero]
+  · have hmn : ¬ ((m.Coprime r ∧ n.Coprime r) ∧
+        (m.Coprime s ∧ n.Coprime s) ∧ (Squarefree m ∧ Squarefree n)) := by
+      tauto
+    simp only [if_neg hm, if_neg hmn, zero_mul]
+
+/-- The inner Dirichlet term before summing over the common factor. -/
+noncomputable def commonFactorDirichletTerm (z : ℂ) (r s g : ℕ) : ℂ :=
+  (coprimeSquarefreeWeight g r s : ℂ) * (g : ℂ) ^ (-z)
+
+theorem commonFactorDirichletTerm_zero (z : ℂ) (r s : ℕ) :
+    commonFactorDirichletTerm z r s 0 = 0 := by
+  unfold commonFactorDirichletTerm
+  rw [coprimeSquarefreeWeight_eq_indicator]
+  simp
+
+theorem commonFactorDirichletTerm_one (z : ℂ) (r s : ℕ) :
+    commonFactorDirichletTerm z r s 1 = 1 := by
+  unfold commonFactorDirichletTerm
+  rw [coprimeSquarefreeWeight_eq_indicator]
+  simp
+
+theorem commonFactorDirichletTerm_mul (z : ℂ) (r s m n : ℕ)
+    (h : m.Coprime n) :
+    commonFactorDirichletTerm z r s (m*n) =
+      commonFactorDirichletTerm z r s m * commonFactorDirichletTerm z r s n := by
+  unfold commonFactorDirichletTerm
+  rw [coprimeSquarefreeWeight_mul r s m n h, Complex.ofReal_mul, Nat.cast_mul]
+  simp only [← Complex.ofReal_natCast]
+  rw [Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg n)]
+  ring
+
+/-- Norm summability of the inner Dirichlet term, uniformly in the
+choice of the two fixed moduli for a fixed complex exponent. -/
+theorem commonFactorDirichletTerm_norm_summable (z : ℂ) (hz : 1 < z.re)
+    (r s : ℕ) : Summable (fun g : ℕ => ‖commonFactorDirichletTerm z r s g‖) := by
+  have hmaj : Summable (fun g : ℕ => (g : ℝ) ^ (-z.re)) :=
+    Real.summable_nat_rpow.mpr (by linarith)
+  apply hmaj.of_nonneg_of_le (fun _ => norm_nonneg _)
+  intro g
+  by_cases hg : 0 < g
+  · unfold commonFactorDirichletTerm
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      Complex.norm_natCast_cpow_of_pos hg, Complex.neg_re]
+    have hw : |coprimeSquarefreeWeight g r s| ≤ 1 := by
+      rw [coprimeSquarefreeWeight_eq_indicator]
+      split_ifs <;> norm_num
+    exact mul_le_of_le_one_left (by positivity) hw
+  · have he : g = 0 := by omega
+    subst g
+    rw [commonFactorDirichletTerm_zero, norm_zero]
+    positivity
+
+/-- Higher prime powers do not contribute to the squarefree series. -/
+theorem commonFactorDirichletTerm_prime_pow_eq_zero (z : ℂ) (r s p k : ℕ)
+    (hp : p.Prime) (hk : 2 ≤ k) :
+    commonFactorDirichletTerm z r s (p^k) = 0 := by
+  have hsq : ¬ Squarefree (p^k) := by
+    rw [Nat.squarefree_pow_iff hp.ne_one (by omega : k ≠ 0)]
+    exact fun h => by omega
+  unfold commonFactorDirichletTerm
+  rw [coprimeSquarefreeWeight_eq_indicator,
+    if_neg (fun h => hsq h.2.2)]
+  simp
+
+/-- The local factor is exactly 1+p^(-z) for an admissible prime and
+1 for an excluded prime. -/
+theorem commonFactorDirichletTerm_local_sum (z : ℂ) (r s p : ℕ)
+    (hp : p.Prime) :
+    (∑' k : ℕ, commonFactorDirichletTerm z r s (p^k)) =
+      if p.Coprime r ∧ p.Coprime s then 1 + (p : ℂ)^(-z) else 1 := by
+  classical
+  rw [tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
+  · have h01 : (0 : ℕ) ∉ ({1} : Finset ℕ) := by simp
+    rw [Finset.sum_insert h01, Finset.sum_singleton, pow_zero, pow_one,
+      commonFactorDirichletTerm_one]
+    unfold commonFactorDirichletTerm
+    rw [coprimeSquarefreeWeight_eq_indicator]
+    by_cases h : p.Coprime r ∧ p.Coprime s
+    · rw [if_pos h, if_pos ⟨h.1, h.2, hp.squarefree⟩]
+      simp
+    · rw [if_neg h, if_neg (fun hh => h ⟨hh.1, hh.2.1⟩)]
+      simp
+  · intro k hk
+    have hk' : 2 ≤ k := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
+      omega
+    exact commonFactorDirichletTerm_prime_pow_eq_zero z r s p k hp hk'
+
+/-- The inner common-factor series has the squarefree Euler product
+with the primes of the reduced moduli excluded. -/
+theorem commonFactorDirichletSeries_hasProd (z : ℂ) (hz : 1 < z.re)
+    (r s : ℕ) :
+    HasProd (fun p : Nat.Primes =>
+      if (p : ℕ).Coprime r ∧ (p : ℕ).Coprime s then
+        1 + (p : ℂ)^(-z) else 1)
+      (∑' g : ℕ, commonFactorDirichletTerm z r s g) := by
+  have h := EulerProduct.eulerProduct_hasProd
+    (commonFactorDirichletTerm_one z r s)
+    (fun {m n} h => commonFactorDirichletTerm_mul z r s m n h)
+    (commonFactorDirichletTerm_norm_summable z hz r s)
+    (commonFactorDirichletTerm_zero z r s)
+  have he : (fun p : Nat.Primes => ∑' k : ℕ,
+      commonFactorDirichletTerm z r s ((p : ℕ)^k)) =
+      (fun p : Nat.Primes =>
+        if (p : ℕ).Coprime r ∧ (p : ℕ).Coprime s then
+          1 + (p : ℂ)^(-z) else 1) := by
+    funext p
+    exact commonFactorDirichletTerm_local_sum z r s p p.prop
+  rw [he] at h
+  exact h
 
 end TruncatedSieveFlux

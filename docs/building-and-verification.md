@@ -110,6 +110,9 @@ on commit [497e63d](https://github.com/alexodas/TruncatedSieveFlux/commit/497e63
 The existing Comparator claim also passed. The common-factor triple expansion and its absolute convergence passed
 compilation and module kernel replay in [run 48090008151](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48090008151)
 on commit [36a5390](https://github.com/alexodas/TruncatedSieveFlux/commit/36a53900fc1ae42c2a557858192d4c2db9875dbe).
+The existing Comparator claim also passed. The identification and regrouping of the coefficient series passed
+compilation and module kernel replay in [run 48092264221](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48092264221)
+on commit [6671713](https://github.com/alexodas/TruncatedSieveFlux/commit/667171380678e1d1456b591b2aff0ff9f4eb438c).
 The existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
 
