@@ -1113,7 +1113,7 @@ theorem energyExcludedPrimeProduct_inv_subpolynomial
       _ = ∏ p ∈ S.filter (fun p => p < N), K := by
         unfold a
         exact (Finset.prod_filter (s := S) (fun p => p < N) (fun _ => K)).symm
-      _ ≤ _ := h
+      _ ≤ _ := by simpa only [Finset.prod_const] using h
   have hprimeprod : (∏ p ∈ S, (p : ℝ)) ≤ ((r*s : ℕ) : ℝ) := by
     have hnat : (∏ p ∈ S, p) ≤ r*s :=
       Nat.le_of_dvd (Nat.mul_pos hr hs) (Nat.prod_primeFactors_dvd (r*s))
