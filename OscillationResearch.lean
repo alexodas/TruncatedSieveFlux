@@ -1016,4 +1016,120 @@ theorem energyDirichletSeries_eq_zeta_mul_arithmeticFactor (z : ℂ)
       unfold energyArithmeticFactor
       ring
 
+
+/-! ## Uniform bounds for the finite arithmetic correction -/
+
+/-- Uniform bound for the inverse of a local Euler factor on a closed
+right half-plane separated from the imaginary axis. -/
+theorem primeCorrection_inv_norm_le (δ : ℝ) (hδ : 0 < δ)
+    (z : ℂ) (hz : δ ≤ z.re) (p : ℕ) (hp : p.Prime) :
+    ‖(1 + (p : ℂ)^(-z))⁻¹‖ ≤ (1 - (2 : ℝ)^(-δ))⁻¹ := by
+  have hpR : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  have hnorm : ‖(p : ℂ)^(-z)‖ ≤ (2 : ℝ)^(-δ) := by
+    rw [Complex.norm_natCast_cpow_of_pos hp.pos, Complex.neg_re]
+    calc
+      _ ≤ (p : ℝ)^(-δ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+      _ ≤ _ := Real.rpow_le_rpow_of_nonpos (by norm_num) hpR (by linarith)
+  have hbase : 0 < 1 - (2 : ℝ)^(-δ) := by
+    have := Real.rpow_lt_one_of_one_lt_of_neg (x := (2 : ℝ))
+      (by norm_num) (show -δ < 0 by linarith)
+    linarith
+  have htriangle := norm_sub_norm_le (1 : ℂ) (-(p : ℂ)^(-z))
+  rw [norm_one, norm_neg, sub_neg_eq_add] at htriangle
+  have hle : 1 - (2 : ℝ)^(-δ) ≤ ‖1 + (p : ℂ)^(-z)‖ := by linarith
+  rw [norm_inv]
+  exact (inv_le_inv₀ (hbase.trans_le hle) hbase).2 hle
+
+/-- The uniform local bound is at least one, so small-prime products
+can be enlarged to a fixed finite set. -/
+theorem primeCorrection_bound_one_le (δ : ℝ) (hδ : 0 < δ) :
+    1 ≤ (1 - (2 : ℝ)^(-δ))⁻¹ := by
+  have hlt : (2 : ℝ)^(-δ) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
+  have hpos : 0 < 1 - (2 : ℝ)^(-δ) := by linarith
+  have hle : 1 - (2 : ℝ)^(-δ) ≤ 1 := by
+    have := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) (-δ)
+    linarith
+  simpa only [inv_one] using (inv_le_inv₀ (by norm_num : (0 : ℝ) < 1) hpos).2 hle
+
+/-- Rewrite the correction on the ordinary finite prime-factor support. -/
+theorem energyExcludedPrimeProduct_eq_nat_prod (z : ℂ) (r s : ℕ) :
+    energyExcludedPrimeProduct z r s =
+      ∏ p ∈ (r*s).primeFactors, (1 + (p : ℂ)^(-z)) := by
+  classical
+  unfold energyExcludedPrimeProduct energyExcludedPrimes
+  rw [Finset.prod_map]
+  exact Finset.prod_attach _ (fun p : ℕ => 1 + (p : ℂ)^(-z))
+
+/-- The inverse finite correction is subpolynomial in the product of
+the reduced moduli, uniformly on every closed positive half-plane.
+No distributional estimates for primes are needed. -/
+theorem energyExcludedPrimeProduct_inv_subpolynomial
+    (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : ℂ) (r s : ℕ),
+      δ ≤ z.re → 0 < r → 0 < s →
+        ‖(energyExcludedPrimeProduct z r s)⁻¹‖ ≤ C * ((r*s : ℕ) : ℝ)^ε := by
+  classical
+  let K : ℝ := (1 - (2 : ℝ)^(-δ))⁻¹
+  have hK : 1 ≤ K := primeCorrection_bound_one_le δ hδ
+  have hK0 : 0 ≤ K := by linarith
+  obtain ⟨N, hN⟩ := exists_nat_gt (K^ε⁻¹)
+  refine ⟨K^N, pow_pos (by linarith : 0 < K) N, ?_⟩
+  intro z r s hz hr hs
+  let S := (r*s).primeFactors
+  let a : ℕ → ℝ := fun p => if p < N then K else 1
+  have ha0 (p : ℕ) : 0 ≤ a p := by
+    unfold a
+    split_ifs <;> positivity
+  have hlocal (p : ℕ) (hp : p ∈ S) :
+      ‖(1 + (p : ℂ)^(-z))⁻¹‖ ≤ a p * (p : ℝ)^ε := by
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hbound : ‖(1 + (p : ℂ)^(-z))⁻¹‖ ≤ K :=
+      primeCorrection_inv_norm_le δ hδ z hz p hprime
+    have hp1 : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hprime.one_le
+    have hpow : 1 ≤ (p : ℝ)^ε := by
+      simpa only [Real.one_rpow] using
+        Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 1) hp1 hε.le
+    by_cases h : p < N
+    · rw [show a p = K from if_pos h]
+      exact hbound.trans (by nlinarith)
+    · rw [show a p = 1 from if_neg h, one_mul]
+      have hNp : (N : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.le_of_not_gt h)
+      have hlarge : K ≤ (p : ℝ)^ε :=
+        (Real.rpow_inv_le_iff_of_pos hK0 (Nat.cast_nonneg p) hε).mp
+          (hN.le.trans hNp)
+      exact hbound.trans hlarge
+  have hsmall : (∏ p ∈ S, a p) ≤ K^N := by
+    have hsub : S.filter (fun p => p < N) ⊆ Finset.range N := by
+      intro p hp
+      exact Finset.mem_range.mpr (Finset.mem_filter.mp hp).2
+    have h := Finset.prod_le_prod_of_subset_of_one_le₀ hsub
+      (fun p _ => hK0) (fun p _ _ => hK)
+    change (∏ p ∈ S.filter (fun p => p < N), K) ≤
+      (∏ p ∈ Finset.range N, K) at h
+    rw [Finset.prod_const, Finset.card_range] at h
+    calc
+      _ = ∏ p ∈ S.filter (fun p => p < N), K := by
+        unfold a
+        exact (Finset.prod_filter (s := S) (fun p => p < N) (fun _ => K)).symm
+      _ ≤ _ := h
+  have hprimeprod : (∏ p ∈ S, (p : ℝ)) ≤ ((r*s : ℕ) : ℝ) := by
+    have hnat : (∏ p ∈ S, p) ≤ r*s :=
+      Nat.le_of_dvd (Nat.mul_pos hr hs) (Nat.prod_primeFactors_dvd (r*s))
+    exact_mod_cast hnat
+  have hpowprod : (∏ p ∈ S, (p : ℝ)^ε) ≤ ((r*s : ℕ) : ℝ)^ε := by
+    rw [Real.finsetProd_rpow S (fun p : ℕ => (p : ℝ))
+      (fun p _ => Nat.cast_nonneg p) ε]
+    exact Real.rpow_le_rpow (by positivity) hprimeprod hε.le
+  calc
+    ‖(energyExcludedPrimeProduct z r s)⁻¹‖ =
+        ∏ p ∈ S, ‖(1 + (p : ℂ)^(-z))⁻¹‖ := by
+      rw [energyExcludedPrimeProduct_eq_nat_prod, ← Finset.prod_inv_distrib, norm_prod]
+    _ ≤ ∏ p ∈ S, a p * (p : ℝ)^ε :=
+      Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) hlocal
+    _ = (∏ p ∈ S, a p) * (∏ p ∈ S, (p : ℝ)^ε) := Finset.prod_mul_distrib
+    _ ≤ K^N * ((r*s : ℕ) : ℝ)^ε :=
+      mul_le_mul hsmall hpowprod (by positivity) (by positivity)
+
 end TruncatedSieveFlux

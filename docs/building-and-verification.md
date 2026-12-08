@@ -121,6 +121,10 @@ The zeta quotient and the finite excluded-prime correction passed compilation an
 module kernel replay in [run 48100713945](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48100713945)
 on commit [d9cc0c5](https://github.com/alexodas/TruncatedSieveFlux/commit/d9cc0c58041623c38317879ba95e3d074e74fd3c).
 In these two runs, the archived Comparator was skipped as intended.
+The factorization of the energy Dirichlet series passed compilation and module kernel replay
+in [run 48102269742](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48102269742)
+on commit [c24410f](https://github.com/alexodas/TruncatedSieveFlux/commit/c24410f010947e723f1e6dd96f4806ad0f8ab791).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

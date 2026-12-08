@@ -180,3 +180,19 @@ over the distinct prime divisors of rs, with the empty product equal to 1. Each 
 No assumption on the nontrivial zeros of ζ is used. This identifies the analytic factor for each fixed reduced pair; the factorization of the full outer series and its continuation remain separate steps. In particular, nonvanishing of each finite correction does not imply nonvanishing of their weighted infinite sum.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `prime_neg_cpow_norm_lt_one`, `prime_one_add_neg_cpow_ne_zero`, `squarefree_zeta_quotient_hasProd`, `energyExcludedPrimes`, `mem_energyExcludedPrimes_iff`, `not_mem_energyExcludedPrimes_iff`, `energyExcludedPrimeProduct`, `energyExcludedPrimeProduct_ne_zero`, and `commonFactorDirichletSeries_eq_zeta_quotient`. Not a separately selected Comparator statement.
+
+#### 2.2.10. Factorization of the energy Dirichlet series
+
+Let D be the normalized energy-increment Dirichlet series of §2.2.7 and P the finite prime correction of §2.2.9. For Re z > 1, define the arithmetic factor by the convergent series
+
+    F(z) = (1/12) · Σ [μ(r)μ(s)/(rs)] · max(r,s)^(−z) / P(z;r,s),
+
+where the sum ranges over positive coprime integers r,s. The formal series is indexed by all natural pairs with inadmissible terms zero. Separating the reduced-pair weight from the inner common-factor series and applying §2.2.9 gives the identity
+
+    D(z) = [ζ(z)/ζ(2z)] · F(z).
+
+The corrected reduced-pair series is summable in this initial half-plane: the iterated common-factor expansion is summable by §2.2.6–§2.2.7, and its individual inner sums equal the corrected pair terms multiplied by the same nonzero zeta quotient. Cancelling that fixed nonzero multiplier preserves summability.
+
+The definition of F uses only the explicit arithmetic terms, independently of the quotient of zeta functions. This makes it possible to investigate F on a larger half-plane. The identity here does not yet assert convergence, holomorphy or boundedness of F on Re z > 0, nor the existence of uncancelled poles of the continuation of D.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyReducedPairTerm`, `energyDirichletTripleTerm_eq_pair_mul_common`, `energyArithmeticFactorTerm`, `energyArithmeticFactor`, `energyDirichletTripleTerm_inner_eq`, `energyArithmeticFactorTerm_summable`, and `energyDirichletSeries_eq_zeta_mul_arithmeticFactor`. Not a separately selected Comparator statement.
