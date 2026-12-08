@@ -89,6 +89,14 @@ A Lean 4 proof that the variance of the signed fractional-part sum E_B(m) = sum_
 
 </details>
 
+The M006 finite-cutoff averaging foundations in `OscillationResearch.lean`
+passed compilation and module kernel replay in
+[run 48063856505](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48063856505)
+on commit [d451e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/d451e5be76b4d04487b0e82daa175fc062f76870).
+The independent Comparator check of the first registered theorem also passed.
+The new integral-bridge development is a separate verification obligation;
+this run does not certify later revisions.
+
 ### 4.4. Human direction and AI-generated mathematics
 
 [↑ Back to table of contents](../README.md#table-of-contents)
