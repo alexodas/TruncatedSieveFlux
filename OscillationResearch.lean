@@ -2676,8 +2676,19 @@ noncomputable def energyZetaClassicalCount (L U : ℝ) : ℕ :=
     L < z.im ∧ z.im ≤ U}, (analyticOrderAt riemannZeta z).toNat
 
 theorem energyZetaWindowCount_eq_classical (L U : ℝ) (hL : 0 ≤ L) :
-    energyZetaWindowCount L U hL = (energyZetaClassicalCount L U : ℝ) :=
-  energyZetaWindowCount_eq_open_finsum L U hL
+    energyZetaWindowCount L U hL = (energyZetaClassicalCount L U : ℝ) := by
+  classical
+  unfold energyZetaClassicalCount
+  rw [← energyZetaWindowSet_eq_open L U hL]
+  rw [finsum_mem_eq_finite_toFinset_sum _ (energyZetaWindowSet_finite L U hL)]
+  unfold energyZetaWindowCount
+  push_cast
+  change (∑ z ∈ energyZetaWindow L U hL, (energyLocalOrder riemannZeta z : ℝ)) =
+    ∑ z ∈ energyZetaWindow L U hL, ((analyticOrderAt riemannZeta z).toNat : ℝ)
+  apply Finset.sum_congr rfl
+  intro z hz
+  have hm := (mem_energyZetaWindow L U hL z).mp hz
+  exact_mod_cast energyZetaLocalOrder_eq_analyticOrder_toNat z (hL.trans_lt hm.2.2.1)
 
 /-- The precise classical dyadic estimate implies our leading asymptotic.
 Its hypothesis is a theorem-shaped interface, not an additional foundation. -/
