@@ -410,3 +410,21 @@ Let n > 0 be a real cutoff, z a complex number, and σ = Re z > 0. For every rea
 Define the extended kernel to be zero for t ≤ n and equal to the expanded kernel for t > n. This extension is integrable over the real line. Its integral is the value proved in §2.2.26, and its integral of the norm satisfies the same upper bound. These facts supply the individual absolute integral estimates required for the prospective exchange of the coefficient series with integration; that exchange is not yet asserted here.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszKernel_norm_le`, `energyRieszKernel_integral_norm_le`, `energyRieszKernel_integrable`, `energyRieszKernel_integral_univ`, and `energyRieszKernel_integral_norm_univ_le`. Not a separately selected Comparator statement.
+
+#### 2.2.28. Absolute coefficient convergence and termwise Mellin–Riesz integration
+
+Let z be complex with σ = Re z > 1, and let a(n) = E(n) − E(n−1) for positive integers n, where E is the normalized GCD energy. The nonnegative summable majorant of the triple expansion controls the norm of the sum on each boundary fibre. Summing these bounds proves
+
+    ∑ₙ≥₁ |a(n) n^(−z)| < ∞.
+
+Let K_n(t,z) be the zero-extended first-Riesz kernel of §2.2.27. Every weighted kernel a(n) K_n(·,z) is integrable. The sum of their absolute integrals is finite, by the bound
+
+    ∫_ℝ |a(n) K_n(t,z)| dt ≤ |a(n) n^(−z)| / σ.
+
+Consequently, the theorem on exchanging summation and integration for a series of integrable functions with summable norm integrals applies. Using the individual integral from §2.2.26 gives the exact identity
+
+    ∫_ℝ ∑ₙ≥₁ a(n) K_n(t,z) dt = D(z) / [z(z+1)],
+
+where D is the energy Dirichlet series of §2.2.4. The pointwise identification of the kernel sum with the normalized Riesz mean, subtraction of the leading term, and analytic continuation of the remainder transform remain separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletSeries_norm_summable`, `energyRieszWeightedKernel_integrable`, `energyRieszWeightedKernel_integral_norm_summable`, and `energyRieszWeightedKernel_tsum_integral`. Not a separately selected Comparator statement.
