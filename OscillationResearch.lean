@@ -3526,7 +3526,8 @@ theorem energyRemainderContinuation_eventuallyEq_mellin (z : ℂ)
     apply meromorphicOrderAt_eq_top_iff.mpr
     have h : {w : ℂ | (1 : ℝ) < w.re} ∈ 𝓝 (2 : ℂ) :=
       (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
-    filter_upwards [h.filter_mono nhdsWithin_le_nhds] with w hw
+    filter_upwards [show ∀ᶠ w : ℂ in 𝓝[≠] (2 : ℂ), 1 < w.re from
+      nhdsWithin_le_nhds h] with w hw
     change energyRemainderContinuation w - energyRemainderMellin w = 0
     rw [energyRemainderContinuation_eq_mellin w hw, sub_self]
   have ho := hf.meromorphicOrderAt_eq_top_of_isPreconnected hU h2
@@ -3565,7 +3566,7 @@ theorem energyRemainderContinuation_half_removable :
   have hzp : z + 1 ≠ 0 := by norm_num [z]
   have hzm : z - 1 ≠ 0 := sub_ne_zero.mpr hzn
   have hn := analyticOn_riemannZeta z (by simpa using hzn)
-  have hF := energyArithmeticFactor_analyticOnNhd z (by rw [hz]; norm_num)
+  have hF := energyArithmeticFactor_analyticOnNhd z (by change 0 < z.re; rw [hz]; norm_num)
   have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
   have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
   have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
