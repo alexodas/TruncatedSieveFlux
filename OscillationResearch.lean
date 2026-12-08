@@ -826,7 +826,7 @@ index type of the unrestricted Euler product. -/
 def energyExcludedPrimes (r s : ℕ) : Finset Nat.Primes :=
   (r*s).primeFactors.attach.map
     ⟨fun p => ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩,
-      fun a b h => Subtype.ext (congrArg Subtype.val h)⟩
+      fun a b h => Subtype.ext (congrArg (fun p : Nat.Primes => p.val) h)⟩
 
 theorem mem_energyExcludedPrimes_iff (r s : ℕ) (p : Nat.Primes)
     (hr : 0 < r) (hs : 0 < s) :
@@ -836,7 +836,7 @@ theorem mem_energyExcludedPrimes_iff (r s : ℕ) (p : Nat.Primes)
   constructor
   · intro h
     obtain ⟨a, ha, he⟩ := Finset.mem_map.mp h
-    have he' : a.val = (p : ℕ) := congrArg Subtype.val he
+    have he' : a.val = (p : ℕ) := congrArg (fun q : Nat.Primes => q.val) he
     rw [← he']
     exact Nat.dvd_of_mem_primeFactors a.property
   · intro h
@@ -862,6 +862,7 @@ theorem energyExcludedPrimeProduct_ne_zero (z : ℂ) (hz : 0 < z.re)
   exact Finset.prod_ne_zero_iff.mpr (fun p _ =>
     prime_one_add_neg_cpow_ne_zero z hz p p.prop)
 
+set_option maxHeartbeats 800000 in
 /-- The restricted squarefree Dirichlet series equals the global zeta
 quotient divided by the finite product at the excluded primes. -/
 theorem commonFactorDirichletSeries_eq_zeta_quotient (z : ℂ) (hz : 1 < z.re)
@@ -875,9 +876,9 @@ theorem commonFactorDirichletSeries_eq_zeta_quotient (z : ℂ) (hz : 1 < z.re)
   have hcompl :
       (∏' p : {p : Nat.Primes // p ∉ S}, (1 + ((p.val : Nat.Primes) : ℂ)^(-z))) =
         ∑' g : ℕ, commonFactorDirichletTerm z r s g := by
-    change (∏' p : ({p : Nat.Primes | p ∉ S} : Set Nat.Primes),
-      (1 + ((p.val : Nat.Primes) : ℂ)^(-z))) = _
-    rw [tprod_subtype, ← hlocal.tprod_eq]
+    refine (tprod_subtype ({p : Nat.Primes | p ∉ S} : Set Nat.Primes)
+      (fun p : Nat.Primes => 1 + (p : ℂ)^(-z))).trans ?_
+    rw [← hlocal.tprod_eq]
     apply tprod_congr
     intro p
     by_cases hp : p ∉ S
