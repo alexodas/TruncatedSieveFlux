@@ -2974,6 +2974,8 @@ theorem energyDirichletSeries_norm_summable (z : ℂ) (hz : 1 < z.re) :
     (hM.subtype (energyBoundaryIndex ⁻¹' ({b} : Set ℕ))).hasSum
     (fun p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ) =>
       energyDirichletTripleTerm_norm_le z hz (p : ℕ × ℕ × ℕ))
+  change ‖∑' p : energyBoundaryIndex ⁻¹' ({b} : Set ℕ),
+      energyDirichletTripleTerm z (p : ℕ × ℕ × ℕ)‖ ≤ G b at hb
   rw [energyDirichletTripleTerm_tsum_fiber z b, norm_mul] at hb
   have h12 : ‖(12 : ℂ)‖ = (12 : ℝ) := by
     rw [show (12 : ℂ) = ((12 : ℝ) : ℂ) by norm_num,
@@ -3000,7 +3002,7 @@ theorem energyRieszWeightedKernel_integral_norm_summable (z : ℂ) (hz : 1 < z.r
   apply Summable.of_norm_bounded ((energyDirichletSeries_norm_summable z hz).div_const z.re)
   intro b
   have hn : 0 < (b : ℝ) + 1 := by positivity
-  have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast
+  have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast <;> rfl
   rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg (fun _ => norm_nonneg _))]
   simp only [norm_mul, MeasureTheory.integral_const_mul, hnC,
     Complex.norm_cpow_eq_rpow_re_of_pos hn, Complex.neg_re]
@@ -3025,7 +3027,7 @@ theorem energyRieszWeightedKernel_tsum_integral (z : ℂ) (hz : 1 < z.re) :
         ((b + 1 : ℕ) : ℂ) ^ (-z)) / (z * (z + 1)) := by
       apply tsum_congr
       intro b
-      have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast
+      have hnC : ((b + 1 : ℕ) : ℂ) = (((b : ℝ) + 1 : ℝ) : ℂ) := by push_cast <;> rfl
       rw [MeasureTheory.integral_const_mul,
         energyRieszKernel_integral_univ ((b : ℝ) + 1) (by positivity) z hz0,
         hnC, mul_div_assoc]
