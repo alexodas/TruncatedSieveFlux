@@ -2,7 +2,7 @@
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. No new target has been designated. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. M006 is the designated research target; see [§2.1](work-in-progress.md#21-current-research-target). Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
 
 | ID | Objective | Status |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M006 | Establish unconditional two-sided oscillations and a quarter-power barrier | Exploratory |
+| M006 | Establish unconditional two-sided oscillations and a quarter-power barrier | Active |
 
 ### M001 — Certified leading constant
 
@@ -64,4 +64,4 @@ The intended theorem assumes neither the Riemann hypothesis nor simplicity of ze
 - Prove the required two-sided Landau oscillation argument, treating separately a surviving pole strictly to the right of real part 1/4 and one on that boundary, and checking regularity of the remainder transform on the positive real axis.
 - Assess formal dependencies against the pinned Mathlib version. Investigate reuse of the Riemann–von Mangoldt formalization in [Zeta23](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547), subject to verification of its exact statements, license, dependency closure and toolchain compatibility. For background and novelty assessment, compare with *Voronoï summation formulas, oscillations of Riesz sums, and Ramanujan–Guinand and Cohen-type identities*, related squarefree-counting oscillation results, and the GCD-form literature.
 
-**Status and priority.** Exploratory candidate for the next principal theorem, complementary to M005. No formal target has been designated; no new result is claimed as formally established. Verify the complete mathematical proof, literature distinctiveness and feasibility of an axiom-free Lean proof before designation and any separate Palomar submission. Preserve the first registered package unchanged.
+**Status and priority.** Active research target, explicitly designated by the project lead; see [§2.1](work-in-progress.md#21-current-research-target). M005.1 supplies supporting analytic foundations. Complete the mathematical and formal verification, assess the literature and resolve the analytic dependency closure before any separate Palomar submission. No new theorem is claimed as formally established. Preserve the first registered package unchanged.
