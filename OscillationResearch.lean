@@ -2646,13 +2646,13 @@ theorem energyZetaDyadicAsymptotic_of_log_error
     (hest : ∀ (T : ℝ) (hT : 0 ≤ T), T₀ ≤ T →
       |energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)| ≤ C*Real.log T) :
     energyZetaDyadicAsymptotic := by
-  refine ⟨A,|C|+A*|k|,max T₀ 1,hA,by positivity,le_max_right _ _,?_⟩
+  refine ⟨A,(abs C)+A*(abs k),max T₀ 1,hA,by positivity,le_max_right _ _,?_⟩
   intro T hT hlarge
   have hbase : T₀ ≤ T := (le_max_left _ _).trans hlarge
   have h1 : 1 ≤ T := (le_max_right T₀ (1 : ℝ)).trans hlarge
   have hlog := Real.log_nonneg h1
   have hlogle := Real.log_le_self hT
-  have hC : C*Real.log T ≤ |C|*T :=
+  have hC : C*Real.log T ≤ (abs C)*T :=
     (mul_le_mul_of_nonneg_right (le_abs_self C) hlog).trans
       (mul_le_mul_of_nonneg_left hlogle (abs_nonneg C))
   have he : energyZetaWindowCount T (2*T) hT - A*T*Real.log T =
@@ -2662,8 +2662,8 @@ theorem energyZetaDyadicAsymptotic_of_log_error
     |(energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)) + A*T*k| ≤
         |energyZetaWindowCount T (2*T) hT - A*T*(Real.log T+k)| + |A*T*k| :=
       abs_add_le _ _
-    _ ≤ |C|*T + |A*T*k| := add_le_add_right ((hest T hT hbase).trans hC) _
-    _ = (|C|+A*|k|)*T := by
+    _ ≤ (abs C)*T + |A*T*k| := add_le_add_right ((hest T hT hbase).trans hC) _
+    _ = ((abs C)+A*(abs k))*T := by
       rw [abs_mul, abs_mul, abs_of_pos hA, abs_of_nonneg hT]
       ring
 
