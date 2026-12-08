@@ -159,6 +159,10 @@ multiplicity comparison passed compilation and module kernel replay in
 [run 48124925261](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48124925261)
 on commit [e3f87b0](https://github.com/alexodas/TruncatedSieveFlux/commit/e3f87b021909f7dd043b5d2b17cd77be7712166d).
 The archived Comparator was skipped as intended.
+The dyadic candidate-set comparison and conditional unbounded-pole implication passed
+compilation and module kernel replay in [run 48127379258](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48127379258)
+on commit [9a8b709](https://github.com/alexodas/TruncatedSieveFlux/commit/9a8b709b65a9ce0eac9b42177659143d56b2403d).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

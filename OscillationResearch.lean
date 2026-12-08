@@ -9,6 +9,9 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 public import Mathlib.NumberTheory.LSeries.ZetaZeros
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 public section
 
@@ -2319,5 +2322,106 @@ theorem energyZetaContinuation_unbounded_poles_of_zeta_inputs
   have hT : 0 ≤ T := by linarith
   obtain ⟨z,hr,hr',hi,_,hp⟩ := hpole T hT (hgap T hT ht)
   exact ⟨z,hr,hr',(le_max_right T₁ H).trans_lt hi,hp⟩
+
+
+/-! ## Transport of local orders by the functional equation -/
+
+/-- The multiplier in Mathlib's uncompleted zeta functional equation. -/
+noncomputable def energyZetaFunctionalFactor (z : ℂ) : ℂ :=
+  2 * (2 * (Real.pi : ℂ)) ^ (-z) * Complex.Gamma z *
+    Complex.cos ((Real.pi : ℂ)*z/2)
+
+theorem energyZeta_two_pi_ne_zero : (2*(Real.pi : ℂ)) ≠ 0 :=
+  mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+
+/-- Positive height avoids all nonpositive integer Gamma singularities. -/
+theorem energyZeta_ne_neg_nat_of_im_pos (z : ℂ) (hz : 0 < z.im) :
+    ∀ n : ℕ, z ≠ -(n : ℂ) := by
+  intro n he
+  rw [he, Complex.neg_im, Complex.natCast_im, neg_zero] at hz
+  exact (lt_irrefl 0) hz
+
+theorem energyZeta_ne_one_of_im_pos (z : ℂ) (hz : 0 < z.im) : z ≠ 1 := by
+  intro he
+  rw [he, Complex.one_im] at hz
+  exact (lt_irrefl 0) hz
+
+/-- The functional multiplier does not vanish at positive height.
+The zeros of cosine and the exceptional Gamma arguments are real. -/
+theorem energyZetaFunctionalFactor_ne_zero (z : ℂ) (hz : 0 < z.im) :
+    energyZetaFunctionalFactor z ≠ 0 := by
+  have hp : (2*(Real.pi : ℂ)) ^ (-z) ≠ 0 := by
+    rw [Complex.cpow_def_of_ne_zero energyZeta_two_pi_ne_zero]
+    exact Complex.exp_ne_zero _
+  have hg : Complex.Gamma z ≠ 0 :=
+    Complex.Gamma_ne_zero (energyZeta_ne_neg_nat_of_im_pos z hz)
+  have hc : Complex.cos ((Real.pi : ℂ)*z/2) ≠ 0 := by
+    intro he
+    obtain ⟨k,hk⟩ := Complex.cos_eq_zero_iff.mp he
+    have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hmul : (Real.pi : ℂ)*z = (Real.pi : ℂ)*(2*(k : ℂ)+1) := by
+      linear_combination (2 : ℂ)*hk
+    have hval : z = ((2*k+1 : ℤ) : ℂ) := by
+      rw [mul_left_cancel₀ hπ hmul]
+      push_cast
+      ring
+    rw [hval, Complex.intCast_im] at hz
+    exact (lt_irrefl 0) hz
+  unfold energyZetaFunctionalFactor
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hp) hg) hc
+
+/-- The multiplier is analytic throughout the upper half-plane. -/
+theorem energyZetaFunctionalFactor_analyticAt (z : ℂ) (hz : 0 < z.im) :
+    AnalyticAt ℂ energyZetaFunctionalFactor z := by
+  have hp : AnalyticAt ℂ (fun w : ℂ => (2*(Real.pi : ℂ)) ^ (-w)) z := by
+    rw [analyticAt_iff_eventually_differentiableAt]
+    filter_upwards with w
+    exact (differentiableAt_id.neg).const_cpow (Or.inl energyZeta_two_pi_ne_zero)
+  have hg : AnalyticAt ℂ Complex.Gamma z := by
+    rw [analyticAt_iff_eventually_differentiableAt]
+    have hopen : IsOpen {w : ℂ | 0 < w.im} :=
+      isOpen_lt continuous_const Complex.continuous_im
+    filter_upwards [hopen.mem_nhds hz] with w hw
+    exact Complex.differentiableAt_Gamma w (energyZeta_ne_neg_nat_of_im_pos w hw)
+  have hc : AnalyticAt ℂ (fun w : ℂ => Complex.cos ((Real.pi : ℂ)*w/2)) z := by
+    have hl : AnalyticAt ℂ (fun w : ℂ => (Real.pi : ℂ)*w/2) z := by fun_prop
+    exact Complex.analyticAt_cos.comp hl
+  have h2 : AnalyticAt ℂ (fun w : ℂ => 2 * (2*(Real.pi : ℂ)) ^ (-w)) z :=
+    analyticAt_const.mul hp
+  exact (h2.mul hg).mul hc
+
+theorem energyZeta_functionalEquation (z : ℂ) (hz : 0 < z.im) :
+    riemannZeta (1-z) = energyZetaFunctionalFactor z * riemannZeta z := by
+  rw [riemannZeta_one_sub (energyZeta_ne_neg_nat_of_im_pos z hz)
+    (energyZeta_ne_one_of_im_pos z hz)]
+  unfold energyZetaFunctionalFactor
+  ring
+
+/-- The holomorphic substitution w ↦ 1-w and the nonvanishing
+functional multiplier preserve the meromorphic local order. -/
+theorem energyZeta_order_one_sub (z : ℂ) (hz : 0 < z.im) :
+    meromorphicOrderAt riemannZeta (1-z) = meromorphicOrderAt riemannZeta z := by
+  have hmap : AnalyticAt ℂ (fun w : ℂ => 1-w) z := by fun_prop
+  have hd : HasDerivAt (fun w : ℂ => 1-w) (-1) z := by
+    simpa using (hasDerivAt_id z).const_sub (1 : ℂ)
+  have horder := meromorphicOrderAt_comp_of_deriv_ne_zero
+    (f := riemannZeta) hmap (by rw [hd.deriv]; norm_num)
+  have hlocal : (riemannZeta ∘ (fun w : ℂ => 1-w)) =ᶠ[nhds z]
+      (energyZetaFunctionalFactor * riemannZeta) := by
+    have hopen : IsOpen {w : ℂ | 0 < w.im} :=
+      isOpen_lt continuous_const Complex.continuous_im
+    filter_upwards [hopen.mem_nhds hz] with w hw
+    exact energyZeta_functionalEquation w hw
+  have hpunct : (riemannZeta ∘ (fun w : ℂ => 1-w)) =ᶠ[nhdsWithin z {z}ᶜ]
+      (energyZetaFunctionalFactor * riemannZeta) :=
+    hlocal.filter_mono nhdsWithin_le_nhds
+  calc
+    meromorphicOrderAt riemannZeta (1-z) =
+        meromorphicOrderAt (riemannZeta ∘ (fun w : ℂ => 1-w)) z := horder.symm
+    _ = meromorphicOrderAt (energyZetaFunctionalFactor * riemannZeta) z :=
+      meromorphicOrderAt_congr hpunct
+    _ = meromorphicOrderAt riemannZeta z :=
+      meromorphicOrderAt_mul_of_ne_zero (energyZetaFunctionalFactor_analyticAt z hz)
+        (energyZetaFunctionalFactor_ne_zero z hz)
 
 end TruncatedSieveFlux

@@ -292,3 +292,19 @@ For a finite set with nonnegative weights, suppose each point strictly to the le
 Applying this finite argument to Z(L,U) proves the same inequalities for N(L,U), conditional on reflection symmetry of the actual zeta zeros and equality of their local orders. This is not a claim that the analytic symmetry premise or the Riemann–von Mangoldt estimate has already been formalized in this project. The split assigns critical-line zeros only to the closed right half.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaWindow_rectangle_compact`, `energyZetaWindowSet`, `energyZetaWindowSet_finite`, `energyZetaWindow`, `mem_energyZetaWindow`, `energyZetaWindow_re_lt_one`, `energyZetaLocalOrder_nonneg`, `energyZetaLocalOrder_eq_zero_of_ne_zero`, `energyZetaReflect`, `energyZetaReflect_injective`, `energyZetaWindow_half_counts`, `energyZetaWindowCount`, and `energyZetaWindowCount_half_counts`. Not a separately selected Comparator statement.
+
+#### 2.2.19. Conditional existence of uncancelled poles at unbounded heights
+
+For T ≥ 0 let S(T) consist of the points ρ/2 obtained from the distinct zeta zero locations ρ satisfying 1/2 ≤ Re ρ ≤ 1 and 2T < Im ρ ≤ 4T. Halving is injective, and nonvanishing on Re ρ = 1 gives 1/4 ≤ Re(ρ/2) < 1/2. All candidate points have T < Im z ≤ 2T.
+
+The sum of denominator orders on S(T) equals the right-half multiplicity in Z(2T,4T). The numerator zeta orders on S(T) are bounded by the left-half multiplicity in Z(T,2T), since nonzero values have order zero. Under the reflection symmetry premise of §2.2.18, these two bounds are respectively at least N(2T,4T)/2 and at most N(T,2T)/2.
+
+Consequently, for the constant C from §2.2.17, a strict gap
+
+    N(2T,4T) − N(T,2T) > 2C(2T+1)
+
+forces a genuine pole of the quotient expression G at a candidate point. A leading dyadic-window asymptotic of the form N(T,2T) = A T log T + O(T), with A > 0, implies this strict gap for every sufficiently large T. The proof uses the elementary growth of log T and the uniform linear error bound. In particular the full logarithmic error in the classical Riemann–von Mangoldt estimate is not required for this step.
+
+The resulting verified conditional implication asserts that for every real H there exists a pole z with 1/4 ≤ Re z < 1/2 and Im z > H. The two premises are represented by explicit propositions: reflection symmetry with local orders and the leading dyadic asymptotic for the actual window count. Neither premise has yet been discharged. No Riemann hypothesis, simplicity assumption or numerical zero certification is used. This is not yet a proof of the unconditional pole claim or of M006.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaHalf_injective`, `energyZetaCandidates`, `energyZetaCandidates_location`, `energyZetaCandidates_denominator_count`, `energyZetaCandidates_numerator_le`, `energyZetaMultiplicitySymmetry`, `energyZetaContinuation_pole_of_dyadic_gap`, `energyZetaDyadicAsymptotic`, `energyZetaDyadicAsymptotic_gap`, and `energyZetaContinuation_unbounded_poles_of_zeta_inputs`. Not a separately selected Comparator statement.
