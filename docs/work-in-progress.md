@@ -61,3 +61,16 @@ where the sum ranges over b = 0,…,N−1. On each whole or partial unit cell th
 For X > 0, division by X identifies the cutoff average A(f, N, r) of §2.2.1 with the normalized integral. In particular, both R_V and R_E in that section coincide exactly with the corresponding integral remainders. The bound 0 ≤ R_E(X) − R_V(X) ≤ 1/3 therefore holds for the integral remainders themselves. This closes the representation gap in the proposed statement of §2.1; it does not yet prove any unbounded oscillation.
 
 **Formal references and status.** Lean compilation and module kernel replay passed (verification evidence in [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification)). Declarations in [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `floorSequence_integrable_integral_nat`, `floorSequence_integrable_integral`, `cutoffAverage_eq_integral`, `averagedVarianceRemainder_eq_integral` and `averagedEnergyRemainder_eq_integral`. These are supporting results, not a separately selected Comparator statement.
+
+#### 2.2.3. Transfer of two-sided quarter-power oscillations
+
+Use the integral remainders R_E and R_V established in §2.2.2. Suppose there is a real c > 0 such that, for every real threshold X₀ ≥ 1, there exist real X₊ and X₋ at least X₀ with
+
+    R_E(X₊) ≥ c · X₊^(1/4),
+    R_E(X₋) ≤ −c · X₋^(1/4).
+
+Then the same conclusion holds for R_V with the positive constant c/2. Indeed, apply the premise at the larger threshold max(X₀, (2/c)^4). The positive excursion then absorbs the bounded loss of at most 1/3, since (c/2) · X₊^(1/4) ≥ 1. The negative excursion transfers directly because R_V ≤ R_E. The two witnesses need not coincide.
+
+This is a proved conditional implication. It reduces M006 to establishing the two-sided oscillations of the normalized GCD energy; the premise is not yet established. No hypothesis about the zeta zeros is used for this transfer.
+
+**Formal reference and status.** `TruncatedSieveFlux.variance_quarterPower_oscillation_of_energy` in [OscillationResearch.lean](../OscillationResearch.lean), verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). Not a separately selected Comparator statement.
