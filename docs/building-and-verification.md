@@ -321,6 +321,11 @@ pole orders passed compilation and module kernel replay in
 [run 48181766863](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48181766863)
 on commit [b7329b1](https://github.com/alexodas/TruncatedSieveFlux/commit/b7329b1823d38efc94e74f8f4832b9e639c3809c).
 The archived Comparator was skipped as intended.
+Meromorphic uniqueness on Re z > 1/2 and removability at one and one half
+passed compilation and module kernel replay in
+[run 48184271987](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48184271987)
+on commit [94c5935](https://github.com/alexodas/TruncatedSieveFlux/commit/94c5935561b3cef3676e7ef8286b348fd368e7c8).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
