@@ -4006,4 +4006,40 @@ theorem periodicVariance_positive_linear_asymptotic :
   · intro B T hB hTpos hT
     exact periodicVariance_sub_density_sqrt_le B T hB hTpos hT
 
+
+/-! ## Cutoff membership interface for subsequent Dirichlet-series work -/
+
+/-- The triple cutoff is determined exactly by the largest of the two
+reduced moduli. This exposes the finite-set membership condition without
+requiring clients to unfold the definition of gcdEnergyTriples. -/
+theorem mem_gcdEnergyTriples_iff (B g r s : ℕ) :
+    (g, r, s) ∈ gcdEnergyTriples B ↔
+      1 ≤ g ∧ 1 ≤ r ∧ 1 ≤ s ∧ r.Coprime s ∧ g * max r s ≤ B := by
+  simp only [gcdEnergyTriples, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨⟨hg, _⟩, ⟨hr, _⟩, ⟨hs, _⟩⟩, hc, hgr, hgs⟩
+    refine ⟨hg, hr, hs, hc, ?_⟩
+    by_cases h : r ≤ s
+    · simpa only [max_eq_right h] using hgs
+    · simpa only [max_eq_left (le_of_not_ge h)] using hgr
+  · rintro ⟨hg, hr, hs, hc, hm⟩
+    have hgr : g * r ≤ B := (Nat.mul_le_mul_left g (le_max_left r s)).trans hm
+    have hgs : g * s ≤ B := (Nat.mul_le_mul_left g (le_max_right r s)).trans hm
+    have hgB : g ≤ B := by
+      calc
+        g = g * 1 := (Nat.mul_one g).symm
+        _ ≤ g * r := Nat.mul_le_mul_left g hr
+        _ ≤ B := hgr
+    have hrB : r ≤ B := by
+      calc
+        r = 1 * r := (Nat.one_mul r).symm
+        _ ≤ g * r := Nat.mul_le_mul_right r hg
+        _ ≤ B := hgr
+    have hsB : s ≤ B := by
+      calc
+        s = 1 * s := (Nat.one_mul s).symm
+        _ ≤ g * s := Nat.mul_le_mul_right s hg
+        _ ≤ B := hgs
+    exact ⟨⟨⟨hg, hgB⟩, ⟨hr, hrB⟩, ⟨hs, hsB⟩⟩, hc, hgr, hgs⟩
+
 end TruncatedSieveFlux

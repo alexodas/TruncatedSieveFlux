@@ -308,4 +308,61 @@ theorem averagedEnergyRemainder_eq_rieszSum (X : ℝ) (hX : 0 ≤ X) :
   rw [averagedEnergyRemainder_eq_integral X hX,
     scaledEnergy_integral_eq_rieszSum X hX]
 
+
+/-! ## Arithmetic description of the Dirichlet coefficients -/
+
+/-- The triples newly admitted at the next cutoff are precisely the
+triples whose common factor times the larger reduced modulus equals it. -/
+theorem gcdEnergyTriples_sdiff_succ (b : ℕ) :
+    gcdEnergyTriples (b + 1) \ gcdEnergyTriples b =
+      (gcdEnergyTriples (b + 1)).filter
+        (fun p => p.1 * max p.2.1 p.2.2 = b + 1) := by
+  ext p
+  rcases p with ⟨g, r, s⟩
+  simp only [Finset.mem_sdiff, Finset.mem_filter, mem_gcdEnergyTriples_iff]
+  constructor
+  · rintro ⟨⟨hg, hr, hs, hc, hm⟩, hn⟩
+    have hnot : ¬ g * max r s ≤ b := fun h => hn ⟨hg, hr, hs, hc, h⟩
+    exact ⟨⟨hg, hr, hs, hc, hm⟩, by omega⟩
+  · rintro ⟨⟨hg, hr, hs, hc, hm⟩, he⟩
+    refine ⟨⟨hg, hr, hs, hc, hm⟩, ?_⟩
+    intro h
+    have hle := h.2.2.2.2
+    omega
+
+/-- An exact arithmetic formula for the coefficient at the positive
+denominator b+1. The squarefree common-factor weight carries the
+coprimality restrictions needed by the eventual Euler product. -/
+theorem energyDirichletCoefficient_eq_boundary_sum (b : ℕ) :
+    energyDirichletCoefficient b =
+      (∑ p ∈ (gcdEnergyTriples (b + 1)).filter
+        (fun p => p.1 * max p.2.1 p.2.2 = b + 1),
+          ((moebiusReal p.2.1 * moebiusReal p.2.2) /
+            ((p.2.1 : ℝ) * (p.2.2 : ℝ))) *
+            coprimeSquarefreeWeight p.1 p.2.1 p.2.2) / 12 := by
+  classical
+  have hsubset : gcdEnergyTriples b ⊆ gcdEnergyTriples (b + 1) := by
+    intro p hp
+    rcases p with ⟨g, r, s⟩
+    rw [mem_gcdEnergyTriples_iff] at hp ⊢
+    obtain ⟨hg, hr, hs, hc, hm⟩ := hp
+    exact ⟨hg, hr, hs, hc, hm.trans (Nat.le_succ b)⟩
+  let w : ℕ × ℕ × ℕ → ℝ := fun p =>
+    ((moebiusReal p.2.1 * moebiusReal p.2.2) /
+      ((p.2.1 : ℝ) * (p.2.2 : ℝ))) *
+      coprimeSquarefreeWeight p.1 p.2.1 p.2.2
+  have hsum : (∑ p ∈ gcdEnergyTriples (b + 1) \ gcdEnergyTriples b, w p) +
+      (∑ p ∈ gcdEnergyTriples b, w p) =
+      ∑ p ∈ gcdEnergyTriples (b + 1), w p :=
+    Finset.sum_sdiff hsubset
+  unfold energyDirichletCoefficient scaledGcdEnergy
+  rw [moebiusGcdEnergy_eq_squarefree_triple_sum (b + 1),
+    moebiusGcdEnergy_eq_squarefree_triple_sum b]
+  change (∑ p ∈ gcdEnergyTriples (b + 1), w p) / 12 -
+      (∑ p ∈ gcdEnergyTriples b, w p) / 12 =
+      (∑ p ∈ (gcdEnergyTriples (b + 1)).filter
+        (fun p => p.1 * max p.2.1 p.2.2 = b + 1), w p) / 12
+  rw [← gcdEnergyTriples_sdiff_succ b]
+  linarith only [hsum]
+
 end TruncatedSieveFlux

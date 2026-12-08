@@ -74,3 +74,19 @@ Then the same conclusion holds for R_V with the positive constant c/2. Indeed, a
 This is a proved conditional implication. It reduces M006 to establishing the two-sided oscillations of the normalized GCD energy; the premise is not yet established. No hypothesis about the zeta zeros is used for this transfer.
 
 **Formal reference and status.** `TruncatedSieveFlux.variance_quarterPower_oscillation_of_energy` in [OscillationResearch.lean](../OscillationResearch.lean), verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). Not a separately selected Comparator statement.
+
+#### 2.2.4. First Riesz sum of the energy increments
+
+Let E(B) be the normalized GCD energy of §2.2.1. The zero cutoff satisfies E(0) = 0. For every positive integer n, define the real coefficient a(n) = E(n) − E(n−1).
+
+Finite summation by parts gives, for every real X ≥ 0,
+
+    ∫₀ˣ E(⌊t⌋) dt = Σ a(n) · (X − n),
+
+where the sum ranges over positive integers n ≤ X. Dividing by X for X > 0 gives the exact first Riesz sum representation of the remainder:
+
+    R_E(X) = Σ a(n) · (1 − n/X) − C · X/2.
+
+Here C is the positive leading variance coefficient. This expresses the same remainder as in §2.2.2 in terms of the increments, with no error or limiting approximation. It is the finite starting point for the prospective Dirichlet series of these coefficients; no infinite-series convergence, factorization or analytic continuation is asserted by this result.
+
+**Formal references and status.** Verified by Lean compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In [OscillationResearch.lean](../OscillationResearch.lean), namespace `TruncatedSieveFlux`: `scaledGcdEnergy_zero`, `energyDirichletCoefficient` (indexed by n−1), `sum_cutoffIncrement_riesz`, `scaledEnergy_integral_eq_rieszSum` and `averagedEnergyRemainder_eq_rieszSum`. These are supporting results, not a separately selected Comparator statement.

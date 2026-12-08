@@ -101,7 +101,10 @@ The independent Comparator job also passed. The conditional transfer of
 quarter-power oscillations passed compilation and module kernel replay in
 [run 48068469156](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48068469156)
 on commit [3a1f320](https://github.com/alexodas/TruncatedSieveFlux/commit/3a1f320ac5909586af21437c1f49cdef0f8678d8);
-the existing Comparator claim also passed. These runs certify their
+the existing Comparator claim also passed. The finite Riesz sum representation passed compilation and module kernel
+replay in [run 48074012680](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48074012680)
+on commit [9413e48](https://github.com/alexodas/TruncatedSieveFlux/commit/9413e486bde8e581af6258ca9575393cef84a2de).
+The existing Comparator claim also passed. These runs certify their
 respective snapshots, not subsequent analytic developments.
 
 For the M006 analytic dependency audit, the pinned Mathlib provides
