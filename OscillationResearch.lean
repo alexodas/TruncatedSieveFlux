@@ -2,6 +2,7 @@ module
 
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.PSeries
 
 public section
 
@@ -440,9 +441,9 @@ theorem energyTripleMajorant_nonneg (σ : ℝ) (p : ℕ × ℕ × ℕ) :
 theorem energyTripleMajorant_summable (σ : ℝ) (hσ : 1 < σ) :
     Summable (energyTripleMajorant σ) := by
   have hg : Summable (fun n : ℕ => (n : ℝ) ^ (-σ)) :=
-    summable_nat_rpow.mpr (by linarith)
+    Real.summable_nat_rpow.mpr (by linarith)
   have hr : Summable (fun n : ℕ => (n : ℝ) ^ (-(1 + σ / 2))) :=
-    summable_nat_rpow.mpr (by linarith)
+    Real.summable_nat_rpow.mpr (by linarith)
   have hpair := hr.mul_of_nonneg hr
     (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
     (fun n => Real.rpow_nonneg (Nat.cast_nonneg n) _)
@@ -491,7 +492,8 @@ theorem energyDirichletTripleTerm_norm_le (z : ℂ) (hz : 1 < z.re)
       _ ≤ (1 / ((r : ℝ) * (s : ℝ))) * (g : ℝ) ^ (-z.re) *
           ((max r s : ℕ) : ℝ) ^ (-z.re) :=
         mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right hweight (by positivity)) (by positivity)
+          (mul_le_mul_of_nonneg_right (by simpa only [abs_mul] using hweight)
+            (by positivity)) (by positivity)
       _ = (g : ℝ) ^ (-z.re) *
           ((1 / ((r : ℝ) * (s : ℝ))) * ((max r s : ℕ) : ℝ) ^ (-z.re)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left
