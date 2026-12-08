@@ -448,3 +448,19 @@ Subtracting this integral from the termwise Mellin–Riesz identity proves both 
 The identity is unconditional on the initial half-plane Re z > 1. Holomorphy on the larger half-plane permitted by the square-root growth estimate, removability of the principal singularity, and the oscillation argument are not asserted by this result.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszWeightedKernel_tsum_eq_mean`, `energyRieszMean_mellin`, `energyLinearTerm_mellin`, `energy_integrable_tsum_of_summable_integral_norm`, `energyRieszMean_mellin_integrable`, `energyLinearTerm_mellin_integrable`, and `averagedEnergyRemainder_mellin`. Not a separately selected Comparator statement.
+
+#### 2.2.30. Holomorphy of the remainder Mellin transform
+
+Let R_E be the averaged energy remainder and let C be the variance density. The square-root growth bound of §2.2.25 implies that, for t ≥ 1,
+
+    |R_E(t)| ≤ (8D₀/12 + 2/3 + C) √t,
+
+where D₀ denotes the finite GCD-energy majorant total. Define f(t) = R_E(t)t^(−3) for t > 1 and f(t) = 0 otherwise. The initial Mellin identity of §2.2.29 at z = 2 gives integrability of f. At infinity f(t) = O(t^(−5/2)); near zero it vanishes, and hence satisfies every power bound there.
+
+The shifted Mellin transform M(z) = mellin(f, 3−z) is holomorphic throughout Re z > 1/2 by the differentiability theorem for Mellin transforms with power bounds. Its integral expression is
+
+    M(z) = ∫₁^∞ R_E(t)t^(−z−1) dt.
+
+In the initial half-plane Re z > 1 it agrees with the Dirichlet expression of §2.2.29. In particular M is holomorphic in a neighborhood of z = 1. Identification of the explicit meromorphic continuation across that point, and the subsequent oscillation argument, remain separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyMellinInput_integrable`, `averagedEnergyRemainder_sqrt_bound`, `energyMellinInput_isBigO_top`, `energyMellinInput_isBigO_zero`, `energyRemainderMellin_eq_integral`, `energyRemainderMellin_differentiableAt`, and `energyRemainderMellin_eq_dirichlet`. Not a separately selected Comparator statement.
