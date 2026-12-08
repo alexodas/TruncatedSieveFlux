@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 public import Mathlib.NumberTheory.LSeries.ZetaZeros
+public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
@@ -3501,5 +3502,117 @@ theorem energyRemainderContinuation_meromorphicAt (z : ℂ)
   change MeromorphicAt (energyZetaContinuation / (fun w : ℂ => w * (w + 1)) -
     ((fun _ : ℂ => (varianceDensity : ℂ)) / (fun w : ℂ => 2 * (w - 1)))) z
   exact (hG.div ha.meromorphicAt).sub (hc.meromorphicAt.div hb.meromorphicAt)
+
+
+/-! ## Identity of meromorphic germs and the removable real singularities -/
+
+/-- Meromorphic uniqueness extends the initial identity to every
+point of the half-plane of holomorphy, including the principal pole. -/
+theorem energyRemainderContinuation_eventuallyEq_mellin (z : ℂ)
+    (hz : 1 / 2 < z.re) :
+    energyRemainderContinuation =ᶠ[𝓝[≠] z] energyRemainderMellin := by
+  let U : Set ℂ := {w : ℂ | (1 / 2 : ℝ) < w.re}
+  let f : ℂ → ℂ := energyRemainderContinuation - energyRemainderMellin
+  have hU : IsPreconnected U := by
+    change IsPreconnected (Complex.reLm ⁻¹' Set.Ioi (1 / 2 : ℝ))
+    exact ((convex_Ioi (1 / 2 : ℝ)).linear_preimage Complex.reLm).isPreconnected
+  have hf : MeromorphicOn f U := by
+    intro w hw
+    have hw' : 1 / 2 < w.re := hw
+    exact (energyRemainderContinuation_meromorphicAt w (by linarith)).sub
+      (energyRemainderMellin_analyticAt w hw').meromorphicAt
+  have h2 : (2 : ℂ) ∈ U := by norm_num [U]
+  have htop : meromorphicOrderAt f (2 : ℂ) = ⊤ := by
+    apply meromorphicOrderAt_eq_top_iff.mpr
+    have h : {w : ℂ | (1 : ℝ) < w.re} ∈ 𝓝 (2 : ℂ) :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
+    filter_upwards [h.filter_mono nhdsWithin_le_nhds] with w hw
+    change energyRemainderContinuation w - energyRemainderMellin w = 0
+    rw [energyRemainderContinuation_eq_mellin w hw, sub_self]
+  have ho := hf.meromorphicOrderAt_eq_top_of_isPreconnected hU h2
+    (show z ∈ U from hz) htop
+  filter_upwards [meromorphicOrderAt_eq_top_iff.mp ho] with w hw
+  exact sub_eq_zero.mp hw
+
+/-- In particular, centering removes the principal singularity. -/
+theorem energyRemainderContinuation_order_nonneg_right (z : ℂ)
+    (hz : 1 / 2 < z.re) : 0 ≤ meromorphicOrderAt energyRemainderContinuation z := by
+  rw [meromorphicOrderAt_congr (energyRemainderContinuation_eventuallyEq_mellin z hz)]
+  exact (energyRemainderMellin_analyticAt z hz).meromorphicOrderAt_nonneg
+
+theorem energyRemainderContinuation_principal_removable :
+    0 ≤ meromorphicOrderAt energyRemainderContinuation 1 :=
+  energyRemainderContinuation_order_nonneg_right 1 (by norm_num)
+
+/-- At one half the reciprocal of zeta has an analytic representative
+because zeta has a simple pole, not a zero, at one. -/
+theorem energyRemainderContinuation_half_removable :
+    0 ≤ meromorphicOrderAt energyRemainderContinuation (1 / 2 : ℂ) := by
+  let z : ℂ := 1 / 2
+  let j : ℂ → ℂ := fun w => (2*w - 1) * (riemannZeta₁ (2*w))⁻¹
+  have hz : z.re = 1 / 2 := by norm_num [z]
+  have h2 : 2*z = 1 := by norm_num [z]
+  have hjd : Differentiable ℂ (fun w : ℂ => riemannZeta₁ (2*w)) :=
+    differentiable_riemannZeta₁.comp (by fun_prop)
+  have hja : AnalyticAt ℂ (fun w : ℂ => riemannZeta₁ (2*w)) z := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    exact Eventually.of_forall (fun w => hjd w)
+  have hjn : riemannZeta₁ (2*z) ≠ 0 := by rw [h2, riemannZeta₁_one]; norm_num
+  have hlin : AnalyticAt ℂ (fun w : ℂ => 2*w - 1) z := by fun_prop
+  have hj : AnalyticAt ℂ j z := hlin.mul (hja.inv hjn)
+  have hzn : z ≠ 1 := by norm_num [z]
+  have hz0 : z ≠ 0 := by norm_num [z]
+  have hzp : z + 1 ≠ 0 := by norm_num [z]
+  have hzm : z - 1 ≠ 0 := sub_ne_zero.mpr hzn
+  have hn := analyticOn_riemannZeta z (by simpa using hzn)
+  have hF := energyArithmeticFactor_analyticOnNhd z (by rw [hz]; norm_num)
+  have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
+  have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
+  let g : ℂ → ℂ := fun w =>
+    (riemannZeta w * j w * energyArithmeticFactor w) / (w * (w + 1)) -
+      (varianceDensity : ℂ) / (2 * (w - 1))
+  have hg : AnalyticAt ℂ g z :=
+    (((hn.mul hj).mul hF).div ha (mul_ne_zero hz0 hzp)).sub
+      (hc.div hb (mul_ne_zero (by norm_num) hzm))
+  have he : energyRemainderContinuation =ᶠ[𝓝[≠] z] g := by
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    have hw' : w ≠ z := hw
+    have hw2 : 2*w ≠ 1 := by
+      intro h
+      apply hw'
+      dsimp [z]
+      linear_combination h / 2
+    simp only [energyRemainderContinuation, energyZetaContinuation, g, j, div_eq_mul_inv,
+      inv_riemannZeta_eq_sub_mul_of_ne_one hw2]
+  change 0 ≤ meromorphicOrderAt energyRemainderContinuation z
+  rw [meromorphicOrderAt_congr he]
+  exact hg.meromorphicOrderAt_nonneg
+
+/-- Outside the two exceptional real points the formula is analytic
+whenever the denominator zeta value is nonzero. -/
+theorem energyRemainderContinuation_analyticAt_regular (z : ℂ)
+    (hre : 0 < z.re) (h1 : z ≠ 1) (h2 : 2*z ≠ 1)
+    (hζ : riemannZeta (2*z) ≠ 0) : AnalyticAt ℂ energyRemainderContinuation z := by
+  have hz0 : z ≠ 0 := by
+    intro h
+    rw [h, Complex.zero_re] at hre
+    linarith
+  have hzp : z + 1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at hh
+    linarith
+  have hn := analyticOn_riemannZeta z (by simpa using h1)
+  have hd0 := analyticOn_riemannZeta (2*z) (by simpa using h2)
+  have hd1 : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd : AnalyticAt ℂ (fun w : ℂ => riemannZeta (2*w)) z := hd0.comp hd1
+  have hF := energyArithmeticFactor_analyticOnNhd z hre
+  have ha : AnalyticAt ℂ (fun w : ℂ => w * (w + 1)) z := by fun_prop
+  have hb : AnalyticAt ℂ (fun w : ℂ => 2 * (w - 1)) z := by fun_prop
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (varianceDensity : ℂ)) z := analyticAt_const
+  unfold energyRemainderContinuation energyZetaContinuation
+  exact (((hn.div hd hζ).mul hF).div ha (mul_ne_zero hz0 hzp)).sub
+    (hc.div hb (mul_ne_zero (by norm_num) (sub_ne_zero.mpr h1)))
 
 end TruncatedSieveFlux
