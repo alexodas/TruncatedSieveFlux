@@ -311,6 +311,11 @@ centered averaged energy Mellin identity passed compilation and module kernel re
 [run 48176932362](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48176932362)
 on commit [5c41ca6](https://github.com/alexodas/TruncatedSieveFlux/commit/5c41ca6755f6fc7ee0e371a6d21685442fdc2b82).
 The archived Comparator was skipped as intended.
+The holomorphy of the centered remainder Mellin transform on Re z > 1/2
+passed compilation and module kernel replay in
+[run 48179605278](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48179605278)
+on commit [04a2585](https://github.com/alexodas/TruncatedSieveFlux/commit/04a2585c7a850474839e243ba15e465e7aa03af5).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
