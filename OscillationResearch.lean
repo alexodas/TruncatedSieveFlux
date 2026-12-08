@@ -2806,7 +2806,7 @@ theorem averagedEnergyRemainder_growth (X : ℝ) (hX : 0 < X) :
     rw [averagedEnergyRemainder_eq_integral X hX.le]
     dsimp [f]
     rw [intervalIntegral.integral_sub hE hlin, intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_id]
+      _root_.integral_id]
     field_simp [hX.ne'] <;> ring
   rw [hre, abs_div, abs_of_pos hX]
   apply (div_le_iff₀ hX).2
