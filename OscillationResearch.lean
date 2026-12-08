@@ -580,7 +580,6 @@ theorem energyDirichletTripleTerm_tsum_fiber (z : ℂ) (b : ℕ) :
       rcases p with ⟨g,r,s⟩
       obtain ⟨hg,hr,hs,hc,he⟩ := hmem (g,r,s) hp
       rw [energyDirichletTripleTerm_eq_unsplit z g r s hg hr hs hc, he]
-      rfl
     _ = 12 * ((energyDirichletCoefficient b : ℂ) *
         ((b + 1 : ℕ) : ℂ) ^ (-z)) := by
       rw [← Finset.sum_mul, hcoef]
