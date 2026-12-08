@@ -210,3 +210,15 @@ Indeed, each local inverse factor is bounded in modulus by A = (1 − 2^(−δ))
 This bound allows the finite correction to be absorbed into the decaying reduced-pair weight with an arbitrarily small loss of exponent. It is an ingredient for absolute and uniform convergence of the arithmetic factor on each closed positive half-plane, not by itself a proof of holomorphy or noncancellation of poles.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `primeCorrection_inv_norm_le`, `primeCorrection_bound_one_le`, `energyExcludedPrimeProduct_eq_nat_prod`, and `energyExcludedPrimeProduct_inv_subpolynomial`. Not a separately selected Comparator statement.
+
+#### 2.2.12. Absolute and uniform convergence of the arithmetic factor
+
+For every δ > 0, the estimate of §2.2.11 with ε = δ/4 and the separable reduced-pair bound of §2.2.6 give a constant Kδ > 0 such that
+
+    |f(r,s;z)| ≤ Kδ · r^(−1−δ/4) · s^(−1−δ/4)
+
+for positive r,s and Re z ≥ δ. Here f(r,s;z) is the corrected pair term defining F in §2.2.10, before the constant multiplier 1/12; inadmissible indices contribute zero. The product of the two convergent p-series is summable. Consequently the corrected series converges absolutely for Re z > 0 and uniformly (as a limit of finite sums) on each closed half-plane Re z ≥ δ > 0.
+
+Furthermore, for every δ > 0 there is Mδ ≥ 0 such that |F(z)| ≤ Mδ for all Re z ≥ δ, including arbitrarily large imaginary parts. These estimates do not require cancellation between Möbius terms. They establish the convergence and boundedness needed for the analytic study of F; they do not themselves establish holomorphy, nonvanishing or uncancelled poles of D.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyReducedPairTerm_norm_le`, `energyArithmeticMajorant`, `energyArithmeticMajorant_summable`, `energyArithmeticFactorTerm_uniform_majorant`, `energyArithmeticFactorTerm_norm_summable`, `energyArithmeticFactorTerm_summable_of_pos`, `energyArithmeticFactorTerm_hasSumUniformlyOn`, and `energyArithmeticFactor_bounded_halfPlane`. Not a separately selected Comparator statement.

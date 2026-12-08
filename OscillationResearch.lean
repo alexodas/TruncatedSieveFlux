@@ -3,6 +3,8 @@ module
 public import VarianceResearch
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
@@ -1258,5 +1260,88 @@ theorem energyArithmeticFactor_bounded_halfPlane (δ : ℝ) (hδ : 0 < δ) :
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (tsum_of_norm_bounded hs.hasSum
     (fun p => hbound z p hz)) (norm_nonneg _)
+
+
+/-! ## Holomorphy of the arithmetic factor -/
+
+/-- Complex powers with a fixed positive integer base are entire
+as functions of the negative exponent. -/
+theorem differentiable_natCast_neg_cpow (n : ℕ) (hn : 0 < n) :
+    Differentiable ℂ (fun z : ℂ => (n : ℂ)^(-z)) := by
+  have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hneg : Differentiable ℂ (fun z : ℂ => -z) := differentiable_id.neg
+  exact hneg.const_cpow (Or.inl hnC)
+
+/-- The finite correction is entire, although it may have zeros on the
+boundary of the positive half-plane. -/
+theorem energyExcludedPrimeProduct_differentiable (r s : ℕ) :
+    Differentiable ℂ (fun z : ℂ => energyExcludedPrimeProduct z r s) := by
+  classical
+  unfold energyExcludedPrimeProduct
+  generalize energyExcludedPrimes r s = S
+  induction S using Finset.induction_on with
+  | empty => simp only [Finset.prod_empty]; exact differentiable_const _
+  | @insert p S hp ih =>
+    simp only [Finset.prod_insert hp]
+    have h : Differentiable ℂ (fun z : ℂ => 1 + (p : ℂ)^(-z)) :=
+      (differentiable_const _).add (differentiable_natCast_neg_cpow p p.prop.pos)
+    exact h.mul ih
+
+/-- Each uncorrected reduced-pair term is entire, including the
+identically zero terms at inadmissible indices. -/
+theorem energyReducedPairTerm_differentiable (p : ℕ × ℕ) :
+    Differentiable ℂ (fun z : ℂ => energyReducedPairTerm z p) := by
+  rcases p with ⟨r,s⟩
+  by_cases hp : 0 < r ∧ 0 < s ∧ r.Coprime s
+  · have hm : 0 < max r s := hp.1.trans_le (le_max_left _ _)
+    unfold energyReducedPairTerm
+    simp only [hp, if_true]
+    exact (differentiable_const _).mul (differentiable_natCast_neg_cpow (max r s) hm)
+  · unfold energyReducedPairTerm
+    simp only [hp, if_false]
+    exact differentiable_const _
+
+/-- The nonvanishing of the finite correction makes every corrected
+pair term holomorphic on the positive half-plane. -/
+theorem energyArithmeticFactorTerm_differentiableAt (p : ℕ × ℕ)
+    (z : ℂ) (hz : 0 < z.re) :
+    DifferentiableAt ℂ (fun w : ℂ => energyArithmeticFactorTerm w p) z := by
+  unfold energyArithmeticFactorTerm
+  exact (energyReducedPairTerm_differentiable p z).div
+    (energyExcludedPrimeProduct_differentiable p.1 p.2 z)
+    (energyExcludedPrimeProduct_ne_zero z hz p.1 p.2)
+
+/-- The sum of the corrected reduced-pair terms is holomorphic throughout
+the positive half-plane, by locally uniform convergence. -/
+theorem energyArithmeticFactor_differentiableOn :
+    DifferentiableOn ℂ energyArithmeticFactor {z : ℂ | 0 < z.re} := by
+  intro z hz
+  change 0 < z.re at hz
+  let δ : ℝ := z.re / 2
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  let U : Set ℂ := {w : ℂ | δ < w.re}
+  have hU : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hzU : z ∈ U := by change δ < z.re; dsimp [δ]; linarith
+  obtain ⟨C,hC,hbound⟩ := energyArithmeticFactorTerm_uniform_majorant δ hδ
+  have hterms (p : ℕ × ℕ) :
+      DifferentiableOn ℂ (fun w : ℂ => energyArithmeticFactorTerm w p) U := by
+    intro w hw
+    change δ < w.re at hw
+    exact (energyArithmeticFactorTerm_differentiableAt p w (hδ.trans hw)).differentiableWithinAt
+  have hsum : DifferentiableOn ℂ
+      (fun w : ℂ => ∑' p : ℕ × ℕ, energyArithmeticFactorTerm w p) U :=
+    Complex.differentiableOn_tsum_of_summable_norm
+      (energyArithmeticMajorant_summable δ C hδ) hterms hU
+      (fun p w hw => hbound w p (le_of_lt (show δ < w.re from hw)))
+  have hsumAt := hsum.differentiableAt (hU.mem_nhds hzU)
+  unfold energyArithmeticFactor
+  exact ((differentiableAt_const (1 / 12 : ℂ)).mul hsumAt).differentiableWithinAt
+
+/-- The arithmetic factor is analytic on a neighbourhood of every point
+with positive real part, in the form required by Jensen's formula. -/
+theorem energyArithmeticFactor_analyticOnNhd :
+    AnalyticOnNhd ℂ energyArithmeticFactor {z : ℂ | 0 < z.re} :=
+  energyArithmeticFactor_differentiableOn.analyticOnNhd
+    (isOpen_lt continuous_const Complex.continuous_re)
 
 end TruncatedSieveFlux

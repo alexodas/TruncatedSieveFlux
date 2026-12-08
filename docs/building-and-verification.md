@@ -129,6 +129,10 @@ The uniform subpolynomial estimate for the finite prime correction passed compil
 module kernel replay in [run 48106225442](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48106225442)
 on commit [ab4bb57](https://github.com/alexodas/TruncatedSieveFlux/commit/ab4bb57f776d4976387cd8274d8e283e5634e9dd).
 The archived Comparator was skipped as intended.
+The absolute and uniform convergence and half-plane boundedness of the arithmetic factor
+passed compilation and module kernel replay in [run 48108442309](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48108442309)
+on commit [91b715f](https://github.com/alexodas/TruncatedSieveFlux/commit/91b715fbaa683f5a1ec2e85a8a80582880908d85).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
