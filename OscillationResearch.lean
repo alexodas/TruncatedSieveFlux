@@ -3165,7 +3165,7 @@ theorem energy_integrable_tsum_of_summable_integral_norm
     Integrable (fun t : ℝ => ∑' b : ℕ, F b t) := by
   have he (b : ℕ) : (∫⁻ t : ℝ, ‖F b t‖ₑ) = ‖∫ t : ℝ, ‖F b t‖‖ₑ := by
     dsimp [enorm]
-    rw [lintegral_coe_eq_integral _ (hF b).norm, coe_nnreal_eq, coe_nnnorm,
+    rw [lintegral_coe_eq_integral _ (hF b).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
       Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (F b t)))]
     simp only [coe_nnnorm]
   have hfinite : (∑' b : ℕ, ∫⁻ t : ℝ, ‖F b t‖ₑ) ≠ ⊤ := by
@@ -3217,7 +3217,7 @@ theorem energyLinearTerm_mellin_integrable (z : ℂ) (hz : 1 < z.re) :
   have hi := (integrableOn_Ioi_cpow_of_lt (show (-z).re < -1 by
     rw [Complex.neg_re]; linarith) (by norm_num : (0 : ℝ) < 1)).const_mul
       ((varianceDensity : ℂ) / 2)
-  apply hi.congr_fun _ measurableSet_Ioi
+  apply IntegrableOn.congr_fun hi _ measurableSet_Ioi
   intro t ht
   have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [show 1 < t from ht])
   have hp : (t : ℂ) ^ (-z) = (t : ℂ) ^ (1 : ℂ) * (t : ℂ) ^ (-z - 1) := by
