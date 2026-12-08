@@ -400,3 +400,13 @@ Complex powers of positive reals use the real logarithm. The proof evaluates the
 This is the single-term Mellin kernel for the first Riesz mean in §2.2.4. The exchange of the infinite coefficient sum with integration, the subtraction of the leading term and the holomorphic continuation of the remainder transform are separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszKernel_integrableOn` and `energyRieszKernel_integral`. Not a separately selected Comparator statement.
+
+#### 2.2.27. Absolute integral control of the first-Riesz kernel
+
+Let n > 0 be a real cutoff, z a complex number, and σ = Re z > 0. For every real t ≥ n, the expanded kernel factors as (1 − n/t) times t^(−z−1). Its modulus is therefore at most t^(−σ−1). Integrating this bound gives
+
+    ∫ₙ^∞ |t^(−z−1) − n · t^(−z−2)| dt ≤ n^(−σ)/σ.
+
+Define the extended kernel to be zero for t ≤ n and equal to the expanded kernel for t > n. This extension is integrable over the real line. Its integral is the value proved in §2.2.26, and its integral of the norm satisfies the same upper bound. These facts supply the individual absolute integral estimates required for the prospective exchange of the coefficient series with integration; that exchange is not yet asserted here.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRieszKernel_norm_le`, `energyRieszKernel_integral_norm_le`, `energyRieszKernel_integrable`, `energyRieszKernel_integral_univ`, and `energyRieszKernel_integral_norm_univ_le`. Not a separately selected Comparator statement.
