@@ -11,6 +11,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
+| M006 | Establish unconditional two-sided oscillations and a quarter-power barrier | Exploratory |
 
 ### M001 — Certified leading constant
 
@@ -43,3 +44,24 @@ Investigate the analytic continuation and growth of the Dirichlet series, includ
 These steps are prospective, not verified claims or a schedule. Distinguish unconditional results from conditional statements, and verify all analytic prerequisites, including transform integrability and contour shifts, and potential novelty against the existing literature.
 
 This exploratory milestone complements M001, M002 and M004. No new theorem or improvement is asserted at this stage.
+
+### M006 — Unconditional two-sided oscillations and the quarter-power barrier
+
+Investigate an autonomous, unconditional oscillation theorem for the original periodic Möbius rounding variance, with a view to a possible independent Palomar submission after formal verification. Use the same leading coefficient C and variance V(B) as the first registered theorem. Set V(0) = 0. For a real X ≥ 1, define the averaged remainder R(X) as the integral of V(⌊t⌋) over 0 ≤ t ≤ X, divided by X, minus C · X/2; here ⌊t⌋ is the greatest integer at most t.
+
+**Proposed conclusion.** There exists a real constant c > 0 such that for every real threshold X₀ ≥ 1 there are real numbers X₊ ≥ X₀ and X₋ ≥ X₀ satisfying
+
+    R(X₊) ≥ c · X₊^(1/4),
+    R(X₋) ≤ −c · X₋^(1/4).
+
+The intended theorem assumes neither the Riemann hypothesis nor simplicity of zeta zeros, and requires no numerical zero certificate. If established, it would rule out a uniform averaged remainder with any exponent strictly below 1/4; it would not itself establish a matching upper bound or the Riemann hypothesis.
+
+**Prospective proof and dependencies.**
+
+- Complete the analytic foundations in M005.1, including the factorization of the Dirichlet series of the GCD energy (the variance plus its bounded harmonic correction), the residue at the principal pole, and the Mellin transform of R.
+- Establish holomorphy and uniform boundedness of the arithmetic factor in each closed half-plane strictly to the right of the imaginary axis, and its uniform convergence to a nonzero constant as the real part tends to infinity. Use Jensen's formula to control its zeros, counted with multiplicity, in the relevant fixed-width vertical strip.
+- Use the Riemann–von Mangoldt zero-counting asymptotic and the symmetry of zeta zeros to prove that infinitely many poles survive cancellation in the Dirichlet-series quotient. Count potential poles from zeros with real part at least 1/2; the numerator zeros that can cancel them lie strictly to the left of the critical line and at half the height. Account for all multiplicities.
+- Prove the required two-sided Landau oscillation argument, treating separately a surviving pole strictly to the right of real part 1/4 and one on that boundary, and checking regularity of the remainder transform on the positive real axis.
+- Assess formal dependencies against the pinned Mathlib version. Investigate reuse of the Riemann–von Mangoldt formalization in [Zeta23](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547), subject to verification of its exact statements, license, dependency closure and toolchain compatibility. For background and novelty assessment, compare with *Voronoï summation formulas, oscillations of Riesz sums, and Ramanujan–Guinand and Cohen-type identities*, related squarefree-counting oscillation results, and the GCD-form literature.
+
+**Status and priority.** Exploratory candidate for the next principal theorem, complementary to M005. No formal target has been designated; no new result is claimed as formally established. Verify the complete mathematical proof, literature distinctiveness and feasibility of an axiom-free Lean proof before designation and any separate Palomar submission. Preserve the first registered package unchanged.
