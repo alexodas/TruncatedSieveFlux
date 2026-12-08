@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Probability.Moments.MGFAnalytic
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -3615,5 +3616,143 @@ theorem energyRemainderContinuation_analyticAt_regular (z : ℂ)
   unfold energyRemainderContinuation energyZetaContinuation
   exact (((hn.div hd hζ).mul hF).div ha (mul_ne_zero hz0 hzp)).sub
     (hc.div hb (mul_ne_zero (by norm_num) (sub_ne_zero.mpr h1)))
+
+
+/-! ## Positive Laplace transforms: foundations of Landau's argument
+
+Use the positive measure formulation of the exponential transform.
+After the logarithmic change of variable, the Mellin transform of a
+nonnegative tail is such a transform. The lemmas below establish the
+monotone convergence domain, holomorphy, and the positive-moment
+criterion that will be used to exclude a regular finite boundary.
+-/
+
+open ProbabilityTheory
+
+section LandauPositiveMeasure
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+
+/-- For a nonnegative random variable, exponential integrability is
+downward closed. No normalization of the positive measure is needed. -/
+theorem energyLandau_integrableExpSet_mono {X : Ω → ℝ}
+    (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {a b : ℝ} (hab : a ≤ b) (hb : b ∈ integrableExpSet X μ) :
+    a ∈ integrableExpSet X μ := by
+  have hi := integrable_of_mem_integrableExpSet hb
+  change Integrable (fun x => Real.exp (a * X x)) μ
+  have hm : AEStronglyMeasurable (fun x => Real.exp (a * X x)) μ := by
+    fun_prop
+  apply hi.mono' hm
+  filter_upwards [hpos] with x hx
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hab hx)
+
+/-- Every exponent strictly below a convergent exponent belongs to
+the interior of the convergence interval. -/
+theorem energyLandau_mem_interior {X : Ω → ℝ}
+    (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {a b : ℝ} (hab : a < b) (hb : b ∈ integrableExpSet X μ) :
+    a ∈ interior (integrableExpSet X μ) := by
+  rw [mem_interior_iff_mem_nhds]
+  apply Filter.mem_of_superset (Iio_mem_nhds hab)
+  intro t ht
+  exact energyLandau_integrableExpSet_mono hX hpos (le_of_lt ht) hb
+
+/-- Holomorphy throughout the open half-plane to the left of any
+real exponent at which the positive exponential integral converges. -/
+theorem energyLandau_complexMGF_analyticAt {X : Ω → ℝ}
+    (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {b : ℝ} (hb : b ∈ integrableExpSet X μ) (z : ℂ) (hz : z.re < b) :
+    AnalyticAt ℂ (complexMGF X μ) z :=
+  analyticAt_complexMGF (energyLandau_mem_interior hX hpos hz hb)
+
+/-- The real Taylor coefficients at an interior exponent are the
+exponentially weighted moments, and each moment is integrable. -/
+theorem energyLandau_weighted_moments {X : Ω → ℝ}
+    {v : ℝ} (hv : v ∈ interior (integrableExpSet X μ)) (n : ℕ) :
+    Integrable (fun x => X x ^ n * Real.exp (v * X x)) μ ∧
+      iteratedDeriv n (mgf X μ) v =
+        ∫ x, X x ^ n * Real.exp (v * X x) ∂μ :=
+  ⟨integrable_pow_mul_exp_of_mem_interior_integrableExpSet hv n,
+    iteratedDeriv_mgf hv n⟩
+
+/-- Absolute summability of the integrals controls an infinite sum
+over an arbitrary positive measure. This is the real-valued
+version of the earlier Riesz-kernel integration lemma. -/
+theorem energyLandau_integrable_tsum
+    (F : ℕ → Ω → ℝ) (hF : ∀ n, Integrable (F n) μ)
+    (hS : Summable (fun n => ∫ x, ‖F n x‖ ∂μ)) :
+    Integrable (fun x => ∑' n : ℕ, F n x) μ := by
+  have he (n : ℕ) : (∫⁻ x, ‖F n x‖ₑ ∂μ) = ‖∫ x, ‖F n x‖ ∂μ‖ₑ := by
+    dsimp [enorm]
+    rw [lintegral_coe_eq_integral _ (hF n).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
+      Real.norm_of_nonneg (integral_nonneg (fun x => norm_nonneg (F n x)))]
+    simp only [coe_nnnorm]
+  have hfinite : (∑' n : ℕ, ∫⁻ x, ‖F n x‖ₑ ∂μ) ≠ ⊤ := by
+    rw [funext he]
+    apply tsum_enorm_ne_top_iff_summable_norm.2
+    simpa only [Real.norm_eq_abs] using hS.abs
+  have hm (n : ℕ) : AEMeasurable (fun x => ‖F n x‖ₑ) μ :=
+    (hF n).aestronglyMeasurable.enorm
+  have hb : (∫⁻ x, ∑' n : ℕ, ‖F n x‖ₑ ∂μ) < ⊤ := by
+    rw [lintegral_tsum hm]
+    exact lt_top_iff_ne_top.mpr hfinite
+  have hs : ∀ᵐ x ∂μ, Summable (fun n : ℕ => ‖F n x‖) := by
+    have hh := ae_lt_top' (AEMeasurable.tsum hm) hb.ne
+    filter_upwards [hh] with x hx
+    exact tsum_enorm_ne_top_iff_summable_norm.1 hx.ne
+  have hmeas : AEStronglyMeasurable (fun x => ∑' n : ℕ, F n x) μ := by
+    apply aestronglyMeasurable_of_tendsto_ae Filter.atTop
+      (f := fun N : ℕ => fun x => ∑ n ∈ Finset.range N, F n x)
+    · intro N
+      exact (integrable_finsetSum (Finset.range N) (fun n _ => hF n)).aestronglyMeasurable
+    · filter_upwards [hs] with x hx
+      exact hx.of_norm.tendsto_sum_tsum_nat
+  refine ⟨hmeas, hasFiniteIntegral_iff_enorm.2 ?_⟩
+  exact lt_of_le_of_lt (lintegral_mono (fun x => enorm_tsum_le_tsum_enorm)) hb
+
+/-- Positive Taylor coefficients recover genuine exponential
+integrability beyond the expansion center whenever their series
+converges. This is the positivity step in Landau's principle. -/
+theorem energyLandau_exp_integrable_of_moment_series
+    {X : Ω → ℝ} (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    (v d : ℝ) (hd : 0 ≤ d)
+    (hm : ∀ n : ℕ, Integrable (fun x => X x ^ n * Real.exp (v * X x)) μ)
+    (hS : Summable (fun n : ℕ => (d ^ n / (n.factorial : ℝ)) *
+      ∫ x, X x ^ n * Real.exp (v * X x) ∂μ)) :
+    (v + d) ∈ integrableExpSet X μ := by
+  let F : ℕ → Ω → ℝ := fun n x =>
+    (d ^ n / (n.factorial : ℝ)) * (X x ^ n * Real.exp (v * X x))
+  have hF (n : ℕ) : Integrable (F n) μ := (hm n).const_mul _
+  have hn (n : ℕ) : ∀ᵐ x ∂μ, ‖F n x‖ = F n x := by
+    filter_upwards [hpos] with x hx
+    rw [Real.norm_eq_abs, abs_of_nonneg]
+    dsimp [F]
+    positivity
+  have hi (n : ℕ) : (∫ x, ‖F n x‖ ∂μ) =
+      (d ^ n / (n.factorial : ℝ)) * ∫ x, X x ^ n * Real.exp (v * X x) ∂μ := by
+    rw [integral_congr_ae (hn n)]
+    exact integral_const_mul _ _
+  have hsum : Summable (fun n => ∫ x, ‖F n x‖ ∂μ) := by
+    rw [funext hi]
+    exact hS
+  have hI := energyLandau_integrable_tsum F hF hsum
+  change Integrable (fun x => Real.exp ((v + d) * X x)) μ
+  apply hI.congr
+  filter_upwards with x
+  have h := (NormedSpace.expSeries_div_hasSum_exp (d * X x)).mul_right
+    (Real.exp (v * X x))
+  rw [← Real.exp_eq_exp_ℝ] at h
+  have hEq : (fun n : ℕ => (d * X x) ^ n / (n.factorial : ℝ) *
+      Real.exp (v * X x)) = (fun n => F n x) := by
+    funext n
+    dsimp [F]
+    rw [mul_pow]
+    ring
+  rw [hEq] at h
+  rw [h.tsum_eq, add_mul, Real.exp_add, mul_comm]
+
+end LandauPositiveMeasure
 
 end TruncatedSieveFlux
