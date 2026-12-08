@@ -490,3 +490,25 @@ At z = 1/2, the reciprocal of ζ(2z) admits an analytic representative. Indeed, 
 At every point with Re z > 0, z ≠ 1, 2z ≠ 1 and ζ(2z) ≠ 0, the explicit expression G is analytic. To obtain unconditional regularity on the entire positive real axis, it remains to exclude real zeta zeros in (0,1). The Landau oscillation argument has not yet been established.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyRemainderContinuation_eventuallyEq_mellin`, `energyRemainderContinuation_order_nonneg_right`, `energyRemainderContinuation_principal_removable`, `energyRemainderContinuation_half_removable`, and `energyRemainderContinuation_analyticAt_regular`. Not a separately selected Comparator statement.
+
+#### 2.2.33. Positive real-axis regularity and unbounded centered poles
+
+For a real argument u with 0 < u < 1, the Euler–Maclaurin representation at cutoff one gives
+
+    ζ(u) = 1/2 − 1/(1−u) + u ∫₁^∞ (⌊t⌋+1/2−t)t^(−u−1) dt.
+
+The absolute value of the last term is at most 1/2, by the pointwise bound |⌊t⌋+1/2−t| ≤ 1/2 and the convergent power integral. Consequently Re ζ(u) ≤ 1−1/(1−u) < 0. Together with the nonvanishing theorem for Re u > 1, this excludes zeros at positive real arguments other than the principal pole. The Euler–Maclaurin identity is supplied by the already verified Zeta23 port.
+
+Let G be the centered continuation of §2.2.31. Combining the regular-point criterion with the two removable exceptional points of §2.2.32 yields
+
+    ord G(u) ≥ 0 for every real u > 0.
+
+Here nonnegative order asserts the existence of an analytic representative of the punctured germ, not necessarily equality with the totalized value at a removable singularity.
+
+Moreover, pole-order preservation and the unconditional zero-count argument of §2.2.24 give, for every real H, a complex point z satisfying
+
+    1/4 ≤ Re z < 1/2,   Im z > H,   ord G(z) < 0.
+
+Thus the centered continuation has arbitrarily high nonreal poles in the target strip and no positive real poles. This establishes the spectral hypotheses needed for the planned Landau argument. It does not by itself establish the two-sided oscillation bound, a complete characterization of which zeta zeros survive cancellation, or the Riemann hypothesis.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energyZeta_real_re_neg`, `energyZeta_real_ne_zero`, `energyRemainderContinuation_real_order_nonneg`, and `energyRemainderContinuation_unbounded_poles`. Not a separately selected Comparator statement.
