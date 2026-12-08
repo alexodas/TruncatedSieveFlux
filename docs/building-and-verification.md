@@ -145,6 +145,10 @@ The local Jensen zero-count bound and geometric strip cover passed compilation a
 module kernel replay in [run 48114752115](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48114752115)
 on commit [39ef060](https://github.com/alexodas/TruncatedSieveFlux/commit/39ef0608c8f83218ebeafbb71a9530df4a701fe7).
 The archived Comparator was skipped as intended.
+The global linear multiplicity bound for zeros of the arithmetic factor in a fixed positive strip
+passed compilation and module kernel replay in [run 48118578982](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48118578982)
+on commit [929c42f](https://github.com/alexodas/TruncatedSieveFlux/commit/929c42fd33175e0b8ccdda08de9438071cdf6016).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 

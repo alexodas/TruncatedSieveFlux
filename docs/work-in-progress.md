@@ -254,3 +254,15 @@ The bound counts zeros with their analytic multiplicities. Indeed, the uniform b
 For a fixed strip δ ≤ Re z ≤ b with b ≥ δ, choose a ≥ max(A,b,δ+1), r = a − 3δ/4 and R = a − δ/2, using the constants for the half-plane Re z ≥ δ/2. Then for every real t, the closed inner disk centered at a + it contains the part of the strip with |Im z − t| ≤ δ/4 and its zero count is bounded uniformly in t. The outer disk remains in the positive half-plane. This establishes the local bound and the geometric cover, not yet the global count or a comparison with the zeta zero divisor.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticDiskZeroCount`, `energyClosedBall_re_lower`, `energyArithmeticDiskZeroCount_jensen`, and `energyArithmeticDiskZeroCount_strip_cover`. Not a separately selected Comparator statement.
+
+#### 2.2.16. Global linear zero-count bound in fixed vertical strips
+
+For every fixed 0 < δ ≤ b there exists C(δ,b) ≥ 0 such that, for every T ≥ 0, the sum of the zero divisor of F in the compact rectangle δ ≤ Re z ≤ b, 0 ≤ Im z ≤ T satisfies
+
+    N_F(δ,b,T) ≤ C(δ,b) · (T+1).
+
+The cover of §2.2.15 can be chosen with its entire inner disk in Re z ≥ δ/2. A grid of heights jδ/4, with j from zero to the ceiling of 4T/δ, covers the rectangle by these disks. The divisor of F is nonnegative, agrees with its local order wherever the domains overlap, and has finite support on each compact domain in the positive half-plane. Thus summing the uniformly bounded disk counts yields an upper bound for the rectangle count even when disks overlap. The number of disks is at most 4T/δ + 2. The count is with multiplicity, not merely the number of distinct zero locations.
+
+This supplies the O(T) budget for cancellation by F in the strip where denominator zeros are to be compared with numerator zeros. The comparison with the zeta zero count and the existence of an uncancelled pole are separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyArithmeticDiskZeroCount_strip_cover_inside`, `energyArithmeticStrip`, `energyArithmeticStrip_isCompact`, `energyArithmeticStripZeroCount`, `energyDivisor_finset_sum_le`, `energyHeightGrid_cover`, `energyArithmeticZeroCount_le_disk_cover`, and `energyArithmeticStripZeroCount_linear`. Not a separately selected Comparator statement.

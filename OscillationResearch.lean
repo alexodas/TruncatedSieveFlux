@@ -1816,4 +1816,184 @@ theorem energyArithmeticStripZeroCount_linear (δ b : ℝ) (hδ : 0 < δ)
       rw [div_eq_mul_inv, one_div] at *
       nlinarith
 
+
+/-! ## Meromorphic continuation and the multiplicity budget -/
+
+/-- The quotient expression agreeing with the initial Dirichlet series.
+At singularities its meromorphic germ, not its totalized point value,
+is the object of interest. -/
+noncomputable def energyZetaContinuation (z : ℂ) : ℂ :=
+  (riemannZeta z / riemannZeta (2*z)) * energyArithmeticFactor z
+
+theorem energyZetaContinuation_eq_dirichletSeries (z : ℂ) (hz : 1 < z.re) :
+    energyZetaContinuation z = energyDirichletSeries z :=
+  (energyDirichletSeries_eq_zeta_mul_arithmeticFactor z hz).symm
+
+/-- A nonzero value of an analytic function on a preconnected set
+excludes identically zero germs everywhere on that set. -/
+theorem analytic_meromorphicOrderAt_ne_top_of_nonzero
+    (f : ℂ → ℂ) (U : Set ℂ) (hU : IsPreconnected U)
+    (hf : AnalyticOnNhd ℂ f U) (x y : ℂ)
+    (hx : x ∈ U) (hy : y ∈ U) (hn : f x ≠ 0) :
+    meromorphicOrderAt f y ≠ ⊤ := by
+  have ha := hf x hx
+  have hzero : meromorphicOrderAt f x = 0 := by
+    rw [ha.meromorphicOrderAt_eq, ha.analyticOrderAt_eq_zero.mpr hn]
+    simp
+  exact hf.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
+    hU hx hy (by rw [hzero]; exact WithTop.zero_ne_top)
+
+/-- The order of F is finite at every point of the positive half-plane. -/
+theorem energyArithmeticFactor_order_ne_top (z : ℂ) (hz : 0 < z.re) :
+    meromorphicOrderAt energyArithmeticFactor z ≠ ⊤ := by
+  obtain ⟨R,hR,hlower⟩ := energyArithmeticFactor_right_norm_lower
+  let U : Set ℂ := {w : ℂ | 0 < w.re}
+  have hconv : Convex ℝ U := by
+    change Convex ℝ (Complex.reLm ⁻¹' Set.Ioi (0 : ℝ))
+    exact (convex_Ioi (0 : ℝ)).linear_preimage Complex.reLm
+  have hx : (R : ℂ) ∈ U := by
+    change 0 < (R : ℂ).re
+    simpa only [Complex.ofReal_re] using (show 0 < R by linarith)
+  have hlow : (1/24 : ℝ) ≤ ‖energyArithmeticFactor (R : ℂ)‖ :=
+    hlower (R : ℂ) (by simp)
+  have hn : energyArithmeticFactor (R : ℂ) ≠ 0 := by
+    apply norm_ne_zero_iff.mp
+    linarith
+  exact analytic_meromorphicOrderAt_ne_top_of_nonzero energyArithmeticFactor U
+    hconv.isPreconnected energyArithmeticFactor_analyticOnNhd (R : ℂ) z hx hz hn
+
+/-- Zeta is analytic in the open upper half-plane. -/
+theorem energyZeta_analytic_upper :
+    AnalyticOnNhd ℂ riemannZeta {w : ℂ | 0 < w.im} := by
+  apply analyticOn_riemannZeta.mono
+  intro w hw
+  change 0 < w.im at hw
+  simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+  intro he
+  rw [he, Complex.one_im] at hw
+  exact (lt_irrefl 0) hw
+
+/-- Zeta has finite order at every point of the upper half-plane.
+This uses nonvanishing at real part greater than one, not RH. -/
+theorem energyZeta_order_ne_top (z : ℂ) (hz : 0 < z.im) :
+    meromorphicOrderAt riemannZeta z ≠ ⊤ := by
+  let U : Set ℂ := {w : ℂ | 0 < w.im}
+  have hconv : Convex ℝ U := by
+    change Convex ℝ (Complex.imLm ⁻¹' Set.Ioi (0 : ℝ))
+    exact (convex_Ioi (0 : ℝ)).linear_preimage Complex.imLm
+  let x : ℂ := ⟨2,1⟩
+  have hx : x ∈ U := by change (0 : ℝ) < 1; norm_num
+  have hn : riemannZeta x ≠ 0 :=
+    riemannZeta_ne_zero_of_one_lt_re (by change (1 : ℝ) < 2; norm_num)
+  exact analytic_meromorphicOrderAt_ne_top_of_nonzero riemannZeta U
+    hconv.isPreconnected energyZeta_analytic_upper x z hx hz hn
+
+/-- Doubling preserves the local order, because its derivative is two. -/
+theorem energyZeta_double_order (z : ℂ) :
+    meromorphicOrderAt (fun w : ℂ => riemannZeta (2*w)) z =
+      meromorphicOrderAt riemannZeta (2*z) := by
+  have ha : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd : HasDerivAt (fun w : ℂ => 2*w) 2 z := by
+    simpa using (hasDerivAt_id z).const_mul (2 : ℂ)
+  exact meromorphicOrderAt_comp_of_deriv_ne_zero
+    (f := riemannZeta) ha (by rw [hd.deriv]; norm_num)
+
+/-- Away from the real axis in the positive half-plane, the quotient
+expression is meromorphic, even at zeros of the denominator. -/
+theorem energyZetaContinuation_meromorphicAt (z : ℂ)
+    (hre : 0 < z.re) (him : 0 < z.im) :
+    MeromorphicAt energyZetaContinuation z := by
+  have h2im : 0 < (2*z).im := by
+    simp only [Complex.mul_im, Complex.ofNat_re, Complex.ofNat_im, zero_mul, add_zero]
+    linarith
+  have hn := energyZeta_analytic_upper z him
+  have hd := energyZeta_analytic_upper (2*z) h2im
+  have hdouble : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hf := energyArithmeticFactor_analyticOnNhd z hre
+  unfold energyZetaContinuation
+  exact (hn.meromorphicAt.div (hd.meromorphicAt.comp_analyticAt hdouble)).mul hf.meromorphicAt
+
+/-- The integer local order. In all subsequent uses finiteness
+of the corresponding meromorphic order has been established. -/
+noncomputable def energyLocalOrder (f : ℂ → ℂ) (z : ℂ) : ℤ :=
+  (meromorphicOrderAt f z).untop₀
+
+/-- The exact multiplicity balance of the quotient at every candidate
+point. Negative order means a genuine nonremovable pole. -/
+theorem energyZetaContinuation_order (z : ℂ) (hre : 0 < z.re) (him : 0 < z.im) :
+    meromorphicOrderAt energyZetaContinuation z =
+      ((energyLocalOrder riemannZeta z -
+        energyLocalOrder riemannZeta (2*z) +
+        energyLocalOrder energyArithmeticFactor z : ℤ) : WithTop ℤ) := by
+  have h2im : 0 < (2*z).im := by
+    simp only [Complex.mul_im, Complex.ofNat_re, Complex.ofNat_im, zero_mul, add_zero]
+    linarith
+  have hn := (energyZeta_analytic_upper z him).meromorphicAt
+  have hdouble : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd := (energyZeta_analytic_upper (2*z) h2im).meromorphicAt.comp_analyticAt hdouble
+  have hf := (energyArithmeticFactor_analyticOnNhd z hre).meromorphicAt
+  change meromorphicOrderAt
+      ((riemannZeta / (fun w : ℂ => riemannZeta (2*w))) * energyArithmeticFactor) z = _
+  rw [meromorphicOrderAt_mul (hn.div hd) hf, meromorphicOrderAt_div hn hd,
+    energyZeta_double_order]
+  unfold energyLocalOrder
+  push_cast
+  rw [WithTop.coe_untop₀_of_ne_top (energyZeta_order_ne_top z him),
+    WithTop.coe_untop₀_of_ne_top (energyZeta_order_ne_top (2*z) h2im),
+    WithTop.coe_untop₀_of_ne_top (energyArithmeticFactor_order_ne_top z hre)]
+
+/-- A finite collection of candidate points has an F-multiplicity
+budget bounded by the strip count already established. -/
+theorem energyArithmeticLocalOrder_sum_le_strip (δ b T : ℝ)
+    (hδ : 0 < δ) (S : Finset ℂ)
+    (hS : ∀ z ∈ S, z ∈ energyArithmeticStrip δ b T) :
+    (∑ z ∈ S, energyLocalOrder energyArithmeticFactor z) ≤
+      energyArithmeticStripZeroCount δ b T := by
+  have hana : AnalyticOnNhd ℂ energyArithmeticFactor (energyArithmeticStrip δ b T) :=
+    energyArithmeticFactor_analyticOnNhd.mono (fun z hz => hδ.trans_le hz.1)
+  have he : (∑ z ∈ S, energyLocalOrder energyArithmeticFactor z) =
+      ∑ z ∈ S, MeromorphicOn.divisor energyArithmeticFactor (energyArithmeticStrip δ b T) z := by
+    apply Finset.sum_congr rfl
+    intro z hz
+    unfold energyLocalOrder
+    rw [hana.meromorphicOn.divisor_apply (hS z hz)]
+  rw [he]
+  exact energyDivisor_finset_sum_le _ (energyArithmeticStrip_isCompact δ b T hδ) hana S
+
+/-- A multiplicity surplus of denominator zeros over numerator zeta
+zeros and the linear F-budget forces a genuine pole. The count gap
+is an explicit premise, to be supplied by the zeta zero count. -/
+theorem energyZetaContinuation_pole_of_count_gap :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (T : ℝ) (S : Finset ℂ), 0 ≤ T →
+      (∀ z ∈ S, z ∈ energyArithmeticStrip (1/4) (1/2) T ∧ 0 < z.im) →
+      (∑ z ∈ S, (energyLocalOrder riemannZeta z : ℝ)) + C*(T+1) <
+        ∑ z ∈ S, (energyLocalOrder riemannZeta (2*z) : ℝ) →
+      ∃ z ∈ S, meromorphicOrderAt energyZetaContinuation z < 0 := by
+  classical
+  obtain ⟨C,hC,hlinear⟩ := energyArithmeticStripZeroCount_linear (1/4) (1/2)
+    (by norm_num) (by norm_num)
+  refine ⟨C,hC,?_⟩
+  intro T S hT hS hgap
+  by_contra! hno
+  have hf := energyArithmeticLocalOrder_sum_le_strip (1/4) (1/2) T
+    (by norm_num) S (fun z hz => (hS z hz).1)
+  have hfR : (∑ z ∈ S, (energyLocalOrder energyArithmeticFactor z : ℝ)) ≤
+      (energyArithmeticStripZeroCount (1/4) (1/2) T : ℝ) := by exact_mod_cast hf
+  have hpoint (z : ℂ) (hz : z ∈ S) :
+      energyLocalOrder riemannZeta (2*z) ≤
+        energyLocalOrder riemannZeta z + energyLocalOrder energyArithmeticFactor z := by
+    have h := hno z hz
+    have hre : 0 < z.re := (by norm_num : (0 : ℝ) < 1/4).trans_le (hS z hz).1.1
+    rw [energyZetaContinuation_order z hre (hS z hz).2] at h
+    have hi : 0 ≤ energyLocalOrder riemannZeta z -
+        energyLocalOrder riemannZeta (2*z) + energyLocalOrder energyArithmeticFactor z := by
+      exact_mod_cast h
+    omega
+  have hsum : (∑ z ∈ S, (energyLocalOrder riemannZeta (2*z) : ℝ)) ≤
+      ∑ z ∈ S, ((energyLocalOrder riemannZeta z : ℝ) +
+        (energyLocalOrder energyArithmeticFactor z : ℝ)) :=
+    Finset.sum_le_sum (fun z hz => by exact_mod_cast hpoint z hz)
+  rw [Finset.sum_add_distrib] at hsum
+  linarith [hlinear T hT]
+
 end TruncatedSieveFlux
