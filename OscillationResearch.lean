@@ -42,11 +42,15 @@ theorem scaledEnergy_sub_canonicalVariance (B : ℕ) :
   linarith
 
 theorem canonicalVariance_zero : canonicalVariance 0 = 0 := by
-  have h := scaledEnergy_sub_canonicalVariance 0
   have he : Finset.Icc (1 : ℕ) 0 = ∅ :=
     Finset.Icc_eq_empty_of_lt (by decide)
-  simp [scaledGcdEnergy, moebiusGcdEnergy, varianceHarmonicCorrection, he] at h
-  linarith
+  have hperiod : ∀ d ∈ Finset.Icc (1 : ℕ) 0, d ∣ Nat.factorial 0 := by
+    intro d hd
+    simp [he] at hd
+  unfold canonicalVariance
+  rw [empiricalSecondMoment_eq_gcd_sum 0 (Nat.factorial 0)
+    (Nat.factorial_pos 0) hperiod]
+  simp [he]
 
 /-- Finite averaging over N whole unit cells and one partial cell of
 length r. For X > 0, the intended choice is N = floor X, r = X - N. -/
