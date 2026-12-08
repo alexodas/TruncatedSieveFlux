@@ -143,7 +143,7 @@ jobs:
         run: |
           audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
           trap 'rm -f "$audit_file"' EXIT
-          printf '%s\n' 'import Zeta23.RvM.MainTerm' 'import Zeta23.GammaFacts.Complete' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' > "$audit_file"
+          printf '%s\n' 'import OscillationResearch' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' '#print axioms TruncatedSieveFlux.energyZetaClassical_RvM' '#print axioms TruncatedSieveFlux.energyZetaContinuation_unbounded_poles' > "$audit_file"
           lake env lean "$audit_file"
 
   comparator:

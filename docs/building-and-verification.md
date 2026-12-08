@@ -38,22 +38,22 @@
 | [Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic](../Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.FromPNTPlus.EulerMaclaurin](../Zeta23/FromPNTPlus/EulerMaclaurin.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.FromPNTPlus.Sobolev](../Zeta23/FromPNTPlus/Sobolev.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
-| [Zeta23.FromPNTPlus.ZetaBounds](../Zeta23/FromPNTPlus/ZetaBounds.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.Analytic.RectangleLogDeriv](../Zeta23/Analytic/RectangleLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.WeilEF.XiLogDeriv](../Zeta23/WeilEF/XiLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.Defs](../Zeta23/RvM/Defs.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.LocalCount](../Zeta23/RvM/LocalCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.GammaSide](../Zeta23/RvM/GammaSide.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.Backlund](../Zeta23/RvM/Backlund.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.Fold](../Zeta23/RvM/Fold.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.NcountWindow](../Zeta23/RvM/NcountWindow.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.ZetaGrowth](../Zeta23/RvM/ZetaGrowth.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.Halving](../Zeta23/RvM/Halving.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.BacklundDefs](../Zeta23/RvM/BacklundDefs.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.ReZeroCount](../Zeta23/RvM/ReZeroCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.CountByIntegral](../Zeta23/RvM/CountByIntegral.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
-| [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; verification pending. |
+| [Zeta23.FromPNTPlus.ZetaBounds](../Zeta23/FromPNTPlus/ZetaBounds.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.Analytic.RectangleLogDeriv](../Zeta23/Analytic/RectangleLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.WeilEF.XiLogDeriv](../Zeta23/WeilEF/XiLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Defs](../Zeta23/RvM/Defs.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.LocalCount](../Zeta23/RvM/LocalCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.GammaSide](../Zeta23/RvM/GammaSide.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Backlund](../Zeta23/RvM/Backlund.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Fold](../Zeta23/RvM/Fold.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.NcountWindow](../Zeta23/RvM/NcountWindow.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.ZetaGrowth](../Zeta23/RvM/ZetaGrowth.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Halving](../Zeta23/RvM/Halving.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.BacklundDefs](../Zeta23/RvM/BacklundDefs.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.ReZeroCount](../Zeta23/RvM/ReZeroCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.CountByIntegral](../Zeta23/RvM/CountByIntegral.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
 The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
@@ -277,6 +277,13 @@ The ten FromPNTPlus auxiliary modules passed compilation and module kernel repla
 [run 48146738653](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48146738653)
 on commit [db98180](https://github.com/alexodas/TruncatedSieveFlux/commit/db98180e48b8d8b9de442ea9bda9db0fb80fc4b9).
 The archived Comparator was skipped as intended.
+The complete 41-module Zeta23 source closure passed compilation, module kernel replay
+and transitive foundational-dependency inspection in
+[run 48156080060](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48156080060)
+on commit [88a10c0](https://github.com/alexodas/TruncatedSieveFlux/commit/88a10c0e5af126005ca658ff5bc6e9de8b75e27b).
+The actual log output for both `Zeta23.RvM.rvM_main` and
+`Zeta23.gammaFacts` lists exactly propext, Classical.choice and Quot.sound.
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
@@ -360,17 +367,21 @@ the file header. The existing source-token guard remains in force without
 exceptions. Compilation and module kernel replay passed for this block.
 The final staged block adds the remaining 16 archive modules, including
 the zeta growth estimates, rectangle logarithmic derivative, Backlund
-bounds, local zero counts and Riemann–von Mangoldt assembly. All 16
-original blob identities match the pinned archive. All 41 modules in
-the identified closure are now present. Compilation and kernel replay of
-the final block are pending. CI additionally prints the transitive
-foundational dependencies of `Zeta23.RvM.rvM_main` and
-`Zeta23.gammaFacts` using Lean's `#print axioms` command.
-The output must be inspected against the permitted foundations
-(propext, Quot.sound, Classical.choice); a successful command alone
-does not establish that the dependency list is admissible.
-The direct unconditional bridge to the project's count and pole theorems
-is a subsequent verification step.
+bounds, local zero counts and Riemann–von Mangoldt assembly. All 16 original blob identities initially matched the pinned archive.
+Three proof steps in RectangleLogDeriv and GammaSide were subsequently
+adapted to explicit pointwise-function products for the logarithmic
+derivative product rule in Mathlib 4.35. Statements, copyright and license
+notices are preserved; modifications are recorded in the source headers.
+All 41 modules passed compilation and module kernel replay on the pinned
+toolchain. The log of run 48156080060 reports exactly the three permitted
+foundations for each of the two theorem inputs.
+The unconditional bridge to the project's own count and pole theorems is
+now staged in OscillationResearch.lean; its verification is pending.
+CI also prints the transitive foundational dependencies of
+`energyZetaClassical_RvM` and
+`energyZetaContinuation_unbounded_poles`. Inspect the actual output
+against the permitted foundations before recording the new mathematical
+consequences as verified.
 The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
