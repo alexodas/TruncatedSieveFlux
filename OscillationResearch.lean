@@ -1108,7 +1108,7 @@ theorem energyExcludedPrimeProduct_inv_subpolynomial
       (fun p _ => hK0) (fun p _ _ => hK)
     change (∏ p ∈ S.filter (fun p => p < N), K) ≤
       (∏ p ∈ Finset.range N, K) at h
-    rw [Finset.prod_const, Finset.card_range] at h
+    simp only [Finset.prod_const, Finset.card_range] at h
     calc
       _ = ∏ p ∈ S.filter (fun p => p < N), K := by
         unfold a
@@ -1117,6 +1117,7 @@ theorem energyExcludedPrimeProduct_inv_subpolynomial
   have hprimeprod : (∏ p ∈ S, (p : ℝ)) ≤ ((r*s : ℕ) : ℝ) := by
     have hnat : (∏ p ∈ S, p) ≤ r*s :=
       Nat.le_of_dvd (Nat.mul_pos hr hs) (Nat.prod_primeFactors_dvd (r*s))
+    rw [← Nat.cast_prod]
     exact_mod_cast hnat
   have hpowprod : (∏ p ∈ S, (p : ℝ)^ε) ≤ ((r*s : ℕ) : ℝ)^ε := by
     rw [Real.finsetProd_rpow S (fun p : ℕ => (p : ℝ))
