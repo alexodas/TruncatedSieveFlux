@@ -257,8 +257,8 @@ theorem rectangleIntegral'_mul_logDeriv_of_poles {f g : ℂ → ℂ} {z w : ℂ}
               = logDeriv (fun s => (s - q) ^ analyticOrderNatAt f q * h s) s := by
             simp only [logDeriv_apply, hfs.deriv_eq, hfs.self_of_nhds, smul_eq_mul]
           rw [e1]
-           change logDeriv ((fun x : ℂ => (x - q) ^ analyticOrderNatAt f q) * h) s = _
-           rw [logDeriv_mul (f := fun s : ℂ => (s - q) ^ analyticOrderNatAt f q) (g := h) s
+          change logDeriv ((fun x : ℂ => (x - q) ^ analyticOrderNatAt f q) * h) s = _
+          rw [logDeriv_mul (f := fun s : ℂ => (s - q) ^ analyticOrderNatAt f q) (g := h) s
             (pow_ne_zero _ hsq) hhs (by fun_prop) hhas.differentiableAt]
           have e2 : logDeriv (fun s : ℂ => (s - q) ^ analyticOrderNatAt f q) s
               = (analyticOrderNatAt f q : ℂ) / (s - q) := by
@@ -323,8 +323,8 @@ theorem rectangleIntegral'_mul_logDeriv_of_poles {f g : ℂ → ℂ} {z w : ℂ}
         have hfd : DifferentiableAt ℂ f s := (hf s hsRP).differentiableAt
         have hldF : logDeriv F s = (m q : ℂ) / (s - q) + logDeriv f s := by
           rw [hF]
-           change logDeriv ((fun x : ℂ => (x - q) ^ m q) * f) s = _
-           rw [logDeriv_mul (f := fun s : ℂ => (s - q) ^ m q) (g := f) s
+          change logDeriv ((fun x : ℂ => (x - q) ^ m q) * f) s = _
+          rw [logDeriv_mul (f := fun s : ℂ => (s - q) ^ m q) (g := f) s
             (pow_ne_zero _ hsq') hfs (by fun_prop) hfd]
           have e2 : logDeriv (fun s : ℂ => (s - q) ^ m q) s = (m q : ℂ) / (s - q) := by
             rw [show (fun s : ℂ => (s - q) ^ m q) = (fun x : ℂ => x ^ m q) ∘ (fun s => s - q)
