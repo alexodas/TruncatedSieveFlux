@@ -11,7 +11,7 @@
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging, exact integral representation and harmonic-correction comparison. |
-| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Adapter from the verified Zeta23 zero-count estimate to the project's unconditional pole theorem; verification pending. |
+| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified adapter from the Zeta23 zero-count estimate to the project's unconditional pole theorem. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -377,17 +377,21 @@ notices are preserved; modifications are recorded in the source headers.
 All 41 modules passed compilation and module kernel replay on the pinned
 toolchain. The log of run 48156080060 reports exactly the three permitted
 foundations for each of the two theorem inputs.
-The unconditional bridge to the project's own count and pole theorems is
-now staged in OscillationZetaBridge.lean; its verification is pending.
+The unconditional bridge to the project's own count and pole theorems in
+OscillationZetaBridge.lean passed compilation and module kernel replay in
+[run 48161027856](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48161027856)
+on commit [a9f7326](https://github.com/alexodas/TruncatedSieveFlux/commit/a9f73261f0e712b92e0757e1a9319a52c57efe3d).
+The earlier exported definitional equality was replaced by a propositional proof without changing its statement.
 This adapter uses ordinary Lean imports because the verified Zeta23
 sources use the legacy import system. OscillationResearch retains its
 existing module boundary and exports a count-definition equation for
 the adapter; no verified external source is changed by this separation.
 CI also prints the transitive foundational dependencies of
 `energyZetaClassical_RvM` and
-`energyZetaContinuation_unbounded_poles`. Inspect the actual output
-against the permitted foundations before recording the new mathematical
-consequences as verified.
+`energyZetaContinuation_unbounded_poles`. The actual output of that run lists exactly propext, Classical.choice and
+Quot.sound for both declarations, as well as for the two Zeta23 inputs.
+The archived Comparator was skipped as intended. The acquired unconditional
+pole theorem is recorded in §2.2.24; the Mellin and oscillation steps remain open.
 The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
