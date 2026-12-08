@@ -206,4 +206,56 @@ theorem averagedEnergyRemainder_eq_integral (X : ℝ) (hX : 0 ≤ X) :
   unfold averagedEnergyRemainder
   rw [cutoffAverage_eq_integral scaledGcdEnergy X hX]
 
+
+/-! ## Transfer of quarter-power oscillations -/
+
+/-- A bounded harmonic correction cannot destroy two-sided quarter-power
+oscillations. This is a conditional transfer, not an assertion that the
+energy oscillations themselves have already been established. -/
+theorem variance_quarterPower_oscillation_of_energy
+    (h : ∃ c : ℝ, 0 < c ∧ ∀ X₀ : ℝ, 1 ≤ X₀ →
+      ∃ Xp Xm : ℝ, X₀ ≤ Xp ∧ X₀ ≤ Xm ∧
+        c * Xp ^ (1 / 4 : ℝ) ≤ averagedEnergyRemainder Xp ∧
+        averagedEnergyRemainder Xm ≤ -c * Xm ^ (1 / 4 : ℝ)) :
+    ∃ c : ℝ, 0 < c ∧ ∀ X₀ : ℝ, 1 ≤ X₀ →
+      ∃ Xp Xm : ℝ, X₀ ≤ Xp ∧ X₀ ≤ Xm ∧
+        c * Xp ^ (1 / 4 : ℝ) ≤ averagedVarianceRemainder Xp ∧
+        averagedVarianceRemainder Xm ≤ -c * Xm ^ (1 / 4 : ℝ) := by
+  obtain ⟨c, hc, hosc⟩ := h
+  refine ⟨c / 2, by positivity, ?_⟩
+  intro X₀ hX₀
+  let q : ℝ := 2 / c
+  have hq : 0 ≤ q := by
+    dsimp [q]
+    positivity
+  have hqmul : c / 2 * q = 1 := by
+    dsimp [q]
+    field_simp [hc.ne'] <;> ring
+  let Y : ℝ := max X₀ (q ^ (4 : ℝ))
+  have hY : X₀ ≤ Y := le_max_left _ _
+  have hYq : q ^ (4 : ℝ) ≤ Y := le_max_right _ _
+  obtain ⟨Xp, Xm, hp, hm, hplus, hminus⟩ :=
+    hosc Y (hX₀.trans hY)
+  have hp0 : 0 < Xp := lt_of_lt_of_le zero_lt_one (hX₀.trans (hY.trans hp))
+  have hm0 : 0 < Xm := lt_of_lt_of_le zero_lt_one (hX₀.trans (hY.trans hm))
+  have hscale : q ≤ Xp ^ (1 / 4 : ℝ) := by
+    calc
+      q = q ^ (1 : ℝ) := (Real.rpow_one q).symm
+      _ = (q ^ (4 : ℝ)) ^ (1 / 4 : ℝ) := by
+        rw [← Real.rpow_mul hq]
+        <;> norm_num
+      _ ≤ Xp ^ (1 / 4 : ℝ) :=
+        Real.rpow_le_rpow (Real.rpow_nonneg hq _) (hYq.trans hp) (by norm_num)
+  have hbig : 1 ≤ c / 2 * Xp ^ (1 / 4 : ℝ) := by
+    calc
+      1 = c / 2 * q := hqmul.symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left hscale (by positivity)
+  have hnonneg : 0 ≤ c / 2 * Xm ^ (1 / 4 : ℝ) :=
+    mul_nonneg (by positivity) (Real.rpow_nonneg hm0.le _)
+  have hcp := averagedRemainders_comparison Xp hp0
+  have hcm := averagedRemainders_comparison Xm hm0
+  refine ⟨Xp, Xm, hY.trans hp, hY.trans hm, ?_, ?_⟩
+  · linarith only [hplus, hcp.2, hbig]
+  · linarith only [hminus, hcm.1, hnonneg]
+
 end TruncatedSieveFlux
