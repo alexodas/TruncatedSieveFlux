@@ -326,6 +326,11 @@ passed compilation and module kernel replay in
 [run 48184271987](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48184271987)
 on commit [94c5935](https://github.com/alexodas/TruncatedSieveFlux/commit/94c5935561b3cef3676e7ef8286b348fd368e7c8).
 The archived Comparator was skipped as intended.
+Positive real-axis regularity and unbounded nonreal poles of the centered
+continuation passed compilation and module kernel replay in
+[run 48186475476](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48186475476)
+on commit [03cbc70](https://github.com/alexodas/TruncatedSieveFlux/commit/03cbc7049099122ecdeee80c28a8e0930c2b3e6d).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
