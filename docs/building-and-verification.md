@@ -498,7 +498,9 @@ candidate consists of the Mathlib-only
 [formalization.yaml](../palomar/theorem-02/formalization.yaml).
 The statement explicitly couples the first full-period variance law with
 the M006 integral oscillations through one common leading coefficient.
-The six defining expressions are also named in the comparison.
+The six defining expressions are fixed, fully specified in both modules, and
+compared through the theorem's dependency closure; the definition-hole list
+is empty.
 The selected project remains the repository root; the configuration and
 metadata paths for a future submission are the two explicit paths above.
 No external submission or promotion is implied by candidate selection.

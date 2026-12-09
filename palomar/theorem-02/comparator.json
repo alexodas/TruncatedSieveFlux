@@ -4,14 +4,7 @@
   "theorem_names": [
     "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"
   ],
-  "definition_names": [
-    "TruncatedSieveFluxOscillationComparator.moebiusReal",
-    "TruncatedSieveFluxOscillationComparator.roundingError",
-    "TruncatedSieveFluxOscillationComparator.empiricalErrorMean",
-    "TruncatedSieveFluxOscillationComparator.empiricalSecondMoment",
-    "TruncatedSieveFluxOscillationComparator.canonicalVariance",
-    "TruncatedSieveFluxOscillationComparator.averagedRemainder"
-  ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

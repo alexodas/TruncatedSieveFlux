@@ -16,7 +16,7 @@ classification:
 sources:
   - title: "Two-sided quarter-power oscillation of averaged periodic Möbius rounding variance"
     type: "original-proof"
-    relationship: "independently-proves"
+    relationship: "other"
     id: "https://github.com/alexodas/TruncatedSieveFlux/blob/d70293fcc9ac9ac43a956398c9c26f4674c0b267/OscillationZetaBridge.lean"
     note: "The theorem is developed in this repository; this source entry identifies the original proof development, not a claim of priority or established novelty."
   - title: "Positive linear variance of periodic Möbius rounding errors"

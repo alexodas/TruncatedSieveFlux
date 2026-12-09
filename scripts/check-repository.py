@@ -53,6 +53,8 @@ active_config = json.loads((root / active_package / "comparator.json").read_text
 if active_config["theorem_names"] != [
         "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"]:
     raise SystemExit("Unexpected active Comparator theorem")
+if active_config.get("definition_names") != []:
+    raise SystemExit("M006 has fixed definitions, not definition holes")
 active_challenge = f"{active_package}/OscillationChallenge.lean"
 challenge_text = (root / active_challenge).read_text()
 if not challenge_text.startswith("module\n\npublic import Mathlib\n"):
