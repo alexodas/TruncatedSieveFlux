@@ -1,0 +1,20 @@
+{
+  "challenge_module": "OscillationChallenge",
+  "solution_module": "OscillationSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"
+  ],
+  "definition_names": [
+    "TruncatedSieveFluxOscillationComparator.moebiusReal",
+    "TruncatedSieveFluxOscillationComparator.roundingError",
+    "TruncatedSieveFluxOscillationComparator.empiricalErrorMean",
+    "TruncatedSieveFluxOscillationComparator.empiricalSecondMoment",
+    "TruncatedSieveFluxOscillationComparator.canonicalVariance",
+    "TruncatedSieveFluxOscillationComparator.averagedRemainder"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

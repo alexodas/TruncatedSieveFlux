@@ -9,13 +9,16 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-01/comparator.json}
+config_source=${1:-palomar/theorem-02/comparator.json}
 
 lake exe cache get
 
 case "$config_source" in
   palomar/theorem-01/comparator.json)
     lake build VarianceChallenge VarianceSolution
+    ;;
+  palomar/theorem-02/comparator.json)
+    lake build OscillationChallenge OscillationSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2

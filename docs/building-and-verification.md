@@ -13,7 +13,9 @@
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
 | [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
-| [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
+| [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Archived first statement's proof using the substantive library. |
+| [OscillationChallenge](../palomar/theorem-02/OscillationChallenge.lean) | Independent Mathlib-only M006 statement, one intentional statement placeholder. |
+| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; independent comparison pending. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -56,7 +58,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
+The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The active comparison candidate is now `palomar/theorem-02/`, explicitly selected by the project lead before consolidation. The registered `palomar/theorem-01/` is immutable and retained for reproducibility. The descriptive module names are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -66,12 +68,13 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution
+lake build Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker OscillationResearch
 lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
+lake env leanchecker OscillationSolution
 lake env leanchecker Zeta23.Defs
 lake env leanchecker Zeta23.Hypotheses
 lake env leanchecker Zeta23.Defs.Counting
@@ -486,6 +489,32 @@ The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
 
+**Second Comparator candidate (M006; comparison pending).** The project lead
+authorized independent comparison before scientific consolidation. The new
+candidate consists of the Mathlib-only
+[OscillationChallenge.lean](../palomar/theorem-02/OscillationChallenge.lean),
+[OscillationSolution.lean](../palomar/theorem-02/OscillationSolution.lean),
+[comparator.json](../palomar/theorem-02/comparator.json), and
+[formalization.yaml](../palomar/theorem-02/formalization.yaml).
+The statement explicitly couples the first full-period variance law with
+the M006 integral oscillations through one common leading coefficient.
+The six defining expressions are also named in the comparison.
+The selected project remains the repository root; the configuration and
+metadata paths for a future submission are the two explicit paths above.
+No external submission or promotion is implied by candidate selection.
+The registered first package remains byte-for-byte unchanged and is not
+the active comparison target.
+
+Current [Palomar intake requirements](https://palomar-registry.org/how-to-submit)
+require module-system headers in all regular Lean sources.
+The verified Zeta23 closure and its adapter currently use legacy imports,
+so the M006 Solution uses that same import system for local verification.
+Module migration and re-verification of those sources are separate
+technical prerequisites before an external submission; this draft is
+not represented as submission-ready. The Challenge uses the module
+system and imports only Mathlib. The metadata follows the v0.4
+[formalization.yaml schema](https://github.com/mathlib-initiative/formalization.yaml).
+
 ### 4.4. Human direction and AI-generated mathematics
 
 [↑ Back to table of contents](../README.md#table-of-contents)
@@ -526,9 +555,12 @@ researchers to examine, criticize, reproduce or extend it.
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-01/comparator.json
+bash scripts/check.sh palomar/theorem-02/comparator.json
 ```
 
 The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths; duplicate same-repository research pull-request builds are skipped in favor of exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes do not repeat proof checking. The immutable Challenge is excluded from the textual proof-hole check because its statement placeholder is authorized. This guard supplements, rather than replaces, kernel checking and independent axiom verification.
 
 Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the previous Comparator. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+
+
+The script defaults to the active M006 configuration; pass `palomar/theorem-01/comparator.json` explicitly to reproduce the archived comparison. Both candidate source directories resolve through the root Lake project. CI checks the archived file identities, exact active candidate inventory, Mathlib-only Challenge imports, the explicit theorem selection and the permitted foundational allowlist; it permits only the intentional placeholders in the two named Challenge files. Ordinary substantive research edits still avoid an unnecessary independent comparison; changes to comparison inputs trigger the active M006 comparison. A successful result must be recorded against its exact source commit.

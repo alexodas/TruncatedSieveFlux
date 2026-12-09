@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance"
+  description: >-
+    The complete-period variance of periodic Möbius rounding errors has an unconditional two-sided oscillation on the quarter-power scale after averaging over the cutoff. The same coefficient C ≥ 1/384 that gives the positive linear variance law with square-root remainder also centers the averaged remainder R(X) = (1/X) ∫₀ˣ V(⌊t⌋) dt − C X/2, where V is the complete-period variance and V(0) = 0. There is a common c > 0 such that beyond every real threshold X₀ ≥ 1 there are X₊ and X₋ with R(X₊) ≥ c X₊^(1/4) and R(X₋) ≤ −c X₋^(1/4). The proof uses a Möbius-weighted GCD-energy Dirichlet series, unconditional nonreal poles of its centered Mellin continuation, a positive-measure Landau argument and a quantitative boundary comparison valid for arbitrary pole multiplicity. The bounded harmonic correction transfers the energy excursions to variance. No Riemann hypothesis, zero simplicity, or numerical zero certification is assumed. The result rules out a uniform averaged remainder with exponent below 1/4 but does not prove a matching upper bound or a converse to the Riemann hypothesis. Mathematical originality and independent specialist review remain open assessments.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT", "math.LO"]
+  msc2020: ["11N37", "11M06", "11M26", "03B35"]
+
+sources:
+  - title: "Two-sided quarter-power oscillation of averaged periodic Möbius rounding variance"
+    type: "original-proof"
+    relationship: "independently-proves"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/d70293fcc9ac9ac43a956398c9c26f4674c0b267/OscillationZetaBridge.lean"
+    note: "The theorem is developed in this repository; this source entry identifies the original proof development, not a claim of priority or established novelty."
+  - title: "Positive linear variance of periodic Möbius rounding errors"
+    id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    type: "formalized theorem"
+    relationship: "background"
+    note: "The same variance, coefficient and square-root remainder are used; the selected statement explicitly ties the coefficient to that variance law."
+  - title: "A power-saving asymptotic for a Möbius-weighted GCD quadratic form"
+    authors: ["Ahmadreza Azimifard"]
+    id: "https://arxiv.org/abs/2611.00525"
+    type: "preprint"
+    relationship: "background"
+    note: "Related GCD quadratic form; not a source for the claimed oscillation theorem."
+  - title: "An Introduction to the Theory of Numbers"
+    authors: ["G. H. Hardy", "E. M. Wright"]
+    type: "book"
+    relationship: "background"
+    note: "Classical arithmetic and analytic number theory background."
+
+related_formalizations:
+  - id: "https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/tree/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e"
+    relationship: "builds-on"
+    note: "Apache-2.0 Riemann–von Mangoldt and Gamma facts proof closure; 41 imported local modules with documented compatibility adaptations and verified transitive foundations."
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "builds-on"
+    note: "First registered variance theorem; its historical package remains unchanged."
+
+status:
+  scope: >-
+    The substantive energy and integral variance oscillation theorems
+    passed Lean compilation and module kernel replay at commit
+    d70293fcc9ac9ac43a956398c9c26f4674c0b267 (run 48204123924).
+    This is the second, separately selected Comparator draft;
+    its exact independent statement and Solution are pending Comparator
+    verification. The one deliberate statement placeholder in the Challenge
+    is excluded from proof-hole counts. No external submission is authorized.
+    Legacy auxiliary modules still require module-system migration before
+    a Palomar submission under the current intake requirements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"
+      file: "palomar/theorem-02/OscillationSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-02/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "copilot"
+      models: ["GPT-6", "GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Interactive mathematical exploration, Lean proof construction, debugging and GitHub Actions on pinned Lean/Mathlib; module kernel replay and separate Comparator with NanoDa and con-ron."
+      cost:
+        spend_usd: "not tracked"
+        hardware: "remote model and GitHub Actions"
+        wall_time: "not tracked"
+      prompting_notes: "Alessandro Odasso selected the objective, directed the research and authorized independent comparison before scientific consolidation."
+  notes: "The human project lead is not a professional mathematician. The AI developed the mathematical argument and formal code under his direction. Independent expert mathematical review remains pending."
+
+fidelity:
+  divergences: >-
+    The Challenge imports only Mathlib and defines the classical signed
+    fractional-part sum, mean, variance, factorial common period and real
+    cutoff integral directly. The selected statement includes the previously
+    verified full-period linear variance law to bind the very same C to the
+    oscillation claim, rather than allowing an arbitrary centering coefficient.
+    The two witnesses may differ, and both are beyond every real threshold.
+    No unproved literature theorem is assumed. The externally developed
+    Riemann–von Mangoldt input is reused as verified Lean code.
+    No matching upper bound, excursion frequency, explicit numerical
+    oscillation constant, or claim about prime counting is asserted.
+
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "The mathematical target passed Lean and module replay; the separate Comparator result is pending. Formal verification alone does not establish mathematical originality, priority, scientific significance or registry acceptance."
+
+alignment:
+  namespace: "TruncatedSieveFluxOscillationComparator"
+  statements:
+    - source: "Designated M006 integral theorem and the previously established common-period variance law"
+      lean: "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"
+      module: "OscillationChallenge"
+      status: "Comparator verification pending"
+      note: "One C, K and c work simultaneously for the full-period law and the unconditional two-sided averaged oscillation."
+
+acknowledgements: "Lean, Mathlib, Palomar; the Zeta23 formalization and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
