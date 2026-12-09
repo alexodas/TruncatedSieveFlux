@@ -538,3 +538,17 @@ is summable, then v+d ∈ S. Indeed, each term of the pointwise exponential seri
 These results supply the positivity and moment-series step of the planned Landau argument. The contradiction at a finite regular convergence boundary, the identification with the particular centered Mellin continuation, and the quantitative two-sided oscillation conclusion remain to be established.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_integrableExpSet_mono`, `energyLandau_mem_interior`, `energyLandau_complexMGF_analyticAt`, `energyLandau_weighted_moments`, `energyLandau_integrable_tsum`, and `energyLandau_exp_integrable_of_moment_series`. Not a separately selected Comparator statement.
+
+#### 2.2.35. Landau's finite convergence boundary principle
+
+Retain the positive measure μ, the almost everywhere nonnegative real function X, and the exponential convergence set S of §2.2.34. Suppose b is a finite real boundary such that every v < b belongs to S and every v > b lies outside S.
+
+There cannot exist a real analytic function f at b agreeing with the real exponential transform on an interval (b−ε,b), with ε > 0. To prove this, choose a sufficiently small δ > 0 and shift the analytic power series centered at b to the interior exponent v = b−δ. Its shifted radius contains the positive displacement 2δ. Local equality with the exponential transform identifies its coefficients uniquely as the weighted moments divided by factorials. Convergence of this Taylor series at displacement 2δ, together with the positive-moment criterion of §2.2.34, then gives
+
+    v + 2δ = b + δ ∈ S,
+
+contradicting the upper boundary property.
+
+This establishes the finite-boundary singularity principle for arbitrary positive measures, without probability normalization. Application to the specific nonnegative modified energy remainder, and the quantitative comparison at a nonreal pole lying exactly on the target boundary, remain separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_exp_integrable_of_powerSeries` and `energyLandau_no_analytic_boundary`. Not a separately selected Comparator statement.
