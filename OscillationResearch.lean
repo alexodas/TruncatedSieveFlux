@@ -3825,7 +3825,9 @@ theorem energyLandau_no_analytic_boundary
   rw [hcenter] at hnew
   have hstep : ‖2 * δ‖ₑ < r - (‖-δ‖₊ : ℝ≥0∞) := by
     rw [lt_tsub_iff_right]
-    simpa only [add_comm] using hsum
+    change ‖2 * δ‖ₑ + ‖-δ‖ₑ < r
+    rw [add_comm]
+    exact hsum
   have hc := energyLandau_exp_integrable_of_powerSeries hpos hv
     (show 0 ≤ 2 * δ by positivity) hnew heq hstep
   exact habove (v + 2 * δ) (by dsimp [v]; linarith) hc
