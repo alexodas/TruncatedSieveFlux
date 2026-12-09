@@ -360,4 +360,238 @@ theorem energyLandau_no_interior_pole (e c a T : ℝ)
     exact hM.meromorphicOrderAt_nonneg
   exact (not_lt_of_ge hn) (ho.trans_lt hwp)
 
+/-! ## Quantitative comparison at a critical-boundary pole -/
+
+/-- Approaching a complex point horizontally from the left gives a
+punctured-neighborhood limit. -/
+private theorem energyLandau_left_path (p : ℂ) :
+    Tendsto (fun r : ℝ => p - (r : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝[≠] p) := by
+  apply tendsto_nhdsWithin_iff.2
+  refine ⟨?_, ?_⟩
+  · have h : ContinuousAt (fun r : ℝ => p - (r : ℂ)) (0 : ℝ) := by fun_prop
+    have ht : Tendsto (fun r : ℝ => p - (r : ℂ)) (𝓝 (0 : ℝ)) (𝓝 p) := by
+      simpa using h.tendsto
+    exact ht.mono_left nhdsWithin_le_nhds
+  · filter_upwards [show ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ), 0 < r from self_mem_nhdsWithin]
+      with r hr
+    change p - (r : ℂ) ≠ p
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.sub_re, Complex.ofReal_re] at hh
+    linarith
+
+/-- At every pole, the modulus after multiplication by one factor of
+the distance from the pole is bounded below on a punctured neighborhood.
+This applies to arbitrary pole order: the product either has a
+nonzero regular germ or still has a pole. -/
+private theorem energyLandau_pole_scaled_lower (F : ℂ → ℂ) (p : ℂ)
+    (hF : MeromorphicAt F p) (hp : meromorphicOrderAt F p < 0) :
+    ∃ k : ℝ, 0 < k ∧ ∀ᶠ w in 𝓝[≠] p, k ≤ ‖(w - p) * F w‖ := by
+  let f : ℂ → ℂ := (fun w : ℂ => w - p) * F
+  have hlin : AnalyticAt ℂ (fun w : ℂ => w - p) p := by fun_prop
+  have hf : MeromorphicAt f p := hlin.meromorphicAt.mul hF
+  obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.mp hp.ne_top
+  have hmneg : m < 0 := by simpa [← hm] using hp
+  have ho : meromorphicOrderAt f p ≤ 0 := by
+    change meromorphicOrderAt ((fun w : ℂ => w - p) * F) p ≤ 0
+    rw [meromorphicOrderAt_mul hlin.meromorphicAt hF,
+      meromorphicOrderAt_id_sub_const, ← hm]
+    exact_mod_cast (show (1 : ℤ) + m ≤ 0 by omega)
+  rcases lt_or_eq_of_le ho with h | h
+  · have ht := tendsto_cobounded_of_meromorphicOrderAt_neg h
+    rw [← tendsto_norm_atTop_iff_cobounded] at ht
+    exact ⟨1, zero_lt_one, (tendsto_atTop.1 ht) 1⟩
+  · obtain ⟨q, hq, ht⟩ := tendsto_ne_zero_of_meromorphicOrderAt_eq_zero hf h
+    have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr hq
+    refine ⟨‖q‖ / 2, by positivity, ?_⟩
+    exact (ht.norm.eventually (Ioi_mem_nhds (show ‖q‖ / 2 < ‖q‖ by linarith))).mono
+      (fun _ hx => le_of_lt hx)
+
+/-- The coefficient of any eventual one-sided bound at a nonreal
+boundary pole must exceed a fixed positive lower bound independent
+of the sign, the cutoff and the auxiliary constant shift. -/
+theorem energyLandau_boundary_coefficient_lower (a : ℝ) (ha : 0 < a) (p : ℂ)
+    (hp : p.re = -a) (hi : p.im ≠ 0)
+    (hpole : meromorphicOrderAt energyRemainderContinuation (-p) < 0) :
+    ∃ k : ℝ, 0 < k ∧ ∀ e c T : ℝ, |e| = 1 → 0 ≤ c → 1 ≤ T →
+      (∀ t : ℝ, T ≤ t → 0 ≤ e * averagedEnergyRemainder t + c * t ^ a) →
+      k ≤ c := by
+  let F : ℂ → ℂ := fun z => energyRemainderContinuation (-z)
+  let q : ℂ := ((-a : ℝ) : ℂ)
+  have hp0 : p.re < 0 := by linarith
+  have hq0 : q.re < 0 := by simpa [q] using neg_neg_of_pos ha
+  have hFp : MeromorphicAt F p := energyLandau_reflected_meromorphicAt p hp0
+  have hpo : meromorphicOrderAt F p < 0 := by
+    change meromorphicOrderAt (fun z : ℂ => energyRemainderContinuation (-z)) p < 0
+    rw [energyLandau_reflected_order]
+    exact hpole
+  obtain ⟨k, hk, hlow⟩ := energyLandau_pole_scaled_lower F p hFp hpo
+  refine ⟨k, hk, ?_⟩
+  intro e c T he hc hT h
+  obtain ⟨d, _, hd⟩ := energyLandau_exists_global_shift e c a T hc hT he h
+  have hW : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t := hd
+  obtain ⟨hbelow, hEq⟩ := energyLandau_convergence_and_agreement e c a d ha he hW
+  let G := energyLandauContinuation e c a d
+  let D := energyLandauCorrection c a d
+  let w₁ : ℝ → ℂ := fun r => p - (r : ℂ)
+  let w₂ : ℝ → ℂ := fun r => q - (r : ℂ)
+  have hpath₁ : Tendsto w₁ (𝓝[>] (0 : ℝ)) (𝓝[≠] p) := energyLandau_left_path p
+  have hpath₂ : Tendsto w₂ (𝓝[>] (0 : ℝ)) (𝓝[≠] q) := energyLandau_left_path q
+  have hpos : ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ), 0 < r := self_mem_nhdsWithin
+  have hlow' : ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ), k ≤ ‖(w₁ r - p) * F (w₁ r)‖ :=
+    hpath₁.eventually hlow
+  have hA₁ : ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ), AnalyticAt ℂ G (w₁ r) :=
+    hpath₁.eventually (energyLandauContinuation_meromorphicAt e c a d p hp0).eventually_analyticAt
+  have hA₂ : ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ), AnalyticAt ℂ G (w₂ r) :=
+    hpath₂.eventually (energyLandauContinuation_meromorphicAt e c a d q hq0).eventually_analyticAt
+  have hFq : MeromorphicAt F q := energyLandau_reflected_meromorphicAt q hq0
+  have hFqord : 0 ≤ meromorphicOrderAt F q := by
+    change 0 ≤ meromorphicOrderAt (fun z : ℂ => energyRemainderContinuation (-z)) q
+    rw [energyLandau_reflected_order]
+    simpa [q] using energyRemainderContinuation_real_order_nonneg a ha
+  obtain ⟨l, hl⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg hFq hFqord
+  have hD₁ : -p - (a : ℂ) ≠ 0 := by
+    intro h
+    apply hi
+    have hh := congrArg Complex.im h
+    simp only [Complex.sub_im, Complex.neg_im, Complex.ofReal_im, sub_zero, Complex.zero_im] at hh
+    exact neg_eq_zero.mp hh
+  have hD₂ : -p ≠ 0 := by
+    intro h
+    apply hi
+    have hh := congrArg Complex.im h
+    simp only [Complex.neg_im, Complex.zero_im] at hh
+    exact neg_eq_zero.mp hh
+  have hD : AnalyticAt ℂ D p := energyLandauCorrection_analyticAt c a d p hD₁ hD₂
+  have hqne : -q ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.neg_re, Complex.zero_re] at hh
+    linarith
+  have hK₁ : AnalyticAt ℂ (fun _ : ℂ => (d : ℂ)) q := analyticAt_const
+  have hK₂ : AnalyticAt ℂ (fun w : ℂ => -w) q := by fun_prop
+  have hK := hK₁.div hK₂ hqne
+  have hlim₁ : Tendsto (fun r => ‖F (w₂ r)‖) (𝓝[>] (0 : ℝ)) (𝓝 ‖l‖) :=
+    (hl.comp hpath₂).norm
+  have hlim₂ : Tendsto (fun r => ‖D (w₁ r)‖) (𝓝[>] (0 : ℝ)) (𝓝 ‖D p‖) :=
+    (hD.continuousAt.tendsto.comp (hpath₁.mono_right nhdsWithin_le_nhds)).norm
+  have hlim₃ : Tendsto (fun r => ‖(d : ℂ) / (-w₂ r)‖) (𝓝[>] (0 : ℝ))
+      (𝓝 ‖(d : ℂ) / (-q)‖) :=
+    (hK.continuousAt.tendsto.comp (hpath₂.mono_right nhdsWithin_le_nhds)).norm
+  have hr0 : Tendsto (fun r : ℝ => r) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have hlim : Tendsto (fun r : ℝ => c + r *
+      (‖F (w₂ r)‖ + ‖(d : ℂ) / (-w₂ r)‖ + ‖D (w₁ r)‖))
+      (𝓝[>] (0 : ℝ)) (𝓝 c) := by
+    simpa using tendsto_const_nhds.add (hr0.mul ((hlim₁.add hlim₃).add hlim₂))
+  apply ge_of_tendsto hlim
+  filter_upwards [hpos, hlow', hA₁, hA₂] with r hr hkr hAn₁ hAn₂
+  have hwr₁ : (w₁ r).re = -a - r := by simp [w₁, hp]
+  have hwr₂ : (w₂ r).re = -a - r := by simp [w₂, q]
+  have hwr₁' : (w₁ r).re < -a := by linarith
+  have hwr₂' : (w₂ r).re < -a := by linarith
+  have hwreal : ((w₁ r).re : ℂ) = w₂ r := by
+    apply Complex.ext
+    · simp [hwr₁, hwr₂]
+    · simp [w₂, q]
+  have hg₁ := energyLandau_pointwise_of_analytic e c a d hbelow (w₁ r) hwr₁'
+    (hEq (w₁ r) hwr₁') hAn₁
+  have hg₂ := energyLandau_pointwise_of_analytic e c a d hbelow (w₂ r) hwr₂'
+    (hEq (w₂ r) hwr₂') hAn₂
+  have hcomp : ‖G (w₁ r)‖ ≤ ‖G (w₂ r)‖ := by
+    change ‖energyLandauContinuation e c a d (w₁ r)‖ ≤
+      ‖energyLandauContinuation e c a d (w₂ r)‖
+    rw [hg₁]
+    have hm := norm_complexMGF_le_mgf (X := Real.log)
+      (μ := energyLandauMeasure e c a d) (z := w₁ r)
+    rw [← re_complexMGF_ofReal, hwreal, ← hg₂] at hm
+    exact hm.trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))
+  have heN : ‖(e : ℂ)‖ = 1 := by rw [Complex.norm_real, Real.norm_eq_abs, he]
+  have hF₁ : ‖F (w₁ r)‖ ≤ ‖G (w₁ r)‖ + ‖D (w₁ r)‖ := by
+    have hsub : (e : ℂ) * F (w₁ r) = G (w₁ r) - D (w₁ r) := by
+      dsimp [F, G, D, energyLandauContinuation, energyLandauCorrection]
+      ring
+    calc
+      ‖F (w₁ r)‖ = ‖(e : ℂ) * F (w₁ r)‖ := by rw [norm_mul, heN, one_mul]
+      _ = ‖G (w₁ r) - D (w₁ r)‖ := by rw [hsub]
+      _ ≤ _ := norm_sub_le _ _
+  have hden : -(w₂ r) - (a : ℂ) = (r : ℂ) := by
+    dsimp [w₂, q]
+    push_cast
+    ring
+  have hG₂ : ‖G (w₂ r)‖ ≤ ‖F (w₂ r)‖ + c / r + ‖(d : ℂ) / (-w₂ r)‖ := by
+    change ‖(e : ℂ) * F (w₂ r) + (c : ℂ) / (-(w₂ r) - (a : ℂ)) +
+      (d : ℂ) / (-w₂ r)‖ ≤ _
+    calc
+      _ ≤ ‖(e : ℂ) * F (w₂ r) + (c : ℂ) / (-(w₂ r) - (a : ℂ))‖ +
+          ‖(d : ℂ) / (-w₂ r)‖ := norm_add_le _ _
+      _ ≤ (‖(e : ℂ) * F (w₂ r)‖ + ‖(c : ℂ) / (-(w₂ r) - (a : ℂ))‖) +
+          ‖(d : ℂ) / (-w₂ r)‖ := add_le_add_right (norm_add_le _ _) _
+      _ = _ := by
+        rw [norm_mul, heN, one_mul, hden, norm_div]
+        simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc, abs_of_pos hr]
+  have hdiff : w₁ r - p = -(r : ℂ) := by dsimp [w₁]; ring
+  have hscale : k ≤ r * ‖F (w₁ r)‖ := by
+    simpa only [hdiff, norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos hr] using hkr
+  have hupper := hF₁.trans (add_le_add_right (hcomp.trans hG₂) _)
+  calc
+    k ≤ r * ‖F (w₁ r)‖ := hscale
+    _ ≤ r * (‖F (w₂ r)‖ + c / r + ‖(d : ℂ) / (-w₂ r)‖ + ‖D (w₁ r)‖) :=
+      mul_le_mul_of_nonneg_left hupper hr.le
+    _ = _ := by field_simp [hr.ne'] <;> ring
+
+/-! ## The quarter-power oscillation theorem -/
+
+/-- The centered normalized GCD energy has unconditionally large
+excursions of both signs on the quarter-power scale. -/
+theorem energy_quarterPower_oscillation :
+    ∃ c : ℝ, 0 < c ∧ ∀ X₀ : ℝ, 1 ≤ X₀ →
+      ∃ Xp Xm : ℝ, X₀ ≤ Xp ∧ X₀ ≤ Xm ∧
+        c * Xp ^ (1 / 4 : ℝ) ≤ averagedEnergyRemainder Xp ∧
+        averagedEnergyRemainder Xm ≤ -c * Xm ^ (1 / 4 : ℝ) := by
+  obtain ⟨z, hz, _, hi, hp⟩ := energyRemainderContinuation_unbounded_poles 0
+  let a : ℝ := 1 / 4
+  have ha : 0 < a := by norm_num [a]
+  have hzi : z.im ≠ 0 := ne_of_gt hi
+  have hchoice : ∃ c : ℝ, 0 < c ∧ ∀ e T : ℝ, |e| = 1 → 1 ≤ T →
+      ¬ (∀ t : ℝ, T ≤ t → 0 ≤ e * averagedEnergyRemainder t + c * t ^ a) := by
+    rcases lt_or_eq_of_le hz with hlt | heq
+    · refine ⟨1, zero_lt_one, ?_⟩
+      intro e T he hT h
+      exact (not_lt_of_ge (energyLandau_no_interior_pole e 1 a T ha zero_le_one
+        hT he h z hlt hzi)) hp
+    · have hpr : (-z).re = -a := by rw [Complex.neg_re, ← heq]
+      have hpi : (-z).im ≠ 0 := by simpa using hzi
+      have hpp : meromorphicOrderAt energyRemainderContinuation (-(-z)) < 0 := by
+        simpa using hp
+      obtain ⟨k, hk, hbound⟩ :=
+        energyLandau_boundary_coefficient_lower a ha (-z) hpr hpi hpp
+      refine ⟨k / 2, by positivity, ?_⟩
+      intro e T he hT h
+      have hh := hbound e (k / 2) T he (by positivity) hT h
+      linarith
+  obtain ⟨c, hc, h⟩ := hchoice
+  refine ⟨c, hc, ?_⟩
+  intro X₀ hX₀
+  have hplus := h (-1) X₀ (by norm_num) hX₀
+  have hminus := h 1 X₀ (by norm_num) hX₀
+  push_neg at hplus hminus
+  obtain ⟨Xp, hXp, hp'⟩ := hplus
+  obtain ⟨Xm, hXm, hm'⟩ := hminus
+  refine ⟨Xp, Xm, hXp, hXm, ?_, ?_⟩
+  · change c * Xp ^ a ≤ averagedEnergyRemainder Xp
+    linarith
+  · change averagedEnergyRemainder Xm ≤ -c * Xm ^ a
+    linarith
+
+/-- The same unconditional two-sided quarter-power oscillation
+holds for the original complete-period averaged variance remainder. -/
+theorem variance_quarterPower_oscillation :
+    ∃ c : ℝ, 0 < c ∧ ∀ X₀ : ℝ, 1 ≤ X₀ →
+      ∃ Xp Xm : ℝ, X₀ ≤ Xp ∧ X₀ ≤ Xm ∧
+        c * Xp ^ (1 / 4 : ℝ) ≤ averagedVarianceRemainder Xp ∧
+        averagedVarianceRemainder Xm ≤ -c * Xm ^ (1 / 4 : ℝ) :=
+  variance_quarterPower_oscillation_of_energy energy_quarterPower_oscillation
+
 end TruncatedSieveFlux
