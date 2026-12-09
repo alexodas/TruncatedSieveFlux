@@ -509,12 +509,19 @@ the active comparison target.
 
 Current [Palomar intake requirements](https://palomar-registry.org/how-to-submit)
 require module-system headers in all regular Lean sources.
-The verified Zeta23 closure and its adapter currently use legacy imports,
-so the M006 Solution uses that same import system for local verification.
-Module migration and re-verification of those sources are separate
-technical prerequisites before an external submission; this draft is
-not represented as submission-ready. The Challenge uses the module
-system and imports only Mathlib. The metadata follows the v0.4
+The initial legacy Solution passed compilation and module kernel replay in
+[run 48206362852](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48206362852)
+on commit [c1b3f8e](https://github.com/alexodas/TruncatedSieveFlux/commit/c1b3f8eece7a84291e133eff70c6f4b8b400aeef),
+but the Comparator reported a constant mismatch at
+`TruncatedSieveFluxOscillationComparator.averagedRemainder`.
+The candidate module migration converts the legacy Zeta23 closure, adapter
+and Solution, preserving the existing mathematical statements, copyright
+and license notices. The one already module-based imported file is left
+unchanged. The tactic module uses the public meta section convention of its
+Mathlib upstream. The Solution uses the same public-definition visibility as
+the Mathlib-only Challenge, with internal imports of the substantive proof.
+The candidate migration and the resulting Comparator remain to be verified;
+this draft is not represented as submission-ready. The metadata follows the v0.4
 [formalization.yaml schema](https://github.com/mathlib-initiative/formalization.yaml).
 
 ### 4.4. Human direction and AI-generated mathematics
@@ -562,7 +569,7 @@ bash scripts/check.sh palomar/theorem-02/comparator.json
 
 The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths; duplicate same-repository research pull-request builds are skipped in favor of exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes do not repeat proof checking. The immutable Challenge is excluded from the textual proof-hole check because its statement placeholder is authorized. This guard supplements, rather than replaces, kernel checking and independent axiom verification.
 
-Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the previous Comparator. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the archived first Comparator. Edits to the active M006 proof closure trigger the active comparison. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
 
 
-The script defaults to the active M006 configuration; pass `palomar/theorem-01/comparator.json` explicitly to reproduce the archived comparison. Both candidate source directories resolve through the root Lake project. CI checks the archived file identities, exact active candidate inventory, Mathlib-only Challenge imports, the explicit theorem selection and the permitted foundational allowlist; it permits only the intentional placeholders in the two named Challenge files. Ordinary substantive research edits still avoid an unnecessary independent comparison; changes to comparison inputs trigger the active M006 comparison. A successful result must be recorded against its exact source commit.
+The script defaults to the active M006 configuration; pass `palomar/theorem-01/comparator.json` explicitly to reproduce the archived comparison. Both candidate source directories resolve through the root Lake project. CI checks the archived file identities, exact active candidate inventory, Mathlib-only Challenge imports, the explicit theorem selection and the permitted foundational allowlist; it permits only the intentional placeholders in the two named Challenge files. The active M006 proof closure (Zeta23, the arithmetic and oscillation modules), candidate files and verification configuration trigger an independent comparison when changed; documentation-only edits do not. The source guard also enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.

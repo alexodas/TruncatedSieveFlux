@@ -76,6 +76,48 @@ expected_sources = {
 }
 if sources != expected_sources:
     raise SystemExit(f"Lean source inventory mismatch: {sources ^ expected_sources}")
+# Check current intake source requirements without altering archived files.
+# Skip comments, including nested block comments, to find the first token.
+def first_token(text):
+    i = 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+        elif text.startswith("--", i):
+            j = text.find("\n", i)
+            i = len(text) if j < 0 else j + 1
+        elif text.startswith("/-", i):
+            depth = 1
+            i += 2
+            while i < len(text) and depth:
+                if text.startswith("/-", i):
+                    depth += 1
+                    i += 2
+                elif text.startswith("-/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            if depth:
+                raise SystemExit("Unterminated header comment")
+        else:
+            return re.match(r"[A-Za-z_][A-Za-z_0-9]*", text[i:]).group(0) if re.match(r"[A-Za-z_][A-Za-z_0-9]*", text[i:]) else text[i]
+    return ""
+
+for name in sorted(sources):
+    source = root / name
+    if source.is_symlink():
+        raise SystemExit(f"Lean source symlink: {name}")
+    content = source.read_text(encoding="utf-8")
+    if len(content.splitlines()) > 10000:
+        raise SystemExit(f"Lean source exceeds 10000 lines: {name}")
+    if first_token(content) != "module":
+        raise SystemExit(f"Missing module header: {name}")
+    if name.endswith("Challenge.lean") and (
+            len(content.splitlines()) > 1000 or len(content.encode("utf-8")) > 100 * 1024):
+        raise SystemExit(f"Challenge exceeds source limits: {name}")
+print("All tracked Lean sources have module headers and meet source size limits.")
+
 # Each explicitly selected or archived Challenge has one authorized
 # statement placeholder. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.

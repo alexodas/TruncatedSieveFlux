@@ -10,7 +10,13 @@ from Zeta23.RvM.rvM_main (MainTerm.lean) and Zeta23.RvM.zetaZeroConfig_local_cou
 (LocalCount.lean). Conditional on the Γ-facts by design (Stirling enters only through
 `GammaFacts`).
 -/
-import Zeta23.RvM.MainTerm
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.RvM.MainTerm
+
+@[expose] public section
 
 noncomputable section
 

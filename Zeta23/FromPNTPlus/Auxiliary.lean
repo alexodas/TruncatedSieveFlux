@@ -16,8 +16,14 @@ Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
 -/
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.InnerProductSpace.Basic
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.InnerProductSpace.Basic
+
+@[expose] public section
 
 /-!
 ### Auxiliary lemmas

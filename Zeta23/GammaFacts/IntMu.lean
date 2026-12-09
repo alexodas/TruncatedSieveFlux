@@ -10,7 +10,13 @@ via "(eq:muints) follows from (eq:mufacts) … and ∫_T^{2T} log²(τ/2π) dτ 
 Both theorems take the Stirling field as a hypothesis (hst); the Stirling asymptotic itself is
 proved elsewhere in the repository, so GammaFacts assembles with no Γ-hypothesis beyond it.
 -/
-import Zeta23.GammaFacts.Mu
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.GammaFacts.Mu
+
+@[expose] public section
 
 noncomputable section
 

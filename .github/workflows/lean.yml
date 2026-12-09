@@ -61,10 +61,13 @@ jobs:
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                       git("fetch", "--no-tags", "origin", base)
               paths = git("diff", "--name-only", "--no-renames", "-z", base, head).decode().split(chr(0))
-              # Only candidate/package, toolchain or independent verification
-              # changes trigger Comparator, not substantive research edits.
+              # Recheck the active M006 comparison when its source closure,
+              # candidate, toolchain or verification configuration changes.
               comparator = any(
-                  p.startswith("palomar/") or p in {
+                  p.startswith(("palomar/", "Zeta23/")) or p in {
+                      "OscillationResearch.lean", "OscillationZetaBridge.lean",
+                      "VarianceResearch.lean", "SieveSupport.lean",
+                      "scripts/check-repository.py", ".github/workflows/lean.yml",
                       "lean-toolchain", "lakefile.toml", "lake-manifest.json",
                       "scripts/check.sh", "formalization.yaml", "comparator.json"
                   } for p in paths

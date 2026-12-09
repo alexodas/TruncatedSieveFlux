@@ -12,13 +12,19 @@ v4.29.0 port (commit 10e1218932db7e2432aa5881d750acb819e91f19) when the project
 moved to Lean v4.32.2 / Mathlib 905b95818eb32af7874a58b427f50c1711a5e96c.
 Modified 2026 by Anthropic PBC.
 -/
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.Convex
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Zeta23.FromPNTPlus.Rectangle
-import Zeta23.FromPNTPlus.Tactic.AdditiveCombination
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.Convex
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Zeta23.FromPNTPlus.Rectangle
+public import Zeta23.FromPNTPlus.Tactic.AdditiveCombination
+
+@[expose] public section
 
 open Complex BigOperators Nat Classical Real Topology Filter
 open Set MeasureTheory intervalIntegral Asymptotics

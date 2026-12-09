@@ -19,17 +19,23 @@ Modified 2026 by TruncatedSieveFlux: comment-only wording/example changes
 for the conservative repository source-token guard. Lean 4.35 port:
 use the nonnegative-factor finite product monotonicity lemma at two proof steps.
 -/
-import Zeta23.Prelude.InstancePriorities
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Data.Rat.Cast.OfScientific
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Analysis.Complex.BorelCaratheodory
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Normed.Module.Connected
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.Prelude.InstancePriorities
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Data.Rat.Cast.OfScientific
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.Analysis.Complex.BorelCaratheodory
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Normed.Module.Connected
+
+@[expose] public section
 
 open Nat Filter Set Function Complex Real ComplexConjugate MeasureTheory
 

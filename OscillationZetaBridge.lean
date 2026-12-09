@@ -1,13 +1,18 @@
-import OscillationResearch
-import Zeta23.RvM.MainTerm
-import Zeta23.GammaFacts.Complete
-import Zeta23.FromPNTPlus.ZetaBounds
+module
+
+public import OscillationResearch
+public import Zeta23.RvM.MainTerm
+public import Zeta23.GammaFacts.Complete
+public import Zeta23.FromPNTPlus.ZetaBounds
+import all OscillationResearch
 
 /-!
-The legacy import syntax is intentional: the pinned Zeta23 port uses
-ordinary imports rather than Lean's new module system. This adapter
-keeps those dependencies out of the module-based arithmetic development.
+This adapter uses the module-based Zeta23 port. Its internal access to
+OscillationResearch permits reduction of the existing project definitions
+without exposing private declarations through the public interface.
 -/
+
+public section
 
 namespace TruncatedSieveFlux
 

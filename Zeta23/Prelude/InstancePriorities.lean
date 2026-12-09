@@ -25,6 +25,12 @@ it).  Imported by Zeta23/RvM/LocalCount.lean, Zeta23/RvM/BacklundDefs.lean and Z
 If a future Mathlib demotes/removes `LieAlgebra.ofAssociativeAlgebra` as a global instance, this file can be
 deleted.
 -/
-import Mathlib.Algebra.Lie.OfAssociative
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Mathlib.Algebra.Lie.OfAssociative
+
+@[expose] public section
 
 attribute [instance 10] LieAlgebra.toModule

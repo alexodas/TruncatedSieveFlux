@@ -1,5 +1,12 @@
-import Mathlib
-import OscillationZetaBridge
+module
+
+public import Mathlib
+import all SieveSupport
+import all VarianceResearch
+import all OscillationResearch
+import all OscillationZetaBridge
+
+public section
 
 namespace TruncatedSieveFluxOscillationComparator
 

@@ -9,7 +9,13 @@ Zeta23/RvM/NcountWindow.lean — window arithmetic for `Ncount`.
 These lemmas (window splitting, additivity and monotonicity of the zero count) live here, in the
 root `Zeta23` namespace, and are used by the Riemann–von Mangoldt files.
 -/
-import Zeta23.Statement.SeamClosed
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.Statement.SeamClosed
+
+@[expose] public section
 
 noncomputable section
 

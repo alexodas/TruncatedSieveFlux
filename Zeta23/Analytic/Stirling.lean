@@ -16,7 +16,13 @@ Consumers:
 Builds on Zeta23.GammaFacts.Series: digamma_series, hasSum_digamma_series,
 summable_digamma_series, inv_gamma_eq_prod (Weierstrass product for 1/Γ).
 -/
-import Zeta23.GammaFacts.Series
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.GammaFacts.Series
+
+@[expose] public section
 
 noncomputable section
 

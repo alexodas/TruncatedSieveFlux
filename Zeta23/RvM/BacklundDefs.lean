@@ -9,8 +9,14 @@ The Jensen count `reZeroSet_card_le` is in Zeta23/RvM/ReZeroCount.lean; the
 argument-variation half and the assembly of `backlund_horizontal` are in
 Zeta23/RvM/Backlund.lean.
 -/
-import Zeta23.Prelude.InstancePriorities
-import Mathlib.NumberTheory.LSeries.RiemannZeta
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.Prelude.InstancePriorities
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+
+@[expose] public section
 
 open Complex
 

@@ -17,10 +17,16 @@ Combined with Zeta23.RvM.rectangleIntegral'_logDeriv_completedZeta_eq_Ncount (Co
 The conj-symmetry lemmas for Gammaℝ and Λ'/Λ (section ConjSymmetry) live here rather than in
 MainTerm.lean so that both files can use them.
 -/
-import Zeta23.RvM.Defs
-import Zeta23.RvM.CountByIntegral
-import Zeta23.WeilEF.XiLogDeriv
-import Zeta23.FromPNTPlus.ZetaConj
+/- Modified 2026 by TruncatedSieveFlux: migrated the header, imports and
+   declaration visibility to the Lean module system. -/
+module
+
+public import Zeta23.RvM.Defs
+public import Zeta23.RvM.CountByIntegral
+public import Zeta23.WeilEF.XiLogDeriv
+public import Zeta23.FromPNTPlus.ZetaConj
+
+@[expose] public section
 
 open Complex MeasureTheory Set intervalIntegral
 

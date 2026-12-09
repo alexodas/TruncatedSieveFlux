@@ -53,8 +53,11 @@ status:
     its exact independent statement and Solution are pending Comparator
     verification. The one deliberate statement placeholder in the Challenge
     is excluded from proof-hole counts. No external submission is authorized.
-    Legacy auxiliary modules still require module-system migration before
-    a Palomar submission under the current intake requirements.
+    The source tree has been converted to module headers as a candidate
+    migration under verification. The prior legacy Solution compiled and
+    replayed, but Comparator reported a mismatch at averagedRemainder.
+    The migrated Solution uses the same module visibility as the Challenge.
+    A successful post-migration build and Comparator are still required.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
