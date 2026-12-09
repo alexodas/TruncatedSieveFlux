@@ -4113,13 +4113,16 @@ theorem energyLandau_power_mellin (k a : ℝ) (w : ℂ)
     intro t ht
     have ht0 : 0 < t := zero_lt_one.trans ht
     have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0.ne'
+    change (k : ℂ) * (t : ℂ) ^ (w + (a : ℂ) - 1) =
+      ((k * t ^ a : ℝ) : ℂ) * (t : ℂ) ^ (w - 1)
     rw [Complex.ofReal_mul, Complex.ofReal_cpow ht0.le, mul_assoc,
       ← Complex.cpow_add _ _ htC]
     congr 2 <;> ring
   refine ⟨IntegrableOn.congr_fun hi he measurableSet_Ioi, ?_⟩
   rw [← setIntegral_congr_fun measurableSet_Ioi he, MeasureTheory.integral_const_mul,
     integral_Ioi_cpow_of_lt hp (by norm_num : (0 : ℝ) < 1)]
-  rw [show w + (a : ℂ) - 1 + 1 = w + (a : ℂ) by ring, Complex.one_cpow]
+  rw [show w + (a : ℂ) - 1 + 1 = w + (a : ℂ) by ring,
+    Complex.ofReal_one, Complex.one_cpow]
   have hne : w + (a : ℂ) ≠ 0 := by
     intro h
     have hh := congrArg Complex.re h
@@ -4163,7 +4166,11 @@ theorem energyLandauWeight_mellin (e c a d : ℝ) (w : ℂ)
     ring
   rw [heq]
   refine ⟨((hR'.const_mul (e : ℂ)).add hP.1).add hD.1, ?_⟩
-  rw [MeasureTheory.integral_add ((hR'.const_mul (e : ℂ)).add hP.1) hD.1,
+  have hRP : IntegrableOn (fun t : ℝ =>
+      (e : ℂ) * ((averagedEnergyRemainder t : ℂ) * (t : ℂ) ^ (w - 1)) +
+      ((c * t ^ a : ℝ) : ℂ) * (t : ℂ) ^ (w - 1)) (Set.Ioi 1) :=
+    (hR'.const_mul (e : ℂ)).add hP.1
+  rw [MeasureTheory.integral_add hRP hD.1,
     MeasureTheory.integral_add (hR'.const_mul (e : ℂ)) hP.1,
     MeasureTheory.integral_const_mul, hP.2, hD.2,
     energyLandauContinuation, energyRemainderContinuation_eq_mellin (-w) hn,
@@ -4221,6 +4228,6 @@ theorem energyLandau_reflected_order (w : ℂ) :
     rw [show deriv (fun z : ℂ => -z) w = -1 from
       (hasDerivAt_id w).neg.deriv]
     norm_num
-  exact meromorphicOrderAt_comp_of_deriv_ne_zero h hd
+  exact meromorphicOrderAt_comp_of_deriv_ne_zero (f := energyRemainderContinuation) h hd
 
 end TruncatedSieveFlux
