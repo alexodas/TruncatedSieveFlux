@@ -33,7 +33,7 @@ noncomputable def averagedRemainder (C X : ℝ) : ℝ :=
   (@intervalIntegral ℝ Real.normedAddCommGroup
     (NormedField.toNormedSpace : NormedSpace ℝ ℝ)
     (fun t : ℝ => canonicalVariance (Nat.floor t)) 0 X
-    (@MeasureTheory.MeasureSpace.volume ℝ Real.measureSpace)) / X - C * X / 2
+    (@MeasureTheory.MeasureSpace.volume ℝ Real.measureSpace)) / X - C * X / (1 + 1)
 
 /-- There are a positive linear variance coefficient C, a universal
 square-root error constant K, and a positive oscillation coefficient c.

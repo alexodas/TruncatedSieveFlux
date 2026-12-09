@@ -587,3 +587,15 @@ allowing definition-value holes. On failure the comparison script prints
 fully elaborated definitions in both environments and their textual diff,
 while preserving Comparator's nonzero exit status. Post-correction
 verification is pending.
+
+The subsequent [run 48212843931](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48212843931)
+passed compilation and all completed-module replays at
+[5873e2e](https://github.com/alexodas/TruncatedSieveFlux/commit/5873e2eb2967ecfd9f04ee9be3738dfdbf2f2932).
+Its diagnostic isolated exactly one difference in the printed definitions:
+`instOfNatAtLeastTwo` for the real denominator `2` contained an automatically
+generated module-private proof constant, with different module-qualified
+names. Both candidate definitions now use the mathematically identical
+real denominator `(1 + 1)` instead; the Solution invokes `one_add_one_eq_two`
+when transferring the integral oscillation theorem. No definition targets
+or foundational exceptions are introduced. Verification of this correction
+is pending.

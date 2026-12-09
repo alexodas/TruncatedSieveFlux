@@ -37,7 +37,7 @@ noncomputable def averagedRemainder (C X : ℝ) : ℝ :=
   (@intervalIntegral ℝ Real.normedAddCommGroup
     (NormedField.toNormedSpace : NormedSpace ℝ ℝ)
     (fun t : ℝ => canonicalVariance (Nat.floor t)) 0 X
-    (@MeasureTheory.MeasureSpace.volume ℝ Real.measureSpace)) / X - C * X / 2
+    (@MeasureTheory.MeasureSpace.volume ℝ Real.measureSpace)) / X - C * X / (1 + 1)
 
 private theorem bridge_error (m B : ℕ) :
     roundingError m B = TruncatedSieveFlux.roundingError m B :=
@@ -90,8 +90,8 @@ theorem variance_quarterPower_oscillation :
   · intro X₀ hX₀
     obtain ⟨Xp, Xm, hp, hm, hplus, hminus⟩ := hosc X₀ hX₀
     refine ⟨Xp, Xm, hp, hm, ?_, ?_⟩
-    · simpa only [averagedRemainder, bridge_canonical] using hplus
-    · simpa only [averagedRemainder, bridge_canonical] using hminus
+    · simpa only [averagedRemainder, bridge_canonical, one_add_one_eq_two] using hplus
+    · simpa only [averagedRemainder, bridge_canonical, one_add_one_eq_two] using hminus
 
 #print axioms variance_quarterPower_oscillation
 
