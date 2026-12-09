@@ -3832,6 +3832,139 @@ theorem energyLandau_no_analytic_boundary
     (show 0 ≤ 2 * δ by positivity) hnew heq hstep
   exact habove (v + 2 * δ) (by dsimp [v]; linarith) hc
 
+
+/-- Meromorphic uniqueness on a left half-plane for a positive
+exponential integral with a known open convergence interval. -/
+theorem energyLandau_eventuallyEq_on_left
+    {X : Ω → ℝ} (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {G : ℂ → ℂ} {b : ℝ}
+    (hbelow : ∀ v : ℝ, v < b → v ∈ integrableExpSet X μ)
+    (hG : ∀ z : ℂ, z.re < b → MeromorphicAt G z)
+    (z₀ : ℂ) (hz₀ : z₀.re < b)
+    (he : G =ᶠ[𝓝[≠] z₀] complexMGF X μ)
+    (z : ℂ) (hz : z.re < b) :
+    G =ᶠ[𝓝[≠] z] complexMGF X μ := by
+  let U : Set ℂ := {w : ℂ | w.re < b}
+  let f : ℂ → ℂ := G - complexMGF X μ
+  have hU : IsPreconnected U := by
+    change IsPreconnected (Complex.reLm ⁻¹' Set.Iio b)
+    exact ((convex_Iio b).linear_preimage Complex.reLm).isPreconnected
+  have hf : MeromorphicOn f U := by
+    intro w hw
+    have hw' : w.re < b := hw
+    let a : ℝ := (w.re + b) / 2
+    have ha : a < b := by dsimp [a]; linarith
+    have hwa : w.re < a := by dsimp [a]; linarith
+    exact (hG w hw').sub
+      (energyLandau_complexMGF_analyticAt hX hpos (hbelow a ha) w hwa).meromorphicAt
+  have htop : meromorphicOrderAt f z₀ = ⊤ := by
+    apply meromorphicOrderAt_eq_top_iff.mpr
+    filter_upwards [he] with w hw
+    change G w - complexMGF X μ w = 0
+    exact sub_eq_zero.mpr hw
+  have ho := hf.meromorphicOrderAt_eq_top_of_isPreconnected hU
+    (show z₀ ∈ U from hz₀) (show z ∈ U from hz) htop
+  filter_upwards [meromorphicOrderAt_eq_top_iff.mp ho] with w hw
+  exact sub_eq_zero.mp hw
+
+/-- A meromorphic continuation with no real poles before a specified
+threshold forces convergence at every real exponent below it.
+The continuation need only agree initially as a punctured germ. -/
+theorem energyLandau_convergent_below_of_regular
+    {X : Ω → ℝ} (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {G : ℂ → ℂ} {a c : ℝ} (hca : c < a)
+    (hc : c ∈ integrableExpSet X μ)
+    (hG : ∀ z : ℂ, z.re < a → MeromorphicAt G z)
+    (hreg : ∀ u : ℝ, u < a → 0 ≤ meromorphicOrderAt G (u : ℂ))
+    (z₀ : ℂ) (hz₀ : z₀.re < c)
+    (he : G =ᶠ[𝓝[≠] z₀] complexMGF X μ)
+    (v : ℝ) (hv : v < a) : v ∈ integrableExpSet X μ := by
+  by_contra hn
+  let S := integrableExpSet X μ
+  have hne : S.Nonempty := ⟨c, hc⟩
+  have hbd : BddAbove S := by
+    refine ⟨v, ?_⟩
+    intro w hw
+    by_contra! h
+    exact hn (energyLandau_integrableExpSet_mono hX hpos h.le hw)
+  let b := sSup S
+  have hcb : c ≤ b := le_csSup hbd hc
+  have hbv : b ≤ v := by
+    apply csSup_le hne
+    intro w hw
+    by_contra! h
+    exact hn (energyLandau_integrableExpSet_mono hX hpos h.le hw)
+  have hba : b < a := hbv.trans_lt hv
+  have hbelow : ∀ w : ℝ, w < b → w ∈ S := by
+    intro w hw
+    obtain ⟨u, hu, hwu⟩ := exists_lt_of_lt_csSup hne hw
+    exact energyLandau_integrableExpSet_mono hX hpos hwu.le hu
+  have habove : ∀ w : ℝ, b < w → w ∉ S := by
+    intro w hw hws
+    exact (not_lt_of_ge (le_csSup hbd hws)) hw
+  have hag := (hG (b : ℂ) (by simpa using hba)).meromorphicOrderAt_nonneg_iff.mp
+    (hreg b hba)
+  obtain ⟨g, hg, heg⟩ := hag
+  have heq : ∀ z : ℂ, z.re < b → G =ᶠ[𝓝[≠] z] complexMGF X μ := by
+    intro z hz
+    exact energyLandau_eventuallyEq_on_left hX hpos hbelow
+      (fun w hw => hG w (hw.trans hba)) z₀ (hz₀.trans_le hcb) he z hz
+  have hlocal : ∀ᶠ w : ℂ in 𝓝 (b : ℂ),
+      w ≠ (b : ℂ) → G w = g w := by
+    simpa only [eventuallyEq_nhdsWithin_iff, Set.mem_compl_iff, Set.mem_singleton_iff]
+      using heg
+  have hboth : {w : ℂ | (w ≠ (b : ℂ) → G w = g w) ∧ ContinuousAt g w} ∈
+      𝓝 (b : ℂ) := hlocal.and hg.eventually_continuousAt
+  obtain ⟨W, hWsub, hWopen, hbW⟩ := mem_nhds_iff.mp hboth
+  have hreal : {u : ℝ | (u : ℂ) ∈ W} ∈ 𝓝 b :=
+    Complex.continuous_ofReal.continuousAt.preimage_mem_nhds (hWopen.mem_nhds hbW)
+  obtain ⟨ε, hε, hεsub⟩ := Metric.mem_nhds_iff.mp hreal
+  apply energyLandau_no_analytic_boundary hpos b hbelow habove hg.re_ofReal ε hε
+  intro u hu
+  have huW : (u : ℂ) ∈ W := hεsub (by
+    rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr hu.2)]
+    linarith [hu.1])
+  have huC : (u : ℂ) ≠ (b : ℂ) := by exact_mod_cast hu.2.ne
+  have huN : W ∩ {w : ℂ | w ≠ (b : ℂ)} ∈ 𝓝 (u : ℂ) :=
+    inter_mem (hWopen.mem_nhds huW) (isOpen_ne.mem_nhds huC)
+  have hegu : G =ᶠ[𝓝 (u : ℂ)] g := by
+    filter_upwards [huN] with w hw
+    exact (hWsub hw.1).1 hw.2
+  have hgm : g =ᶠ[𝓝[≠] (u : ℂ)] complexMGF X μ :=
+    (hegu.filter_mono nhdsWithin_le_nhds).symm.trans
+      (heq (u : ℂ) (by simpa using hu.2))
+  have hgc : ContinuousAt g (u : ℂ) := (hWsub huW).2
+  let d : ℝ := (u + b) / 2
+  have hd : d < b := by dsimp [d]; linarith [hu.2]
+  have hud : u < d := by dsimp [d]; linarith [hu.2]
+  have hmc := (energyLandau_complexMGF_analyticAt hX hpos
+    (hbelow d hd) (u : ℂ) (by simpa using hud)).continuousAt
+  have hvEq : g (u : ℂ) = complexMGF X μ (u : ℂ) :=
+    tendsto_nhds_unique (hgc.tendsto.mono_left nhdsWithin_le_nhds)
+      ((hmc.tendsto.mono_left nhdsWithin_le_nhds).congr' hgm.symm)
+  rw [hvEq, re_complexMGF_ofReal]
+
+/-- With convergence forced below the threshold, the continuation has
+no nonreal poles strictly inside that half-plane either. -/
+theorem energyLandau_order_nonneg_below
+    {X : Ω → ℝ} (hX : AEMeasurable X μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ X x)
+    {G : ℂ → ℂ} {a c : ℝ} (hca : c < a)
+    (hc : c ∈ integrableExpSet X μ)
+    (hG : ∀ z : ℂ, z.re < a → MeromorphicAt G z)
+    (hreg : ∀ u : ℝ, u < a → 0 ≤ meromorphicOrderAt G (u : ℂ))
+    (z₀ : ℂ) (hz₀ : z₀.re < c)
+    (he : G =ᶠ[𝓝[≠] z₀] complexMGF X μ)
+    (z : ℂ) (hz : z.re < a) :
+    0 ≤ meromorphicOrderAt G z := by
+  have hbelow := energyLandau_convergent_below_of_regular hX hpos hca hc hG hreg z₀ hz₀ he
+  have hg := energyLandau_eventuallyEq_on_left hX hpos hbelow hG z₀
+    (hz₀.trans hca) he z hz
+  rw [meromorphicOrderAt_congr hg]
+  let b : ℝ := (z.re + a) / 2
+  have hb : b < a := by dsimp [b]; linarith
+  have hzb : z.re < b := by dsimp [b]; linarith
+  exact (energyLandau_complexMGF_analyticAt hX hpos (hbelow b hb) z hzb).meromorphicOrderAt_nonneg
+
 end LandauPositiveMeasure
 
 end TruncatedSieveFlux
