@@ -20,6 +20,7 @@ module
 public import Zeta23.GammaFacts.Mu
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Analysis.PSeries
 
