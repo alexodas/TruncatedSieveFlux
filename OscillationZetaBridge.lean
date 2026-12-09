@@ -526,7 +526,7 @@ theorem energyLandau_boundary_coefficient_lower (a : ℝ) (ha : 0 < a) (p : ℂ)
       _ ≤ ‖(e : ℂ) * F (w₂ r) + (c : ℂ) / (-(w₂ r) - (a : ℂ))‖ +
           ‖(d : ℂ) / (-w₂ r)‖ := norm_add_le _ _
       _ ≤ (‖(e : ℂ) * F (w₂ r)‖ + ‖(c : ℂ) / (-(w₂ r) - (a : ℂ))‖) +
-          ‖(d : ℂ) / (-w₂ r)‖ := add_le_add_right (norm_add_le _ _) _
+          ‖(d : ℂ) / (-w₂ r)‖ := add_le_add (norm_add_le _ _) le_rfl
       _ = _ := by
         rw [norm_mul, heN, one_mul, hden, norm_div]
         simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc, abs_of_pos hr]
@@ -534,7 +534,7 @@ theorem energyLandau_boundary_coefficient_lower (a : ℝ) (ha : 0 < a) (p : ℂ)
   have hscale : k ≤ r * ‖F (w₁ r)‖ := by
     simpa only [hdiff, norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hr] using hkr
-  have hupper := hF₁.trans (add_le_add_right (hcomp.trans hG₂) _)
+  have hupper := hF₁.trans (add_le_add (hcomp.trans hG₂) le_rfl)
   calc
     k ≤ r * ‖F (w₁ r)‖ := hscale
     _ ≤ r * (‖F (w₂ r)‖ + c / r + ‖(d : ℂ) / (-w₂ r)‖ + ‖D (w₁ r)‖) :=
@@ -576,7 +576,7 @@ theorem energy_quarterPower_oscillation :
   intro X₀ hX₀
   have hplus := h (-1) X₀ (by norm_num) hX₀
   have hminus := h 1 X₀ (by norm_num) hX₀
-  push_neg at hplus hminus
+  push Not at hplus hminus
   obtain ⟨Xp, hXp, hp'⟩ := hplus
   obtain ⟨Xm, hXm, hm'⟩ := hminus
   refine ⟨Xp, Xm, hXp, hXm, ?_, ?_⟩
@@ -593,5 +593,28 @@ theorem variance_quarterPower_oscillation :
         c * Xp ^ (1 / 4 : ℝ) ≤ averagedVarianceRemainder Xp ∧
         averagedVarianceRemainder Xm ≤ -c * Xm ^ (1 / 4 : ℝ) :=
   variance_quarterPower_oscillation_of_energy energy_quarterPower_oscillation
+
+/-- Integral statement of the designated M006 target, with the same
+positive variance density and the canonical complete-period variance. -/
+theorem variance_quarterPower_oscillation_integral :
+    ∃ c : ℝ, 0 < c ∧ ∀ X₀ : ℝ, 1 ≤ X₀ →
+      ∃ Xp Xm : ℝ, X₀ ≤ Xp ∧ X₀ ≤ Xm ∧
+        c * Xp ^ (1 / 4 : ℝ) ≤
+          (∫ t in (0 : ℝ)..Xp, canonicalVariance (Nat.floor t)) / Xp -
+            varianceDensity * Xp / 2 ∧
+        (∫ t in (0 : ℝ)..Xm, canonicalVariance (Nat.floor t)) / Xm -
+          varianceDensity * Xm / 2 ≤ -c * Xm ^ (1 / 4 : ℝ) := by
+  obtain ⟨c, hc, h⟩ := variance_quarterPower_oscillation
+  refine ⟨c, hc, ?_⟩
+  intro X₀ hX₀
+  obtain ⟨Xp, Xm, hp, hm, hplus, hminus⟩ := h X₀ hX₀
+  refine ⟨Xp, Xm, hp, hm, ?_, ?_⟩
+  · rw [← averagedVarianceRemainder_eq_integral Xp (by linarith)]
+    exact hplus
+  · rw [← averagedVarianceRemainder_eq_integral Xm (by linarith)]
+    exact hminus
+
+#print axioms energy_quarterPower_oscillation
+#print axioms variance_quarterPower_oscillation_integral
 
 end TruncatedSieveFlux
