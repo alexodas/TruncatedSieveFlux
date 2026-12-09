@@ -336,6 +336,11 @@ passed compilation and module kernel replay in
 [run 48188745822](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48188745822)
 on commit [fc8f85d](https://github.com/alexodas/TruncatedSieveFlux/commit/fc8f85d582d9afde8ed88db319df58a273bc7064).
 The archived Comparator was skipped as intended.
+Landau's finite convergence boundary principle for positive exponential
+transforms passed compilation and module kernel replay in
+[run 48192384175](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48192384175)
+on commit [c99f7b1](https://github.com/alexodas/TruncatedSieveFlux/commit/c99f7b1775d54852bf553c76ea2b528795fbb6f3).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
