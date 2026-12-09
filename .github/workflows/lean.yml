@@ -2,30 +2,159 @@ name: Verify Lean proofs
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'research/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_comparator:
+        description: 'Also verify the selected candidate with independent kernels'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
+  changes:
+    name: Determine verification inputs
+    # Same-repository research pushes already check the exact head; keep
+    # pull-request verification for forks and branches without push checks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || (github.head_ref != 'main' && !startsWith(github.head_ref, 'research/'))
+    runs-on: ubuntu-latest
+    outputs:
+      proof: ${{ steps.paths.outputs.proof }}
+      comparator: ${{ steps.paths.outputs.comparator }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed paths
+        id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.after || github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          MANUAL_COMPARATOR: ${{ inputs.run_comparator }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          event = os.environ["EVENT"]
+          if event == "workflow_dispatch":
+              proof = True
+              comparator = os.environ["MANUAL_COMPARATOR"].lower() == "true"
+          else:
+              head = os.environ["HEAD_SHA"]
+              if event == "pull_request":
+                  base = git("merge-base", os.environ["BASE_SHA"], head).decode().strip()
+              else:
+                  base = os.environ["BEFORE"]
+                  if not base or base == "0" * 40:
+                      base = git("merge-base", "origin/" + os.environ["DEFAULT_BRANCH"], head).decode().strip()
+                  elif subprocess.run(["git", "cat-file", "-e", base + "^{commit}"],
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+                      git("fetch", "--no-tags", "origin", base)
+              paths = git("diff", "--name-only", "--no-renames", "-z", base, head).decode().split(chr(0))
+              # Recheck the active M006 comparison when its source closure,
+              # candidate, toolchain or verification configuration changes.
+              comparator = any(
+                  p.startswith(("palomar/", "Zeta23/")) or p in {
+                      "OscillationResearch.lean", "OscillationZetaBridge.lean",
+                      "VarianceResearch.lean", "SieveSupport.lean",
+                      "scripts/check-repository.py", ".github/workflows/lean.yml",
+                      "lean-toolchain", "lakefile.toml", "lake-manifest.json",
+                      "scripts/check.sh", "formalization.yaml", "comparator.json"
+                  } for p in paths
+              )
+              proof = comparator or any(
+                  p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                  for p in paths
+              )
+          print("Lean verification:", proof, "Comparator:", comparator)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("proof=" + str(proof).lower(), file=out)
+              print("comparator=" + str(comparator).lower(), file=out)
+          PY
+
   verify:
+    needs: changes
+    if: needs.changes.outputs.proof == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check registered package and source paths
+      - name: Check registered package, source paths and proof holes
         run: python3 scripts/check-repository.py
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "SieveSupport VarianceResearch VarianceChallenge VarianceSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
+          lake env leanchecker OscillationResearch
+          lake env leanchecker OscillationZetaBridge
           lake env leanchecker VarianceSolution
+          lake env leanchecker OscillationSolution
+          lake env leanchecker Zeta23.Defs
+          lake env leanchecker Zeta23.Hypotheses
+          lake env leanchecker Zeta23.Defs.Counting
+          lake env leanchecker Zeta23.Statement
+          lake env leanchecker Zeta23.Prelude.InstancePriorities
+          lake env leanchecker Zeta23.Statement.Seam
+          lake env leanchecker Zeta23.ZetaReflect
+          lake env leanchecker Zeta23.Statement.SeamClosed
+          lake env leanchecker Zeta23.GammaFacts
+          lake env leanchecker Zeta23.GammaFacts.Series
+          lake env leanchecker Zeta23.Analytic.Stirling
+          lake env leanchecker Zeta23.GammaFacts.Mu
+          lake env leanchecker Zeta23.GammaFacts.IntMu
+          lake env leanchecker Zeta23.GammaFacts.StirlingVert
+          lake env leanchecker Zeta23.GammaFacts.Complete
+          lake env leanchecker Zeta23.FromPNTPlus.StrongPNTPrefix
+          lake env leanchecker Zeta23.FromPNTPlus.ResidueCalcOnRectangles
+          lake env leanchecker Zeta23.FromPNTPlus.ZetaConj
+          lake env leanchecker Zeta23.FromPNTPlus.Rectangle
+          lake env leanchecker Zeta23.FromPNTPlus.Tactic.AdditiveCombination
+          lake env leanchecker Zeta23.FromPNTPlus.Auxiliary
+          lake env leanchecker Zeta23.FromPNTPlus.Fourier
+          lake env leanchecker Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
+          lake env leanchecker Zeta23.FromPNTPlus.EulerMaclaurin
+          lake env leanchecker Zeta23.FromPNTPlus.Sobolev
+          lake env leanchecker Zeta23.FromPNTPlus.ZetaBounds
+          lake env leanchecker Zeta23.Analytic.RectangleLogDeriv
+          lake env leanchecker Zeta23.WeilEF.XiLogDeriv
+          lake env leanchecker Zeta23.RvM.Defs
+          lake env leanchecker Zeta23.RvM.LocalCount
+          lake env leanchecker Zeta23.RvM.GammaSide
+          lake env leanchecker Zeta23.RvM.Backlund
+          lake env leanchecker Zeta23.RvM.Fold
+          lake env leanchecker Zeta23.RvM.NcountWindow
+          lake env leanchecker Zeta23.RvM.ZetaGrowth
+          lake env leanchecker Zeta23.RvM.Halving
+          lake env leanchecker Zeta23.RvM.BacklundDefs
+          lake env leanchecker Zeta23.RvM.ReZeroCount
+          lake env leanchecker Zeta23.RvM.CountByIntegral
+          lake env leanchecker Zeta23.RvM.MainTerm
+          lake env leanchecker Zeta23.RvM.Statement
+      - name: Print transitive axioms of Riemann–von Mangoldt inputs
+        run: |
+          audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
+          trap 'rm -f "$audit_file"' EXIT
+          printf '%s\n' 'import OscillationZetaBridge' '#print axioms Zeta23.RvM.rvM_main' '#print axioms Zeta23.gammaFacts' '#print axioms TruncatedSieveFlux.energyZetaClassical_RvM' '#print axioms TruncatedSieveFlux.energyZetaContinuation_unbounded_poles' > "$audit_file"
+          lake env lean "$audit_file"
 
   comparator:
     name: Compare statements and proofs with independent kernels
+    needs: [changes, verify]
+    if: needs.changes.outputs.comparator == 'true' && needs.verify.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -42,4 +171,4 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run Comparator and independent kernels
         run: |
-          bash scripts/check.sh palomar/theorem-01/comparator.json
+          bash scripts/check.sh palomar/theorem-02/comparator.json

@@ -4,25 +4,10 @@
 
 ### 2.1. Current research target
 
-**Designated target: [M006 — Unconditional two-sided oscillations and the quarter-power barrier](research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier).** The project lead has explicitly selected this objective. The first principal result remains consolidated in [Chapter 1](../README.md#1-research-overview-and-main-results).
-
-**Scientific question and proposed theorem.** Does the averaged remainder of the original periodic Möbius rounding variance necessarily oscillate in both directions on at least the quarter-power scale? Let V(B) and C be the variance and its positive leading coefficient from [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors), for positive integer cutoff B, and extend V by V(0) = 0. For a real X ≥ 1 define
-
-    R(X) = (1/X) · ∫₀ˣ V(⌊t⌋) dt − C · X/2,
-
-where the integral is over real t from 0 to X and ⌊t⌋ is the greatest integer at most t.
-
-The target is to prove that there exists a real c > 0 such that, for every real threshold X₀ ≥ 1, there exist real X₊ ≥ X₀ and X₋ ≥ X₀ satisfying
-
-    R(X₊) ≥ c · X₊^(1/4),
-    R(X₋) ≤ −c · X₋^(1/4).
-
-The intended conclusion is unconditional, with no assumption of the Riemann hypothesis, simplicity of zeta zeros, or numerical zero certification. It concerns the averaged remainder, not a matching upper bound or a proof of the Riemann hypothesis.
-
-**Development plan and prerequisites.** First audit the exact available Lean statements and dependencies for the zeta zero-counting asymptotic, symmetry of zeros, Jensen's formula and the requisite analytic continuation. Then develop the GCD-energy Dirichlet-series factorization, holomorphy and uniform bounds for its arithmetic factor, the remainder's Mellin transform, the multiplicity-sensitive non-cancellation argument, and the two-sided oscillation argument. The relevant analytic foundations of M005.1 are supporting work within M006; the other M005 objectives remain open. Record each acquired and verified intermediate result below. External formalizations may be reused only after checking their mathematical statements, license, toolchain compatibility and proof dependencies; no additional unproved axioms or proof holes are permitted.
-
-**Intended outcome and limits.** Aim for an independent principal theorem and, subject to complete verification, specialist-literature assessment and separate project-lead authorization, a possible second Palomar submission in a new package. The first registered package must remain immutable. Designation is not evidence that the theorem has been proved, formalized, independently reviewed or accepted. The feasibility of the full analytic dependency closure and the distinctiveness of the result remain to be established.
+No new research target has been designated. The completed M006 objective has been explicitly consolidated by the project lead as [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance). The next designation requires the project lead's explicit decision under [§6.6](maintenance-rules.md#66-research-workflow); the remaining objectives are in [Chapter 5](research-roadmap.md).
 
 ### 2.2. Intermediate results
 
-No new intermediate results have been formally established for M006 yet. The exploratory proof outline is a development plan, not an acquired result.
+There are no acquired intermediate results awaiting consolidation. All 41 M006 entries have been preserved in [§1.2.4–§1.2.9](main-result-details.md#124-cutoff-averaging-and-transfer); the [original research record](https://github.com/alexodas/TruncatedSieveFlux/blob/400bd2e745d8637308d2a9690a94760c5683d4c3/docs/work-in-progress.md) remains available at its immutable revision. Technical evidence and the second Comparator package are documented in [Chapter 4](building-and-verification.md#43-palomar-and-independent-statement-verification).
+
+[↑ Back to table of contents](../README.md#table-of-contents)

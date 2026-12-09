@@ -1,0 +1,13 @@
+{
+  "challenge_module": "OscillationChallenge",
+  "solution_module": "OscillationSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

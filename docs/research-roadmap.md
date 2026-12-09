@@ -2,7 +2,7 @@
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. M006 is the designated research target; see [§2.1](work-in-progress.md#21-current-research-target). Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. M006 is completed and consolidated in [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); no new target has been designated. The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
 
 | ID | Objective | Status |
 | --- | --- | --- |
@@ -11,7 +11,6 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M006 | Establish unconditional two-sided oscillations and a quarter-power barrier | Active |
 
 ### M001 — Certified leading constant
 
@@ -35,33 +34,12 @@ Investigate the Dirichlet-series representation of Möbius rounding energy and i
 
 Investigate the analytic continuation and growth of the Dirichlet series, including the role of the zeros of the Riemann zeta function. Develop the following prospective steps, in coordination with M002:
 
-- **M005.1 — Analytic foundations.** Establish the Dirichlet-series factorization and its convergence domain; justify the continuation, growth estimates and integral transforms needed for remainder bounds.
+- **M005.1 — Analytic foundations.** The Dirichlet-series factorization, arithmetic-factor continuation and bounds, principal residue and centered Mellin transform are established in [§1.2.4–§1.2.9](main-result-details.md#124-cutoff-averaging-and-transfer). Investigate additional analytic growth estimates and contour-shift bounds required for sharper remainder upper bounds.
 - **M005.2 — Averaged remainder.** For real X ≥ 1, set V(0) = 0 and let the averaged variance be the integral of V(⌊t⌋) over 0 ≤ t ≤ X, divided by X, where ⌊t⌋ is the greatest integer at most t. Investigate whether the Riemann hypothesis implies that this average differs from C · X/2 by O(X raised to the power 1/4 + ε) for every real ε > 0. Here the implied constant may depend on ε but not on X.
 - **M005.3 — Mean-square remainder.** Investigate whether, under the Riemann hypothesis, the integral of |V(⌊t⌋) − C · t|² over X ≤ t ≤ 2X, divided by X, is O(X raised to the power 1/2 + ε) for every ε > 0. If established, derive corresponding bounds outside a set of integer cutoffs of natural density zero. Keep these averaged conclusions distinct from a pointwise remainder bound.
 - **M005.4 — Pointwise remainder.** Investigate whether stronger analytic estimates can improve the established pointwise square-root remainder; do not infer a pointwise exponent of 1/4 from averaged bounds alone.
-- **M005.5 — Possible converse.** Explore whether a sufficiently sharp averaged remainder estimate could imply the Riemann hypothesis. Identify and resolve possible cancellations of singularities in the Dirichlet-series factorization before asserting any equivalence.
+- **M005.5 — Possible converse.** Explore whether a sufficiently sharp averaged remainder estimate could imply the Riemann hypothesis. The unconditional surviving-pole theorem and M006 comparison are established, but do not exclude cancellation of every individual off-critical-line zeta zero. Determine what further non-cancellation and analytic estimates are needed before asserting any equivalence.
 
 These steps are prospective, not verified claims or a schedule. Distinguish unconditional results from conditional statements, and verify all analytic prerequisites, including transform integrability and contour shifts, and potential novelty against the existing literature.
 
 This exploratory milestone complements M001, M002 and M004. No new theorem or improvement is asserted at this stage.
-
-### M006 — Unconditional two-sided oscillations and the quarter-power barrier
-
-Investigate an autonomous, unconditional oscillation theorem for the original periodic Möbius rounding variance, with a view to a possible independent Palomar submission after formal verification. Use the same leading coefficient C and variance V(B) as the first registered theorem. Set V(0) = 0. For a real X ≥ 1, define the averaged remainder R(X) as the integral of V(⌊t⌋) over 0 ≤ t ≤ X, divided by X, minus C · X/2; here ⌊t⌋ is the greatest integer at most t.
-
-**Proposed conclusion.** There exists a real constant c > 0 such that for every real threshold X₀ ≥ 1 there are real numbers X₊ ≥ X₀ and X₋ ≥ X₀ satisfying
-
-    R(X₊) ≥ c · X₊^(1/4),
-    R(X₋) ≤ −c · X₋^(1/4).
-
-The intended theorem assumes neither the Riemann hypothesis nor simplicity of zeta zeros, and requires no numerical zero certificate. If established, it would rule out a uniform averaged remainder with any exponent strictly below 1/4; it would not itself establish a matching upper bound or the Riemann hypothesis.
-
-**Prospective proof and dependencies.**
-
-- Complete the analytic foundations in M005.1, including the factorization of the Dirichlet series of the GCD energy (the variance plus its bounded harmonic correction), the residue at the principal pole, and the Mellin transform of R.
-- Establish holomorphy and uniform boundedness of the arithmetic factor in each closed half-plane strictly to the right of the imaginary axis, and its uniform convergence to a nonzero constant as the real part tends to infinity. Use Jensen's formula to control its zeros, counted with multiplicity, in the relevant fixed-width vertical strip.
-- Use the Riemann–von Mangoldt zero-counting asymptotic and the symmetry of zeta zeros to prove that infinitely many poles survive cancellation in the Dirichlet-series quotient. Count potential poles from zeros with real part at least 1/2; the numerator zeros that can cancel them lie strictly to the left of the critical line and at half the height. Account for all multiplicities.
-- Prove the required two-sided Landau oscillation argument, treating separately a surviving pole strictly to the right of real part 1/4 and one on that boundary, and checking regularity of the remainder transform on the positive real axis.
-- Assess formal dependencies against the pinned Mathlib version. Investigate reuse of the Riemann–von Mangoldt formalization in [Zeta23](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547), subject to verification of its exact statements, license, dependency closure and toolchain compatibility. For background and novelty assessment, compare with *Voronoï summation formulas, oscillations of Riesz sums, and Ramanujan–Guinand and Cohen-type identities*, related squarefree-counting oscillation results, and the GCD-form literature.
-
-**Status and priority.** Active research target, explicitly designated by the project lead; see [§2.1](work-in-progress.md#21-current-research-target). M005.1 supplies supporting analytic foundations. Complete the mathematical and formal verification, assess the literature and resolve the analytic dependency closure before any separate Palomar submission. No new theorem is claimed as formally established. Preserve the first registered package unchanged.

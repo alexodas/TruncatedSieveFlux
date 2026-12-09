@@ -9,13 +9,16 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-01/comparator.json}
+config_source=${1:-palomar/theorem-02/comparator.json}
 
 lake exe cache get
 
 case "$config_source" in
   palomar/theorem-01/comparator.json)
     lake build VarianceChallenge VarianceSolution
+    ;;
+  palomar/theorem-02/comparator.json)
+    lake build OscillationChallenge OscillationSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2
@@ -47,4 +50,34 @@ config['external_kernels'] = {
 pathlib.Path(destination).write_text(json.dumps(config, indent=2) + '\n')
 PY
 
-lake comparator --config "$config"
+# A fixed definition may elaborate differently in the larger Solution
+# environment. On comparison failure, retain the original failure status
+# and print elaborated terms (including implicit arguments) for diagnosis.
+if lake comparator --config "$config"; then
+  exit 0
+else
+  status=$?
+  if [ "$config_source" = palomar/theorem-02/comparator.json ]; then
+    audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
+    audit_dir=$(mktemp -d)
+    trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
+    for module_name in OscillationChallenge OscillationSolution; do
+      {
+        printf 'module\n\nimport all %s\n\n' "$module_name"
+        printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true'
+        for definition in moebiusReal roundingError empiricalErrorMean empiricalSecondMoment canonicalVariance averagedRemainder; do
+          printf '#print TruncatedSieveFluxOscillationComparator.%s\n' "$definition"
+        done
+      } > "$audit"
+      echo "Elaborated definitions: $module_name"
+      if lake env lean "$audit" > "$audit_dir/$module_name.txt" 2>&1; then
+        cat "$audit_dir/$module_name.txt"
+      else
+        cat "$audit_dir/$module_name.txt" >&2
+      fi
+    done
+    echo "Difference in elaborated definitions (Challenge vs Solution):"
+    diff -u "$audit_dir/OscillationChallenge.txt" "$audit_dir/OscillationSolution.txt" || true
+  fi
+  exit "$status"
+fi

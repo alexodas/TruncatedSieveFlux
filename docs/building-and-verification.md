@@ -10,10 +10,55 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
+| [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
+| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
-| [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
+| [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Archived first statement's proof using the substantive library. |
+| [OscillationChallenge](../palomar/theorem-02/OscillationChallenge.lean) | Independent Mathlib-only M006 statement, one intentional statement placeholder. |
+| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; strict independent comparison passed. |
+| [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Statement](../Zeta23/Statement.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Prelude.InstancePriorities](../Zeta23/Prelude/InstancePriorities.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Statement.Seam](../Zeta23/Statement/Seam.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.ZetaReflect](../Zeta23/ZetaReflect.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.Statement.SeamClosed](../Zeta23/Statement/SeamClosed.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts](../Zeta23/GammaFacts.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts.Series](../Zeta23/GammaFacts/Series.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.Analytic.Stirling](../Zeta23/Analytic/Stirling.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts.Mu](../Zeta23/GammaFacts/Mu.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts.IntMu](../Zeta23/GammaFacts/IntMu.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts.StirlingVert](../Zeta23/GammaFacts/StirlingVert.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.GammaFacts.Complete](../Zeta23/GammaFacts/Complete.lean) | Imported Gamma/Stirling foundation for Riemann–von Mangoldt; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.StrongPNTPrefix](../Zeta23/FromPNTPlus/StrongPNTPrefix.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ResidueCalcOnRectangles](../Zeta23/FromPNTPlus/ResidueCalcOnRectangles.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ZetaConj](../Zeta23/FromPNTPlus/ZetaConj.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Rectangle](../Zeta23/FromPNTPlus/Rectangle.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Tactic.AdditiveCombination](../Zeta23/FromPNTPlus/Tactic/AdditiveCombination.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Auxiliary](../Zeta23/FromPNTPlus/Auxiliary.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Fourier](../Zeta23/FromPNTPlus/Fourier.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic](../Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.EulerMaclaurin](../Zeta23/FromPNTPlus/EulerMaclaurin.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.Sobolev](../Zeta23/FromPNTPlus/Sobolev.lean) | Imported PrimeNumberTheoremAnd auxiliary infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.FromPNTPlus.ZetaBounds](../Zeta23/FromPNTPlus/ZetaBounds.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.Analytic.RectangleLogDeriv](../Zeta23/Analytic/RectangleLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.WeilEF.XiLogDeriv](../Zeta23/WeilEF/XiLogDeriv.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Defs](../Zeta23/RvM/Defs.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.LocalCount](../Zeta23/RvM/LocalCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.GammaSide](../Zeta23/RvM/GammaSide.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Backlund](../Zeta23/RvM/Backlund.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Fold](../Zeta23/RvM/Fold.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.NcountWindow](../Zeta23/RvM/NcountWindow.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.ZetaGrowth](../Zeta23/RvM/ZetaGrowth.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Halving](../Zeta23/RvM/Halving.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.BacklundDefs](../Zeta23/RvM/BacklundDefs.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.ReZeroCount](../Zeta23/RvM/ReZeroCount.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.CountByIntegral](../Zeta23/RvM/CountByIntegral.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
+| [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The currently selected package is `palomar/theorem-01/`; the names VarianceChallenge and VarianceSolution are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
+The two original substantive modules retain their established names and locations to avoid unnecessary proof-relevant changes. Future modules should be added to this catalogue. The active comparison candidate is now `palomar/theorem-02/`, explicitly selected by the project lead before consolidation. The registered `palomar/theorem-01/` is immutable and retained for reproducibility. The descriptive module names are this project's equivalents of the Challenge and Solution conventions described in Chapter 6. Do not rename the registered files.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -23,10 +68,54 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build SieveSupport VarianceResearch VarianceChallenge VarianceSolution
+lake build Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
+lake env leanchecker OscillationResearch
+lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
+lake env leanchecker OscillationSolution
+lake env leanchecker Zeta23.Defs
+lake env leanchecker Zeta23.Hypotheses
+lake env leanchecker Zeta23.Defs.Counting
+lake env leanchecker Zeta23.Statement
+lake env leanchecker Zeta23.Prelude.InstancePriorities
+lake env leanchecker Zeta23.Statement.Seam
+lake env leanchecker Zeta23.ZetaReflect
+lake env leanchecker Zeta23.Statement.SeamClosed
+lake env leanchecker Zeta23.GammaFacts
+lake env leanchecker Zeta23.GammaFacts.Series
+lake env leanchecker Zeta23.Analytic.Stirling
+lake env leanchecker Zeta23.GammaFacts.Mu
+lake env leanchecker Zeta23.GammaFacts.IntMu
+lake env leanchecker Zeta23.GammaFacts.StirlingVert
+lake env leanchecker Zeta23.GammaFacts.Complete
+lake env leanchecker Zeta23.FromPNTPlus.StrongPNTPrefix
+lake env leanchecker Zeta23.FromPNTPlus.ResidueCalcOnRectangles
+lake env leanchecker Zeta23.FromPNTPlus.ZetaConj
+lake env leanchecker Zeta23.FromPNTPlus.Rectangle
+lake env leanchecker Zeta23.FromPNTPlus.Tactic.AdditiveCombination
+lake env leanchecker Zeta23.FromPNTPlus.Auxiliary
+lake env leanchecker Zeta23.FromPNTPlus.Fourier
+lake env leanchecker Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
+lake env leanchecker Zeta23.FromPNTPlus.EulerMaclaurin
+lake env leanchecker Zeta23.FromPNTPlus.Sobolev
+lake env leanchecker Zeta23.FromPNTPlus.ZetaBounds
+lake env leanchecker Zeta23.Analytic.RectangleLogDeriv
+lake env leanchecker Zeta23.WeilEF.XiLogDeriv
+lake env leanchecker Zeta23.RvM.Defs
+lake env leanchecker Zeta23.RvM.LocalCount
+lake env leanchecker Zeta23.RvM.GammaSide
+lake env leanchecker Zeta23.RvM.Backlund
+lake env leanchecker Zeta23.RvM.Fold
+lake env leanchecker Zeta23.RvM.NcountWindow
+lake env leanchecker Zeta23.RvM.ZetaGrowth
+lake env leanchecker Zeta23.RvM.Halving
+lake env leanchecker Zeta23.RvM.BacklundDefs
+lake env leanchecker Zeta23.RvM.ReZeroCount
+lake env leanchecker Zeta23.RvM.CountByIntegral
+lake env leanchecker Zeta23.RvM.MainTerm
+lake env leanchecker Zeta23.RvM.Statement
 ```
 
 The cache is an optional speed-up, not a substitute for compilation and kernel checking.
@@ -35,9 +124,9 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-**Selected result:** `TruncatedSieveFluxComparator.variance_asymptotic`.
+**First registered result (historical comparison):** `TruncatedSieveFluxComparator.variance_asymptotic`. The currently selected independent comparison is the second result documented below.
 
-The main result is submitted as one statement in
+The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
 
     TruncatedSieveFluxComparator.variance_asymptotic
@@ -63,8 +152,7 @@ The original registration files are preserved without changes in this folder.
 The public Palomar record remains tied to its original, immutable submission.
 
 The independent check command in §4.5 requires Linux sandbox prerequisites and the external
-kernel binaries supplied by the pinned toolchain. GitHub Actions runs
-the build, kernel replay and Comparator with NanoDa and con-ron.
+kernel binaries supplied by the pinned toolchain. GitHub Actions runs the build and module kernel replay for research changes; independent Comparator checks with NanoDa and con-ron are conditional (see §4.5).
 The dedicated configuration passed in
 [run 47723920545](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47723920545),
 including Lean build, module kernel replay and independent-kernel
@@ -75,8 +163,7 @@ for verification of later snapshots.
 
 The registered version remains available at its original commit. On the
 current repository layout, the configuration and metadata are located in
-`palomar/theorem-01/`. The current CI checks the relocated Comparator files;
-it does not change the original registry entry.
+`palomar/theorem-01/`. The current CI checks the integrity of the relocated package; conditional independent verification uses those same files. It does not change the original registry entry.
 
 The full mathematical proof passed in [run 47722281906](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47722281906). The reorganized package passed in [run 47796553157](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/47796553157). The registration is [PALOMAR-2026-12-07-000028, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), submitted from the immutable [commit a83465bf056496334a1af008d3295a52a99917fb](https://github.com/alexodas/TruncatedSieveFlux/tree/a83465bf056496334a1af008d3295a52a99917fb). The original four package files are preserved byte-for-byte; the current layout does not alter that entry.
 
@@ -86,6 +173,354 @@ The full mathematical proof passed in [run 47722281906](https://github.com/alexo
 A Lean 4 proof that the variance of the signed fractional-part sum E_B(m) = sum_{1 <= d <= B} mu(d) * (m mod d)/d grows linearly: V_B = C B + O(sqrt(B)), with C >= 1/384 > 0. More precisely, universal constants C and K satisfy |V_B - C B| <= K sqrt(B) for every positive integer B and every positive averaging period divisible by all integers from 1 to B. The proof turns the exact GCD covariance identity into a uniform squarefree counting problem, controls the sum of errors by a convergent divisor series, and uses Jordan's totient to prove positivity. It is unconditional and goes beyond the finite covariance identity by determining the leading order of the fluctuations. The same GCD quadratic form is studied in Azimifard's arXiv:2611.00525, which states a 2/3+epsilon remainder; this development proves a square-root remainder. No priority, optimality or publication-level novelty claim is made. This is an AI-assisted research experiment initiated and directed by Alessandro Odasso, a non-professional mathematician and repository maintainer. GPT-6 performed substantial mathematical exploration and Lean proof construction under his direction. Independent expert mathematical review remains pending.
 
 </details>
+
+The M006 finite-cutoff averaging foundations in `OscillationResearch.lean`
+passed compilation and module kernel replay in
+[run 48063856505](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48063856505)
+on commit [d451e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/d451e5be76b4d04487b0e82daa175fc062f76870).
+The independent Comparator check of the first registered theorem also passed.
+The exact integral representation subsequently passed compilation and
+module kernel replay in [run 48066529195](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48066529195)
+on commit [5ed212a](https://github.com/alexodas/TruncatedSieveFlux/commit/5ed212afb8997132dcee2add1c8ff3dfebfb89fa).
+The independent Comparator job also passed. The conditional transfer of
+quarter-power oscillations passed compilation and module kernel replay in
+[run 48068469156](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48068469156)
+on commit [3a1f320](https://github.com/alexodas/TruncatedSieveFlux/commit/3a1f320ac5909586af21437c1f49cdef0f8678d8);
+the existing Comparator claim also passed. The finite Riesz sum representation passed compilation and module kernel
+replay in [run 48074012680](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48074012680)
+on commit [9413e48](https://github.com/alexodas/TruncatedSieveFlux/commit/9413e486bde8e581af6258ca9575393cef84a2de).
+The existing Comparator claim also passed. The arithmetic formula for the Dirichlet coefficients passed compilation
+and module kernel replay in [run 48083843237](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48083843237)
+on commit [497e63d](https://github.com/alexodas/TruncatedSieveFlux/commit/497e63dfb0011c813030f080617f25baebe5b905).
+The existing Comparator claim also passed. The common-factor triple expansion and its absolute convergence passed
+compilation and module kernel replay in [run 48090008151](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48090008151)
+on commit [36a5390](https://github.com/alexodas/TruncatedSieveFlux/commit/36a53900fc1ae42c2a557858192d4c2db9875dbe).
+The existing Comparator claim also passed. The identification and regrouping of the coefficient series passed
+compilation and module kernel replay in [run 48092264221](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48092264221)
+on commit [6671713](https://github.com/alexodas/TruncatedSieveFlux/commit/667171380678e1d1456b591b2aff0ff9f4eb438c).
+The existing Comparator claim also passed. The squarefree common-factor Euler product passed compilation and module kernel replay in
+[run 48093617189](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48093617189)
+on commit [3184dcd](https://github.com/alexodas/TruncatedSieveFlux/commit/3184dcd779ce0e894301ebb30b4753c9af1b7b1c).
+The existing Comparator claim also passed. The updated research workflow passed
+the ordinary verification checks in [run 48095545682](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48095545682)
+on commit [4eb29d5](https://github.com/alexodas/TruncatedSieveFlux/commit/4eb29d5b9cd62b4641a336777f791629e18c544f).
+The zeta quotient and the finite excluded-prime correction passed compilation and
+module kernel replay in [run 48100713945](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48100713945)
+on commit [d9cc0c5](https://github.com/alexodas/TruncatedSieveFlux/commit/d9cc0c58041623c38317879ba95e3d074e74fd3c).
+In these two runs, the archived Comparator was skipped as intended.
+The factorization of the energy Dirichlet series passed compilation and module kernel replay
+in [run 48102269742](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48102269742)
+on commit [c24410f](https://github.com/alexodas/TruncatedSieveFlux/commit/c24410f010947e723f1e6dd96f4806ad0f8ab791).
+The archived Comparator was skipped as intended.
+The uniform subpolynomial estimate for the finite prime correction passed compilation and
+module kernel replay in [run 48106225442](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48106225442)
+on commit [ab4bb57](https://github.com/alexodas/TruncatedSieveFlux/commit/ab4bb57f776d4976387cd8274d8e283e5634e9dd).
+The archived Comparator was skipped as intended.
+The absolute and uniform convergence and half-plane boundedness of the arithmetic factor
+passed compilation and module kernel replay in [run 48108442309](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48108442309)
+on commit [91b715f](https://github.com/alexodas/TruncatedSieveFlux/commit/91b715fbaa683f5a1ec2e85a8a80582880908d85).
+The archived Comparator was skipped as intended.
+Holomorphy of the arithmetic factor throughout the open positive half-plane passed compilation and
+module kernel replay in [run 48110399663](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48110399663)
+on commit [265886f](https://github.com/alexodas/TruncatedSieveFlux/commit/265886f2422200192a63a7c5ed0abdeb96f5fcf7).
+The archived Comparator was skipped as intended.
+The exponential rightward decay, uniform limit and positive modulus bound for the arithmetic factor
+passed compilation and module kernel replay in [run 48112059779](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48112059779)
+on commit [4cb2d4d](https://github.com/alexodas/TruncatedSieveFlux/commit/4cb2d4dfcac6f281736e77904c411c4c9fda7dda).
+The archived Comparator was skipped as intended.
+The local Jensen zero-count bound and geometric strip cover passed compilation and
+module kernel replay in [run 48114752115](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48114752115)
+on commit [39ef060](https://github.com/alexodas/TruncatedSieveFlux/commit/39ef0608c8f83218ebeafbb71a9530df4a701fe7).
+The archived Comparator was skipped as intended.
+The global linear multiplicity bound for zeros of the arithmetic factor in a fixed positive strip
+passed compilation and module kernel replay in [run 48118578982](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48118578982)
+on commit [929c42f](https://github.com/alexodas/TruncatedSieveFlux/commit/929c42fd33175e0b8ccdda08de9438071cdf6016).
+The archived Comparator was skipped as intended.
+The finite-order and meromorphic multiplicity-balance results, together with the conditional
+non-cancellation criterion, passed compilation and module kernel replay in
+[run 48121400244](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48121400244)
+on commit [81bf64c](https://github.com/alexodas/TruncatedSieveFlux/commit/81bf64c3c26984f2a58de80037c5a341e5b7d68b).
+The archived Comparator was skipped as intended.
+The finite zeta zero windows, local order properties and conditional half-strip
+multiplicity comparison passed compilation and module kernel replay in
+[run 48124925261](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48124925261)
+on commit [e3f87b0](https://github.com/alexodas/TruncatedSieveFlux/commit/e3f87b021909f7dd043b5d2b17cd77be7712166d).
+The archived Comparator was skipped as intended.
+The dyadic candidate-set comparison and conditional unbounded-pole implication passed
+compilation and module kernel replay in [run 48127379258](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48127379258)
+on commit [9a8b709](https://github.com/alexodas/TruncatedSieveFlux/commit/9a8b709b65a9ce0eac9b42177659143d56b2403d).
+The archived Comparator was skipped as intended.
+The nonvanishing analytic functional multiplier and local order transport under
+z ↦ 1−z passed compilation and module kernel replay in
+[run 48130985341](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48130985341)
+on commit [3364521](https://github.com/alexodas/TruncatedSieveFlux/commit/3364521404d4f8bb9e6af3fd2623ea4a5a2bc31c).
+The archived Comparator was skipped as intended.
+The unconditional conjugation and reflection symmetry results and the pole implication
+with only the dyadic count premise passed compilation and module kernel replay in
+[run 48134351883](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48134351883)
+on commit [92d1cab](https://github.com/alexodas/TruncatedSieveFlux/commit/92d1cabe6485f02205a95df3c3d8a4d60bd7ac27).
+The archived Comparator was skipped as intended.
+The open-strip count equivalence, multiplicity compatibility and reduction of the
+logarithmic error bound passed compilation and module kernel replay in
+[run 48138186731](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48138186731)
+on commit [27af8ec](https://github.com/alexodas/TruncatedSieveFlux/commit/27af8ec52ecaa9e301b89df826ba297307326529).
+The archived Comparator was skipped as intended.
+The precise classical dyadic estimate interface and its implication of unbounded poles
+passed compilation and module kernel replay in
+[run 48140354454](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48140354454)
+on commit [0786c52](https://github.com/alexodas/TruncatedSieveFlux/commit/0786c5272151a8bc1fdb80dab9e79f8eb45a9b15).
+The archived Comparator was skipped as intended.
+The first eight Zeta23 foundation modules passed compilation and module kernel replay
+in the verify job of [run 48141666239](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48141666239)
+on commit [61721cb](https://github.com/alexodas/TruncatedSieveFlux/commit/61721cb6bcb2c09a92b3b1c5ea4f03fe78da441a).
+The archived Comparator was still running when the verification job was checked.
+The seven Gamma and Stirling modules passed compilation and module kernel replay,
+and the archived Comparator also passed, in
+[run 48143065349](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48143065349)
+on commit [b45aacc](https://github.com/alexodas/TruncatedSieveFlux/commit/b45aacc08d68aadca6c124ac4829dbd44c4708cd).
+The ten FromPNTPlus auxiliary modules passed compilation and module kernel replay in
+[run 48146738653](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48146738653)
+on commit [db98180](https://github.com/alexodas/TruncatedSieveFlux/commit/db98180e48b8d8b9de442ea9bda9db0fb80fc4b9).
+The archived Comparator was skipped as intended.
+The complete 41-module Zeta23 source closure passed compilation, module kernel replay
+and transitive foundational-dependency inspection in
+[run 48156080060](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48156080060)
+on commit [88a10c0](https://github.com/alexodas/TruncatedSieveFlux/commit/88a10c0e5af126005ca658ff5bc6e9de8b75e27b).
+The actual log output for both `Zeta23.RvM.rvM_main` and
+`Zeta23.gammaFacts` lists exactly propext, Classical.choice and Quot.sound.
+The archived Comparator was skipped as intended.
+The square-root growth bound for the averaged energy remainder passed
+compilation and module kernel replay in
+[run 48164468338](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48164468338)
+on commit [3c16fdc](https://github.com/alexodas/TruncatedSieveFlux/commit/3c16fdc03ae966f62ad7bf6469fb3fa04cb48cfd).
+The archived Comparator was skipped as intended.
+The integrability and exact evaluation of the first-Riesz Mellin kernel
+passed compilation and module kernel replay in
+[run 48167823797](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48167823797)
+on commit [a8dda61](https://github.com/alexodas/TruncatedSieveFlux/commit/a8dda61fdb41b1fe19a47477c6b701bf58778d71).
+The archived Comparator was skipped as intended.
+The absolute integral control and zero extension of the first-Riesz kernel
+passed compilation and module kernel replay in
+[run 48170711166](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48170711166)
+on commit [f02ae7b](https://github.com/alexodas/TruncatedSieveFlux/commit/f02ae7b98ca0261045af0269e45aea31b7015f24).
+The archived Comparator was skipped as intended.
+The absolute coefficient convergence and termwise Mellin–Riesz integration
+passed compilation and module kernel replay in
+[run 48173425793](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48173425793)
+on commit [ba6cb68](https://github.com/alexodas/TruncatedSieveFlux/commit/ba6cb6837bf3a6bfc1f27e19acaabe9330f8243d).
+The archived Comparator was skipped as intended.
+The pointwise Riesz kernel identification, absolute integrability, and
+centered averaged energy Mellin identity passed compilation and module kernel replay in
+[run 48176932362](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48176932362)
+on commit [5c41ca6](https://github.com/alexodas/TruncatedSieveFlux/commit/5c41ca6755f6fc7ee0e371a6d21685442fdc2b82).
+The archived Comparator was skipped as intended.
+The holomorphy of the centered remainder Mellin transform on Re z > 1/2
+passed compilation and module kernel replay in
+[run 48179605278](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48179605278)
+on commit [04a2585](https://github.com/alexodas/TruncatedSieveFlux/commit/04a2585c7a850474839e243ba15e465e7aa03af5).
+The archived Comparator was skipped as intended.
+The centered meromorphic continuation on Re z > 0 and preservation of nonreal
+pole orders passed compilation and module kernel replay in
+[run 48181766863](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48181766863)
+on commit [b7329b1](https://github.com/alexodas/TruncatedSieveFlux/commit/b7329b1823d38efc94e74f8f4832b9e639c3809c).
+The archived Comparator was skipped as intended.
+Meromorphic uniqueness on Re z > 1/2 and removability at one and one half
+passed compilation and module kernel replay in
+[run 48184271987](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48184271987)
+on commit [94c5935](https://github.com/alexodas/TruncatedSieveFlux/commit/94c5935561b3cef3676e7ef8286b348fd368e7c8).
+The archived Comparator was skipped as intended.
+Positive real-axis regularity and unbounded nonreal poles of the centered
+continuation passed compilation and module kernel replay in
+[run 48186475476](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48186475476)
+on commit [03cbc70](https://github.com/alexodas/TruncatedSieveFlux/commit/03cbc7049099122ecdeee80c28a8e0930c2b3e6d).
+The archived Comparator was skipped as intended.
+The positive exponential transform convergence and moment-series criterion
+passed compilation and module kernel replay in
+[run 48188745822](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48188745822)
+on commit [fc8f85d](https://github.com/alexodas/TruncatedSieveFlux/commit/fc8f85d582d9afde8ed88db319df58a273bc7064).
+The archived Comparator was skipped as intended.
+Landau's finite convergence boundary principle for positive exponential
+transforms passed compilation and module kernel replay in
+[run 48192384175](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48192384175)
+on commit [c99f7b1](https://github.com/alexodas/TruncatedSieveFlux/commit/c99f7b1775d54852bf553c76ea2b528795fbb6f3).
+The archived Comparator was skipped as intended.
+Forced convergence up to a regular real threshold, meromorphic germ
+uniqueness, and exclusion of interior poles passed compilation and module
+kernel replay in
+[run 48194702759](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48194702759)
+on commit [5667466](https://github.com/alexodas/TruncatedSieveFlux/commit/56674667268987b55ffacb40fc35c107bfd68a86).
+The archived Comparator was skipped as intended.
+The positive measure bridge for a one-sided energy remainder bound,
+including the equivalence of genuine integrability, passed compilation and
+module kernel replay in
+[run 48196849398](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48196849398)
+on commit [ba65b53](https://github.com/alexodas/TruncatedSieveFlux/commit/ba65b53b638e21ac5e20ea89bb639a439169a9f4).
+The archived Comparator was skipped as intended.
+The explicit reflected Mellin continuation of the positive exponential
+transform, its initial convergence and the reflection of meromorphic orders
+passed compilation and module kernel replay in
+[run 48198488923](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48198488923)
+on commit [27727c6](https://github.com/alexodas/TruncatedSieveFlux/commit/27727c687ecf53d6306e9c1431162be2657cc6d7).
+The archived Comparator was skipped as intended.
+The direct application of the positive-measure Landau principle, the exclusion
+of interior poles, the quantitative comparison at a nonreal boundary pole,
+and the unconditional two-sided energy and integral variance oscillation
+theorems passed compilation (8,984 build jobs) and kernel replay of every
+completed module in
+[run 48204123924](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48204123924)
+on commit [d70293f](https://github.com/alexodas/TruncatedSieveFlux/commit/d70293fcc9ac9ac43a956398c9c26f4674c0b267).
+The registered-package integrity, source inventory and proof-hole checks passed.
+The build log reports exactly the following transitive dependencies for both
+`TruncatedSieveFlux.energy_quarterPower_oscillation` and
+`TruncatedSieveFlux.variance_quarterPower_oscillation_integral`:
+`propext`, `Classical.choice`, `Quot.sound`. The Riemann–von Mangoldt
+input audit also passed with those same three foundations. The selected
+Comparator for the first registered result was skipped, as intended for
+ordinary research edits; at that historical stage no independent comparison of M006 had been run.
+The M006 results were originally recorded in Chapter 2 and are now consolidated in §1.1.2 and §1.2.9. These runs certify their respective
+snapshots, not subsequent proof-relevant changes.
+
+For the M006 analytic dependency audit, the pinned Mathlib provides
+`AnalyticOnNhd.circleAverage_log_norm` in
+[Complex/JensenFormula.lean](https://github.com/leanprover-community/mathlib4/blob/v4.35.0-rc2/Mathlib/Analysis/Complex/JensenFormula.lean)
+and `analyticOn_riemannZeta`, `riemannZeta_one_sub` in
+[RiemannZeta.lean](https://github.com/leanprover-community/mathlib4/blob/v4.35.0-rc2/Mathlib/NumberTheory/LSeries/RiemannZeta.lean).
+The external Apache-2.0 Zeta23 archive contains
+[`Zeta23.RvM.rvM_main`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/RvM/MainTerm.lean),
+a dyadic zero-count estimate with logarithmic error, taking a `GammaFacts`
+argument; [`Zeta23.gammaFacts`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/GammaFacts/Complete.lean)
+constructs that argument unconditionally in the external development.
+[`zeta_reflect_zero` and `zeta_mult_reflect`](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/main/Zeta23/ZetaReflect.lean)
+address zero reflection and multiplicities. This is a source-level
+dependency identification only: Zeta23 uses Lean/Mathlib 4.33.0-rc2,
+whereas this project uses 4.35.0-rc2. The initial identification did not establish the transitive dependency closure,
+axiom audit, adaptation or build compatibility. No external module was imported.
+
+The source-level dependency closure for the two entry points
+`Zeta23.RvM.riemannVonMangoldt` and `Zeta23.gammaFacts` was subsequently
+traced at the immutable [Zeta23 revision cec57f9](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/tree/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e).
+The 41 distinct local modules identified (excluding Mathlib and Batteries)
+are listed below by path relative to the `Zeta23/` directory, omitting
+the `.lean` suffix:
+
+- RvM: Statement, MainTerm, Defs, LocalCount, GammaSide, Backlund, Fold,
+  NcountWindow, ZetaGrowth, Halving, BacklundDefs, ReZeroCount, CountByIntegral.
+- GammaFacts: GammaFacts (root), Complete, Mu, IntMu, StirlingVert, Series.
+- Analytic: RectangleLogDeriv, Stirling.
+- Other roots: Defs, Defs/Counting, Hypotheses, Statement, Statement/Seam,
+  Statement/SeamClosed, ZetaReflect, Prelude/InstancePriorities, WeilEF/XiLogDeriv.
+- FromPNTPlus: StrongPNTPrefix, ResidueCalcOnRectangles, ZetaConj, Rectangle,
+  Tactic/AdditiveCombination, ZetaBounds, Auxiliary, Fourier,
+  Mathlib/Analysis/SpecialFunctions/Log/Basic, EulerMaclaurin, Sobolev.
+
+These modules include upstream PrimeNumberTheoremAnd code. Preserve the
+original file headers and both upstream and archive attribution,
+including the archive's [LICENSE](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/LICENSE)
+and [NOTICE](https://github.com/PalomarArchive/anthropics--zeta-23-lean--94784dd69547/blob/cec57f919ccf34e5fa5372b4ba332f7c848bbb6e/NOTICE).
+An initial line-oriented source screen found no active proof placeholders
+or new foundational declarations in the inspected closure; the two
+declarations named `qc` and `hqc` in the additive-combination tactic
+are part of a fenced example inside a block comment. This is not a
+parser-based or transitive kernel audit. The existing conservative
+repository guard also scans comments, so any future import must reconcile
+that guard with preserved attribution and document the treatment of
+comment-only matches; do not silently weaken proof checking.
+
+The exact count bridge is now verified in §1.2.7.6, including open-strip
+boundaries, half-open height endpoints and agreement of analytic and
+meromorphic multiplicities. Zeta23's `rvM_main` estimate uses
+`zetaZeroConfig.N`, which is equal to `Ncount` by `zetaZeroConfig_N`;
+the estimate's leading logarithm is `ell1 T = log(T/(2π)) + 2 log 2 − 1`.
+The intended next integration is a pinned, license-preserving minimal
+source closure, ported without changing this project's toolchain,
+with explicit Lake inventory, compilation, kernel replay and an axiom
+audit of the actual count theorem. The first eight foundational modules are now staged as explicit Lake
+roots (see §4.1), with the original Apache-2.0 [LICENSE](../Zeta23/LICENSE)
+and [NOTICE](../Zeta23/NOTICE). Seven module blobs are unchanged from the
+pinned archive; in Hypotheses.lean only two descriptive comment phrases
+are reworded, with a modification notice, to retain the conservative
+textual guard without an exception. All eight roots have passed compilation and module kernel replay.
+The second staged block comprises seven unmodified archive modules for
+Gamma facts, digamma series, Stirling estimates and assembly of the
+GammaFacts proposition. Their original Git blob identities match the
+pinned archive; compilation and module kernel replay on the project toolchain passed.
+The third staged block contains ten modules from the Zeta23
+FromPNTPlus subtree, covering rectangle and residue calculus,
+Fourier and Sobolev tools, conjugation, and elementary analytic estimates.
+Eight original Git blobs are unchanged. StrongPNTPrefix and
+Tactic/AdditiveCombination have only comment changes, documented in
+their headers: a descriptive phrase is reworded, and a fenced
+documentation example uses explicit parameters instead of global
+postulates. The executable Lean code was initially unchanged. The Mathlib 4.35 port
+then replaced two applications of finite-product monotonicity in
+StrongPNTPrefix with the nonnegative-factor variant
+`Finset.prod_le_prod₀`; the mathematical statements are unchanged.
+Original attribution is preserved and the modification is documented in
+the file header. The existing source-token guard remains in force without
+exceptions. Compilation and module kernel replay passed for this block.
+The final staged block adds the remaining 16 archive modules, including
+the zeta growth estimates, rectangle logarithmic derivative, Backlund
+bounds, local zero counts and Riemann–von Mangoldt assembly. All 16 original blob identities initially matched the pinned archive.
+Three proof steps in RectangleLogDeriv and GammaSide were subsequently
+adapted to explicit pointwise-function products for the logarithmic
+derivative product rule in Mathlib 4.35. Statements, copyright and license
+notices are preserved; modifications are recorded in the source headers.
+All 41 modules passed compilation and module kernel replay on the pinned
+toolchain. The log of run 48156080060 reports exactly the three permitted
+foundations for each of the two theorem inputs.
+The unconditional bridge to the project's own count and pole theorems in
+OscillationZetaBridge.lean passed compilation and module kernel replay in
+[run 48161027856](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48161027856)
+on commit [a9f7326](https://github.com/alexodas/TruncatedSieveFlux/commit/a9f73261f0e712b92e0757e1a9319a52c57efe3d).
+The earlier exported definitional equality was replaced by a propositional proof without changing its statement.
+At that historical stage the adapter used ordinary Lean imports because the verified Zeta23
+sources used the legacy import system. OscillationResearch retains its
+existing module boundary and exports a count-definition equation for
+the adapter; no verified external source is changed by this separation.
+CI also prints the transitive foundational dependencies of
+`energyZetaClassical_RvM` and
+`energyZetaContinuation_unbounded_poles`. The actual output of that run lists exactly propext, Classical.choice and
+Quot.sound for both declarations, as well as for the two Zeta23 inputs.
+The archived Comparator was skipped as intended. The acquired unconditional
+pole theorem is recorded in §1.2.7.8; the later Mellin and oscillation steps
+are recorded and verified in §1.2.8.5–§1.2.9.8 and the subsequent runs above.
+The toolchain and dependency lock are unchanged. The existing Lake-change
+Comparator trigger is retained.
+
+
+**Second Comparator candidate (M006; strict comparison passed).** The project lead
+authorized independent comparison before scientific consolidation. The new
+candidate consists of the Mathlib-only
+[OscillationChallenge.lean](../palomar/theorem-02/OscillationChallenge.lean),
+[OscillationSolution.lean](../palomar/theorem-02/OscillationSolution.lean),
+[comparator.json](../palomar/theorem-02/comparator.json), and
+[formalization.yaml](../palomar/theorem-02/formalization.yaml).
+The statement explicitly couples the first full-period variance law with
+the M006 integral oscillations through one common leading coefficient.
+The six defining expressions are fixed, fully specified in both modules, and
+compared through the theorem's dependency closure; the definition-hole list
+is empty.
+The selected project remains the repository root; the configuration and
+metadata paths for a future submission are the two explicit paths above.
+The project lead subsequently authorized scientific promotion and consolidation into §1.1.2. External submission remains a separate decision and has not occurred.
+The registered first package remains byte-for-byte unchanged and is not
+the active comparison target.
+
+Current [Palomar intake requirements](https://palomar-registry.org/how-to-submit)
+require module-system headers in all regular Lean sources.
+The initial legacy Solution passed compilation and module kernel replay in
+[run 48206362852](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48206362852)
+on commit [c1b3f8e](https://github.com/alexodas/TruncatedSieveFlux/commit/c1b3f8eece7a84291e133eff70c6f4b8b400aeef),
+but the Comparator reported a constant mismatch at
+`TruncatedSieveFluxOscillationComparator.averagedRemainder`.
+The candidate module migration converts the legacy Zeta23 closure, adapter
+and Solution, preserving the existing mathematical statements, copyright
+and license notices. The one already module-based imported file is left
+unchanged. The tactic module uses the public meta section convention of its
+Mathlib upstream. The Solution uses the same public-definition visibility as
+the Mathlib-only Challenge, with internal imports of the substantive proof.
+The subsequent migration and strict comparison passed in the run recorded below; external submission requirements must be checked again at submission time. The metadata follows the v0.4
+[formalization.yaml schema](https://github.com/mathlib-initiative/formalization.yaml).
 
 ### 4.4. Human direction and AI-generated mathematics
 
@@ -127,7 +562,43 @@ researchers to examine, criticize, reproduce or extend it.
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-01/comparator.json
+bash scripts/check.sh palomar/theorem-02/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) builds and replays the substantive modules and invokes this command. The package source directories in Lake and the verification path must agree. Each future candidate must have its own immutable package and explicit selection. The general methodology in Chapter 6 sets requirements for package preservation, proof-hole and documentation checks. This repository currently uses its existing build, kernel replay and Comparator checks, plus an archive and source-consistency check; broader automated documentation and proof-hole validation is a maintenance obligation, not a claimed completed migration of the other repository's subject-specific tooling.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths; duplicate same-repository research pull-request builds are skipped in favor of exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes do not repeat proof checking. The two named Challenge files are excluded from the general textual proof-hole check because their single statement placeholders are authorized; the archived file identity and active Challenge's exact placeholder count are checked separately. This guard supplements, rather than replaces, kernel checking and independent axiom verification.
+
+Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the archived first Comparator. Edits to the active M006 proof closure trigger the active comparison. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+
+
+The script defaults to the active M006 configuration; pass `palomar/theorem-01/comparator.json` explicitly to reproduce the archived comparison. Both candidate source directories resolve through the root Lake project. CI checks the archived file identities, exact active candidate inventory, Mathlib-only Challenge imports, the explicit theorem selection and the permitted foundational allowlist; it permits only the intentional placeholders in the two named Challenge files. The active M006 proof closure (Zeta23, the arithmetic and oscillation modules), candidate files and verification configuration trigger an independent comparison when changed; documentation-only edits do not. The source guard also enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+
+
+**Module migration and strict-definition comparison.** The module-header guard,
+Lean build and all completed-module replays passed in
+[run 48208875652](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48208875652)
+at [f0ba2b6](https://github.com/alexodas/TruncatedSieveFlux/commit/f0ba2b603e62f038f9506e24ef3913943a1a052a).
+The strict Comparator still failed at `averagedRemainder` on both attempts.
+The candidate now supplies the real normed-group, scalar-space and volume
+arguments explicitly in the identical Challenge and Solution definitions.
+This preserves the Lebesgue integral and the theorem statement, without
+allowing definition-value holes. On failure the comparison script prints
+fully elaborated definitions in both environments and their textual diff,
+while preserving Comparator's nonzero exit status. Post-correction
+verification was pending at that stage.
+
+The subsequent [run 48212843931](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48212843931)
+passed compilation and all completed-module replays at
+[5873e2e](https://github.com/alexodas/TruncatedSieveFlux/commit/5873e2eb2967ecfd9f04ee9be3738dfdbf2f2932).
+Its diagnostic isolated exactly one difference in the printed definitions:
+`instOfNatAtLeastTwo` for the real denominator `2` contained an automatically
+generated module-private proof constant, with different module-qualified
+names. Both candidate definitions now use the mathematically identical
+real denominator `(1 + 1)` instead; the Solution invokes `one_add_one_eq_two`
+when transferring the integral oscillation theorem. No definition targets
+or foundational exceptions are introduced. Verification of this correction
+was pending at that stage.
+
+
+**Final strict M006 verification and consolidation.** On commit [400bd2e](https://github.com/alexodas/TruncatedSieveFlux/commit/400bd2e745d8637308d2a9690a94760c5683d4c3), [run 48214542436](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436) completed successfully. Source inventory, module-header and source-size guards, registered-package integrity, Lean compilation and replay of every completed module, and the Riemann–von Mangoldt axiom audit passed. The strict Comparator job [148002236970](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436/job/148002236970) accepted `TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation` with `definition_names: []`; con-ron verified 69,417 declarations, NanoDa accepted the solution, Lean's default kernel accepted the solution, and the log concluded `Your solution is okay!`. The substantive energy theorem, integral variance theorem and selected combined theorem use only `propext`, `Classical.choice`, and `Quot.sound`. The two Challenge placeholders are the only intentional exceptions in the source guard; neither is in the corresponding Solution's proof closure. The initial comparison with definition targets in run 48206238673 also passed its kernels but did not check definition bodies as strictly and is not the final evidence. The corrected shared definition uses the explicit real integral instances and the denominator 1 + 1, provably equal to 2, avoiding module-private numeral proof names. This preserves the mathematical meaning and the full comparison boundary.
+
+The project lead authorized consolidation of M006 as [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); the 41 intermediate statements and their formal references are preserved in §1.2.4–§1.2.9 with stable original M006 identifiers. The candidate scientific description is retained verbatim in §1.1.2 and in the active metadata. The later clarification distinguishes the explicitly compared pointwise law and two-sided averaged oscillations from the derived averaged outer bounds; the earlier description remains preserved in the verified candidate snapshot and Git history. Neither the compared statement nor its proof is changed. The [verified candidate snapshot](https://github.com/alexodas/TruncatedSieveFlux/tree/400bd2e745d8637308d2a9690a94760c5683d4c3/palomar/theorem-02) retains its original metadata and exact source artifacts in Git; the active metadata records the successful run and the clarified scientific description without changing the selected statement or proof. No external registration is asserted. The first registered candidate package is unchanged. The consolidation changes documentation and metadata only, not the verified Lean statements, proof closure, toolchain or Comparator configuration. Exact-head checks remain required before any proposed merge.

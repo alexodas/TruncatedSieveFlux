@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["SieveSupport", "VarianceResearch", "VarianceChallenge", "VarianceSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution"]
 
 [[require]]
 name = "mathlib"
@@ -24,3 +24,67 @@ roots = ["VarianceChallenge"]
 name = "VarianceSolution"
 srcDir = "palomar/theorem-01"
 roots = ["VarianceSolution"]
+
+[[lean_lib]]
+name = "OscillationResearch"
+roots = ["OscillationResearch"]
+
+[[lean_lib]]
+name = "Zeta23"
+roots = [
+  "Zeta23.Defs",
+  "Zeta23.Hypotheses",
+  "Zeta23.Defs.Counting",
+  "Zeta23.Statement",
+  "Zeta23.Prelude.InstancePriorities",
+  "Zeta23.Statement.Seam",
+  "Zeta23.ZetaReflect",
+  "Zeta23.Statement.SeamClosed",
+  "Zeta23.GammaFacts",
+  "Zeta23.GammaFacts.Series",
+  "Zeta23.Analytic.Stirling",
+  "Zeta23.GammaFacts.Mu",
+  "Zeta23.GammaFacts.IntMu",
+  "Zeta23.GammaFacts.StirlingVert",
+  "Zeta23.GammaFacts.Complete",
+  "Zeta23.FromPNTPlus.StrongPNTPrefix",
+  "Zeta23.FromPNTPlus.ResidueCalcOnRectangles",
+  "Zeta23.FromPNTPlus.ZetaConj",
+  "Zeta23.FromPNTPlus.Rectangle",
+  "Zeta23.FromPNTPlus.Tactic.AdditiveCombination",
+  "Zeta23.FromPNTPlus.Auxiliary",
+  "Zeta23.FromPNTPlus.Fourier",
+  "Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic",
+  "Zeta23.FromPNTPlus.EulerMaclaurin",
+  "Zeta23.FromPNTPlus.Sobolev",
+  "Zeta23.FromPNTPlus.ZetaBounds",
+  "Zeta23.Analytic.RectangleLogDeriv",
+  "Zeta23.WeilEF.XiLogDeriv",
+  "Zeta23.RvM.Defs",
+  "Zeta23.RvM.LocalCount",
+  "Zeta23.RvM.GammaSide",
+  "Zeta23.RvM.Backlund",
+  "Zeta23.RvM.Fold",
+  "Zeta23.RvM.NcountWindow",
+  "Zeta23.RvM.ZetaGrowth",
+  "Zeta23.RvM.Halving",
+  "Zeta23.RvM.BacklundDefs",
+  "Zeta23.RvM.ReZeroCount",
+  "Zeta23.RvM.CountByIntegral",
+  "Zeta23.RvM.MainTerm",
+  "Zeta23.RvM.Statement",
+]
+
+[[lean_lib]]
+name = "OscillationZetaBridge"
+roots = ["OscillationZetaBridge"]
+
+[[lean_lib]]
+name = "OscillationChallenge"
+srcDir = "palomar/theorem-02"
+roots = ["OscillationChallenge"]
+
+[[lean_lib]]
+name = "OscillationSolution"
+srcDir = "palomar/theorem-02"
+roots = ["OscillationSolution"]
