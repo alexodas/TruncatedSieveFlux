@@ -589,3 +589,15 @@ The complex exponential integrand is integrable with respect to μ if and only i
 The constant correction avoids a separate finite-interval continuation. The explicit continuation of the modified transform, its initial convergence domain, the application of Landau's principle, and the quantitative comparison at a boundary pole remain to be established.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `averagedEnergyRemainder_measurable`, `energyLandau_exists_global_shift`, `energyLandauWeight`, `energyLandauMeasure`, `energyLandauWeight_measurable`, `energyLandauMeasure_log_nonneg`, `energyLandau_density_smul_exp`, `energyLandau_complexMGF_eq_integral`, and `energyLandau_complexExp_integrable_iff`. Not a separately selected Comparator statement.
+
+#### 2.2.38. Explicit continuation of the positive exponential transform
+
+Retain the sign e, coefficients c and d, real exponent α, nonnegative modified weight W, and positive measure μ of §2.2.37. Let M_E denote the centered meromorphic Mellin continuation of the averaged energy remainder. Define
+
+    G(w) = e M_E(−w) + c/(−w−α) + d/(−w).
+
+For Re w < −1 and Re w + α < 0, the weighted Mellin integral is genuinely integrable. The power correction and the constant correction have respective integrals c/(−w−α) and d/(−w). Consequently the exponential transform of log t with respect to μ agrees with G(w) throughout this initial domain. In particular every real exponent u satisfying u < −1 and u + α < 0 belongs to the exponential integrability set.
+
+The function G is meromorphic throughout Re w < 0. Reflection w ↦ −w preserves the meromorphic order of M_E: the order of the reflected remainder at w equals the order of M_E at −w. These statements provide the initial convergence, identity and continuation required for the general Landau results of §2.2.36. The regularity of the modified continuation on the appropriate real interval and the quantitative bound at its boundary still need to be combined with those results.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_power_mellin`, `energyLandau_constant_mellin`, `energyLandauContinuation`, `energyLandauWeight_mellin`, `energyLandau_initial`, `energyLandau_initial_real`, `energyLandauContinuation_meromorphicAt`, and `energyLandau_reflected_order`. Not a separately selected Comparator statement.
