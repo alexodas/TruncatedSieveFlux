@@ -34,7 +34,10 @@ noncomputable def canonicalVariance (B : ℕ) : ℝ :=
 
 /-- The averaged variance remainder for the leading coefficient C. -/
 noncomputable def averagedRemainder (C X : ℝ) : ℝ :=
-  (∫ t in (0 : ℝ)..X, canonicalVariance (Nat.floor t)) / X - C * X / 2
+  (@intervalIntegral ℝ Real.normedAddCommGroup
+    (NormedField.toNormedSpace : NormedSpace ℝ ℝ)
+    (fun t : ℝ => canonicalVariance (Nat.floor t)) 0 X
+    (@MeasureTheory.MeasureSpace.volume ℝ Real.measureSpace)) / X - C * X / 2
 
 private theorem bridge_error (m B : ℕ) :
     roundingError m B = TruncatedSieveFlux.roundingError m B :=

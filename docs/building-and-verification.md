@@ -573,3 +573,17 @@ Changes to candidate packages, toolchain, Lake configuration or the independent 
 
 
 The script defaults to the active M006 configuration; pass `palomar/theorem-01/comparator.json` explicitly to reproduce the archived comparison. Both candidate source directories resolve through the root Lake project. CI checks the archived file identities, exact active candidate inventory, Mathlib-only Challenge imports, the explicit theorem selection and the permitted foundational allowlist; it permits only the intentional placeholders in the two named Challenge files. The active M006 proof closure (Zeta23, the arithmetic and oscillation modules), candidate files and verification configuration trigger an independent comparison when changed; documentation-only edits do not. The source guard also enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+
+
+**Module migration and strict-definition comparison.** The module-header guard,
+Lean build and all completed-module replays passed in
+[run 48208875652](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48208875652)
+at [f0ba2b6](https://github.com/alexodas/TruncatedSieveFlux/commit/f0ba2b603e62f038f9506e24ef3913943a1a052a).
+The strict Comparator still failed at `averagedRemainder` on both attempts.
+The candidate now supplies the real normed-group, scalar-space and volume
+arguments explicitly in the identical Challenge and Solution definitions.
+This preserves the Lebesgue integral and the theorem statement, without
+allowing definition-value holes. On failure the comparison script prints
+fully elaborated definitions in both environments and their textual diff,
+while preserving Comparator's nonzero exit status. Post-correction
+verification is pending.
