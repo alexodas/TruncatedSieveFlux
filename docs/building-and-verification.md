@@ -347,6 +347,12 @@ kernel replay in
 [run 48194702759](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48194702759)
 on commit [5667466](https://github.com/alexodas/TruncatedSieveFlux/commit/56674667268987b55ffacb40fc35c107bfd68a86).
 The archived Comparator was skipped as intended.
+The positive measure bridge for a one-sided energy remainder bound,
+including the equivalence of genuine integrability, passed compilation and
+module kernel replay in
+[run 48196849398](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48196849398)
+on commit [ba65b53](https://github.com/alexodas/TruncatedSieveFlux/commit/ba65b53b638e21ac5e20ea89bb639a439169a9f4).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
