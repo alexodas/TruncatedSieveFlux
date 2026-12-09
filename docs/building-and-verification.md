@@ -353,6 +353,12 @@ module kernel replay in
 [run 48196849398](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48196849398)
 on commit [ba65b53](https://github.com/alexodas/TruncatedSieveFlux/commit/ba65b53b638e21ac5e20ea89bb639a439169a9f4).
 The archived Comparator was skipped as intended.
+The explicit reflected Mellin continuation of the positive exponential
+transform, its initial convergence and the reflection of meromorphic orders
+passed compilation and module kernel replay in
+[run 48198488923](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48198488923)
+on commit [27727c6](https://github.com/alexodas/TruncatedSieveFlux/commit/27727c687ecf53d6306e9c1431162be2657cc6d7).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
