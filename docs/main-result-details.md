@@ -499,7 +499,7 @@ There is a constant C ≥ 0 such that, for every T ≥ 0 and every finite set S 
 
     Σ_(z∈S) ord_(2z) ζ > Σ_(z∈S) ord_z ζ + C(T+1)
 
-implies that at least one z in S satisfies ord_z G < 0. Indeed, the sum of orders of F on S is bounded by the strip count of §1.2.6.6. If every point had nonnegative quotient order, summing the exact local order identities would contradict the strict inequality. This is a proved conditional implication. It requires no simplicity of zeros or Riemann hypothesis, but it does not yet establish the required strict inequality for a particular set of zeta zeros. The zeta zero-counting and symmetry results must still be connected to the formal criterion.
+implies that at least one z in S satisfies ord_z G < 0. Indeed, the sum of orders of F on S is bounded by the strip count of §1.2.6.6. If every point had nonnegative quotient order, summing the exact local order identities would contradict the strict inequality. This is a proved conditional implication. It requires no simplicity of zeros or Riemann hypothesis, but it does not yet establish the required strict inequality for a particular set of zeta zeros. The zeta zero-counting and symmetry results are connected to the formal criterion in §1.2.7.3–§1.2.7.8.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaContinuation`, `energyZetaContinuation_eq_dirichletSeries`, `analytic_meromorphicOrderAt_ne_top_of_nonzero`, `energyArithmeticFactor_order_ne_top`, `energyZeta_analytic_upper`, `energyZeta_order_ne_top`, `energyZeta_double_order`, `energyZetaContinuation_meromorphicAt`, `energyLocalOrder`, `energyZetaContinuation_order`, `energyArithmeticLocalOrder_sum_le_strip`, and `energyZetaContinuation_pole_of_count_gap`. Not a separately selected Comparator statement.
 
@@ -529,7 +529,7 @@ Consequently, for the constant C from §1.2.7.1, a strict gap
 
 forces a genuine pole of the quotient expression G at a candidate point. A leading dyadic-window asymptotic of the form N(T,2T) = A T log T + O(T), with A > 0, implies this strict gap for every sufficiently large T. The proof uses the elementary growth of log T and the uniform linear error bound. In particular the full logarithmic error in the classical Riemann–von Mangoldt estimate is not required for this step.
 
-The resulting verified conditional implication asserts that for every real H there exists a pole z with 1/4 ≤ Re z < 1/2 and Im z > H. The two premises are represented by explicit propositions: reflection symmetry with local orders and the leading dyadic asymptotic for the actual window count. The premises are discharged in §1.2.7.5 and §1.2.7.8. No Riemann hypothesis, simplicity assumption or numerical zero certification is used. This is not yet a proof of the unconditional pole claim or of M006.
+The resulting verified conditional implication asserts that for every real H there exists a pole z with 1/4 ≤ Re z < 1/2 and Im z > H. The two premises are represented by explicit propositions: reflection symmetry with local orders and the leading dyadic asymptotic for the actual window count. The premises are discharged in §1.2.7.5 and §1.2.7.8. No Riemann hypothesis, simplicity assumption or numerical zero certification is used. The unconditional pole claim is proved in §1.2.7.8 and the final M006 result in §1.2.9.8.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaHalf_injective`, `energyZetaCandidates`, `energyZetaCandidates_location`, `energyZetaCandidates_denominator_count`, `energyZetaCandidates_numerator_le`, `energyZetaMultiplicitySymmetry`, `energyZetaContinuation_pole_of_dyadic_gap`, `energyZetaDyadicAsymptotic`, `energyZetaDyadicAsymptotic_gap`, and `energyZetaContinuation_unbounded_poles_of_zeta_inputs`. Not a separately selected Comparator statement.
 
@@ -573,7 +573,7 @@ For constants A > 0, k, C and T₀, a bound
 
     |N(T,2T) − A T (log T + k)| ≤ C log T     (T ≥ T₀, T ≥ 0)
 
-implies the leading dyadic asymptotic of §1.2.7.3, with linear error constant |C| + A|k| and threshold max(T₀,1). This supplies the interface to Riemann–von Mangoldt but does not prove that estimate. The external count theorem still requires a verified integration.
+implies the leading dyadic asymptotic of §1.2.7.3, with linear error constant |C| + A|k| and threshold max(T₀,1). This supplies the interface to Riemann–von Mangoldt but does not prove that estimate. The verified integration of the external count theorem is established in §1.2.7.8.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyZetaWindow_re_pos`, `energyZetaWindowSet_eq_open`, `energyZetaLocalOrder_eq_analyticOrder_toNat`, `energyZetaWindowCount_eq_open_finsum`, and `energyZetaDyadicAsymptotic_of_log_error`. Not a separately selected Comparator statement.
 
@@ -670,7 +670,7 @@ Consequently, the theorem on exchanging summation and integration for a series o
 
     ∫_ℝ ∑ₙ≥₁ a(n) K_n(t,z) dt = D(z) / [z(z+1)],
 
-where D is the energy Dirichlet series of §1.2.5.1. The pointwise identification of the kernel sum with the normalized Riesz mean, subtraction of the leading term, and analytic continuation of the remainder transform remain separate obligations.
+where D is the energy Dirichlet series of §1.2.5.4. The pointwise identification of the kernel sum with the normalized Riesz mean, subtraction of the leading term, and analytic continuation of the remainder transform remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyDirichletSeries_norm_summable`, `energyRieszWeightedKernel_integrable`, `energyRieszWeightedKernel_integral_norm_summable`, and `energyRieszWeightedKernel_tsum_integral`. Not a separately selected Comparator statement.
 
