@@ -106,6 +106,30 @@ where b ranges over 0,…,N−1. If X is an integer, this is simply the average 
 
 The notation X^(1/4) denotes the positive fourth root of X. The two witnesses may be different, and can be found beyond any prescribed threshold. The constant c is independent of the threshold. In particular the averaged remainder is unbounded both above and below. In standard asymptotic notation, the result is R(X) = Ω±(X^(1/4)), with Ω± denoting the two quantified inequalities just stated. The theorem is unconditional.
 
+**Relation to the first theorem — upper bound versus lower oscillation bound.** The two theorems use the same variance and the same leading coefficient C, but they concern different remainders. Define the pointwise remainder e(B) = V(B) − C · B for nonnegative integers B. The first theorem gives a uniform upper bound on its absolute value:
+
+    |e(B)| ≤ K · √B     for every integer B ≥ 1.
+
+Equivalently, every variance value lies between C · B − K · √B and C · B + K · √B. The theorem does not say that the error attains either boundary. The second theorem instead gives a two-sided oscillation lower bound for R(X), the cutoff-averaged remainder defined above. For arbitrarily large real cutoffs, R(X) reaches or exceeds +c · X^(1/4) and, at other arbitrarily large cutoffs, reaches or falls below −c · X^(1/4). These are thresholds that must be reached, not boundaries confining the remainder at every cutoff.
+
+![Figure 1. Pointwise variance inside a square-root corridor versus the averaged remainder reaching both quarter-power thresholds.](docs/figures/theorem-1-vs-theorem-2.svg)
+
+*Figure 1. The first theorem bounds the magnitude of the pointwise error at every positive integer cutoff. The second establishes excursions in both directions for the averaged remainder beyond every real threshold. The plotted example is synthetic, not calculated Möbius variance data. The two panels have different vertical scales.*
+
+The precise connection between the two errors is
+
+    R(X) = (1/X) · ∫₀ˣ e(⌊t⌋) dt − (C/X) · ∫₀ˣ (t − ⌊t⌋) dt.
+
+The last term is the floor correction: its magnitude is bounded by C because 0 ≤ t − ⌊t⌋ < 1. Thus the first theorem also supplies an upper bound for the averaged remainder:
+
+    |R(X)| ≤ K · √X + C ≤ (K + C) · √X     for X ≥ 1.
+
+This follows by integrating the pointwise upper bound and using ⌊t⌋ ≤ X; at zero the pointwise remainder vanishes. The second theorem supplies the lower obstruction for this same averaged object. In other words, the currently established upper exponent for R(X) is 1/2, and no uniform upper exponent smaller than 1/4 is possible. The gap between those exponents is an open scientific question, not a proof of a matching quarter-power upper bound.
+
+![Figure 2. A synthetic pointwise remainder and its exact cutoff average with floor correction, showing how averaging can smooth the graph without eliminating both signs of the lower oscillation.](docs/figures/pointwise-to-averaged-remainder.svg)
+
+*Figure 2. Both panels use the same synthetic sequence, and the second panel is obtained by its exact finite-cell integral, including the floor correction. The scales differ so the smaller averaged fluctuations remain visible. The example illustrates the distinction; it is not numerical evidence for the theorem or a claim about excursion frequency.*
+
 **How the proof works.** The key is to replace the variance temporarily by a closely related arithmetic quantity. Let S(B) be the sum of μ(a)μ(b)gcd(a,b)²/(a b) over all positive integer pairs a,b ≤ B, where gcd denotes the greatest common divisor. Write U(B) = S(B)/12 for the normalized GCD energy. The exact variance identity from the first theorem shows that the difference between the averaged energy remainder and R(X) lies between zero and 1/3. It is enough to prove the required oscillations for the energy and then transfer them to the variance.
 
 For positive integers n define a(n) = U(n) − U(n−1), the increment in energy. The averaged energy is a weighted sum of these increments with weights 1 − n/X for n ≤ X. The complex Dirichlet series D(z) = Σ a(n)n^(−z), summed over n ≥ 1, factorizes for Re z > 1 as
