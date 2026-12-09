@@ -164,4 +164,200 @@ theorem energyRemainderContinuation_unbounded_poles :
   rw [energyRemainderContinuation_order_of_pole z (by linarith) him hp]
   exact hp
 
+/-! ## Applying Landau to the positive modified remainder -/
+
+open Filter ProbabilityTheory
+open scoped Topology
+
+private theorem energyLandau_reflected_meromorphicAt (w : ℂ) (hw : w.re < 0) :
+    MeromorphicAt (fun z : ℂ => energyRemainderContinuation (-z)) w := by
+  have hn : 0 < (-w).re := by rw [Complex.neg_re]; linarith
+  exact (energyRemainderContinuation_meromorphicAt (-w) hn).comp_analyticAt
+    (by fun_prop)
+
+private noncomputable def energyLandauCorrection (c a d : ℝ) (w : ℂ) : ℂ :=
+  (c : ℂ) / (-w - (a : ℂ)) + (d : ℂ) / (-w)
+
+private theorem energyLandauContinuation_eq_add (e c a d : ℝ) :
+    energyLandauContinuation e c a d =
+      (fun _ : ℂ => (e : ℂ)) * (fun w : ℂ => energyRemainderContinuation (-w)) +
+        energyLandauCorrection c a d := by
+  funext w
+  simp only [energyLandauContinuation, energyLandauCorrection, Pi.add_apply, Pi.mul_apply]
+  ring
+
+private theorem energyLandauCorrection_analyticAt (c a d : ℝ) (w : ℂ)
+    (h₁ : -w - (a : ℂ) ≠ 0) (h₂ : -w ≠ 0) :
+    AnalyticAt ℂ (energyLandauCorrection c a d) w := by
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (c : ℂ)) w := analyticAt_const
+  have hd : AnalyticAt ℂ (fun _ : ℂ => (d : ℂ)) w := analyticAt_const
+  have h₃ : AnalyticAt ℂ (fun z : ℂ => -z - (a : ℂ)) w := by fun_prop
+  have h₄ : AnalyticAt ℂ (fun z : ℂ => -z) w := by fun_prop
+  exact (hc.div h₃ h₁).add (hd.div h₄ h₂)
+
+private theorem energyLandau_sign_ne_zero (e : ℝ) (he : |e| = 1) :
+    (e : ℂ) ≠ 0 := by
+  apply Complex.ofReal_ne_zero.mpr
+  intro h
+  simp [h] at he
+
+/-- The modified continuation is regular on the real axis strictly
+before its power-correction threshold. -/
+theorem energyLandauContinuation_real_order_nonneg (e c a d u : ℝ)
+    (ha : 0 < a) (he : |e| = 1) (hu : u < -a) :
+    0 ≤ meromorphicOrderAt (energyLandauContinuation e c a d) (u : ℂ) := by
+  have hu0 : u < 0 := by linarith
+  have h₁ : -(u : ℂ) - (a : ℂ) ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.sub_re, Complex.neg_re, Complex.ofReal_re, Complex.zero_re] at hh
+    linarith
+  have h₂ : -(u : ℂ) ≠ 0 := neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hu0.ne)
+  have hC := energyLandauCorrection_analyticAt c a d (u : ℂ) h₁ h₂
+  have hF := energyLandau_reflected_meromorphicAt (u : ℂ) (by simpa using hu0)
+  have heA : AnalyticAt ℂ (fun _ : ℂ => (e : ℂ)) (u : ℂ) := analyticAt_const
+  have hmul : 0 ≤ meromorphicOrderAt
+      ((fun _ : ℂ => (e : ℂ)) * (fun w : ℂ => energyRemainderContinuation (-w))) (u : ℂ) := by
+    rw [meromorphicOrderAt_mul_of_ne_zero heA (energyLandau_sign_ne_zero e he),
+      energyLandau_reflected_order]
+    simpa only [Complex.ofReal_neg] using
+      energyRemainderContinuation_real_order_nonneg (-u) (by linarith)
+  rw [energyLandauContinuation_eq_add]
+  exact (le_min hmul hC.meromorphicOrderAt_nonneg).trans
+    (meromorphicOrderAt_add (heA.meromorphicAt.mul hF) hC.meromorphicAt)
+
+/-- A positive modified remainder has a genuinely convergent exponential
+transform on the whole left half-plane; agreement is stated as a germ. -/
+theorem energyLandau_convergence_and_agreement (e c a d : ℝ)
+    (ha : 0 < a) (he : |e| = 1)
+    (hW : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t) :
+    (∀ v : ℝ, v < -a → v ∈ integrableExpSet Real.log (energyLandauMeasure e c a d)) ∧
+    (∀ w : ℂ, w.re < -a →
+      energyLandauContinuation e c a d =ᶠ[𝓝[≠] w]
+        complexMGF Real.log (energyLandauMeasure e c a d)) := by
+  have hX : AEMeasurable Real.log (energyLandauMeasure e c a d) :=
+    Real.measurable_log.aemeasurable
+  have hpos := energyLandauMeasure_log_nonneg e c a d
+  let b : ℝ := min (-2) (-a - 1)
+  have hb₁ : b < -1 := by
+    dsimp [b]
+    linarith [min_le_left (-2 : ℝ) (-a - 1)]
+  have hb₂ : b < -a := by
+    dsimp [b]
+    linarith [min_le_right (-2 : ℝ) (-a - 1)]
+  have hb := energyLandau_initial_real e c a d b hW hb₁ (by linarith)
+  have hG : ∀ w : ℂ, w.re < -a → MeromorphicAt (energyLandauContinuation e c a d) w :=
+    fun w hw => energyLandauContinuation_meromorphicAt e c a d w (by linarith)
+  have hreg : ∀ u : ℝ, u < -a →
+      0 ≤ meromorphicOrderAt (energyLandauContinuation e c a d) (u : ℂ) :=
+    fun u hu => energyLandauContinuation_real_order_nonneg e c a d u ha he hu
+  let w₀ : ℂ := ((b - 1 : ℝ) : ℂ)
+  have hw₀ : w₀.re < b := by simp [w₀]
+  have hN : ∀ᶠ w : ℂ in 𝓝 w₀, w.re < b :=
+    (isOpen_lt Complex.continuous_re continuous_const).mem_nhds hw₀
+  have hinit : energyLandauContinuation e c a d =ᶠ[𝓝[≠] w₀]
+      complexMGF Real.log (energyLandauMeasure e c a d) := by
+    filter_upwards [hN.filter_mono nhdsWithin_le_nhds] with w hw
+    exact (energyLandau_initial e c a d hW w (hw.trans hb₁) (by linarith)).2.symm
+  have hbelow := energyLandau_convergent_below_of_regular hX hpos hb₂ hb hG
+    hreg w₀ hw₀ hinit
+  refine ⟨hbelow, ?_⟩
+  intro w hw
+  exact energyLandau_eventuallyEq_on_left hX hpos hbelow hG w₀
+    (hw₀.trans hb₂) hinit w hw
+
+/-- Equality of germs yields pointwise equality at analytic points;
+no assertion about totalized values at removable singularities is needed. -/
+theorem energyLandau_pointwise_of_analytic (e c a d : ℝ)
+    (hbelow : ∀ v : ℝ, v < -a → v ∈ integrableExpSet Real.log (energyLandauMeasure e c a d))
+    (w : ℂ) (hw : w.re < -a)
+    (hEq : energyLandauContinuation e c a d =ᶠ[𝓝[≠] w]
+      complexMGF Real.log (energyLandauMeasure e c a d))
+    (hA : AnalyticAt ℂ (energyLandauContinuation e c a d) w) :
+    energyLandauContinuation e c a d w =
+      complexMGF Real.log (energyLandauMeasure e c a d) w := by
+  let b : ℝ := (w.re - a) / 2
+  have hb : b < -a := by dsimp [b]; linarith
+  have hwb : w.re < b := by dsimp [b]; linarith
+  have hX : AEMeasurable Real.log (energyLandauMeasure e c a d) :=
+    Real.measurable_log.aemeasurable
+  have hM := energyLandau_complexMGF_analyticAt hX
+    (energyLandauMeasure_log_nonneg e c a d) (hbelow b hb) w hwb
+  exact tendsto_nhds_unique (hA.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    ((hM.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' hEq.symm)
+
+/-- Positivity bounds the continuation at an analytic point by the
+real exponential integral at its real part. -/
+theorem energyLandau_norm_le_real_mgf (e c a d : ℝ)
+    (ha : 0 < a) (he : |e| = 1)
+    (hW : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t)
+    (w : ℂ) (hw : w.re < -a)
+    (hA : AnalyticAt ℂ (energyLandauContinuation e c a d) w) :
+    ‖energyLandauContinuation e c a d w‖ ≤
+      mgf Real.log (energyLandauMeasure e c a d) w.re := by
+  obtain ⟨hbelow, hEq⟩ := energyLandau_convergence_and_agreement e c a d ha he hW
+  rw [energyLandau_pointwise_of_analytic e c a d hbelow w hw (hEq w hw) hA]
+  exact norm_complexMGF_le_mgf
+
+/-- Any genuine nonreal pole of the centered continuation remains a pole
+after reflection, multiplication by the sign, and the rational corrections. -/
+theorem energyLandauContinuation_order_of_nonreal_pole (e c a d : ℝ) (w : ℂ)
+    (hw : w.re < 0) (hi : w.im ≠ 0) (he : |e| = 1)
+    (hp : meromorphicOrderAt energyRemainderContinuation (-w) < 0) :
+    meromorphicOrderAt (energyLandauContinuation e c a d) w =
+      meromorphicOrderAt energyRemainderContinuation (-w) := by
+  have h₁ : -w - (a : ℂ) ≠ 0 := by
+    intro h
+    apply hi
+    have hh := congrArg Complex.im h
+    simp only [Complex.sub_im, Complex.neg_im, Complex.ofReal_im, sub_zero, Complex.zero_im] at hh
+    exact neg_eq_zero.mp hh
+  have h₂ : -w ≠ 0 := by
+    intro h
+    apply hi
+    have hh := congrArg Complex.im h
+    simp only [Complex.neg_im, Complex.zero_im] at hh
+    exact neg_eq_zero.mp hh
+  have hC := energyLandauCorrection_analyticAt c a d w h₁ h₂
+  have heA : AnalyticAt ℂ (fun _ : ℂ => (e : ℂ)) w := analyticAt_const
+  have hmul : meromorphicOrderAt
+      ((fun _ : ℂ => (e : ℂ)) * (fun z : ℂ => energyRemainderContinuation (-z))) w =
+      meromorphicOrderAt energyRemainderContinuation (-w) := by
+    rw [meromorphicOrderAt_mul_of_ne_zero heA (energyLandau_sign_ne_zero e he),
+      energyLandau_reflected_order]
+  rw [energyLandauContinuation_eq_add,
+    meromorphicOrderAt_add_eq_left_of_lt hC.meromorphicAt, hmul]
+  rw [hmul]
+  exact hp.trans_le hC.meromorphicOrderAt_nonneg
+
+/-- An eventual one-sided bound excludes every nonreal pole strictly
+to the right of its power exponent in the Mellin variable. -/
+theorem energyLandau_no_interior_pole (e c a T : ℝ)
+    (ha : 0 < a) (hc : 0 ≤ c) (hT : 1 ≤ T) (he : |e| = 1)
+    (h : ∀ t : ℝ, T ≤ t → 0 ≤ e * averagedEnergyRemainder t + c * t ^ a)
+    (z : ℂ) (hz : a < z.re) (hi : z.im ≠ 0) :
+    0 ≤ meromorphicOrderAt energyRemainderContinuation z := by
+  obtain ⟨d, _, hd⟩ := energyLandau_exists_global_shift e c a T hc hT he h
+  have hW : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t := hd
+  obtain ⟨hbelow, hEq⟩ := energyLandau_convergence_and_agreement e c a d ha he hW
+  by_contra! hp
+  let w : ℂ := -z
+  have hw : w.re < -a := by dsimp [w]; rw [Complex.neg_re]; linarith
+  have hw0 : w.re < 0 := by linarith
+  have hwi : w.im ≠ 0 := by simpa [w] using hi
+  have hwp : meromorphicOrderAt energyRemainderContinuation (-w) < 0 := by
+    simpa [w] using hp
+  have ho := energyLandauContinuation_order_of_nonreal_pole e c a d w hw0 hwi he hwp
+  let b : ℝ := (w.re - a) / 2
+  have hb : b < -a := by dsimp [b]; linarith
+  have hwb : w.re < b := by dsimp [b]; linarith
+  have hX : AEMeasurable Real.log (energyLandauMeasure e c a d) :=
+    Real.measurable_log.aemeasurable
+  have hM := energyLandau_complexMGF_analyticAt hX
+    (energyLandauMeasure_log_nonneg e c a d) (hbelow b hb) w hwb
+  have hn : 0 ≤ meromorphicOrderAt (energyLandauContinuation e c a d) w := by
+    rw [meromorphicOrderAt_congr (hEq w hw)]
+    exact hM.meromorphicOrderAt_nonneg
+  exact (not_lt_of_ge hn) (ho.trans_lt hwp)
+
 end TruncatedSieveFlux
