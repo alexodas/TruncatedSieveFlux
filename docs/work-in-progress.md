@@ -567,3 +567,25 @@ The first assertion follows by contradiction. If some v < a does not belong to S
 In particular, the germ formulation does not require the totalized value of a meromorphic expression at a removable singularity to equal its analytic representative. These general results supply the mechanism for excluding poles strictly inside the forced half-plane of convergence. Identification of the specific modified energy remainder with a positive exponential integral, and the quantitative pole comparison on the boundary itself, remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_eventuallyEq_on_left`, `energyLandau_convergent_below_of_regular`, and `energyLandau_order_nonneg_below`. Not a separately selected Comparator statement.
+
+#### 2.2.37. The positive measure associated with a one-sided remainder bound
+
+Let R_E denote the centered averaged energy remainder. Fix a real exponent α, a nonnegative coefficient c, and a sign e with |e| = 1. Suppose that for some T ≥ 1,
+
+    e R_E(t) + c t^α ≥ 0 for every t ≥ T.
+
+The square-root bound of §2.2.25 gives a nonnegative constant d such that
+
+    W(t) = e R_E(t) + c t^α + d ≥ 0 for every t > 1.
+
+In particular, one may take d = K√T, where K = 8D/12 + 2/3 + C is the square-root bound coefficient of §2.2.30. The finite-cell remainder and this modified weight are measurable.
+
+Define the positive measure μ on the real line by the density W(t)/t relative to Lebesgue measure restricted to t > 1 (formally using the nonnegative extended-real density). The variable log t is nonnegative μ-almost everywhere. For every complex w its exponential transform satisfies the identity
+
+    ∫ exp(w log t) dμ(t) = ∫₁^∞ W(t) t^(w−1) dt.
+
+The complex exponential integrand is integrable with respect to μ if and only if the weighted Mellin integrand on the right is integrable with respect to restricted Lebesgue measure. Thus the bridge controls genuine convergence as well as equality of totalized integrals.
+
+The constant correction avoids a separate finite-interval continuation. The explicit continuation of the modified transform, its initial convergence domain, the application of Landau's principle, and the quantitative comparison at a boundary pole remain to be established.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `averagedEnergyRemainder_measurable`, `energyLandau_exists_global_shift`, `energyLandauWeight`, `energyLandauMeasure`, `energyLandauWeight_measurable`, `energyLandauMeasure_log_nonneg`, `energyLandau_density_smul_exp`, `energyLandau_complexMGF_eq_integral`, and `energyLandau_complexExp_integrable_iff`. Not a separately selected Comparator statement.
