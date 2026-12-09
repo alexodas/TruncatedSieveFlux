@@ -128,7 +128,16 @@ The last term is the floor correction, whose magnitude is bounded by C since 0 �
 
     |R(X)| ≤ K · √X + C ≤ (K + C) · √X     for X ≥ 1.
 
-Thus four curves describe the currently established constraints on the averaged remainder. The two outer bounds, −(K · √X + C) and +(K · √X + C), confine R(X) for every X ≥ 1. The two inner thresholds, −c · X^(1/4) and +c · X^(1/4), have a different role: beyond every real threshold X₀ ≥ 1 the remainder must reach or fall below the negative threshold at some X₋ and reach or exceed the positive threshold at some X₊. It need not stay outside the inner curves, nor attain the outer ones. There is no claim about how often these excursions occur or how far apart they are.
+The following table summarizes the four constraints on the averaged remainder. Here K ≥ 0 is the error constant from the first theorem, C ≥ 1/384 is the common leading coefficient, and c > 0 is the oscillation constant from the second theorem.
+
+| Boundary or threshold | Formula | Mathematical meaning |
+| --- | --- | --- |
+| Upper outer bound | +K · √X + C | R(X) never exceeds this bound, for every X ≥ 1. |
+| Lower outer bound | −K · √X − C | R(X) never falls below this bound, for every X ≥ 1. |
+| Positive inner threshold | +c · X^(1/4) | R(X) reaches or exceeds this threshold at arbitrarily large cutoffs X₊. |
+| Negative inner threshold | −c · X^(1/4) | R(X) reaches or falls below this threshold at arbitrarily large cutoffs X₋. |
+
+**The outer bounds must never be violated; the inner thresholds must be reached or crossed at arbitrarily large cutoffs.** The remainder need not stay outside the inner curves, nor attain the outer ones. The two witnesses X₊ and X₋ may differ. No frequency or spacing of excursions is established. Since the oscillation assertion remains true for any smaller positive c, one may choose c sufficiently small that the inner thresholds lie within the outer bounds for all X ≥ 1; this choice does not assert a sharp oscillation constant.
 
 ![Figure 2. Averaged remainder inside square-root bounds and reaching both quarter-power oscillation thresholds.](docs/figures/pointwise-to-averaged-remainder.svg)
 
