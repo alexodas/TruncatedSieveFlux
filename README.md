@@ -8,7 +8,7 @@
 
 Alessandro Odasso conceived and directs this progressive research experiment, exploring the use of large language models in mathematical research. OpenAI ChatGPT (GPT-6 series) developed theorem formulations, mathematical proofs and Lean code under his direction. Lean and independent Comparator kernels verify mathematical statements, not novelty or scientific usefulness; independent assessment belongs to the scientific community. See [§4.4](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics).
 
-The first principal theorem proves a positive linear variance law with a square-root remainder, unconditionally. It is registered in the [Palomar Registry (PALOMAR-2026-12-07-000028, version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1). The designated research target [M006](docs/work-in-progress.md#21-current-research-target), an unconditional two-sided oscillation theorem for the averaged variance remainder with a quarter-power barrier, has passed Lean compilation and module kernel replay, including the exact integral statement. It remains documented in Chapter 2 pending explicit project-lead consolidation; independent comparison and specialist assessment are separate. Further open questions concern the leading constant, sharper remainder estimates, higher moments, Dirichlet-series structure and possible links with prime counting.
+The first principal theorem proves a positive linear variance law with a square-root remainder, unconditionally. It is registered in the [Palomar Registry (PALOMAR-2026-12-07-000028, version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1). The second principal theorem, [unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance), establishes a lower barrier for the averaged remainder and has passed Lean, NanoDa and con-ron in an independent Comparator check. It is consolidated at the project lead's direction; external registration and specialist assessment remain separate. Further open questions concern the leading constant, sharper remainder estimates, higher moments, Dirichlet-series structure and possible links with prime counting.
 
 ## Table of contents
 
@@ -16,6 +16,7 @@ The first principal theorem proves a positive linear variance law with a square-
 - [1. Research overview and main results](#1-research-overview-and-main-results)
   - [1.1. Main scientific results](#11-main-scientific-results)
     - [1.1.1. Positive linear variance law for periodic Möbius rounding errors](#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors)
+    - [1.1.2. Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
@@ -35,7 +36,7 @@ The first principal theorem proves a positive linear variance law with a square-
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -69,13 +70,78 @@ where gcd is the greatest common divisor. Factoring out that common divisor conv
 
 **Registry record.** Registered on December 7, 2026: [PALOMAR-2026-12-07-000028 (version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1). The selected theorem is `TruncatedSieveFluxComparator.variance_asymptotic`. Its complete proof passed Lean, NanoDa and con-ron. The [exact Lean proof](VarianceResearch.lean), [preserved Palomar metadata](palomar/theorem-01/formalization.yaml) and [technical evidence](docs/building-and-verification.md#43-palomar-and-independent-statement-verification) are available. The metadata is an immutable historical submission; its wording is preserved separately in the package. Registration is not independent human peer review.
 
+#### 1.1.2. Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance
+
+**The question.** The first theorem tells us how large the variance of a sum of Möbius-weighted rounding errors becomes. But how accurate is its linear approximation, and can averaging remove the remaining fluctuations? This second theorem answers part of that question: even after averaging over all cutoffs up to a given size, the difference from the expected straight line must repeatedly be large, in both directions.
+
+**The mathematical object.** Let B be a nonnegative integer, and let m be a nonnegative integer. The Möbius function μ(d), for a positive integer d, is zero if d is divisible by a prime square; otherwise it is +1 or −1 according to whether d has an even or odd number of distinct prime factors, including μ(1) = 1. The signed rounding error is
+
+    E(B, m) = Σ μ(d) · (m mod d)/d,
+
+where Σ denotes the sum over d = 1,…,B, and m mod d is the nonnegative remainder when m is divided by d. With B = 0 the sum is empty and equal to zero.
+
+Choose a positive integer T divisible by every integer from 1 to B. One choice is the factorial B! (the product of those integers, with 0! = 1). Let Ē(B,T) be the average of E(B,m) over m = 0,…,T−1. The variance V(B) is
+
+    V(B) = (1/T) · Σ (E(B,m) − Ē(B,T))²,
+
+where the sum is now over m = 0,…,T−1. This is the average squared deviation from the mean, not the variance of a random choice of cutoff. It is independent of the chosen complete common period; V(0) = 0.
+
+The first principal theorem proves that there are constants C ≥ 1/384 and K ≥ 0 such that |V(B) − C · B| ≤ K · √B for every positive integer B. In particular C is uniquely determined by the limit of V(B)/B. In the new theorem C is this same constant, not a separately chosen fitting parameter.
+
+**A second averaging operation.** For a real number X ≥ 1 define
+
+    A(X) = (1/X) · ∫₀ˣ V(⌊t⌋) dt,
+    R(X) = A(X) − C · X/2.
+
+Here t is the real variable of integration, ⌊t⌋ is the greatest integer at most t, and the integral uses ordinary Lebesgue measure. A(X) averages the variance across cutoffs, rather than across the argument m of the original rounding error. It is an exact weighted sum of finitely many variances: for N = ⌊X⌋ and r = X − N,
+
+    A(X) = (Σ V(b) + r · V(N))/X,
+
+where b ranges over 0,…,N−1. If X is an integer, this is simply the average of V(0),…,V(X−1). The expected main term is C · X/2 because the average of the continuous linear function C · t from 0 to X is C · X/2.
+
+**The theorem — precise meaning.** There exists a single real constant c > 0 such that, for every real threshold X₀ ≥ 1, there are real numbers X₊ ≥ X₀ and X₋ ≥ X₀ with
+
+    R(X₊) ≥ c · X₊^(1/4),
+    R(X₋) ≤ −c · X₋^(1/4).
+
+The notation X^(1/4) denotes the positive fourth root of X. The two witnesses may be different, and can be found beyond any prescribed threshold. The constant c is independent of the threshold. In particular the averaged remainder is unbounded both above and below. In standard asymptotic notation, the result is R(X) = Ω±(X^(1/4)), with Ω± denoting the two quantified inequalities just stated. The theorem is unconditional.
+
+**How the proof works.** The key is to replace the variance temporarily by a closely related arithmetic quantity. Let S(B) be the sum of μ(a)μ(b)gcd(a,b)²/(a b) over all positive integer pairs a,b ≤ B, where gcd denotes the greatest common divisor. Write U(B) = S(B)/12 for the normalized GCD energy. The exact variance identity from the first theorem shows that the difference between the averaged energy remainder and R(X) lies between zero and 1/3. It is enough to prove the required oscillations for the energy and then transfer them to the variance.
+
+For positive integers n define a(n) = U(n) − U(n−1), the increment in energy. The averaged energy is a weighted sum of these increments with weights 1 − n/X for n ≤ X. The complex Dirichlet series D(z) = Σ a(n)n^(−z), summed over n ≥ 1, factorizes for Re z > 1 as
+
+    D(z) = ζ(z) · F(z)/ζ(2z).
+
+Here z is complex, Re z is its real part, ζ is the Riemann zeta function (given by Σ n^(−z) for Re z > 1 and continued analytically elsewhere), and F is an explicitly defined arithmetic factor. Complex powers of positive reals use the natural logarithm. The factorization comes from the squarefree common divisors in the GCD sum.
+
+A zero ρ of ζ can produce a singularity at z = ρ/2. Such a singularity might disappear through cancellation by ζ(z) or F(z); the proof cannot simply assume otherwise. It controls the number of zeros of F in fixed positive vertical strips by a constant times height, counts zeta zeros with multiplicity using the classical Riemann–von Mangoldt estimate, and compares the counts using the reflection symmetry of the zeros. This establishes that infinitely many genuine poles survive, at arbitrarily large imaginary parts, with real parts at least 1/4 and less than 1/2.
+
+For the centered energy remainder R_U(t), defined like R(t) with U in place of V, the Mellin transform is the integral of R_U(t)t^(−z−1) over 1 ≤ t < ∞. Its meromorphic continuation has those nonreal poles but no positive real poles. The final argument uses positivity: if either sign of the remainder were eventually bounded by a sufficiently small multiple of t^(1/4), adding that multiple and a constant would give a nonnegative weight. Landau's convergence principle and a quantitative comparison at a boundary pole then contradict the pole. The boundary argument covers arbitrary pole multiplicity. This gives both signs of the energy oscillation; the bounded correction gives both signs for the variance. The detailed mathematics and all supporting formal declarations are in [§1.2.4–§1.2.9](docs/main-result-details.md#124-cutoff-averaging-and-transfer).
+
+**Why this theorem matters.** The first result gives an upper bound on the error of the linear variance law. The second gives a lower obstruction of a different kind: it proves that no uniform estimate of the averaged remainder with a power smaller than 1/4 can be true. In fact, if β < 1/4 and a fixed finite K′ ≥ 0 bounded |R(X)| by K′ · X^β for all sufficiently large X, the positive excursions would force c ≤ K′ · X₊^(β−1/4) at arbitrarily large X₊, an impossibility. Even a bound on just one side with a smaller power is ruled out. The result therefore gives a concrete test that any proposed refinement of the first theorem must pass.
+
+The distinction between averaging and pointwise behavior is essential. Integrating across cutoffs smooths individual jumps in the variance, yet the obstruction survives. This identifies a persistent arithmetic feature, rather than an artifact of rounding at isolated integers. It also shows how a finite problem about correlated modular fractions becomes sensitive to nonreal singularities of an analytic function. The quarter exponent is connected to the location of half-scaled zeta zeros, and the proof establishes that cancellation cannot remove every relevant singularity. Classical oscillation results for squarefree counting provide a useful analogy, but the object here is a correlated GCD-weighted variance and its cutoff average. The related literature does not by itself establish the specific conclusion for this object. This is a mathematical contribution within the development; whether it is new in the specialist literature, or useful in further number-theoretic applications, requires independent assessment.
+
+**What is not proved.** There is no matching quarter-power upper bound, no assertion about the frequency or spacing of excursions, no explicit numerical lower bound for c, and no implication of the Riemann hypothesis. The theorem is not a prime-counting estimate or a distribution law for the individual rounding errors. It gives a necessary limitation on approximating the averaged variance, not an optimal asymptotic formula. The remaining questions are recorded in [Chapter 5](docs/research-roadmap.md).
+
+**Independent formal verification.** The selected theorem is `TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation`. Its independent [Challenge](palomar/theorem-02/OscillationChallenge.lean) defines the complete-period variance and the integral using only Mathlib; its [Solution](palomar/theorem-02/OscillationSolution.lean) uses the substantive proofs. Lean, NanoDa and con-ron accepted the statement and proof, with only the permitted standard foundations. No Riemann hypothesis, simplicity assumption, or numerical zero certification is used. See [Chapter 4](docs/building-and-verification.md#43-palomar-and-independent-statement-verification) for the exact verification evidence. The second candidate has not been submitted to or registered by Palomar. Independent human specialist review remains pending.
+
+<details>
+<summary>Exact scientific description preserved in the candidate metadata</summary>
+
+The complete-period variance of periodic Möbius rounding errors has an unconditional two-sided oscillation on the quarter-power scale after averaging over the cutoff. The same coefficient C ≥ 1/384 that gives the positive linear variance law with square-root remainder also centers the averaged remainder R(X) = (1/X) ∫₀ˣ V(⌊t⌋) dt − C X/2, where V is the complete-period variance and V(0) = 0. There is a common c > 0 such that beyond every real threshold X₀ ≥ 1 there are X₊ and X₋ with R(X₊) ≥ c X₊^(1/4) and R(X₋) ≤ −c X₋^(1/4). The proof uses a Möbius-weighted GCD-energy Dirichlet series, unconditional nonreal poles of its centered Mellin continuation, a positive-measure Landau argument and a quantitative boundary comparison valid for arbitrary pole multiplicity. The bounded harmonic correction transfers the energy excursions to variance. No Riemann hypothesis, zero simplicity, or numerical zero certification is assumed. The result rules out a uniform averaged remainder with exponent below 1/4 but does not prove a matching upper bound or a converse to the Riemann hypothesis. Mathematical originality and independent specialist review remain open assessments.
+
+</details>
+
 [↑ Back to table of contents](#table-of-contents)
 
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
 
-- [Main mathematical proof](VarianceResearch.lean) and [supporting sieve identities](SieveSupport.lean).
+- [Variance proof](VarianceResearch.lean), [supporting sieve identities](SieveSupport.lean), [oscillation foundations](OscillationResearch.lean) and [unconditional analytic bridge](OscillationZetaBridge.lean).
+- [Second Comparator package](palomar/theorem-02/) and [Zeta23 dependency provenance](docs/building-and-verification.md#43-palomar-and-independent-statement-verification).
+- [The distribution of k-free numbers](https://arxiv.org/abs/1912.04972) — classical lower-bound context for a different counting problem; not a source for the variance oscillation theorem.
 - [Palomar registration](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1) and [preserved candidate package](palomar/theorem-01/).
 - Ahmadreza Azimifard, [A power-saving asymptotic for a Möbius-weighted GCD quadratic form](https://arxiv.org/abs/2611.00525), 2026 — related result on the identical GCD form.
 - Robert Israel, answer to Eric Naslund, [A sum of fractional parts](https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts), 2012 — known antecedent of the covariance identity.

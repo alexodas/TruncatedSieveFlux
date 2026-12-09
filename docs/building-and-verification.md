@@ -15,7 +15,7 @@
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Archived first statement's proof using the substantive library. |
 | [OscillationChallenge](../palomar/theorem-02/OscillationChallenge.lean) | Independent Mathlib-only M006 statement, one intentional statement placeholder. |
-| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; independent comparison pending. |
+| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; strict independent comparison passed. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -376,9 +376,8 @@ The build log reports exactly the following transitive dependencies for both
 `propext`, `Classical.choice`, `Quot.sound`. The Riemann–von Mangoldt
 input audit also passed with those same three foundations. The selected
 Comparator for the first registered result was skipped, as intended for
-ordinary research edits; no independent comparison of M006 has been run.
-The M006 results are recorded in §2.2.39–41, awaiting explicit consolidation
-and any separate candidate selection. These runs certify their respective
+ordinary research edits; at that historical stage no independent comparison of M006 had been run.
+The M006 results were originally recorded in Chapter 2 and are now consolidated in §1.1.2 and §1.2.9. These runs certify their respective
 snapshots, not subsequent proof-relevant changes.
 
 For the M006 analytic dependency audit, the pinned Mathlib provides
@@ -427,7 +426,7 @@ repository guard also scans comments, so any future import must reconcile
 that guard with preserved attribution and document the treatment of
 comment-only matches; do not silently weaken proof checking.
 
-The exact count bridge is now verified in §2.2.22, including open-strip
+The exact count bridge is now verified in §1.2.7.6, including open-strip
 boundaries, half-open height endpoints and agreement of analytic and
 meromorphic multiplicities. Zeta23's `rvM_main` estimate uses
 `zetaZeroConfig.N`, which is equal to `Ncount` by `zetaZeroConfig_N`;
@@ -474,8 +473,8 @@ OscillationZetaBridge.lean passed compilation and module kernel replay in
 [run 48161027856](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48161027856)
 on commit [a9f7326](https://github.com/alexodas/TruncatedSieveFlux/commit/a9f73261f0e712b92e0757e1a9319a52c57efe3d).
 The earlier exported definitional equality was replaced by a propositional proof without changing its statement.
-This adapter uses ordinary Lean imports because the verified Zeta23
-sources use the legacy import system. OscillationResearch retains its
+At that historical stage the adapter used ordinary Lean imports because the verified Zeta23
+sources used the legacy import system. OscillationResearch retains its
 existing module boundary and exports a count-definition equation for
 the adapter; no verified external source is changed by this separation.
 CI also prints the transitive foundational dependencies of
@@ -483,13 +482,13 @@ CI also prints the transitive foundational dependencies of
 `energyZetaContinuation_unbounded_poles`. The actual output of that run lists exactly propext, Classical.choice and
 Quot.sound for both declarations, as well as for the two Zeta23 inputs.
 The archived Comparator was skipped as intended. The acquired unconditional
-pole theorem is recorded in §2.2.24; the later Mellin and oscillation steps
-are recorded and verified in §2.2.29–41 and the subsequent runs above.
+pole theorem is recorded in §1.2.7.8; the later Mellin and oscillation steps
+are recorded and verified in §1.2.8.5–§1.2.9.8 and the subsequent runs above.
 The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
 
-**Second Comparator candidate (M006; comparison pending).** The project lead
+**Second Comparator candidate (M006; strict comparison passed).** The project lead
 authorized independent comparison before scientific consolidation. The new
 candidate consists of the Mathlib-only
 [OscillationChallenge.lean](../palomar/theorem-02/OscillationChallenge.lean),
@@ -503,7 +502,7 @@ compared through the theorem's dependency closure; the definition-hole list
 is empty.
 The selected project remains the repository root; the configuration and
 metadata paths for a future submission are the two explicit paths above.
-No external submission or promotion is implied by candidate selection.
+The project lead subsequently authorized scientific promotion and consolidation into §1.1.2. External submission remains a separate decision and has not occurred.
 The registered first package remains byte-for-byte unchanged and is not
 the active comparison target.
 
@@ -520,8 +519,7 @@ and license notices. The one already module-based imported file is left
 unchanged. The tactic module uses the public meta section convention of its
 Mathlib upstream. The Solution uses the same public-definition visibility as
 the Mathlib-only Challenge, with internal imports of the substantive proof.
-The candidate migration and the resulting Comparator remain to be verified;
-this draft is not represented as submission-ready. The metadata follows the v0.4
+The subsequent migration and strict comparison passed in the run recorded below; external submission requirements must be checked again at submission time. The metadata follows the v0.4
 [formalization.yaml schema](https://github.com/mathlib-initiative/formalization.yaml).
 
 ### 4.4. Human direction and AI-generated mathematics
@@ -586,7 +584,7 @@ This preserves the Lebesgue integral and the theorem statement, without
 allowing definition-value holes. On failure the comparison script prints
 fully elaborated definitions in both environments and their textual diff,
 while preserving Comparator's nonzero exit status. Post-correction
-verification is pending.
+verification was pending at that stage.
 
 The subsequent [run 48212843931](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48212843931)
 passed compilation and all completed-module replays at
@@ -598,4 +596,9 @@ names. Both candidate definitions now use the mathematically identical
 real denominator `(1 + 1)` instead; the Solution invokes `one_add_one_eq_two`
 when transferring the integral oscillation theorem. No definition targets
 or foundational exceptions are introduced. Verification of this correction
-is pending.
+was pending at that stage.
+
+
+**Final strict M006 verification and consolidation.** On commit [400bd2e](https://github.com/alexodas/TruncatedSieveFlux/commit/400bd2e745d8637308d2a9690a94760c5683d4c3), [run 48214542436](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436) completed successfully. Source inventory, module-header and source-size guards, registered-package integrity, Lean compilation and replay of every completed module, and the Riemann–von Mangoldt axiom audit passed. The strict Comparator job [148002236970](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436/job/148002236970) accepted `TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation` with `definition_names: []`; con-ron verified 69,417 declarations, NanoDa accepted the solution, Lean's default kernel accepted the solution, and the log concluded `Your solution is okay!`. The substantive energy theorem, integral variance theorem and selected combined theorem use only `propext`, `Classical.choice`, and `Quot.sound`. The two Challenge placeholders are the only intentional exceptions in the source guard; neither is in the corresponding Solution's proof closure. The initial comparison with definition targets in run 48206238673 also passed its kernels but did not check definition bodies as strictly and is not the final evidence. The corrected shared definition uses the explicit real integral instances and the denominator 1 + 1, provably equal to 2, avoiding module-private numeral proof names. This preserves the mathematical meaning and the full comparison boundary.
+
+The project lead authorized consolidation of M006 as [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); the 41 intermediate statements and their formal references are preserved in §1.2.4–§1.2.9 with stable original M006 identifiers. The exact candidate description is retained verbatim in §1.1.2 and in the active metadata. The [verified candidate snapshot](https://github.com/alexodas/TruncatedSieveFlux/tree/400bd2e745d8637308d2a9690a94760c5683d4c3/palomar/theorem-02) retains its original metadata and exact source artifacts in Git; the active metadata now records the successful run without changing the scientific description or statement. No external registration is asserted. The first registered candidate package is unchanged. The consolidation changes documentation and metadata only, not the verified Lean statements, proof closure, toolchain or Comparator configuration. Exact-head checks remain required before any proposed merge.
