@@ -341,6 +341,12 @@ transforms passed compilation and module kernel replay in
 [run 48192384175](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48192384175)
 on commit [c99f7b1](https://github.com/alexodas/TruncatedSieveFlux/commit/c99f7b1775d54852bf553c76ea2b528795fbb6f3).
 The archived Comparator was skipped as intended.
+Forced convergence up to a regular real threshold, meromorphic germ
+uniqueness, and exclusion of interior poles passed compilation and module
+kernel replay in
+[run 48194702759](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48194702759)
+on commit [5667466](https://github.com/alexodas/TruncatedSieveFlux/commit/56674667268987b55ffacb40fc35c107bfd68a86).
+The archived Comparator was skipped as intended.
 These runs certify their
 respective snapshots, not subsequent analytic developments.
 
