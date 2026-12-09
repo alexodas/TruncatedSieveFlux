@@ -10,8 +10,8 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
-| [OscillationResearch](../OscillationResearch.lean) | M006 development: canonical variance, finite cutoff averaging, exact integral representation and harmonic-correction comparison. |
-| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified adapter from the Zeta23 zero-count estimate to the project's unconditional pole theorem. |
+| [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
+| [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Proof of the selected statement using the substantive library. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -359,8 +359,24 @@ passed compilation and module kernel replay in
 [run 48198488923](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48198488923)
 on commit [27727c6](https://github.com/alexodas/TruncatedSieveFlux/commit/27727c687ecf53d6306e9c1431162be2657cc6d7).
 The archived Comparator was skipped as intended.
-These runs certify their
-respective snapshots, not subsequent analytic developments.
+The direct application of the positive-measure Landau principle, the exclusion
+of interior poles, the quantitative comparison at a nonreal boundary pole,
+and the unconditional two-sided energy and integral variance oscillation
+theorems passed compilation (8,984 build jobs) and kernel replay of every
+completed module in
+[run 48204123924](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48204123924)
+on commit [d70293f](https://github.com/alexodas/TruncatedSieveFlux/commit/d70293fcc9ac9ac43a956398c9c26f4674c0b267).
+The registered-package integrity, source inventory and proof-hole checks passed.
+The build log reports exactly the following transitive dependencies for both
+`TruncatedSieveFlux.energy_quarterPower_oscillation` and
+`TruncatedSieveFlux.variance_quarterPower_oscillation_integral`:
+`propext`, `Classical.choice`, `Quot.sound`. The Riemann–von Mangoldt
+input audit also passed with those same three foundations. The selected
+Comparator for the first registered result was skipped, as intended for
+ordinary research edits; no independent comparison of M006 has been run.
+The M006 results are recorded in §2.2.39–41, awaiting explicit consolidation
+and any separate candidate selection. These runs certify their respective
+snapshots, not subsequent proof-relevant changes.
 
 For the M006 analytic dependency audit, the pinned Mathlib provides
 `AnalyticOnNhd.circleAverage_log_norm` in
@@ -464,7 +480,8 @@ CI also prints the transitive foundational dependencies of
 `energyZetaContinuation_unbounded_poles`. The actual output of that run lists exactly propext, Classical.choice and
 Quot.sound for both declarations, as well as for the two Zeta23 inputs.
 The archived Comparator was skipped as intended. The acquired unconditional
-pole theorem is recorded in §2.2.24; the Mellin and oscillation steps remain open.
+pole theorem is recorded in §2.2.24; the later Mellin and oscillation steps
+are recorded and verified in §2.2.29–41 and the subsequent runs above.
 The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 

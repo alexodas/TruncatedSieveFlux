@@ -4,9 +4,11 @@
 
 ### 2.1. Current research target
 
-**Designated target: [M006 — Unconditional two-sided oscillations and the quarter-power barrier](research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier).** The project lead has explicitly selected this objective. The first principal result remains consolidated in [Chapter 1](../README.md#1-research-overview-and-main-results).
+**Designated target: M006 — Unconditional two-sided oscillations and the quarter-power barrier.** The project lead has explicitly selected this objective. The first principal result remains consolidated in [Chapter 1](../README.md#1-research-overview-and-main-results).
 
-**Scientific question and proposed theorem.** Does the averaged remainder of the original periodic Möbius rounding variance necessarily oscillate in both directions on at least the quarter-power scale? Let V(B) and C be the variance and its positive leading coefficient from [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors), for positive integer cutoff B, and extend V by V(0) = 0. For a real X ≥ 1 define
+**Current status.** The exact designated theorem is proved unconditionally in Lean, including the integral representation and a common positive coefficient for both signs; see [§2.2.41](#2241-unconditional-oscillation-of-the-energy-and-variance) and the successful verification in [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). Retain the designation and acquired results in Chapter 2 until the project lead explicitly authorizes consolidation. Independent comparison of a separately selected M006 statement, external registration, and specialist assessment of mathematical distinctiveness have not been completed.
+
+**Scientific question and designated theorem.** Does the averaged remainder of the original periodic Möbius rounding variance necessarily oscillate in both directions on at least the quarter-power scale? Let V(B) and C be the variance and its positive leading coefficient from [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors), for positive integer cutoff B, and extend V by V(0) = 0. For a real X ≥ 1 define
 
     R(X) = (1/X) · ∫₀ˣ V(⌊t⌋) dt − C · X/2,
 
@@ -21,9 +23,11 @@ The intended conclusion is unconditional, with no assumption of the Riemann hypo
 
 **Development plan and prerequisites.** First audit the exact available Lean statements and dependencies for the zeta zero-counting asymptotic, symmetry of zeros, Jensen's formula and the requisite analytic continuation. Then develop the GCD-energy Dirichlet-series factorization, holomorphy and uniform bounds for its arithmetic factor, the remainder's Mellin transform, the multiplicity-sensitive non-cancellation argument, and the two-sided oscillation argument. The relevant analytic foundations of M005.1 are supporting work within M006; the other M005 objectives remain open. Record each acquired and verified intermediate result below. External formalizations may be reused only after checking their mathematical statements, license, toolchain compatibility and proof dependencies; no additional unproved axioms or proof holes are permitted.
 
-**Intended outcome and limits.** Aim for an independent principal theorem and, subject to complete verification, specialist-literature assessment and separate project-lead authorization, a possible second Palomar submission in a new package. The first registered package must remain immutable. Designation is not evidence that the theorem has been proved, formalized, independently reviewed or accepted. The feasibility of the full analytic dependency closure and the distinctiveness of the result remain to be established.
+**Intended outcome and limits.** Aim for an independent principal theorem and, subject to complete verification, specialist-literature assessment and separate project-lead authorization, a possible second Palomar submission in a new package. The first registered package must remain immutable. The full analytic dependency closure is now verified on the pinned toolchain. Distinctiveness and independent human review remain separate questions; neither is established by formal verification.
 
 ### 2.2. Intermediate results
+
+The numbered entries preserve the progressive scientific development. Statements about obligations remaining at earlier stages describe those stages; the current completion status is in §2.1 and §2.2.39–41.
 
 #### 2.2.1. Canonical variance and bounded averaged harmonic correction
 
@@ -601,3 +605,63 @@ For Re w < −1 and Re w + α < 0, the weighted Mellin integral is genuinely int
 The function G is meromorphic throughout Re w < 0. Reflection w ↦ −w preserves the meromorphic order of M_E: the order of the reflected remainder at w equals the order of M_E at −w. These statements provide the initial convergence, identity and continuation required for the general Landau results of §2.2.36. The regularity of the modified continuation on the appropriate real interval and the quantitative bound at its boundary still need to be combined with those results.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_power_mellin`, `energyLandau_constant_mellin`, `energyLandauContinuation`, `energyLandauWeight_mellin`, `energyLandau_initial`, `energyLandau_initial_real`, `energyLandauContinuation_meromorphicAt`, and `energyLandau_reflected_order`. Not a separately selected Comparator statement.
+
+#### 2.2.39. Direct Landau convergence and exclusion of interior poles
+
+Retain the positive measure μ and the modified continuation G of §2.2.37–38, with real exponent α > 0, sign e satisfying |e| = 1, nonnegative coefficient c and auxiliary constant d chosen so that the weight W is nonnegative. Let L(w) be the exponential integral ∫ exp(w log t) dμ(t), wherever it is genuinely integrable.
+
+For each real u < −α the two rational corrections in G are analytic at u. The reflected centered Mellin continuation has nonnegative meromorphic order there by §2.2.33, since −u > 0; multiplication by the nonzero sign e does not change that order. Their sum therefore has nonnegative order. The initial convergence and equality of §2.2.38 supply a point of agreement strictly to the left of −α. The general Landau theorem of §2.2.36 yields genuine convergence for every real u < −α and agreement of G and L as punctured germs throughout Re w < −α.
+
+At each analytic point of G in this half-plane, equality of the germs gives equality of the actual function values by continuity. Since μ is positive and |exp(w log t)| = exp((Re w) log t), the triangle inequality for the integral gives
+
+    |G(w)| = |L(w)| ≤ L(Re w),
+
+where |·| is complex modulus. This pointwise statement is used only at analytic points, so it does not identify a totalized value at a removable singularity with its analytic representative.
+
+At a nonreal point w with Re w < 0, both rational corrections are analytic. Any genuine pole of the reflected centered transform M_E(−w) therefore retains its negative order in G, because e ≠ 0 and adding a regular germ cannot cancel the principal part. Consequently an eventual bound e R_E(t) + c t^α ≥ 0 excludes all nonreal poles of M_E at z with Re z > α: the corresponding w = −z would be strictly inside the forced half-plane, where the genuine transform is analytic.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energyLandauContinuation_real_order_nonneg`, `energyLandau_convergence_and_agreement`, `energyLandau_pointwise_of_analytic`, `energyLandau_norm_le_real_mgf`, `energyLandauContinuation_order_of_nonreal_pole`, and `energyLandau_no_interior_pole`. Not a separately selected Comparator statement.
+
+#### 2.2.40. Quantitative comparison at a nonreal boundary pole
+
+Fix α > 0 and a nonreal complex point p with Re p = −α such that F(w) = M_E(−w) has a pole at p. The order of F at p is a negative integer m. The meromorphic function (w−p)F(w) has order m+1 ≤ 0. If that order is zero, the product tends to a nonzero complex value along the punctured neighborhood; if negative, its modulus tends to infinity. In either case there is a real k > 0, depending only on F and p, with
+
+    k ≤ |(w−p) F(w)|
+
+throughout some punctured neighborhood of p. No simplicity assumption is needed.
+
+Suppose an eventual one-sided bound as in §2.2.37 holds for some e and c, with |e| = 1 and c ≥ 0. Construct d and the positive measure as before. Set q = −α, regarded as a real point of the complex plane, and write
+
+    D(w) = c/(−w−α) + d/(−w),
+    G(w) = e F(w) + D(w).
+
+Approach the two boundary points horizontally from the left: for real r > 0, put w₁ = p−r and w₂ = q−r. They have the same real part and lie in Re w < −α. Meromorphicity ensures analyticity of G at these points for all sufficiently small r > 0. By §2.2.39, |G(w₁)| ≤ |G(w₂)|, because both values agree with the genuinely convergent positive-measure transform and its real-axis value is nonnegative.
+
+The lower bound at p gives k ≤ r |F(w₁)|. The two triangle inequalities, |e| = 1, and −w₂−α = r give
+
+    k ≤ r |F(w₁)|
+      ≤ r (|G(w₁)| + |D(w₁)|)
+      ≤ c + r (|F(w₂)| + |d/(−w₂)| + |D(w₁)|).
+
+As r decreases to zero, F(w₂) has a finite limit by real-axis regularity at q (§2.2.33 and reflection), d/(−w₂) has a finite limit because α > 0, and D(w₁) has a finite limit because p is nonreal. Hence the right side tends to c, proving k ≤ c.
+
+The lower bound k was obtained before choosing e, c, the cutoff T, or the shift d. In particular neither sign can satisfy an eventual bound with coefficient c = k/2. This closes the critical-boundary case, including higher-order poles, using only the already verified Mellin and positive-measure machinery.
+
+**Formal reference and status.** `TruncatedSieveFlux.energyLandau_boundary_coefficient_lower` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean), verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). Not a separately selected Comparator statement.
+
+#### 2.2.41. Unconditional oscillation of the energy and variance
+
+Apply §2.2.33 to choose one nonreal pole z of M_E with 1/4 ≤ Re z < 1/2 and Im z > 0. Put α = 1/4. If Re z > α, §2.2.39 rules out any eventual one-sided bound e R_E(t) + c t^α ≥ 0, in particular with c = 1. If Re z = α, use p = −z in §2.2.40 and choose c = k/2 > 0. The coefficient in either case works for both e = −1 and e = +1.
+
+Negating the excluded eventual bounds gives, for every real threshold X₀ ≥ 1, real witnesses X₊ ≥ X₀ and X₋ ≥ X₀ satisfying
+
+    R_E(X₊) ≥ c · X₊^(1/4),
+    R_E(X₋) ≤ −c · X₋^(1/4).
+
+The bounded-correction transfer of §2.2.3 then proves the two-sided quarter-power oscillation of R_V with a common positive coefficient (one may halve the energy coefficient). By §2.2.2 this is exactly the integral statement in §2.1 with the original canonical complete-period variance V and its established leading coefficient C:
+
+    R_V(X) = (1/X) · ∫₀ˣ V(⌊t⌋) dt − C · X/2.
+
+In particular, no uniform bound |R_V(X)| ≤ K · X^β for all sufficiently large real X can hold with finite K ≥ 0 and β < 1/4: dividing the positive excursions by X^(1/4) would give a bound tending to zero. This last observation is the direct mathematical interpretation of the proved oscillation statement, not an additional separately formalized declaration. The theorem supplies no matching upper bound, no frequency of excursions, no explicit numerical lower bound on c, and no implication of the Riemann hypothesis. Neither that hypothesis nor simplicity or numerical certification of any zeta zero is assumed.
+
+**Formal references and status.** In namespace `TruncatedSieveFlux` in [OscillationZetaBridge.lean](../OscillationZetaBridge.lean): `energy_quarterPower_oscillation`, `variance_quarterPower_oscillation`, and `variance_quarterPower_oscillation_integral`. Compilation and module kernel replay passed. The transitive dependencies of the energy and exact integral variance statements contain only the three permitted foundational axioms; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). This establishes the designated M006 mathematical target at the Lean verification level. Independent Comparator selection, scientific consolidation, registry submission, and human specialist assessment remain separate and have not been completed.
