@@ -106,29 +106,35 @@ where b ranges over 0,…,N−1. If X is an integer, this is simply the average 
 
 The notation X^(1/4) denotes the positive fourth root of X. The two witnesses may be different, and can be found beyond any prescribed threshold. The constant c is independent of the threshold. In particular the averaged remainder is unbounded both above and below. In standard asymptotic notation, the result is R(X) = Ω±(X^(1/4)), with Ω± denoting the two quantified inequalities just stated. The theorem is unconditional.
 
-**Relation to the first theorem — upper bound versus lower oscillation bound.** The two theorems use the same variance and the same leading coefficient C, but they concern different remainders. Define the pointwise remainder e(B) = V(B) − C · B for nonnegative integers B. The first theorem gives a uniform upper bound on its absolute value:
+**Relation to the first theorem — upper bound versus lower oscillation bound.** Both theorems use the same variance and leading coefficient C, but they study different errors.
 
-    |e(B)| ≤ K · √B     for every integer B ≥ 1.
+The first theorem controls the pointwise remainder e(B) = V(B) − C · B at every positive integer cutoff B:
 
-Equivalently, every variance value lies between C · B − K · √B and C · B + K · √B. The theorem does not say that the error attains either boundary. The second theorem instead gives a two-sided oscillation lower bound for R(X), the cutoff-averaged remainder defined above. For arbitrarily large real cutoffs, R(X) reaches or exceeds +c · X^(1/4) and, at other arbitrarily large cutoffs, reaches or falls below −c · X^(1/4). These are thresholds that must be reached, not boundaries confining the remainder at every cutoff.
+    −K · √B ≤ e(B) ≤ +K · √B.
 
-![Figure 1. Pointwise variance inside a square-root corridor versus the averaged remainder reaching both quarter-power thresholds.](docs/figures/theorem-1-vs-theorem-2.svg)
+Equivalently, V(B) lies between the two curves C · B − K · √B and C · B + K · √B. These are guaranteed bounds, not the actual maximum upward and downward deviations. The theorem supplies a finite expression for K, but does not determine the sharp constant or prove that either boundary is attained.
 
-*Figure 1. The first theorem bounds the magnitude of the pointwise error at every positive integer cutoff. The second establishes excursions in both directions for the averaged remainder beyond every real threshold. The plotted example is synthetic, not calculated Möbius variance data. The two panels have different vertical scales.*
+![Figure 1. Pointwise variance and its two square-root bounds around the linear main term.](docs/figures/theorem-1-vs-theorem-2.svg)
 
-The precise connection between the two errors is
+*Figure 1. The variance at every positive integer cutoff lies inside the blue corridor about the straight line C · B. The dots are synthetic illustrative values, not calculated Möbius variance data.*
+
+The second theorem studies the deviation of the cumulative average A(X) from its own linear main term C · X/2. This is not a fixed constant or a fixed-width moving average. Its averaging interval starts at zero and grows with the real upper cutoff X. For integer X, it averages the X values V(0),…,V(X−1). The averaged remainder R(X) therefore varies with X.
+
+The exact connection between the two remainders is
 
     R(X) = (1/X) · ∫₀ˣ e(⌊t⌋) dt − (C/X) · ∫₀ˣ (t − ⌊t⌋) dt.
 
-The last term is the floor correction: its magnitude is bounded by C because 0 ≤ t − ⌊t⌋ < 1. Thus the first theorem also supplies an upper bound for the averaged remainder:
+The last term is the floor correction, whose magnitude is bounded by C since 0 ≤ t − ⌊t⌋ < 1. Using the first theorem under the integral, with e(0) = 0 and ⌊t⌋ ≤ X, yields
 
     |R(X)| ≤ K · √X + C ≤ (K + C) · √X     for X ≥ 1.
 
-This follows by integrating the pointwise upper bound and using ⌊t⌋ ≤ X; at zero the pointwise remainder vanishes. The second theorem supplies the lower obstruction for this same averaged object. In other words, the currently established upper exponent for R(X) is 1/2, and no uniform upper exponent smaller than 1/4 is possible. The gap between those exponents is an open scientific question, not a proof of a matching quarter-power upper bound.
+Thus four curves describe the currently established constraints on the averaged remainder. The two outer bounds, −(K · √X + C) and +(K · √X + C), confine R(X) for every X ≥ 1. The two inner thresholds, −c · X^(1/4) and +c · X^(1/4), have a different role: beyond every real threshold X₀ ≥ 1 the remainder must reach or fall below the negative threshold at some X₋ and reach or exceed the positive threshold at some X₊. It need not stay outside the inner curves, nor attain the outer ones. There is no claim about how often these excursions occur or how far apart they are.
 
-![Figure 2. A synthetic pointwise remainder and its exact cutoff average with floor correction, showing how averaging can smooth the graph without eliminating both signs of the lower oscillation.](docs/figures/pointwise-to-averaged-remainder.svg)
+![Figure 2. Averaged remainder inside square-root bounds and reaching both quarter-power oscillation thresholds.](docs/figures/pointwise-to-averaged-remainder.svg)
 
-*Figure 2. Both panels use the same synthetic sequence, and the second panel is obtained by its exact finite-cell integral, including the floor correction. The scales differ so the smaller averaged fluctuations remain visible. The example illustrates the distinction; it is not numerical evidence for the theorem or a claim about excursion frequency.*
+*Figure 2. The green curve is the exact cutoff-averaged remainder (including the floor correction) of the same synthetic variance sequence as Figure 1. The outer blue curves confine it; the inner orange curves mark the oscillatory lower thresholds. The example illustrates the distinction between the bounds and the existential witnesses; it is not numerical evidence for the theorem.*
+
+The currently established upper exponent for R(X) is 1/2, while a uniform bound with exponent smaller than 1/4 is impossible. Closing this gap is an open scientific question. The second theorem is not a matching quarter-power upper bound and does not determine the sharp constants.
 
 **How the proof works.** The key is to replace the variance temporarily by a closely related arithmetic quantity. Let S(B) be the sum of μ(a)μ(b)gcd(a,b)²/(a b) over all positive integer pairs a,b ≤ B, where gcd denotes the greatest common divisor. Write U(B) = S(B)/12 for the normalized GCD energy. The exact variance identity from the first theorem shows that the difference between the averaged energy remainder and R(X) lies between zero and 1/3. It is enough to prove the required oscillations for the energy and then transfer them to the variance.
 
