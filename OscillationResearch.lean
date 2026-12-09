@@ -4095,4 +4095,132 @@ theorem energyLandau_complexExp_integrable_iff (e c a d : ℝ)
   exact integrableOn_congr_fun
     (fun t ht => energyLandau_density_smul_exp e c a d h w t ht) measurableSet_Ioi
 
+
+/-- Mellin integrability and evaluation of a real power correction. -/
+theorem energyLandau_power_mellin (k a : ℝ) (w : ℂ)
+    (hw : w.re + a < 0) :
+    IntegrableOn (fun t : ℝ => ((k * t ^ a : ℝ) : ℂ) *
+      (t : ℂ) ^ (w - 1)) (Set.Ioi 1) ∧
+    (∫ t : ℝ in Set.Ioi 1, ((k * t ^ a : ℝ) : ℂ) *
+      (t : ℂ) ^ (w - 1)) = (k : ℂ) / (-w - (a : ℂ)) := by
+  have hp : (w + (a : ℂ) - 1).re < -1 := by
+    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.one_re]
+    linarith
+  have hi := (integrableOn_Ioi_cpow_of_lt hp (by norm_num : (0 : ℝ) < 1)).const_mul
+    (k : ℂ)
+  have he : Set.EqOn (fun t : ℝ => (k : ℂ) * (t : ℂ) ^ (w + (a : ℂ) - 1))
+      (fun t : ℝ => ((k * t ^ a : ℝ) : ℂ) * (t : ℂ) ^ (w - 1)) (Set.Ioi 1) := by
+    intro t ht
+    have ht0 : 0 < t := zero_lt_one.trans ht
+    have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0.ne'
+    rw [Complex.ofReal_mul, Complex.ofReal_cpow ht0.le, mul_assoc,
+      ← Complex.cpow_add _ _ htC]
+    congr 2 <;> ring
+  refine ⟨IntegrableOn.congr_fun hi he measurableSet_Ioi, ?_⟩
+  rw [← setIntegral_congr_fun measurableSet_Ioi he, MeasureTheory.integral_const_mul,
+    integral_Ioi_cpow_of_lt hp (by norm_num : (0 : ℝ) < 1)]
+  rw [show w + (a : ℂ) - 1 + 1 = w + (a : ℂ) by ring, Complex.one_cpow]
+  have hne : w + (a : ℂ) ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at hh
+    linarith
+  field_simp [hne, show -w - (a : ℂ) ≠ 0 by
+    intro h
+    apply hne
+    linear_combination -h] <;> ring
+
+/-- The constant correction is the power correction with exponent zero. -/
+theorem energyLandau_constant_mellin (d : ℝ) (w : ℂ) (hw : w.re < 0) :
+    IntegrableOn (fun t : ℝ => (d : ℂ) * (t : ℂ) ^ (w - 1)) (Set.Ioi 1) ∧
+    (∫ t : ℝ in Set.Ioi 1, (d : ℂ) * (t : ℂ) ^ (w - 1)) = (d : ℂ) / (-w) := by
+  simpa using energyLandau_power_mellin d 0 w (by simpa using hw)
+
+/-- The reflected Mellin continuation in the exponential variable w. -/
+noncomputable def energyLandauContinuation (e c a d : ℝ) (w : ℂ) : ℂ :=
+  (e : ℂ) * energyRemainderContinuation (-w) +
+    (c : ℂ) / (-w - (a : ℂ)) + (d : ℂ) / (-w)
+
+theorem energyLandauWeight_mellin (e c a d : ℝ) (w : ℂ)
+    (hw : w.re < -1) (ha : w.re + a < 0) :
+    IntegrableOn (fun t : ℝ => (energyLandauWeight e c a d t : ℂ) *
+      (t : ℂ) ^ (w - 1)) (Set.Ioi 1) ∧
+    (∫ t : ℝ in Set.Ioi 1, (energyLandauWeight e c a d t : ℂ) *
+      (t : ℂ) ^ (w - 1)) = energyLandauContinuation e c a d w := by
+  have hn : 1 < (-w).re := by rw [Complex.neg_re]; linarith
+  have hR := averagedEnergyRemainder_mellin (-w) hn
+  have hR' : IntegrableOn (fun t : ℝ => (averagedEnergyRemainder t : ℂ) *
+      (t : ℂ) ^ (w - 1)) (Set.Ioi 1) := by simpa only [neg_neg] using hR.1
+  have hP := energyLandau_power_mellin c a w ha
+  have hD := energyLandau_constant_mellin d w (by linarith)
+  have heq : (fun t : ℝ => (energyLandauWeight e c a d t : ℂ) * (t : ℂ) ^ (w - 1)) =
+      (fun t : ℝ => (e : ℂ) * ((averagedEnergyRemainder t : ℂ) * (t : ℂ) ^ (w - 1)) +
+        ((c * t ^ a : ℝ) : ℂ) * (t : ℂ) ^ (w - 1) +
+        (d : ℂ) * (t : ℂ) ^ (w - 1)) := by
+    funext t
+    unfold energyLandauWeight
+    push_cast
+    ring
+  rw [heq]
+  refine ⟨((hR'.const_mul (e : ℂ)).add hP.1).add hD.1, ?_⟩
+  rw [MeasureTheory.integral_add ((hR'.const_mul (e : ℂ)).add hP.1) hD.1,
+    MeasureTheory.integral_add (hR'.const_mul (e : ℂ)) hP.1,
+    MeasureTheory.integral_const_mul, hP.2, hD.2,
+    energyLandauContinuation, energyRemainderContinuation_eq_mellin (-w) hn,
+    energyRemainderMellin_eq_integral]
+  simp only [neg_neg]
+
+/-- Initial agreement and genuine convergence for the positive measure. -/
+theorem energyLandau_initial (e c a d : ℝ)
+    (h : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t) (w : ℂ)
+    (hw : w.re < -1) (ha : w.re + a < 0) :
+    Integrable (fun t : ℝ => Complex.exp (w * (Real.log t : ℂ)))
+      (energyLandauMeasure e c a d) ∧
+    complexMGF Real.log (energyLandauMeasure e c a d) w =
+      energyLandauContinuation e c a d w := by
+  have hi := energyLandauWeight_mellin e c a d w hw ha
+  exact ⟨(energyLandau_complexExp_integrable_iff e c a d h w).2 hi.1,
+    (energyLandau_complexMGF_eq_integral e c a d h w).trans hi.2⟩
+
+theorem energyLandau_initial_real (e c a d u : ℝ)
+    (h : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t)
+    (hu : u < -1) (ha : u + a < 0) :
+    u ∈ integrableExpSet Real.log (energyLandauMeasure e c a d) := by
+  have hi := (energyLandau_initial e c a d h (u : ℂ)
+    (by simpa using hu) (by simpa using ha)).1.norm
+  change Integrable (fun t : ℝ => Real.exp (u * Real.log t))
+    (energyLandauMeasure e c a d)
+  simpa only [Complex.norm_exp, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, mul_zero, sub_zero] using hi
+
+/-- Reflection preserves meromorphicity; the two rational
+corrections are meromorphic everywhere. -/
+theorem energyLandauContinuation_meromorphicAt (e c a d : ℝ) (w : ℂ)
+    (hw : w.re < 0) : MeromorphicAt (energyLandauContinuation e c a d) w := by
+  have hn : 0 < (-w).re := by rw [Complex.neg_re]; linarith
+  have hneg : AnalyticAt ℂ (fun z : ℂ => -z) w := by fun_prop
+  have hR : MeromorphicAt (fun z : ℂ => energyRemainderContinuation (-z)) w :=
+    (energyRemainderContinuation_meromorphicAt (-w) hn).comp_analyticAt hneg
+  have h1 : AnalyticAt ℂ (fun z : ℂ => -z - (a : ℂ)) w := by fun_prop
+  have he : AnalyticAt ℂ (fun _ : ℂ => (e : ℂ)) w := analyticAt_const
+  have hc : AnalyticAt ℂ (fun _ : ℂ => (c : ℂ)) w := analyticAt_const
+  have hd : AnalyticAt ℂ (fun _ : ℂ => (d : ℂ)) w := analyticAt_const
+  change MeromorphicAt ((fun _ : ℂ => (e : ℂ)) *
+    (fun z : ℂ => energyRemainderContinuation (-z)) +
+    (fun _ : ℂ => (c : ℂ)) / (fun z : ℂ => -z - (a : ℂ)) +
+    (fun _ : ℂ => (d : ℂ)) / (fun z : ℂ => -z)) w
+  exact ((he.meromorphicAt.mul hR).add (hc.meromorphicAt.div h1.meromorphicAt)).add
+    (hd.meromorphicAt.div hneg.meromorphicAt)
+
+/-- Reflection in the exponential variable preserves orders. -/
+theorem energyLandau_reflected_order (w : ℂ) :
+    meromorphicOrderAt (fun z : ℂ => energyRemainderContinuation (-z)) w =
+      meromorphicOrderAt energyRemainderContinuation (-w) := by
+  have h : AnalyticAt ℂ (fun z : ℂ => -z) w := by fun_prop
+  have hd : deriv (fun z : ℂ => -z) w ≠ 0 := by
+    rw [show deriv (fun z : ℂ => -z) w = -1 from
+      (hasDerivAt_id w).neg.deriv]
+    norm_num
+  exact meromorphicOrderAt_comp_of_deriv_ne_zero h hd
+
 end TruncatedSieveFlux
