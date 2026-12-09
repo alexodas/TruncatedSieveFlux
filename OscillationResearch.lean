@@ -8,6 +8,8 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Analysis.Analytic.ChangeOrigin
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -3966,5 +3968,127 @@ theorem energyLandau_order_nonneg_below
   exact (energyLandau_complexMGF_analyticAt hX hpos (hbelow b hb) z hzb).meromorphicOrderAt_nonneg
 
 end LandauPositiveMeasure
+
+
+/-! ## The positive measure attached to a one-sided remainder bound -/
+
+/-- The finite-cell remainder is measurable even at integer cutoffs. -/
+theorem averagedEnergyRemainder_measurable : Measurable averagedEnergyRemainder := by
+  have hn : Measurable (Nat.floor : ℝ → ℕ) := Nat.measurable_floor
+  have hs : Measurable (fun t : ℝ =>
+      ∑ b ∈ Finset.range (Nat.floor t), scaledGcdEnergy b) :=
+    (measurable_of_countable (fun n : ℕ =>
+      ∑ b ∈ Finset.range n, scaledGcdEnergy b)).comp hn
+  have he : Measurable (fun t : ℝ => scaledGcdEnergy (Nat.floor t)) :=
+    (measurable_of_countable scaledGcdEnergy).comp hn
+  have hc : Measurable (fun t : ℝ => (Nat.floor t : ℝ)) :=
+    (measurable_of_countable (fun n : ℕ => (n : ℝ))).comp hn
+  unfold averagedEnergyRemainder cutoffAverage
+  fun_prop
+
+/-- An eventual one-sided inequality is converted to a global
+nonnegative weight above one by adding a constant. This avoids
+any need to continue a finite-interval correction separately. -/
+theorem energyLandau_exists_global_shift (e c a T : ℝ)
+    (hc : 0 ≤ c) (hT : 1 ≤ T)
+    (he : |e| = 1)
+    (h : ∀ t : ℝ, T ≤ t → 0 ≤ e * averagedEnergyRemainder t + c * t ^ a) :
+    ∃ d : ℝ, 0 ≤ d ∧ ∀ t : ℝ, 1 < t →
+      0 ≤ e * averagedEnergyRemainder t + c * t ^ a + d := by
+  let K := 8 * gcdEnergyMajorantTotal / 12 + 2 / 3 + varianceDensity
+  have hK : 0 ≤ K := by
+    dsimp [K]
+    linarith [gcdEnergyMajorantTotal_nonneg, varianceDensity_pos]
+  refine ⟨K * Real.sqrt T, mul_nonneg hK (Real.sqrt_nonneg _), ?_⟩
+  intro t ht
+  have ht0 : 0 ≤ t := by linarith
+  by_cases htT : T ≤ t
+  · exact add_nonneg (h t htT) (mul_nonneg hK (Real.sqrt_nonneg _))
+  have hr := averagedEnergyRemainder_sqrt_bound t ht.le
+  have hbound : |e * averagedEnergyRemainder t| ≤ K * Real.sqrt T := by
+    rw [abs_mul, he, one_mul]
+    exact hr.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (le_of_not_ge htT)) hK)
+  have hc' : 0 ≤ c * t ^ a := mul_nonneg hc (Real.rpow_nonneg ht0 _)
+  linarith [neg_abs_le (e * averagedEnergyRemainder t)]
+
+noncomputable def energyLandauWeight (e c a d t : ℝ) : ℝ :=
+  e * averagedEnergyRemainder t + c * t ^ a + d
+
+/-- The nonnegative modified weight divided by the argument is the
+density on the strict half-line. The logarithm is the nonnegative
+variable for the exponential transform. -/
+noncomputable def energyLandauMeasure (e c a d : ℝ) : Measure ℝ :=
+  (volume.restrict (Set.Ioi 1)).withDensity
+    (fun t => ENNReal.ofReal (energyLandauWeight e c a d t / t))
+
+theorem energyLandauWeight_measurable (e c a d : ℝ) :
+    Measurable (energyLandauWeight e c a d) := by
+  unfold energyLandauWeight
+  have h := averagedEnergyRemainder_measurable
+  fun_prop
+
+theorem energyLandauMeasure_log_nonneg (e c a d : ℝ) :
+    ∀ᵐ t ∂energyLandauMeasure e c a d, 0 ≤ Real.log t := by
+  have h : ∀ᵐ t ∂volume.restrict (Set.Ioi (1 : ℝ)), 0 ≤ Real.log t := by
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+    exact Real.log_nonneg (le_of_lt ht)
+  exact (withDensity_absolutelyContinuous _ _).ae_le h
+
+/-- The weighted complex exponential is exactly the Mellin integrand
+on the supporting half-line. -/
+theorem energyLandau_density_smul_exp (e c a d : ℝ)
+    (h : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t)
+    (w : ℂ) (t : ℝ) (ht : 1 < t) :
+    (ENNReal.ofReal (energyLandauWeight e c a d t / t)).toReal •
+      Complex.exp (w * (Real.log t : ℂ)) =
+      (energyLandauWeight e c a d t : ℂ) * (t : ℂ) ^ (w - 1) := by
+  have ht0 : 0 < t := by linarith
+  have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0.ne'
+  rw [ENNReal.toReal_ofReal (div_nonneg (h t ht) ht0.le),
+    Complex.real_smul, Complex.ofReal_div, Complex.ofReal_log ht0.le]
+  have hw : Complex.exp (w * Complex.log (t : ℂ)) = (t : ℂ) ^ w := by
+    rw [Complex.cpow_def_of_ne_zero htC, mul_comm]
+  rw [hw]
+  have hp : (t : ℂ) ^ (w - 1) * (t : ℂ) = (t : ℂ) ^ w := by
+    rw [← Complex.cpow_one (t : ℂ), ← Complex.cpow_add _ _ htC]
+    congr 1 <;> ring
+  rw [← hp]
+  field_simp [htC]
+
+/-- Equality of the exponential transform and the weighted Mellin
+integral, with no change-of-variables or normalization assumption. -/
+theorem energyLandau_complexMGF_eq_integral (e c a d : ℝ)
+    (h : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t) (w : ℂ) :
+    complexMGF Real.log (energyLandauMeasure e c a d) w =
+      ∫ t : ℝ in Set.Ioi 1,
+        (energyLandauWeight e c a d t : ℂ) * (t : ℂ) ^ (w - 1) := by
+  have hm : Measurable (fun t : ℝ =>
+      ENNReal.ofReal (energyLandauWeight e c a d t / t)) := by
+    have hh := energyLandauWeight_measurable e c a d
+    fun_prop
+  unfold complexMGF energyLandauMeasure
+  rw [integral_withDensity_eq_integral_toReal_smul hm
+    (Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top))]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro t ht
+  exact energyLandau_density_smul_exp e c a d h w t ht
+
+/-- Integrability also transfers, independently of the equality
+between totalized integrals. -/
+theorem energyLandau_complexExp_integrable_iff (e c a d : ℝ)
+    (h : ∀ t : ℝ, 1 < t → 0 ≤ energyLandauWeight e c a d t) (w : ℂ) :
+    Integrable (fun t : ℝ => Complex.exp (w * (Real.log t : ℂ)))
+        (energyLandauMeasure e c a d) ↔
+      IntegrableOn (fun t : ℝ =>
+        (energyLandauWeight e c a d t : ℂ) * (t : ℂ) ^ (w - 1)) (Set.Ioi 1) := by
+  have hm : Measurable (fun t : ℝ =>
+      ENNReal.ofReal (energyLandauWeight e c a d t / t)) := by
+    have hh := energyLandauWeight_measurable e c a d
+    fun_prop
+  unfold energyLandauMeasure
+  rw [integrable_withDensity_iff_integrable_smul' hm
+    (Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top))]
+  exact integrableOn_congr_fun
+    (fun t ht => energyLandau_density_smul_exp e c a d h w t ht) measurableSet_Ioi
 
 end TruncatedSieveFlux
