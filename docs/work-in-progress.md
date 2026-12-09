@@ -552,3 +552,18 @@ contradicting the upper boundary property.
 This establishes the finite-boundary singularity principle for arbitrary positive measures, without probability normalization. Application to the specific nonnegative modified energy remainder, and the quantitative comparison at a nonreal pole lying exactly on the target boundary, remain separate obligations.
 
 **Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_exp_integrable_of_powerSeries` and `energyLandau_no_analytic_boundary`. Not a separately selected Comparator statement.
+
+#### 2.2.36. Forced convergence up to a regular real threshold
+
+Retain the positive measure μ, the almost everywhere nonnegative real function X, the exponential convergence set S, and the complex exponential transform L of §2.2.34.
+
+Suppose c ∈ S, c < a, and a function G is meromorphic throughout Re z < a, has nonnegative meromorphic order at every real u < a, and agrees with L as a punctured germ at some point z₀ with Re z₀ < c. Then
+
+    v ∈ S for every real v < a,
+    ord G(z) ≥ 0 whenever Re z < a.
+
+The first assertion follows by contradiction. If some v < a does not belong to S, downward closure and c ∈ S imply a finite upper convergence boundary b = sup S ≤ v. Meromorphic uniqueness identifies G and L as punctured germs throughout Re z < b. Since b < a, nonnegative order at b provides an analytic representative, whose real restriction agrees with the real exponential integral on an interval immediately below b. The boundary principle of §2.2.35 excludes this situation. The second assertion follows from analyticity of the convergent exponential transform and meromorphic uniqueness.
+
+In particular, the germ formulation does not require the totalized value of a meromorphic expression at a removable singularity to equal its analytic representative. These general results supply the mechanism for excluding poles strictly inside the forced half-plane of convergence. Identification of the specific modified energy remainder with a positive exponential integral, and the quantitative pole comparison on the boundary itself, remain separate obligations.
+
+**Formal references and status.** Verified by compilation and module kernel replay; see [§4.3](building-and-verification.md#43-palomar-and-independent-statement-verification). In namespace `TruncatedSieveFlux` in [OscillationResearch.lean](../OscillationResearch.lean): `energyLandau_eventuallyEq_on_left`, `energyLandau_convergent_below_of_regular`, and `energyLandau_order_nonneg_below`. Not a separately selected Comparator statement.
