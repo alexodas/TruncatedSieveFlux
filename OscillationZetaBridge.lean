@@ -342,7 +342,7 @@ theorem energyLandau_no_interior_pole (e c a T : ℝ)
   obtain ⟨hbelow, hEq⟩ := energyLandau_convergence_and_agreement e c a d ha he hW
   by_contra! hp
   let w : ℂ := -z
-  have hw : w.re < -a := by dsimp [w]; rw [Complex.neg_re]; linarith
+  have hw : w.re < -a := by dsimp [w]; linarith
   have hw0 : w.re < 0 := by linarith
   have hwi : w.im ≠ 0 := by simpa [w] using hi
   have hwp : meromorphicOrderAt energyRemainderContinuation (-w) < 0 := by
