@@ -4050,8 +4050,12 @@ theorem energyLandau_density_smul_exp (e c a d : ℝ)
     rw [Complex.cpow_def_of_ne_zero htC, mul_comm]
   rw [hw]
   have hp : (t : ℂ) ^ (w - 1) * (t : ℂ) = (t : ℂ) ^ w := by
-    rw [← Complex.cpow_one (t : ℂ), ← Complex.cpow_add _ _ htC]
-    congr 1 <;> ring
+    calc
+      (t : ℂ) ^ (w - 1) * (t : ℂ) =
+          (t : ℂ) ^ (w - 1) * (t : ℂ) ^ (1 : ℂ) := by rw [Complex.cpow_one]
+      _ = (t : ℂ) ^ w := by
+        rw [← Complex.cpow_add _ _ htC]
+        congr 1 <;> ring
   rw [← hp]
   field_simp [htC]
 
