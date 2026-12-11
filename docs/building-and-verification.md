@@ -129,7 +129,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-**First registered result (historical comparison):** `TruncatedSieveFluxComparator.variance_asymptotic`. The currently selected independent comparison is the second result documented below.
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local comparison selects M006. M007 has its own selectable configuration. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
