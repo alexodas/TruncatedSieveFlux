@@ -33,7 +33,7 @@ At z = 1/2 use the removable value Z₂(1/2) = 1/2, given by the residue of ζ a
 
 **Proof route.** Apply `empiricalModularCovariance_gcd_general` from [VarianceResearch.lean](../VarianceResearch.lean) with one denominator equal to 2. Establish that odd cutoff increments vanish and c(k) = −μ(2k), where μ is the Möbius function. Thus c(k) = μ(k) when k is odd and c(k) = 0 when k is even. Apply the classical Möbius Dirichlet series and remove the Euler factor at 2. For continuation and pole orders, use the local-order framework of [§1.2.7.1](main-result-details.md#1271-meromorphic-local-orders-and-a-conditional-non-cancellation-criterion), the simple pole of ζ at 1, and the inequality |2^(−2z)| < 1 on Re z > 0.
 
-**Scope and status.** The finite covariance, coefficient and Dirichlet-series identities are formalized below. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
+**Scope and status.** The designated formula and both spectral correspondences have been formalized. The acquired results and their verification status are recorded in §2.2. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
 
 ### 2.2. Intermediate results
 
@@ -68,5 +68,21 @@ For complex z with Re z > 1/2, the series H₂(z) of §2.1 converges absolutely 
 The coefficients from §2.2.2 are the product of the Möbius function and the principal Dirichlet character modulo 2. At the argument 2z the two relevant series are absolutely convergent. Mathlib's Dirichlet convolution theorem identifies the series of these coefficients as the reciprocal of the principal character's L-series. The latter is ζ(2z) multiplied by the single Euler factor 1 − 2^(−2z). This step establishes the identity on the initial half-plane.
 
 Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `spectrographDirichletSeries_hasSum` and `spectrographDirichletSeries_eq_zeta` in [SpectrographResearch.lean](../SpectrographResearch.lean).
+
+#### 2.2.4. Holomorphic zero spectrum without spurious zeros
+
+<!-- Stable M007 intermediate result 04 -->
+
+Let ζ₁(s) be the entire function that equals (s − 1) · ζ(s) for s ≠ 1 and has the value 1 at s = 1. Define Z₂(z) = (1 − 2^(−2z)) · ζ₁(2z). This is holomorphic on the complex plane and has value 1/2 at z = 1/2. For Re z > 0, the factor 1 − 2^(−2z) has no zeros. Away from z = 1/2, the factor 2z − 1 is also nonzero. These factors preserve the vanishing order, as does substitution by 2z, whose derivative is 2. Nonvanishing of ζ for Re s ≥ 1 confines the zeros of Z₂ on Re z > 0 to half the nontrivial zeta zeros. For every such point the two analytic orders agree.
+
+Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `spectrographZeroFunction_analyticAt`, `spectrographZeroFunction_half`, `spectrographZeroFunction_eq_zero_iff` and `spectrographZeroFunction_zero_order_iff` in [SpectrographResearch.lean](../SpectrographResearch.lean).
+
+#### 2.2.5. Meromorphic continuation and exact pole orders
+
+<!-- Stable M007 intermediate result 05 -->
+
+The function (2z − 1)/Z₂(z) is meromorphic and agrees with H₂(z) on Re z > 1/2. At z = 1/2 its germ is analytic because Z₂(1/2) is nonzero. At every other point of Re z > 0 the numerator is nonzero, so the meromorphic order is the negative of the vanishing order of Z₂. Consequently, for each positive integer r, the continuation has a pole of order r at z exactly when 2z is a nontrivial zeta zero of multiplicity r.
+
+Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. The transitive axiom audit of the covariance, coefficient, series, zero and pole theorems reports only `propext`, `Classical.choice` and `Quot.sound`. See `spectrographContinuation_meromorphicAt`, `spectrographContinuation_eq_dirichletSeries`, `spectrographContinuation_analyticAt_half` and `spectrographContinuation_pole_order_iff` in [SpectrographResearch.lean](../SpectrographResearch.lean).
 
 [↑ Back to table of contents](../README.md#table-of-contents)

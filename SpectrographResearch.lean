@@ -198,4 +198,186 @@ theorem spectrographDirichletSeries_eq_zeta (z : ℂ) (hz : 1/2 < z.re) :
       1 / ((1 - (2 : ℂ)^(-(2*z))) * riemannZeta (2*z)) :=
   (spectrographDirichletSeries_hasSum z hz).LSeries_eq
 
+open Filter
+open scoped Topology
+
+/-- The nonzero Euler factor on the positive half-plane. -/
+noncomputable def spectrographEulerFactor (z : ℂ) : ℂ := 1 - (2 : ℂ)^(-(2*z))
+
+private theorem spectrographEulerFactor_ne_zero {z : ℂ} (hz : 0 < z.re) :
+    spectrographEulerFactor z ≠ 0 := by
+  intro h
+  have hre : 0 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  have hn : ‖((2 : ℕ) : ℂ)^(-(2*z))‖ < 1 := by
+    rw [Complex.norm_natCast_cpow_of_pos (by decide : 0 < (2 : ℕ)), Complex.neg_re]
+    exact Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
+  have he : (2 : ℂ)^(-(2*z)) = 1 := (sub_eq_zero.mp h).symm
+  simp [he] at hn
+
+private theorem spectrographEulerFactor_differentiable :
+    Differentiable ℂ spectrographEulerFactor := by
+  unfold spectrographEulerFactor
+  fun_prop
+
+/-- The holomorphic spectrograph, with the zeta pole at one removed. -/
+noncomputable def spectrographZeroFunction (z : ℂ) : ℂ :=
+  spectrographEulerFactor z * riemannZeta₁ (2*z)
+
+theorem spectrographZeroFunction_analyticAt (z : ℂ) :
+    AnalyticAt ℂ spectrographZeroFunction z := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt]
+  apply Filter.Eventually.of_forall
+  intro w
+  exact (spectrographEulerFactor_differentiable.mul
+    (differentiable_riemannZeta₁.comp (by fun_prop))) w
+
+theorem spectrographZeroFunction_half :
+    spectrographZeroFunction (1/2 : ℂ) = 1/2 := by
+  have h : (2 : ℂ) * (1/2 : ℂ) = 1 := by norm_num
+  rw [spectrographZeroFunction, spectrographEulerFactor, h, riemannZeta₁_one, mul_one,
+    Complex.cpow_neg, Complex.cpow_one]
+  norm_num
+
+theorem spectrographZeroFunction_eq_zeta {z : ℂ} (hz : 2*z ≠ 1) :
+    spectrographZeroFunction z =
+      (spectrographEulerFactor z * (2*z-1)) * riemannZeta (2*z) := by
+  rw [spectrographZeroFunction, riemannZeta_eq_inv_sub_mul hz]
+  field_simp [sub_ne_zero.mpr hz]
+
+/-- Every zero of the holomorphic spectrograph comes from the critical strip,
+and every nontrivial zeta zero is recovered at half its argument. -/
+theorem spectrographZeroFunction_eq_zero_iff (z : ℂ) (hz : 0 < z.re) :
+    spectrographZeroFunction z = 0 ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 := by
+  have hre : 0 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  by_cases h : 2*z = 1
+  · have hh : z = 1/2 := by linear_combination h / 2
+    rw [hh, spectrographZeroFunction_half]
+    norm_num
+  · rw [spectrographZeroFunction_eq_zeta h,
+      mul_eq_zero, or_iff_right (mul_ne_zero (spectrographEulerFactor_ne_zero hz) (sub_ne_zero.mpr h))]
+    refine ⟨fun hζ => ⟨hζ, hre, ?_⟩, fun hζ => hζ.1⟩
+    exact lt_of_not_ge (fun hge => (riemannZeta_ne_zero_of_one_le_re hge) hζ)
+
+theorem spectrographZeroFunction_order (z : ℂ) (hz : 0 < z.re) (h : 2*z ≠ 1) :
+    analyticOrderAt spectrographZeroFunction z = analyticOrderAt riemannZeta (2*z) := by
+  have hlin : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd : HasDerivAt (fun w : ℂ => 2*w) 2 z := by
+    simpa using (hasDerivAt_id z).const_mul (2 : ℂ)
+  have he : AnalyticAt ℂ spectrographEulerFactor z := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    exact Filter.Eventually.of_forall spectrographEulerFactor_differentiable
+  have hfac : AnalyticAt ℂ (fun w => spectrographEulerFactor w * (2*w-1)) z :=
+    he.mul (by fun_prop)
+  have hfac0 : spectrographEulerFactor z * (2*z-1) ≠ 0 :=
+    mul_ne_zero (spectrographEulerFactor_ne_zero hz) (sub_ne_zero.mpr h)
+  have hζ := analyticOn_riemannZeta (2*z) (by simpa using h)
+  have heq : spectrographZeroFunction =ᶠ[𝓝 z]
+      (fun w => spectrographEulerFactor w * (2*w-1)) *
+        (fun w => riemannZeta (2*w)) := by
+    have H : ∀ᶠ w in 𝓝 z, 2*w ≠ (1 : ℂ) :=
+      (show ContinuousAt (fun w : ℂ => 2*w) z by fun_prop).tendsto.eventually_ne h
+    filter_upwards [H] with w hw
+    exact spectrographZeroFunction_eq_zeta hw
+  have hζcomp : AnalyticAt ℂ (fun w : ℂ => riemannZeta (2*w)) z := hζ.comp hlin
+  rw [analyticOrderAt_congr heq, analyticOrderAt_mul hfac hζcomp,
+    hfac.analyticOrderAt_eq_zero.mpr hfac0, zero_add]
+  exact analyticOrderAt_comp_of_deriv_ne_zero (f := riemannZeta) hlin
+    (by rw [hd.deriv]; norm_num)
+
+/-- The zero spectrum has no spurious zeros and preserves multiplicities. -/
+theorem spectrographZeroFunction_zero_order_iff (z : ℂ) (hz : 0 < z.re) (r : ℕ) :
+    (spectrographZeroFunction z = 0 ∧ analyticOrderAt spectrographZeroFunction z = r) ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+        analyticOrderAt riemannZeta (2*z) = r := by
+  by_cases h : 2*z = 1
+  · rw [spectrographZeroFunction_eq_zero_iff z hz, h]
+    norm_num
+  · rw [spectrographZeroFunction_eq_zero_iff z hz, spectrographZeroFunction_order z hz h]
+    tauto
+
+/-- The meromorphic continuation of the series of covariance increments. -/
+noncomputable def spectrographContinuation (z : ℂ) : ℂ :=
+  (2*z-1) / spectrographZeroFunction z
+
+theorem spectrographContinuation_meromorphicAt (z : ℂ) :
+    MeromorphicAt spectrographContinuation z := by
+  have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) z := by fun_prop
+  exact hn.meromorphicAt.div (spectrographZeroFunction_analyticAt z).meromorphicAt
+
+theorem spectrographContinuation_eq_reciprocal {z : ℂ} (hz : 2*z ≠ 1) :
+    spectrographContinuation z =
+      1 / (spectrographEulerFactor z * riemannZeta (2*z)) := by
+  rw [spectrographContinuation, spectrographZeroFunction_eq_zeta hz]
+  rw [show (spectrographEulerFactor z * (2*z-1)) * riemannZeta (2*z) =
+    (2*z-1) * (spectrographEulerFactor z * riemannZeta (2*z)) by ring,
+    ← div_div, div_self (sub_ne_zero.mpr hz)]
+
+theorem spectrographContinuation_eq_dirichletSeries (z : ℂ) (hz : 1/2 < z.re) :
+    spectrographContinuation z = spectrographDirichletSeries z := by
+  have hre : 1 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  have he : 2*z ≠ 1 := by
+    intro he
+    rw [he, Complex.one_re] at hre
+    exact (lt_irrefl _ hre)
+  rw [spectrographContinuation_eq_reciprocal he, spectrographDirichletSeries_eq_zeta z hz]
+  rfl
+
+theorem spectrographContinuation_analyticAt_half :
+    AnalyticAt ℂ spectrographContinuation (1/2 : ℂ) := by
+  have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) (1/2) := by fun_prop
+  exact hn.div (spectrographZeroFunction_analyticAt _) (by
+    rw [spectrographZeroFunction_half]
+    norm_num)
+
+open WithTop.LinearOrderedAddCommGroup in
+/-- The poles and their orders recover exactly the nontrivial zeta zeros. -/
+theorem spectrographContinuation_pole_order_iff (z : ℂ) (hz : 0 < z.re)
+    (r : ℕ) (hr : 0 < r) :
+    meromorphicOrderAt spectrographContinuation z = -((r : ℤ) : WithTop ℤ) ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+        analyticOrderAt riemannZeta (2*z) = r := by
+  by_cases he : 2*z = 1
+  · have hh : z = 1/2 := by linear_combination he / 2
+    have hn := hh ▸ spectrographContinuation_analyticAt_half
+    have hnot : meromorphicOrderAt spectrographContinuation z ≠ ((-(r : ℤ)) : WithTop ℤ) := by
+      intro h
+      have hnonneg := hn.meromorphicOrderAt_nonneg
+      rw [h] at hnonneg
+      exact (not_le_of_gt (by exact_mod_cast (show -(r : ℤ) < 0 by omega))) hnonneg
+    simp only [he, Complex.one_re, lt_irrefl, false_and, and_false, iff_false]
+    simpa only [coe_neg] using hnot
+  · have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) z := by fun_prop
+    have hzero := spectrographZeroFunction_analyticAt z
+    have hlin : meromorphicOrderAt (fun w : ℂ => 2*w-1) z = 0 := by
+      rw [hn.meromorphicOrderAt_eq, hn.analyticOrderAt_eq_zero.mpr (sub_ne_zero.mpr he)]
+      simp
+    have horder : meromorphicOrderAt spectrographContinuation z =
+        -(ENat.map (Nat.cast : ℕ → ℤ) (analyticOrderAt spectrographZeroFunction z)) := by
+      change meromorphicOrderAt ((fun w : ℂ => 2*w-1) / spectrographZeroFunction) z = _
+      rw [meromorphicOrderAt_div hn.meromorphicAt hzero.meromorphicAt,
+        hlin, hzero.meromorphicOrderAt_eq, zero_sub]
+    have hneg : -((r : ℤ) : WithTop ℤ) =
+        -(ENat.map (Nat.cast : ℕ → ℤ) (r : ℕ∞)) := by
+      rw [ENat.map_natCast]
+    rw [horder, hneg, neg_inj, ENat.map_natCast_inj]
+    have horderζ := spectrographZeroFunction_order z hz he
+    constructor
+    · intro hm
+      have hv : spectrographZeroFunction z = 0 := by
+        by_contra hv
+        have h0 := hzero.analyticOrderAt_eq_zero.mpr hv
+        rw [hm] at h0
+        exact (Nat.ne_of_gt hr) (by exact_mod_cast h0)
+      obtain ⟨hζ, hpos, hlt⟩ := (spectrographZeroFunction_eq_zero_iff z hz).mp hv
+      exact ⟨hζ, hpos, hlt, horderζ ▸ hm⟩
+    · rintro ⟨_, _, _, hm⟩
+      exact horderζ.trans hm
+
 end TruncatedSieveFlux

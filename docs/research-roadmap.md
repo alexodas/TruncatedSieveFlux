@@ -11,7 +11,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M007 | Formalize the fixed-cutoff-2 arithmetic spectrograph formula | Designated next theorem |
+| M007 | Assess the fixed-cutoff-2 arithmetic spectrograph and its relation to the diagonal variance | Formula formalized, assessment open |
 
 ### M001 — Certified leading constant
 
@@ -47,6 +47,4 @@ This exploratory milestone complements M001, M002 and M004. No new theorem or im
 
 ### M007 — Fixed-cutoff-2 arithmetic spectrograph
 
-Formalize the Dirichlet-series identity for the rescaled increments of the complete-period covariance between the Möbius rounding signal at cutoff B and the period-two reference signal. Establish the exact pole correspondence with the nontrivial zeta zeros, including multiplicities, in the positive half-plane. The precise target, proof route and scope are in [§2.1](work-in-progress.md#21-current-research-target).
-
-Use the established modular covariance formula from [§1.2.2](main-result-details.md#122-proof-of-the-variance-asymptotic) and the classical Möbius Dirichlet series. This supplies a reference spectrum for M005's questions about the variance on the diagonal of the covariance matrix. Assess whether the fixed-cutoff covariance construction has an explicit precedent as part of the scientific review.
+The [current M007 cycle](work-in-progress.md#21-current-research-target) records the Lean formalization of the fixed-cutoff spectrograph formula and its exact zero and pole correspondences. Assess whether the construction from the period-two covariance has an explicit precedent. Use the fixed-cutoff spectrum as a reference for M005's open question of which zeta zeros are retained by the variance on the diagonal of the covariance matrix.
