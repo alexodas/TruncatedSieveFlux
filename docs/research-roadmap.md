@@ -2,7 +2,7 @@
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. M006 is completed and consolidated in [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); no new target has been designated. The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. The current research target is [M007](#m007--fixed-cutoff-2-arithmetic-spectrograph). The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
 
 | ID | Objective | Status |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
+| M007 | Formalize the fixed-cutoff-2 arithmetic spectrograph formula | Designated next theorem |
 
 ### M001 — Certified leading constant
 
@@ -43,3 +44,9 @@ Investigate the analytic continuation and growth of the Dirichlet series, includ
 These steps are prospective, not verified claims or a schedule. Distinguish unconditional results from conditional statements, and verify all analytic prerequisites, including transform integrability and contour shifts, and potential novelty against the existing literature.
 
 This exploratory milestone complements M001, M002 and M004. No new theorem or improvement is asserted at this stage.
+
+### M007 — Fixed-cutoff-2 arithmetic spectrograph
+
+Formalize the Dirichlet-series identity for the rescaled increments of the complete-period covariance between the Möbius rounding signal at cutoff B and the period-two reference signal. Establish the exact pole correspondence with the nontrivial zeta zeros, including multiplicities, in the positive half-plane. The precise target, proof route and scope are in [§2.1](work-in-progress.md#21-current-research-target).
+
+Use the established modular covariance formula from [§1.2.2](main-result-details.md#122-proof-of-the-variance-asymptotic) and the classical Möbius Dirichlet series. This supplies a reference spectrum for M005's questions about the variance on the diagonal of the covariance matrix. Assess whether the fixed-cutoff covariance construction has an explicit precedent as part of the scientific review.
