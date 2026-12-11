@@ -1,0 +1,13 @@
+{
+  "challenge_module": "SpectrographChallenge",
+  "solution_module": "SpectrographSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

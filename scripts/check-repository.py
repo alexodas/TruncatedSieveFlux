@@ -31,41 +31,55 @@ for name, sha in registered_blobs.items():
 
 lake = tomllib.loads((root / "lakefile.toml").read_text())
 libs = {lib["name"]: lib for lib in lake["lean_lib"]}
-active_package = "palomar/theorem-02"
-candidate_files = {"OscillationChallenge.lean", "OscillationSolution.lean",
-                   "comparator.json", "formalization.yaml"}
-candidate_actual = set(git("ls-files", active_package).splitlines())
-if candidate_actual != {f"{active_package}/{name}" for name in candidate_files}:
-    raise SystemExit("Active candidate inventory mismatch")
-for name in candidate_files:
-    if (root / name).exists():
-        raise SystemExit(f"Obsolete root duplicate: {name}")
-
-for package_path in (package, active_package):
-    config = json.loads((root / package_path / "comparator.json").read_text())
+def check_comparator_paths(package_path, config):
     for key in ("challenge_module", "solution_module"):
         module = config[key]
         if libs[module].get("srcDir") != package_path:
             raise SystemExit(f"Lake/Comparator package mismatch: {module}")
     if set(config["permitted_axioms"]) != {"propext", "Classical.choice", "Quot.sound"}:
         raise SystemExit(f"Unexpected foundational allowlist: {package_path}")
-active_config = json.loads((root / active_package / "comparator.json").read_text())
-if active_config["theorem_names"] != [
-        "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation"]:
-    raise SystemExit("Unexpected active Comparator theorem")
-if active_config.get("definition_names") != []:
-    raise SystemExit("M006 has fixed definitions, not definition holes")
-active_challenge = f"{active_package}/OscillationChallenge.lean"
-challenge_text = (root / active_challenge).read_text()
-if not challenge_text.startswith("module\n\npublic import Mathlib\n"):
-    raise SystemExit("The M006 Challenge must be a Mathlib-only module")
-imports = re.findall(r"^\s*(?:(?:public|private|meta)\s+)*import\b[^\n]*",
-                     challenge_text, flags=re.MULTILINE)
-if [line.strip() for line in imports] != ["public import Mathlib"]:
-    raise SystemExit("Unexpected M006 Challenge import")
-if re.findall(r"\b(?:sorry|admit|axiom|sorryAx)\b", challenge_text) != ["sorry"]:
-    raise SystemExit("The M006 Challenge must contain exactly one statement placeholder")
-print("Registered Theorem 1 package intact; active M006 Lake and Comparator paths agree.")
+
+
+def check_candidate(package_path, challenge, solution, theorem):
+    candidate_files = {f"{challenge}.lean", f"{solution}.lean",
+                       "comparator.json", "formalization.yaml"}
+    actual = set(git("ls-files", package_path).splitlines())
+    if actual != {f"{package_path}/{name}" for name in candidate_files}:
+        raise SystemExit(f"Candidate inventory mismatch: {package_path}")
+    for name in candidate_files:
+        if (root / name).exists():
+            raise SystemExit(f"Obsolete root duplicate: {name}")
+
+    config = json.loads((root / package_path / "comparator.json").read_text())
+    check_comparator_paths(package_path, config)
+    if (config["challenge_module"], config["solution_module"]) != (challenge, solution):
+        raise SystemExit(f"Unexpected Comparator modules: {package_path}")
+    if config["theorem_names"] != [theorem] or config.get("definition_names") != []:
+        raise SystemExit(f"Unexpected theorem or definition targets: {package_path}")
+
+    challenge_path = f"{package_path}/{challenge}.lean"
+    statement = (root / challenge_path).read_text()
+    if not statement.startswith("module\n\npublic import Mathlib\n"):
+        raise SystemExit(f"Challenge must be a Mathlib-only module: {challenge_path}")
+    imports = re.findall(r"^\s*(?:(?:public|private|meta)\s+)*import\b[^\n]*",
+                         statement, flags=re.MULTILINE)
+    if [line.strip() for line in imports] != ["public import Mathlib"]:
+        raise SystemExit(f"Unexpected Challenge import: {challenge_path}")
+    if re.findall(r"\b(?:sorry|admit|axiom|sorryAx)\b", statement) != ["sorry"]:
+        raise SystemExit(f"Challenge must contain exactly one statement placeholder: {challenge_path}")
+    return challenge_path
+
+
+check_comparator_paths(package, json.loads((root / package / "comparator.json").read_text()))
+oscillation_challenge = check_candidate(
+    "palomar/theorem-02", "OscillationChallenge", "OscillationSolution",
+    "TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation",
+)
+spectrograph_challenge = check_candidate(
+    "palomar/theorem-03", "SpectrographChallenge", "SpectrographSolution",
+    "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph",
+)
+print("Registered Theorem 1 package intact; M006 and M007 Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit
 # current Lake root inventory. Extend this check when introducing submodules.
@@ -121,7 +135,7 @@ print("All tracked Lean sources have module headers and meet source size limits.
 # Each explicitly selected or archived Challenge has one authorized
 # statement placeholder. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.
-challenges = {f"{package}/VarianceChallenge.lean", active_challenge}
+challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge}
 for name in sorted(sources - challenges):
     for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):

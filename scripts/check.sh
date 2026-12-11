@@ -20,6 +20,9 @@ case "$config_source" in
   palomar/theorem-02/comparator.json)
     lake build OscillationChallenge OscillationSolution
     ;;
+  palomar/theorem-03/comparator.json)
+    lake build SpectrographChallenge SpectrographSolution
+    ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2
     exit 1

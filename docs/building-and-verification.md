@@ -17,6 +17,8 @@
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Archived first statement's proof using the substantive library. |
 | [OscillationChallenge](../palomar/theorem-02/OscillationChallenge.lean) | Independent Mathlib-only M006 statement, one intentional statement placeholder. |
 | [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; strict independent comparison passed. |
+| [SpectrographChallenge](../palomar/theorem-03/SpectrographChallenge.lean) | Mathlib-only M007 statement with a single statement placeholder. |
+| [SpectrographSolution](../palomar/theorem-03/SpectrographSolution.lean) | M007 proof linking the independent definitions to the substantive spectrograph results. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -69,10 +71,11 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution
+lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker SpectrographResearch
+lake env leanchecker SpectrographSolution
 lake env leanchecker OscillationResearch
 lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
@@ -608,3 +611,15 @@ The project lead authorized consolidation of M006 as [§1.1.2](../README.md#112-
 #### M007 fixed-cutoff spectrograph verification
 
 [Run 48781525947](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48781525947) passed the repository guards, Lean build with the full pinned Mathlib configuration and module kernel replay on [commit 02c0f60](https://github.com/alexodas/TruncatedSieveFlux/commit/02c0f60811fdecc1169dcb12ffa89526ee312f54). This covers the five results recorded in [§2.2](work-in-progress.md#22-intermediate-results), including the exact zero and pole correspondences. The targeted local axiom audit reported only `propext`, `Classical.choice` and `Quot.sound` for the M007 declarations checked there. M007 currently has Lean verification status. Independent statement comparison and scientific consolidation are separate stages.
+
+#### M007 independent comparison candidate
+
+The [third candidate package](../palomar/theorem-03/) contains the [Challenge](../palomar/theorem-03/SpectrographChallenge.lean), [Solution](../palomar/theorem-03/SpectrographSolution.lean), [Comparator configuration](../palomar/theorem-03/comparator.json) and [formalization metadata](../palomar/theorem-03/formalization.yaml). The comparison selects `TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph` and uses fixed definitions throughout. The selected statement includes period independence, the absolutely convergent formula, the continuations and the exact recovery of zeros and pole orders with multiplicity. The Challenge imports only Mathlib.
+
+From the repository root, run the M007 comparison with:
+
+```bash
+bash scripts/check.sh palomar/theorem-03/comparator.json
+```
+
+In GitHub Actions, M007 changes trigger the corresponding comparison after Lean verification. A manual dispatch can also select `run_spectrograph_comparator`. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`. The independent comparison is pending.

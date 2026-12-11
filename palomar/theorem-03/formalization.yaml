@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact arithmetic spectrograph from Möbius rounding covariance at cutoff two"
+  description: >-
+    The theorem starts with the Möbius-weighted fractional parts of integer
+    divisions and the covariance of their sum at a variable cutoff B with
+    the same sum at cutoff two. It establishes period independence and
+    proves that the rescaled increments at even cutoffs give an absolutely
+    convergent Dirichlet series H₂ on Re z > 1/2. Its meromorphic continuation
+    is the reciprocal of (1 − 2^(−2z))ζ(2z), with the reciprocal extended
+    through the zeta pole at z = 1/2. The normalized holomorphic function
+    Z₂ has value 1/2 there. In Re z > 0 its zeros are exactly the points
+    ρ/2 for nontrivial zeta zeros ρ, with identical vanishing orders. The
+    poles of the continuation of H₂ are exactly the same points with pole
+    order equal to the corresponding zero multiplicity. The result is
+    unconditional and concerns the full covariance sequence.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT", "math.LO"]
+  msc2020: ["11M06", "11M26", "11N37", "03B35"]
+
+sources:
+  - title: "Fixed-cutoff-two covariance and exact spectral correspondence"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/02c0f60811fdecc1169dcb12ffa89526ee312f54/SpectrographResearch.lean"
+    type: "original-proof"
+    relationship: "formalizes"
+    note: "The complete substantive proof is in this repository. The contribution assessed here is the fixed-cutoff covariance realization of the classical Dirichlet-series identity. Priority remains undetermined."
+  - title: "A sum of fractional parts"
+    authors: ["Robert Israel"]
+    id: "https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts"
+    type: "web post"
+    relationship: "background"
+    note: "Antecedent of the finite complete-period covariance calculation used by the earlier variance development."
+  - title: "NIST Digital Library of Mathematical Functions, Euler Products and Dirichlet Series"
+    id: "https://dlmf.nist.gov/27.4"
+    relationship: "background"
+    note: "Reference for the classical reciprocal zeta Dirichlet series of the Möbius function."
+  - title: "NIST Digital Library of Mathematical Functions, Dirichlet L-functions"
+    id: "https://dlmf.nist.gov/25.15"
+    relationship: "background"
+    note: "Reference for Dirichlet characters and their Euler products. The principal character modulo two selects the odd Möbius coefficients."
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "builds-on"
+    note: "Reuses the verified finite modular covariance identity from the library supporting the registered variance theorem. The variance asymptotic itself is not a premise of this result."
+
+status:
+  scope: >-
+    The substantive proof passed Lean build and kernel replay in GitHub
+    Actions 48781525947 at commit 02c0f60811fdecc1169dcb12ffa89526ee312f54.
+    The bundled Solution elaborates and has only the three standard
+    foundations in its transitive axiom audit. Strict Comparator
+    verification of this candidate is pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph"
+      file: "palomar/theorem-03/SpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-03/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "copilot"
+      models: ["GPT-6", "GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Interactive mathematical exploration and Lean proof construction under human direction, with kernel verification on pinned Lean and Mathlib."
+      prompting_notes: "Alessandro Odasso directs the research and requested development of the fixed-cutoff theorem and its independent comparison package."
+
+fidelity:
+  divergences: >-
+    The Challenge uses only Mathlib. It defines the centered covariance
+    directly on a complete factorial period and uses Mathlib's LSeriesHasSum
+    and local orders. The exact formula applies to the single covariance
+    column with reference cutoff two. The theorem leaves open numerical
+    recovery from finite data and the spectrum of the diagonal variance.
+    It assumes no Riemann hypothesis, zero simplicity or numerical zero
+    certification.
+
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Specialist assessment of originality, priority and significance remains open. Formal verification establishes the encoded mathematical statement."
+
+alignment:
+  namespace: "TruncatedSieveFluxSpectrographComparator"
+  statements:
+    - source: "Fixed-cutoff-two covariance, Dirichlet formula and exact zero and pole correspondences"
+      lean: "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph"
+      module: "SpectrographChallenge"
+      status: "proved in Lean; strict Comparator verification pending"
+
+acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
