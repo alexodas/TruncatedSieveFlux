@@ -37,6 +37,8 @@ At z = 1/2 use the removable value Z₂(1/2) = 1/2, given by the residue of ζ a
 
 ### 2.2. Intermediate results
 
+The full-configuration build and kernel replay for the five M007 results are recorded in [Chapter 4](building-and-verification.md#m007-fixed-cutoff-spectrograph-verification).
+
 #### 2.2.1. Complete-period covariance at cutoff two
 
 <!-- Stable M007 intermediate result 01 -->
