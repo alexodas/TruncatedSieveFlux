@@ -54,9 +54,10 @@ status:
   scope: >-
     The substantive proof passed Lean build and kernel replay in GitHub
     Actions 48781525947 at commit 02c0f60811fdecc1169dcb12ffa89526ee312f54.
-    The bundled Solution elaborates and has only the three standard
-    foundations in its transitive axiom audit. Strict Comparator
-    verification of this candidate is pending.
+    The bundled Solution uses only the three standard foundations.
+    Strict Comparator accepted the exact statement and fixed definitions
+    with Lean, NanoDa and con-ron in GitHub Actions run 48823368912,
+    job 150122039810, at commit 5a6b91c4ba4cc4e5ee66ce5b4287d230bdc782ef.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -89,7 +90,7 @@ fidelity:
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Specialist assessment of originality, priority and significance remains open. Formal verification establishes the encoded mathematical statement."
+  notes: "Strict Comparator verification passed in run 48823368912. Specialist assessment of originality, priority and significance remains open. Formal verification establishes the encoded mathematical statement."
 
 alignment:
   namespace: "TruncatedSieveFluxSpectrographComparator"
@@ -97,6 +98,6 @@ alignment:
     - source: "Fixed-cutoff-two covariance, Dirichlet formula and exact zero and pole correspondences"
       lean: "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph"
       module: "SpectrographChallenge"
-      status: "proved in Lean; strict Comparator verification pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
 
 acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
