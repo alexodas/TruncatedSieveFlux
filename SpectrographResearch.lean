@@ -142,4 +142,60 @@ theorem spectrographCoefficient_eq_odd_moebius (k : ℕ) :
     rw [hmul, moebiusReal_two_for_covariance]
     ring
 
+open scoped ArithmeticFunction.Moebius LSeries.notation
+
+/-- The series formed from covariance increments, evaluated at twice the
+spectral variable. The zero index is set to zero by `LSeries.term`. -/
+noncomputable def spectrographDirichletSeries (z : ℂ) : ℂ :=
+  LSeries (fun k => (spectrographCoefficient k : ℂ)) (2*z)
+
+private theorem spectrographCoefficient_cast_eq_character :
+    (fun k => (spectrographCoefficient k : ℂ)) =
+      (↗(1 : DirichletCharacter ℂ 2) * ↗μ) := by
+  funext k
+  change (spectrographCoefficient k : ℂ) =
+    (1 : DirichletCharacter ℂ 2) (k : ZMod 2) * (ArithmeticFunction.moebius k : ℂ)
+  have hu : IsUnit (k : ZMod 2) ↔ ¬ 2 ∣ k := by
+    rw [ZMod.isUnit_iff_coprime, Nat.coprime_comm, Nat.prime_two.coprime_iff_not_dvd]
+  rw [spectrographCoefficient_eq_odd_moebius]
+  by_cases hk : 2 ∣ k
+  · rw [ite_eq_left hk, MulChar.map_nonunit _ (fun h => hu.mp h hk)]
+    simp
+  · rw [ite_eq_right hk, MulChar.one_apply (hu.mpr hk), one_mul, moebiusReal_eq_int_cast]
+    norm_cast
+
+/-- Absolute convergence and the fixed-cutoff covariance formula. -/
+theorem spectrographDirichletSeries_hasSum (z : ℂ) (hz : 1/2 < z.re) :
+    LSeriesHasSum (fun k => (spectrographCoefficient k : ℂ)) (2*z)
+      (1 / ((1 - (2 : ℂ)^(-(2*z))) * riemannZeta (2*z))) := by
+  have hs : 1 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  rw [spectrographCoefficient_cast_eq_character]
+  let χ : DirichletCharacter ℂ 2 := 1
+  change LSeriesHasSum (↗χ * ↗μ) (2*z) _
+  have hsum := χ.LSeriesSummable_mul (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs)
+  have hprod := DirichletCharacter.LSeries.mul_mu_eq_one χ hs
+  have hne : 2*z ≠ 1 := by
+    intro he
+    rw [he, Complex.one_re] at hs
+    exact (lt_irrefl _ hs)
+  have hχ : LSeries (↗χ) (2*z) =
+      (1 - (2 : ℂ)^(-(2*z))) * riemannZeta (2*z) := by
+    rw [← DirichletCharacter.LFunction_eq_LSeries χ hs]
+    change DirichletCharacter.LFunctionTrivChar 2 (2*z) = _
+    rw [DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta hne,
+      Nat.prime_two.primeFactors, Finset.prod_singleton]
+    norm_num
+  have hχne := χ.LSeries_ne_zero_of_one_lt_re hs
+  have he : LSeries (↗χ * ↗μ) (2*z) = 1 / LSeries (↗χ) (2*z) :=
+    (eq_div_iff hχne).mpr (by rw [mul_comm]; exact hprod)
+  rw [← hχ, ← he]
+  exact hsum.LSeriesHasSum
+
+theorem spectrographDirichletSeries_eq_zeta (z : ℂ) (hz : 1/2 < z.re) :
+    spectrographDirichletSeries z =
+      1 / ((1 - (2 : ℂ)^(-(2*z))) * riemannZeta (2*z)) :=
+  (spectrographDirichletSeries_hasSum z hz).LSeries_eq
+
 end TruncatedSieveFlux

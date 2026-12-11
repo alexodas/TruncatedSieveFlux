@@ -33,7 +33,7 @@ At z = 1/2 use the removable value Z₂(1/2) = 1/2, given by the residue of ζ a
 
 **Proof route.** Apply `empiricalModularCovariance_gcd_general` from [VarianceResearch.lean](../VarianceResearch.lean) with one denominator equal to 2. Establish that odd cutoff increments vanish and c(k) = −μ(2k), where μ is the Möbius function. Thus c(k) = μ(k) when k is odd and c(k) = 0 when k is even. Apply the classical Möbius Dirichlet series and remove the Euler factor at 2. For continuation and pole orders, use the local-order framework of [§1.2.7.1](main-result-details.md#1271-meromorphic-local-orders-and-a-conditional-non-cancellation-criterion), the simple pole of ζ at 1, and the inequality |2^(−2z)| < 1 on Re z > 0.
 
-**Scope and status.** The finite covariance and coefficient identities are formalized below. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
+**Scope and status.** The finite covariance, coefficient and Dirichlet-series identities are formalized below. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
 
 ### 2.2. Intermediate results
 
@@ -56,5 +56,17 @@ Lean elaboration and kernel replay passed in the targeted local Mathlib environm
 Subtracting the covariance formulas at B+1 and B leaves the summand with denominator B+1. If B+1 is odd, its greatest common divisor with 2 is 1 and the increment is zero. At an even cutoff 2k with k ≥ 1, the greatest common divisor is 2. The rescaled increment c(k) of §2.1 therefore equals −μ(2k). Multiplicativity gives c(k) = μ(k) when k is odd. If k is even, 4 divides 2k and c(k) = 0.
 
 Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `fixedCutoffCovariance_succ_sub`, `fixedCutoffCovariance_succ_eq_of_odd` and `spectrographCoefficient_eq_odd_moebius` in [SpectrographResearch.lean](../SpectrographResearch.lean).
+
+#### 2.2.3. Absolutely convergent spectrograph formula
+
+<!-- Stable M007 intermediate result 03 -->
+
+For complex z with Re z > 1/2, the series H₂(z) of §2.1 converges absolutely and equals
+
+    H₂(z) = 1 / [(1 − 2^(−2z)) · ζ(2z)].
+
+The coefficients from §2.2.2 are the product of the Möbius function and the principal Dirichlet character modulo 2. At the argument 2z the two relevant series are absolutely convergent. Mathlib's Dirichlet convolution theorem identifies the series of these coefficients as the reciprocal of the principal character's L-series. The latter is ζ(2z) multiplied by the single Euler factor 1 − 2^(−2z). This step establishes the identity on the initial half-plane.
+
+Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `spectrographDirichletSeries_hasSum` and `spectrographDirichletSeries_eq_zeta` in [SpectrographResearch.lean](../SpectrographResearch.lean).
 
 [↑ Back to table of contents](../README.md#table-of-contents)
