@@ -29,14 +29,32 @@ To represent the same spectrum by zeros, use the holomorphic extension of
 
     Z₂(z) = (2z − 1)/H₂(z) = (1 − 2^(−2z)) · (2z − 1) · ζ(2z).
 
-At z = 1/2 use the removable value Z₂(1/2) = 1/2, given by the residue of ζ at 1. The zeros of Z₂ on Re z > 0 are then exactly the half-scaled nontrivial zeta zeros, with their multiplicities.
+At z = 1/2 use the removable value Z₂(1/2) = 1/2, given by the residue of ζ at 1. For every complex z₀ with Re z₀ > 0, the target states that Z₂(z₀) = 0 if and only if 2z₀ is a nontrivial zeta zero. The vanishing orders must agree at all such zeros. Thus the intended zero spectrum has no spurious zeros and omits no nontrivial zeta zeros.
 
 **Proof route.** Apply `empiricalModularCovariance_gcd_general` from [VarianceResearch.lean](../VarianceResearch.lean) with one denominator equal to 2. Establish that odd cutoff increments vanish and c(k) = −μ(2k), where μ is the Möbius function. Thus c(k) = μ(k) when k is odd and c(k) = 0 when k is even. Apply the classical Möbius Dirichlet series and remove the Euler factor at 2. For continuation and pole orders, use the local-order framework of [§1.2.7.1](main-result-details.md#1271-meromorphic-local-orders-and-a-conditional-non-cancellation-criterion), the simple pole of ζ at 1, and the inequality |2^(−2z)| < 1 on Re z > 0.
 
-**Scope and status.** The target is awaiting Lean formalization. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
+**Scope and status.** The finite covariance and coefficient identities are formalized below. Exactness concerns the full covariance sequence and its analytic continuation. Numerical recovery from a finite sequence and the pole correspondence for the original variance remain open questions. The Dirichlet series identity on the zeta side is classical. The scientific question of distinctiveness concerns its realization through the single covariance with the period-two reference. [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) · [Davenport (1937), related Fourier analysis of arithmetic series](https://doi.org/10.1093/qmath/os-8.1.8)
 
 ### 2.2. Intermediate results
 
-There are no acquired intermediate results awaiting consolidation. All 41 M006 entries have been preserved in [§1.2.4–§1.2.9](main-result-details.md#124-cutoff-averaging-and-transfer); the [original research record](https://github.com/alexodas/TruncatedSieveFlux/blob/400bd2e745d8637308d2a9690a94760c5683d4c3/docs/work-in-progress.md) remains available at its immutable revision. Technical evidence and the second Comparator package are documented in [Chapter 4](building-and-verification.md#43-palomar-and-independent-statement-verification).
+#### 2.2.1. Complete-period covariance at cutoff two
+
+<!-- Stable M007 intermediate result 01 -->
+
+For each nonnegative integer B, the empirical covariance of the centered rounding signals at B and 2 is the same on every positive common period. Indeed, the centered signal at cutoff 2 is the negative of the centered modular fraction with denominator 2. Expanding the other signal and applying the established two-modulus covariance identity gives
+
+    Q(B,2) = −Σ μ(d) · [gcd(d,2)² − 1]/(24d).
+
+Here the sum ranges over d = 1,…,B, μ is the Möbius function and gcd is the greatest common divisor. The formula includes Q(0,2) = 0. The canonical covariance uses the factorial of max(B,2) as its period.
+
+Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `empiricalFixedCutoffCovariance_eq_gcd_sum` and `fixedCutoffCovariance_eq_common_period` in [SpectrographResearch.lean](../SpectrographResearch.lean).
+
+#### 2.2.2. The rescaled increments recover odd Möbius coefficients
+
+<!-- Stable M007 intermediate result 02 -->
+
+Subtracting the covariance formulas at B+1 and B leaves the summand with denominator B+1. If B+1 is odd, its greatest common divisor with 2 is 1 and the increment is zero. At an even cutoff 2k with k ≥ 1, the greatest common divisor is 2. The rescaled increment c(k) of §2.1 therefore equals −μ(2k). Multiplicativity gives c(k) = μ(k) when k is odd. If k is even, 4 divides 2k and c(k) = 0.
+
+Lean elaboration and kernel replay passed in the targeted local Mathlib environment at the pinned revision. See `fixedCutoffCovariance_succ_sub`, `fixedCutoffCovariance_succ_eq_of_odd` and `spectrographCoefficient_eq_odd_moebius` in [SpectrographResearch.lean](../SpectrographResearch.lean).
 
 [↑ Back to table of contents](../README.md#table-of-contents)

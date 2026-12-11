@@ -10,6 +10,7 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
+| [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance and its rescaled increments. |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
 | [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
@@ -68,9 +69,10 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution
+lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
+lake env leanchecker SpectrographResearch
 lake env leanchecker OscillationResearch
 lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution

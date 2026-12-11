@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "SpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution"]
 
 [[require]]
 name = "mathlib"
@@ -14,6 +14,10 @@ roots = ["SieveSupport"]
 [[lean_lib]]
 name = "VarianceResearch"
 roots = ["VarianceResearch"]
+
+[[lean_lib]]
+name = "SpectrographResearch"
+roots = ["SpectrographResearch"]
 
 [[lean_lib]]
 name = "VarianceChallenge"
