@@ -2,7 +2,7 @@
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. The current research target is [M007](#m007--fixed-cutoff-2-arithmetic-spectrograph). The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
 
 | ID | Objective | Status |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M007 | Assess the fixed-cutoff-2 arithmetic spectrograph and its relation to the diagonal variance | Formula formalized, assessment open |
+| M007 | Assess the relation of the spectrograph to prior work, diagonal variance and finite data | Open |
 
 ### M001 — Certified leading constant
 
@@ -47,4 +47,4 @@ This exploratory milestone complements M001, M002 and M004. No new theorem or im
 
 ### M007 — Fixed-cutoff-2 arithmetic spectrograph
 
-The [current M007 cycle](work-in-progress.md#21-current-research-target) records the Lean formalization of the fixed-cutoff spectrograph formula and its exact zero and pole correspondences. Assess whether the construction from the period-two covariance has an explicit precedent. Use the fixed-cutoff spectrum as a reference for M005's open question of which zeta zeros are retained by the variance on the diagonal of the covariance matrix.
+Assess whether the construction from the period-two covariance in [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) has an explicit precedent. Use its exact spectrum as a reference for M005’s question of which zeta zeros and multiplicities survive in the original variance. Investigate what zero recovery can be certified from a finite sequence of covariance values.

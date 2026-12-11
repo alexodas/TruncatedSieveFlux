@@ -8,7 +8,7 @@
 
 Alessandro Odasso conceived and directs this progressive research experiment, exploring the use of large language models in mathematical research. OpenAI ChatGPT (GPT-6 series) developed theorem formulations, mathematical proofs and Lean code under his direction. Lean and independent Comparator kernels verify mathematical statements, not novelty or scientific usefulness; independent assessment belongs to the scientific community. See [§4.4](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics).
 
-The first principal theorem proves a positive linear variance law with a square-root remainder, unconditionally. It is registered in the [Palomar Registry (PALOMAR-2026-12-07-000028, version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1). The second principal theorem, [unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance), establishes a lower barrier for the averaged remainder and has passed Lean, NanoDa and con-ron in an independent Comparator check. It is consolidated at the project lead's direction; external registration and specialist assessment remain separate. Further open questions concern the leading constant, sharper remainder estimates, higher moments, Dirichlet-series structure and possible links with prime counting.
+The first principal theorem proves a positive linear variance law with a square-root remainder, unconditionally. It is registered in the [Palomar Registry (PALOMAR-2026-12-07-000028, version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1). The second principal theorem, [unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance), establishes a lower barrier for the averaged remainder and has passed Lean, NanoDa and con-ron in an independent Comparator check. It is consolidated at the project lead's direction; external registration and specialist assessment remain separate. The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) obtains the complete nontrivial zeta zero spectrum, with multiplicities, from the covariance with a fixed period-two reference. Further open questions concern the leading constant, sharper remainder estimates, higher moments, the spectrum of the diagonal variance and possible links with prime counting.
 
 ## Table of contents
 
@@ -17,7 +17,9 @@ The first principal theorem proves a positive linear variance law with a square-
   - [1.1. Main scientific results](#11-main-scientific-results)
     - [1.1.1. Positive linear variance law for periodic Möbius rounding errors](#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors)
     - [1.1.2. Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance)
+    - [1.1.3. An Exact Arithmetic Spectrograph for the Nontrivial Zeros of the Riemann Zeta Function](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
+    - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
@@ -36,7 +38,7 @@ The first principal theorem proves a positive linear variance law with a square-
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -174,6 +176,65 @@ The selected theorem jointly establishes a pointwise square-root upper bound and
 
 [↑ Back to table of contents](#table-of-contents)
 
+#### 1.1.3. An Exact Arithmetic Spectrograph for the Nontrivial Zeros of the Riemann Zeta Function
+
+**What we measure.** When we divide an integer m by a positive integer d and round down, the fraction lost is (m mod d)/d. The signal E(B,m) adds these fractions for d = 1,…,B, with each term weighted by the Möbius function μ(d) defined in §1.1.1. The nonnegative integer B is the cutoff. At B = 0 the sum is empty. The reference signal uses the same rule with cutoff 2. Because the fraction for d = 1 is zero and μ(2) = −1, the reference is zero at even m and −1/2 at odd m.
+
+Choose a positive integer T divisible by every integer from 1 through max(B,2), the larger of B and 2. Sample both signals at m = 0,…,T−1 and subtract the mean from each. Write Y(B,T,m) for the centered signal. The centered reference takes the value +1/4 at even m and −1/4 at odd m. The covariance is the mean of the products of the two centered signals at matching positions.
+
+    Q(B,2) = (1/T) · Σ Y(B,T,m) · Y(2,T,m),
+
+where the sum is over m = 0,…,T−1. The value is independent of the chosen complete common period. Because half the positions are even and half are odd, Q(B,2) is one eighth of the difference between the average of E(B,m) at the even positions and its average at the odd positions. The reference thus measures exactly the part of the signal visible to a parity comparison.
+
+**A small example.** At B = 2 the signal is the reference itself, so Q(2,2) is its variance, 1/16. Adding denominator 3 changes the signal but leaves the covariance at 1/16. Its contributions to the parity comparison balance over a common period. Denominator 6, whose weight is μ(6) = +1, changes the covariance by −1/48.
+
+| Cutoff B | Q(B,2) | Change from the preceding cutoff |
+| --- | ---: | ---: |
+| 1 | 0 | 0 |
+| 2 | 1/16 | +1/16 |
+| 3 | 1/16 | 0 |
+| 4 | 1/16 | 0 |
+| 5 | 1/16 | 0 |
+| 6 | 1/24 | −1/48 |
+| 7 | 1/24 | 0 |
+
+Even when the period used to compute a row grows, the measurement for that cutoff is a single number. The spectrograph is constructed from the succession of these numbers. The increment at B = 2k is multiplied by 16k, giving a coefficient c(k) for each positive integer k. In the example the increment at B = 2 gives c(1) = +1 and the increment at B = 6 gives c(3) = −1.
+
+**The theorem.** For a complex variable z, write Re z for its real part. Form the Dirichlet series
+
+    c(k) = 16k · [Q(2k,2) − Q(2k−1,2)],
+    H₂(z) = Σ c(k) · k^(−2z),
+
+where the series is over all positive integers k and powers use the real logarithm of the positive base k. For Re z > 1/2, the series converges absolutely and equals
+
+    H₂(z) = 1 / [(1 − 2^(−2z)) · ζ(2z)].
+
+Here ζ is the Riemann zeta function. The formula gives a meromorphic continuation to Re z > 0, meaning that the function extends there with isolated poles. For each point z₀ with Re z₀ > 0 and each positive integer r, H₂ has a pole of order r at z₀ **if and only if** 2z₀ is a nontrivial zero of ζ of multiplicity r. The nontrivial zeros lie in the open strip 0 < Re s < 1, where s is the argument of ζ.
+
+The same spectrum can be read directly as zeros of a holomorphic function, meaning a complex analytic function. Use the normalization
+
+    Z₂(z) = (2z − 1)/H₂(z)
+          = (1 − 2^(−2z)) · (2z − 1) · ζ(2z),
+
+with the value Z₂(1/2) = 1/2 at the removable point. In Re z > 0, Z₂(z₀) vanishes exactly when 2z₀ is a nontrivial zeta zero. The order of vanishing, the number of powers of z − z₀ that can be factored out locally before a nonzero value remains, is the same as the multiplicity at 2z₀. Thus every nontrivial zero ρ appears at ρ/2, with no spurious zeros in the stated half-plane. The theorem holds without the Riemann hypothesis or a simplicity assumption on the zeros.
+
+**Why the construction works.** The covariance formula for two denominators from §1.2.2 contains the square of their greatest common divisor minus one. With one denominator fixed at 2, this quantity vanishes for an odd second denominator. At an even cutoff 2k it is 3, and the normalization gives c(k) = −μ(2k). That is μ(k) when k is odd and zero when k is even. The covariance therefore produces exactly the Möbius coefficients on odd integers, which account for every prime except 2 in the classical product for the reciprocal of zeta. Removing the factor at 2 gives the formula above.
+
+The factor 1 − 2^(−2z) cannot vanish when Re z > 0, because 2^(−2z) has modulus strictly smaller than 1. The normalization removes the pole of ζ at argument 1 without creating a zero at z = 1/2. Multiplying by these nonzero factors and rescaling z by 2 preserve zero multiplicity at all other relevant points. The supporting proof and the formal declarations are in [§1.2.10](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence).
+
+**Why this matters.** A single reference, the simplest nonconstant signal in the family, extracts enough information to represent every nontrivial zeta zero. The reciprocal-zeta identity is classical. The result identifies the concrete covariance measurement that realizes it and supplies an exact reference spectrum for the earlier variance problem. V(B) compares the centered signal at B with itself. In the Dirichlet series for its associated GCD energy, the factor multiplying 1/ζ(2z) can cancel some candidate poles. The second principal theorem establishes that infinitely many survive. The fixed-cutoff covariance gives a way to ask exactly which zeros survive on the variance side and whether their full multiplicities are retained. The result concerns the entire covariance sequence and its analytic continuation. Recovering zeros from finitely many observations and determining the spectrum of the original variance remain open. [Spectral questions in the roadmap](docs/research-roadmap.md#m005--dirichlet-series-structure-and-spectral-asymptotics)
+
+**Independent formal verification.** The selected declaration is `TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph`. The Mathlib-only Challenge specifies the covariance, Dirichlet series and zero and pole correspondences. Lean, NanoDa and con-ron accepted the proof in strict Comparator. Historical verification evidence and the candidate metadata are linked below. Specialist assessment of originality remains open. [Verification record](docs/building-and-verification.md#m007-independent-comparison-candidate) · [Candidate metadata](palomar/theorem-03/formalization.yaml)
+
+<details>
+<summary>Exact scientific description for the Palomar candidate</summary>
+
+The theorem gives an exact way to recover the nontrivial zeros of the Riemann zeta function from periodic Möbius rounding errors. For each nonnegative integer cutoff B, sum the fractional parts of integer divisions by denominators from 1 to B, weighted by the Möbius function. Let Q(B,2) be the covariance of this sum with the same sum at cutoff 2, averaged over any positive common period of the denominators through max(B,2). The covariance is independent of the chosen period. For each positive integer k, set c(k) = 16k · [Q(2k,2) − Q(2k−1,2)]. For complex z with Re z > 1/2, the Dirichlet series H₂(z) with terms c(k) · k^(−2z) converges absolutely and equals 1 / [(1 − 2^(−2z)) · ζ(2z)], where ζ is the Riemann zeta function. Its meromorphic continuation to Re z > 0 has a pole of order r at z exactly when 2z is a nontrivial zero of ζ of multiplicity r. The holomorphic normalization Z₂(z) = (2z − 1)/H₂(z) has the removable value 1/2 at z = 1/2. Its zeros in Re z > 0 are exactly the points ρ/2 for nontrivial zeta zeros ρ, with the same multiplicities and no spurious zeros. The theorem is unconditional. A single covariance with the fixed parity reference supplies the full spectrum and gives an exact reference for studying which zeros survive in the variance of the original rounding signal.
+
+</details>
+
+[↑ Back to table of contents](#table-of-contents)
+
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
@@ -187,4 +248,7 @@ The selected theorem jointly establishes a pointwise square-root upper bound and
 - G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers* — classical arithmetic background.
 - Andrew Granville, Dimitris Koukoulopoulos and James Maynard, [Sieve weights and their smoothings](https://arxiv.org/abs/1606.06781) — related sieve-weight moment problems, not the same variance.
 - [Zenodo concept DOI](https://doi.org/10.5281/zenodo.23736533); cite the version-specific DOI or exact full Git commit of the snapshot used. [Citation metadata](CITATION.cff).
+- [Fixed-cutoff spectrograph proof](SpectrographResearch.lean) and [third Comparator package](palomar/theorem-03/).
+- [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) and [§25.15](https://dlmf.nist.gov/25.15) document the classical Möbius Dirichlet series and Dirichlet L-functions.
+- H. Davenport, [On some infinite series involving arithmetical functions](https://doi.org/10.1093/qmath/os-8.1.8), 1937, gives related Fourier analysis of arithmetic series.
 - [Apache License 2.0](LICENSE).

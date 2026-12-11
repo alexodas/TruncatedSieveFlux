@@ -2,20 +2,26 @@
 version: "v0.4"
 
 project:
-  name: "Exact arithmetic spectrograph from Möbius rounding covariance at cutoff two"
+  name: "An Exact Arithmetic Spectrograph for the Nontrivial Zeros of the Riemann Zeta Function"
   description: >-
-    The theorem starts with the Möbius-weighted fractional parts of integer
-    divisions and the covariance of their sum at a variable cutoff B with
-    the same sum at cutoff two. It establishes period independence and
-    proves that the rescaled increments at even cutoffs give an absolutely
-    convergent Dirichlet series H₂ on Re z > 1/2. Its meromorphic continuation
-    is the reciprocal of (1 − 2^(−2z))ζ(2z), with the reciprocal extended
-    through the zeta pole at z = 1/2. The normalized holomorphic function
-    Z₂ has value 1/2 there. In Re z > 0 its zeros are exactly the points
-    ρ/2 for nontrivial zeta zeros ρ, with identical vanishing orders. The
-    poles of the continuation of H₂ are exactly the same points with pole
-    order equal to the corresponding zero multiplicity. The result is
-    unconditional and concerns the full covariance sequence.
+    The theorem gives an exact way to recover the nontrivial zeros of the
+    Riemann zeta function from periodic Möbius rounding errors. For each
+    nonnegative integer cutoff B, sum the fractional parts of integer divisions
+    by denominators from 1 to B, weighted by the Möbius function. Let Q(B,2) be
+    the covariance of this sum with the same sum at cutoff 2, averaged over any
+    positive common period of the denominators through max(B,2). The covariance
+    is independent of the chosen period. For each positive integer k, set c(k) =
+    16k · [Q(2k,2) − Q(2k−1,2)]. For complex z with Re z > 1/2, the Dirichlet
+    series H₂(z) with terms c(k) · k^(−2z) converges absolutely and equals 1 /
+    [(1 − 2^(−2z)) · ζ(2z)], where ζ is the Riemann zeta function. Its
+    meromorphic continuation to Re z > 0 has a pole of order r at z exactly when
+    2z is a nontrivial zero of ζ of multiplicity r. The holomorphic
+    normalization Z₂(z) = (2z − 1)/H₂(z) has the removable value 1/2 at z = 1/2.
+    Its zeros in Re z > 0 are exactly the points ρ/2 for nontrivial zeta zeros
+    ρ, with the same multiplicities and no spurious zeros. The theorem is
+    unconditional. A single covariance with the fixed parity reference supplies
+    the full spectrum and gives an exact reference for studying which zeros
+    survive in the variance of the original rounding signal.
   authors: ["Alessandro Odasso"]
   responsible_maintainers: ["Alessandro Odasso"]
   license: "Apache-2.0"
