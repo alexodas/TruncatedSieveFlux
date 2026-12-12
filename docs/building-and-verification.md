@@ -11,6 +11,7 @@
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
+| [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
 | [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
@@ -19,6 +20,8 @@
 | [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | Proof of the registered M006 statement using the verified substantive library. |
 | [SpectrographChallenge](../palomar/theorem-03/SpectrographChallenge.lean) | Mathlib-only M007 statement with a single statement placeholder. |
 | [SpectrographSolution](../palomar/theorem-03/SpectrographSolution.lean) | M007 proof linking the independent definitions to the substantive spectrograph results. |
+| [GeneralSpectrographChallenge](../palomar/theorem-04/GeneralSpectrographChallenge.lean) | Active Mathlib-only Challenge with eight selected statements and fixed definitions, including the executable rational decoder. |
+| [GeneralSpectrographSolution](../palomar/theorem-04/GeneralSpectrographSolution.lean) | Proof of all eight selected statements, with exact bridges from complete-period observations to the substantive arithmetic inverse and spectral results. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -61,7 +64,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison is `palomar/theorem-02/`. M007 has its own explicit comparison in `palomar/theorem-03/`. The two registered packages, `palomar/theorem-01/` and `palomar/theorem-02/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
+The two original substantive modules retain their established names and locations. The active and default comparison is `palomar/theorem-04/`. Earlier candidates retain their explicit configurations for historical reproduction. The two registered packages, `palomar/theorem-01/` and `palomar/theorem-02/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -71,11 +74,13 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution
+lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker SpectrographResearch
+lake env leanchecker GeneralSpectrographResearch
 lake env leanchecker SpectrographSolution
+lake env leanchecker GeneralSpectrographSolution
 lake env leanchecker OscillationResearch
 lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
@@ -129,7 +134,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local comparison selects the [second registered result, M006](#m006-palomar-registration). M007 has its own selectable configuration. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local and automatic CI comparison selects the [ideal arithmetic spectrometer candidate](#ideal-arithmetic-spectrometer-verification). Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
@@ -567,15 +572,17 @@ researchers to examine, criticize, reproduce or extend it.
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-02/comparator.json
+bash scripts/check.sh palomar/theorem-04/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three named Challenge files each have one authorized statement placeholder. The guard checks the file identities of the first registered package and the exact placeholder counts of the M006 and M007 Challenges. Kernel checking and independent axiom verification provide separate evidence.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three historical Challenge files each have one authorized statement placeholder; the active Challenge has eight, one per selected theorem. The guard checks the exact file identities and inventories of all three historical packages and the active package inventory and selected declaration list. Kernel checking and independent axiom verification provide separate evidence.
 
-Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the archived first Comparator. Edits to the active M006 proof closure trigger the active comparison. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+On research pushes, the Comparator is triggered automatically only by changes to the active Challenge, Solution or `comparator.json`. Candidate-only changes run the repository guard and the Comparator's own proof-closure build without duplicating full repository replay. Changes to substantive Lean, toolchain, Lake configuration or verification infrastructure run the full build and replay; if the active candidate also changes, the full verification precedes the comparison. Documentation and metadata-only research pushes skip both mathematical jobs. On main and applicable pull requests, changes to shared verification inputs, the active package or its named substantive spectrograph modules trigger full verification and the active comparison according to the workflow. Earlier Comparators are not automatically rerun; their exact configurations remain available for explicit local historical reproduction.
+
+For the exact-head pre-merge verification required by Chapter 6, manually dispatch the workflow on the research branch with `run_general_spectrograph_comparator=true` and `comparator_only=false`. This runs full repository verification and the active independent comparison on the same head. To run only full verification, leave both inputs false. To run only the guarded Comparator, use `comparator_only=true`; this does not establish full repository replay. Check the actual run's commit and job conclusions before merge: an overall successful documentation-only run is not a fresh mathematical verification. The pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
 
 
-The script defaults to M006. Pass `palomar/theorem-01/comparator.json` for the archived comparison or `palomar/theorem-03/comparator.json` for M007. All three source directories resolve through the root Lake project. CI checks the first package's file identities, the M006 and M007 package inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+The script defaults to theorem-04. Pass an explicit configuration in theorem-01, theorem-02 or theorem-03 for historical reproduction. All four source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
 
 
 **Module migration and strict-definition comparison.** The module-header guard,
@@ -622,8 +629,105 @@ From the repository root, run the M007 comparison with:
 bash scripts/check.sh palomar/theorem-03/comparator.json
 ```
 
-In GitHub Actions, M007 changes trigger the corresponding comparison after Lean verification. A manual dispatch can also select `run_spectrograph_comparator`. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
+M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; automatic CI now selects only theorem-04. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
 
 The full build and module kernel replay passed on [commit 5a6b91c](https://github.com/alexodas/TruncatedSieveFlux/commit/5a6b91c4ba4cc4e5ee66ce5b4287d230bdc782ef). The [strict M007 Comparator job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48823368912/job/150122039810) accepted the selected statement with `definition_names: []`. Con-ron verified 59,026 declarations, NanoDa accepted the solution, and the Lean comparison reported `Your solution is okay!`. The declared dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 
 The project lead authorized consolidation as [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) and approved the title used in the active metadata. The five supporting results are retained in [§1.2.10](main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence) with their stable identifiers. The description in §1.1.3 matches `project.description` verbatim. The [pre-consolidation snapshot](https://github.com/alexodas/TruncatedSieveFlux/tree/0724f0b5df6f09ff82dd408d4b28fb17a44628d3/palomar/theorem-03) retains the previous title and description and passed [strict Comparator again](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48825862131/job/150130347934). The editorial update preserves the selected statement, proof, configuration and both earlier candidate packages. Palomar submission is a separate stage.
+
+
+#### M008 initial general-reference covariance verification
+
+The following entries preserve chronological evidence from the research cycle. Statements about pending work or the size of earlier selections describe those historical snapshots, not the current consolidated result. The former Chapter 2 sections are preserved in the [research record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md); the current scientific account is [§1.2.11](main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry). Final verification evidence is given in the [current candidate record](#ideal-arithmetic-spectrometer-verification).
+
+[Run 48985926639](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48985926639) passed repository guards, Lean compilation, kernel replay of every completed module, and the existing Riemann–von Mangoldt input audit on [commit d56ed0d](https://github.com/alexodas/TruncatedSieveFlux/commit/d56ed0df20ae87ebe8ef239743002fcc610c7cf2). The new module `GeneralSpectrographResearch` establishes the rectangular covariance formula, common-period independence, the diagonal and cutoff-two compatibility, the weighted increment identity and coefficient recovery conditional on a nonzero reference weight. Independent Comparator was skipped; no M008 candidate has been selected. The new small-reference declarations are not covered by this historical run and require their own compilation and kernel replay.
+
+
+[Run 48987132536](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48987132536) passed compilation, module kernel replay and repository guards on [commit ae48fc8](https://github.com/alexodas/TruncatedSieveFlux/commit/ae48fc867dd8984df517018599caac020f9d1156). This verifies `generalReferenceWeight_two`, `generalReferenceWeight_succ_le`, `generalReferenceWeight_le_small`, `generalReferenceWeight_ne_zero_small` and `generalSpectrographCoefficient_eq_fixed_small`. The independent comparison was skipped. Subsequent reference-range extensions require new checks.
+
+
+[Run 48988315950](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48988315950) passed compilation, module kernel replay and repository guards on [commit 7983382](https://github.com/alexodas/TruncatedSieveFlux/commit/79833822afa30bcd4c2cb25ef03bfc57c7f605b3). This verifies `generalReferenceWeight_middle_formula`, `generalReferenceWeight_ne_zero_middle`, `generalSpectrographCoefficient_eq_fixed_through_nine`, `generalReferenceWeight_exists_isolating_prime` and `generalReferenceWeight_isolating_multiples`. Independent Comparator was skipped. The subsequent integer numerator and denominator-isolation declarations require their own verification.
+
+
+[Run 48989646796](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48989646796) passed compilation, module kernel replay and repository guards on [commit 9f9522a](https://github.com/alexodas/TruncatedSieveFlux/commit/9f9522a726cf3ef60fb13f84fdef02661dabc215). This verifies `generalReferenceWeight_eq_integer_numerators`, `generalReferenceWeight_prime_free_denominator`, `generalReferenceWeight_prime_filter` and `generalReferenceWeight_scaled_split`. Independent Comparator was skipped. The modular noncancellation and universal recovery declarations added subsequently are not covered by this run.
+
+
+[Run 48991330092](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48991330092) passed compilation, module kernel replay and repository guards on [commit e368412](https://github.com/alexodas/TruncatedSieveFlux/commit/e368412100399caef5befcbeb565ca9d1ee4e1f9). This verifies `generalReferenceIsolatedNumerator_ne_zero_zmod`, `generalReferenceWeight_ne_zero_of_isolated_residue`, `generalReferenceWeight_ne_zero` and `generalSpectrographCoefficient_eq_fixed_all`. Independent Comparator was skipped. The subsequent finite-precision declarations require their own verification.
+
+
+[Run 48992916596](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48992916596) passed compilation, module kernel replay and repository guards on [commit 6c4206b](https://github.com/alexodas/TruncatedSieveFlux/commit/6c4206b630c70e1451d6a7ece1a1cf0cd0ba1b6b). This verifies `generalMeasuredCoefficient_error_lt_half`, `generalMeasuredCoefficient_unique_integer` and `generalMeasuredCoefficient_exact_integer`. Independent Comparator was skipped. The least-common-multiple precision declarations added subsequently require their own verification.
+
+
+[Run 48994577365](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48994577365) passed compilation, module kernel replay and repository guards on [commit 511962d](https://github.com/alexodas/TruncatedSieveFlux/commit/511962d58e5f8e2a32a506da4e99daa1449b32b8). This verifies `generalReferenceLCM_pos`, `dvd_generalReferenceLCM`, `generalReferenceWeight_clear_denominators`, `generalReferenceWeight_abs_lower_bound`, `generalReferenceWeight_abs_lower_bound_lcm` and `generalMeasuredCoefficient_exact_integer_lcm`. Independent Comparator was skipped. The single-calibration declarations added subsequently require their own verification.
+
+
+[Run 48995723231](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48995723231) passed compilation, module kernel replay and repository guards on [commit 5ed4a53](https://github.com/alexodas/TruncatedSieveFlux/commit/5ed4a53efd51ebf212dd21173dd9333f3be53d6b). This verifies `generalReferenceWeight_eq_calibration`, `generalCovariance_calibration_ne_zero` and `generalCalibratedCoefficient_eq_moebius`. Independent Comparator was skipped. The calibrated Dirichlet series and Euler-product declarations added subsequently require their own verification.
+
+
+[Run 48997032737](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48997032737) passed compilation, module kernel replay and repository guards on [commit 1e3cf21](https://github.com/alexodas/TruncatedSieveFlux/commit/1e3cf213fe6aa749933ff4d95e77bc92a8774c92). This verifies `generalReferencePrimeProduct_primeFactors`, `generalCalibratedDirichletSeries_hasSum` and `generalCalibratedEulerFactor_ne_zero`. Independent Comparator was skipped. The subsequent analytic continuation and order declarations require their own verification.
+
+
+[Run 48999026563](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48999026563) passed compilation, module kernel replay and repository guards on [commit d0a05fe](https://github.com/alexodas/TruncatedSieveFlux/commit/d0a05fed2d24c84c85533ae4c150330a013a8cb6). This verifies `generalCalibratedZeroFunction_analyticAt`, `generalCalibratedZeroFunction_half`, `generalCalibratedZeroFunction_half_ne_zero`, `generalCalibratedZeroFunction_eq_zero_iff`, `generalCalibratedZeroFunction_order`, `generalCalibratedZeroFunction_zero_order_iff`, `generalCalibratedContinuation_meromorphicAt`, `generalCalibratedContinuation_eq_dirichletSeries` and `generalCalibratedContinuation_pole_order_iff`. Independent Comparator was skipped. The unified statement and explicit varying-reference and rounding corollaries added subsequently require their own verification.
+
+
+[Run 49000073183](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49000073183) passed compilation, module kernel replay and repository guards on [commit 8f17d65](https://github.com/alexodas/TruncatedSieveFlux/commit/8f17d65fd476b4213e683f6824e4b28604ee054f). This verifies `generalVariableReferenceDirichletSeries_hasSum`, `generalMeasuredCoefficient_lcm_integer_iff` and the unified `general_arithmetic_spectrograph` theorem. Independent Comparator was skipped; no M008 comparison candidate has been designated. This verification concerns the covariance-reference results of §2.2.1, not the remaining M008 research objectives or scientific priority.
+
+
+#### General-reference independent comparison candidate
+
+The project lead requested independent comparison of the established §2.2.1 results in multiple statements. The new package [theorem-04](../palomar/theorem-04/comparator.json) selects universal nonvanishing and inversion, simultaneous finite noisy covariance recovery, and exact calibrated spectral correspondence. Previous packages remain unchanged. The Mathlib-only [Challenge](../palomar/theorem-04/GeneralSpectrographChallenge.lean) and [Solution](../palomar/theorem-04/GeneralSpectrographSolution.lean) use the same selected statement text and fixed definitions. The configuration has an empty definition allowlist and the three standard foundations. The [metadata](../palomar/theorem-04/formalization.yaml) distinguishes arithmetic inversion, diagonal identifiability and stability from the classical Euler product and states the remaining raw diagonal spectral loss and finite zero-counting questions. The original three-statement selection passed compilation, kernel replay and strict comparison; the expanded six- and eight-statement selections passed strict comparison. The final eight-statement selection is described below. Run `bash scripts/check.sh palomar/theorem-04/comparator.json`; submission project path is the repository root, Comparator config `palomar/theorem-04/comparator.json`, metadata `palomar/theorem-04/formalization.yaml`. Independent selection did not itself imply scientific promotion. The project lead subsequently authorized scientific consolidation; no external submission is claimed.
+
+
+The initial §2.2.2 declarations use arbitrary real coefficients, separately from the Möbius-specific covariance development. The active theorem-04 candidate is unchanged mathematically; its explicit natural-to-real numeral in `decode` addresses the definition elaboration discrepancy reported in [run 49006230806](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49006230806). Verification is pending.
+
+
+[Run 49007391200](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49007391200) passed Lean compilation, kernel replay, source guards and the active strict theorem-04 Comparator on [commit c242c99](https://github.com/alexodas/TruncatedSieveFlux/commit/c242c99165241975a4665ef2e34c347c6b5cc848). This verifies the initial unknown-sign covariance model, its diagonal increment, prime invisibility and half-gap discrimination. The theorem-04 three-statement package passed strict comparison independently of the diagonal research; its selected statements do not yet include diagonal inversion. The next noncancellation declarations require separate verification.
+
+
+[Run 49012020288](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49012020288) passed Lean compilation and kernel replay on [commit 965f398](https://github.com/alexodas/TruncatedSieveFlux/commit/965f398163b1004893d69c3d7b5a23648c8d77bd), verifying `DiagonalSignModel.coefficient_integer` and `diagonalOddResponse_ne_zero`. The active Comparator was still running when the result was checked. The subsequent first-visible increment and local recovery declarations require separate verification.
+
+
+[Run 49013321554](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49013321554) passed Lean compilation and kernel replay on [commit 03aa5e7](https://github.com/alexodas/TruncatedSieveFlux/commit/03aa5e7c3f2ccf6284377b7696bb42b7a230dedb), verifying the first-visible prime row, exact increment, and local noisy sign uniqueness. The active Comparator was still running when checked. The subsequent sparse exact and noisy identifiability statements are pending verification.
+
+
+[Run 49014465618](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49014465618) passed the full verification and original three-statement strict Comparator at [commit 21f4dde](https://github.com/alexodas/TruncatedSieveFlux/commit/21f4ddedb28188111666cb64319c7a35f2bd667a). The current candidate adds three statements on first observable diagonal cutoff, sparse exact identifiability and sparse noisy identifiability, with the original statement texts retained. The Challenge uses only Mathlib and defines the unknown-sign signal and actual complete-period diagonal variance directly. Its source size is 177 lines, below the 1,000-line and 100 KiB guards. The expanded strict comparison passed in run 49016391448. The uniform polynomial precision bound and finite zero certification are not selected.
+
+
+**Verified expanded selection.** [Run 49016391448](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49016391448), [job 150767465572](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49016391448/job/150767465572), at [commit de4bfe7](https://github.com/alexodas/TruncatedSieveFlux/commit/de4bfe7d72b5c65bc5beb01c433f2cdeabacafa7), passed strict Comparator on all six selected statements, with `definition_names: []`. The source guard passed, con-ron accepted 59,927 declarations, NanoDa and Lean's default kernel accepted the solution, and the final log reported `Your solution is okay!`. The six declarations use only `propext`, `Classical.choice` and `Quot.sound`. The full repository replay was intentionally skipped in this Comparator-only run; full compilation and replay of the identical Lean sources passed in [run 49016202469](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49016202469) at commit 5fb20fe. This is formal evidence, not specialist assessment or registration.
+
+
+[Run 49018340039](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49018340039) passed compilation and full kernel replay at commit 0afae95. The unchanged Comparator was intentionally skipped. The new local polynomial separation and data-only inverse with full reciprocal-zeta spectral connection are pending verification; the global polynomial precision guarantee is not yet formalized.
+
+
+The sequential real decoder's initial build in [run 49020074982](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49020074982) reported one dependent rewrite error in the squarefree completion proof. The error is addressed by explicit squarefree cases. The new rational realization, its agreement with the real recursion and its data-derived Dirichlet series are pending verification. The unchanged six-statement Comparator is intentionally not rerun.
+
+
+[Run 49020976952](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49020976952) passed full compilation and kernel replay on [commit 9fc80d0](https://github.com/alexodas/TruncatedSieveFlux/commit/9fc80d06e6011a4d4ef623a0404eb0b13f365c1a). The explicit real and rational inverse, correctness, full reciprocal-zeta series, unified spectrum and local conditional polynomial gap are verified substantively. The expanded candidate retains the six previously accepted statements and adds `rational_diagonal_decoder_correct` and `ideal_zeta_spectrometer`. The latter proves existence of exact rational observations, universal compatible-model correctness and the meromorphic spectrum of the series formed from the very same decoder's output. Challenge: 248 lines. The eight-statement strict comparison is pending. Uniform global polynomial precision, finite zero certification and raw diagonal spectral loss remain open.
+
+
+Run 49022794048 compiled the eight-statement Challenge and Solution but the strict comparison rejected the generated recursion helper `greedySigns._f`. Both package definitions now use an explicit natural-number recursor; this preserves the algorithm and statements. Run 49023499118 is the corresponding comparison. The subsequent research-only declarations implement the global polynomial identification argument conditional on the prime-distribution tail p ≥ 53, including an explicit finite-range corollary. These declarations require full Lean verification; they are not yet selected in the Comparator.
+
+
+#### Ideal arithmetic spectrometer verification
+
+The [fourth principal theorem](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) and its [supporting account](ideal-arithmetic-spectrometer.md) are now the authoritative scientific descriptions. The active package remains `palomar/theorem-04/`. Its Challenge contains 249 physical lines, imports only Mathlib, and selects eight declarations. The project lead authorized consolidation without changing those selected statements, definitions, proofs, configuration or pinned dependencies.
+
+| Evidence | Immutable revision | Result |
+| --- | --- | --- |
+| [Independent comparison, run 49023499118, job 150790503908](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49023499118/job/150790503908) | [20853c9a973b3b2e5c189180992a8fe213198311](https://github.com/alexodas/TruncatedSieveFlux/commit/20853c9a973b3b2e5c189180992a8fe213198311) | All eight selected statements accepted by Lean, NanoDa and con-ron; con-ron accepted 60,042 declarations; final comparison reported success. |
+| [Full build and kernel replay, run 49023738832, job 150791256087](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49023738832/job/150791256087) | [d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2](https://github.com/alexodas/TruncatedSieveFlux/commit/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2) | Repository guards, full Lean build, replay of every completed module and foundational audit passed. The conditional polynomial identification and finite-range corollary are covered. The independent package sources and configuration were unchanged from the successful comparison; comparison was intentionally skipped. |
+
+The exact selected declarations in namespace `TruncatedSieveFluxGeneralSpectrographComparator` are:
+
+1. `universal_covariance_inversion`
+2. `finite_noisy_covariance_recovery`
+3. `calibrated_exact_spectral_correspondence`
+4. `diagonal_first_observable_cutoff`
+5. `diagonal_sparse_exact_identifiability`
+6. `diagonal_sparse_noisy_identifiability`
+7. `rational_diagonal_decoder_correct`
+8. `ideal_zeta_spectrometer`
+
+The standard foundations are `propext`, `Classical.choice` and `Quot.sound`. The independent comparison used an empty definition allowlist. The Challenge and Solution use the explicit natural-number recursor for their identical rational decoder definition. Earlier failed draft runs are superseded by the successful exact revisions above; they do not represent unresolved proof obligations. The selected eighth statement includes existence of compatible exact rational observations, correctness for arbitrary compatible models, the convergent series of the actual rational decoder output, the global meromorphic continuation and entire normalization, and exact zero and pole orders in the positive half-plane.
+
+The active [scientific metadata](../palomar/theorem-04/formalization.yaml) reproduces the scientific description in §1.1.4 verbatim, excluding its navigation and source links. It records all eight selected statements and the separate supporting results' evidence level. The preceding active draft description and proof artifacts are preserved at the immutable pre-consolidation revision above; no earlier submitted or registered candidate is altered. The project lead's consolidation decision is not a Palomar submission or external scientific acceptance. Consult the current [Palomar instructions](https://palomar-registry.org/how-to-submit) and [metadata standard](https://github.com/mathlib-initiative/formalization.yaml) again at submission time. Run the independent comparison with `bash scripts/check.sh palomar/theorem-04/comparator.json`. Submission paths are the repository root, `palomar/theorem-04/comparator.json` and `palomar/theorem-04/formalization.yaml`. Before proposing a merge, run applicable checks at the exact proposed head and complete the full documentation audit required by Chapter 6.

@@ -4,10 +4,10 @@
 
 ### 2.1. Current research target
 
-The project lead consolidated M007 as [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function). No subsequent research target has been designated. Remaining objectives are in [Chapter 5](research-roadmap.md#5-research-roadmap-and-open-questions).
+No new research target is currently designated. The project lead has authorized consolidation of the ideal arithmetic spectrometer into [§1.1.4](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function). The [remaining objectives](research-roadmap.md#5-research-roadmap-and-open-questions) are available for assessment and explicit designation in a later research cycle under [§6.6](maintenance-rules.md#66-research-workflow).
 
 ### 2.2. Intermediate results
 
-All five acquired M007 results are preserved in [§1.2.10](main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence), with their stable identifiers and formal declarations. The [original M007 research record](https://github.com/alexodas/TruncatedSieveFlux/blob/0724f0b5df6f09ff82dd408d4b28fb17a44628d3/docs/work-in-progress.md) preserves the development history. The [verification record](building-and-verification.md#m007-independent-comparison-candidate) documents the strict comparison.
+There are no unconsolidated acquired results. The [detailed scientific account](ideal-arithmetic-spectrometer.md) in §1.2.11 preserves the acquired arithmetic, analytic and algorithmic mathematics, including the conditional polynomial precision theorem. The exploratory finite zero certificate and raw diagonal multiplicity-loss proposals remain open, not established results. Their original mathematical drafts and the previous research objective are preserved in the [pre-consolidation research record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md). Verification evidence is in [Chapter 4](building-and-verification.md#ideal-arithmetic-spectrometer-verification).
 
 [↑ Back to table of contents](../README.md#table-of-contents)

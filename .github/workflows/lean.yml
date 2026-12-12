@@ -6,12 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      run_comparator:
-        description: 'Also verify the M006 candidate with independent kernels'
+      run_general_spectrograph_comparator:
+        description: 'Verify the general-reference candidate with independent kernels'
         type: boolean
         default: false
-      run_spectrograph_comparator:
-        description: 'Also verify the M007 candidate with independent kernels'
+      comparator_only:
+        description: 'Skip the full repository replay; Comparator still builds its proof closure'
         type: boolean
         default: false
 
@@ -36,12 +36,13 @@ jobs:
         id: paths
         env:
           EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.after || github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          MANUAL_COMPARATOR: ${{ inputs.run_comparator }}
-          MANUAL_SPECTROGRAPH_COMPARATOR: ${{ inputs.run_spectrograph_comparator }}
+          MANUAL_GENERAL_COMPARATOR: ${{ inputs.run_general_spectrograph_comparator }}
+          MANUAL_COMPARATOR_ONLY: ${{ inputs.comparator_only }}
         run: |
           python3 - <<'PY'
           import json
@@ -53,9 +54,9 @@ jobs:
 
           event = os.environ["EVENT"]
           if event == "workflow_dispatch":
-              proof = True
-              m006 = os.environ["MANUAL_COMPARATOR"].lower() == "true"
-              m007 = os.environ["MANUAL_SPECTROGRAPH_COMPARATOR"].lower() == "true"
+              only = os.environ["MANUAL_COMPARATOR_ONLY"].lower() == "true"
+              proof = not only
+              m008 = only or os.environ["MANUAL_GENERAL_COMPARATOR"].lower() == "true"
           else:
               head = os.environ["HEAD_SHA"]
               if event == "pull_request":
@@ -75,20 +76,38 @@ jobs:
                   "scripts/check.sh", "formalization.yaml", "comparator.json",
               }
               common_change = any(p in shared for p in paths)
-              m006 = common_change or any(
-                  p.startswith(("palomar/theorem-01/", "palomar/theorem-02/", "Zeta23/"))
-                  or p in {"OscillationResearch.lean", "OscillationZetaBridge.lean"}
+              m008 = common_change or any(
+                  p.startswith("palomar/theorem-04/") or p in {"GeneralSpectrographResearch.lean", "SpectrographResearch.lean"}
                   for p in paths)
-              m007 = common_change or any(
-                  p.startswith("palomar/theorem-03/") or p == "SpectrographResearch.lean"
-                  for p in paths)
-              proof = m006 or m007 or any(
-                  p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
-                  for p in paths
-              )
+              # During iterative research, compare only changes to the
+              # selected Challenge, Solution, or Comparator configuration.
+              # Research proof edits still receive the full Lean checks.
+              # Main, external PRs and explicit dispatch retain their checks.
+              research_push = event == "push" and os.environ["REF_NAME"].startswith("research/")
+              if research_push:
+                  candidate_paths = {
+                      "palomar/theorem-04/GeneralSpectrographChallenge.lean",
+                      "palomar/theorem-04/GeneralSpectrographSolution.lean",
+                      "palomar/theorem-04/comparator.json",
+                  }
+                  m008 = any(p in candidate_paths for p in paths)
+                  candidate_only = m008 and all(
+                      not p or p.startswith(("palomar/theorem-04/", "docs/"))
+                      or p in {"README.md", "scripts/check-repository.py",
+                               "scripts/check.sh", ".github/workflows/lean.yml"}
+                      for p in paths
+                  )
+                  proof = (common_change or m008 or any(
+                      p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                      for p in paths
+                  )) and not candidate_only
+              else:
+                  proof = m008 or any(
+                      p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                      for p in paths
+                  )
           comparators = [path for enabled, path in [
-              (m006, "palomar/theorem-02/comparator.json"),
-              (m007, "palomar/theorem-03/comparator.json"),
+              (m008, "palomar/theorem-04/comparator.json"),
           ] if enabled]
           print("Lean verification:", proof, "Comparator:", comparators)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
@@ -107,14 +126,16 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "Zeta23 SieveSupport VarianceResearch SpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
           lake env leanchecker SpectrographResearch
+          lake env leanchecker GeneralSpectrographResearch
           lake env leanchecker SpectrographSolution
+          lake env leanchecker GeneralSpectrographSolution
           lake env leanchecker OscillationResearch
           lake env leanchecker OscillationZetaBridge
           lake env leanchecker VarianceSolution
@@ -170,7 +191,7 @@ jobs:
   comparator:
     name: Compare statements and proofs (${{ matrix.config }})
     needs: [changes, verify]
-    if: needs.verify.result == 'success' && needs.changes.outputs.comparators != '[]'
+    if: ${{ always() && needs.changes.result == 'success' && needs.changes.outputs.comparators != '[]' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.changes.outputs.proof == 'false')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -181,6 +202,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check registered package, source paths and proof holes
+        run: python3 scripts/check-repository.py
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           build: false

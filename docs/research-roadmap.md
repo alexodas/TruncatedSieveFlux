@@ -11,7 +11,8 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M007 | Assess the relation of the spectrograph to prior work, diagonal variance and finite data | Open |
+| M007 | Assess prior work on the period-two construction | Open |
+| [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
 
 ### M001 — Certified leading constant
 
@@ -47,4 +48,14 @@ This exploratory milestone complements M001, M002 and M004. No new theorem or im
 
 ### M007 — Fixed-cutoff-2 arithmetic spectrograph
 
-Assess whether the construction from the period-two covariance in [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) has an explicit precedent. Use its exact spectrum as a reference for M005’s question of which zeta zeros and multiplicities survive in the original variance. Investigate what zero recovery can be certified from a finite sequence of covariance values.
+Assess whether the construction from the period-two covariance in [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) has an explicit precedent.
+
+### M008 — General arithmetic spectrograph
+
+The universal covariance inverse, sparse diagonal inverse, rational decoder and exact spectral correspondence are consolidated in [§1.1.4](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function). The project lead has deferred the following remaining questions rather than making them conditions of that completed principal theorem. No successor target is designated.
+
+- **Uniform diagonal precision.** The [conditional polynomial theorem](ideal-arithmetic-spectrometer.md#9-supporting-result-trading-a-larger-cutoff-for-polynomial-precision) establishes identification of positive coefficients through an integer cutoff N from common variance observations through N² with individual absolute errors strictly below 1/(160N²), provided every prime p between 53 and N admits primes u,v with p/2<u<v<p and 1/u−1/v>1/(5p). The corollary for N<53 is unconditional. Formalize the remaining prime-distribution premise, for example via Nagura's theorem, and construct and verify the corresponding enlarged-cutoff rational inverse. Do not confuse this stronger precision theorem with the already established sparse decoder's response-dependent bound.
+- **Finite zero certification.** Investigate a rigorous certificate for the number of nontrivial zeta zeros inside a specified bounded contour from finitely many recovered coefficients. The [exploratory Taylor-polynomial and Rouché construction](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md#223-a-finite-test-for-zero-counts) is a draft, not an acquired theorem. Audit its analytic estimates and normalization constants, establish certified arithmetic and contour bounds, and verify the proof. A failed sufficient test must not be interpreted as a zero count.
+- **Raw diagonal spectral cancellation.** Quantify total multiplicity lost in the Dirichlet series of the unprocessed variance increments, in contrast with the lossless decoded spectrum. The [exploratory counting argument](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md#224-how-much-multiplicity-can-the-variance-lose) proposes a bound using the verified arithmetic-factor zero counts, the full Riemann–von Mangoldt estimate and a zeta zero-density estimate. Verify these additional analytic dependencies and the loss bound before claiming the rate or an individual noncancellation result. Coordinate with [the remaining spectral-asymptotic questions](#m005--dirichlet-series-structure-and-spectral-asymptotics).
+
+Assess scientific distinctiveness, priority and practical costs separately. The [original research objective and exploratory arguments](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md) are preserved in Git history. Only the unresolved obligations above remain active in this roadmap.

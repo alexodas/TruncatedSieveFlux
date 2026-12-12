@@ -1,0 +1,20 @@
+{
+  "challenge_module": "GeneralSpectrographChallenge",
+  "solution_module": "GeneralSpectrographSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion",
+    "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery",
+    "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability",
+    "TruncatedSieveFluxGeneralSpectrographComparator.rational_diagonal_decoder_correct",
+    "TruncatedSieveFluxGeneralSpectrographComparator.ideal_zeta_spectrometer"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -29,6 +29,25 @@ for name, sha in registered_blobs.items():
     if (root / name).exists():
         raise SystemExit(f"Obsolete root duplicate: {name}")
 
+# Preserve the exact retained earlier candidate artifacts.
+archived_blobs = {
+    "palomar/theorem-02/OscillationChallenge.lean": "3e191fa7a3a9e82155bd9398a339083de825f6d4",
+    "palomar/theorem-02/OscillationSolution.lean": "bfdc04934b4bdbd21f4d1927be194f33c295297b",
+    "palomar/theorem-02/comparator.json": "c16ec0ff83d5ae840e7b23cc78aab76318d88b72",
+    "palomar/theorem-02/formalization.yaml": "e33a57ae474484c9da9a7c9f0c09f0d71989ec5e",
+    "palomar/theorem-03/SpectrographChallenge.lean": "3c3d1ca03702f0ad69f3293d3415e6e244505e67",
+    "palomar/theorem-03/SpectrographSolution.lean": "10b1696120dfaded501ceeb1442373f39c487d3c",
+    "palomar/theorem-03/comparator.json": "2c1dc002629851f65f41a97e530fd1dcd3a3cefe",
+    "palomar/theorem-03/formalization.yaml": "f83a0bc99ea066056aa600fa952a23af1cf72f17"
+}
+for archived_dir in ("palomar/theorem-02", "palomar/theorem-03"):
+    expected = {p for p in archived_blobs if p.startswith(archived_dir + "/")}
+    if set(git("ls-files", archived_dir).splitlines()) != expected:
+        raise SystemExit(f"Archived package inventory changed: {archived_dir}")
+    for path in expected:
+        if git("hash-object", "--no-filters", path) != archived_blobs[path]:
+            raise SystemExit(f"Archived artifact changed: {path}")
+
 lake = tomllib.loads((root / "lakefile.toml").read_text())
 libs = {lib["name"]: lib for lib in lake["lean_lib"]}
 def check_comparator_paths(package_path, config):
@@ -54,7 +73,8 @@ def check_candidate(package_path, challenge, solution, theorem):
     check_comparator_paths(package_path, config)
     if (config["challenge_module"], config["solution_module"]) != (challenge, solution):
         raise SystemExit(f"Unexpected Comparator modules: {package_path}")
-    if config["theorem_names"] != [theorem] or config.get("definition_names") != []:
+    theorems = [theorem] if isinstance(theorem, str) else theorem
+    if config["theorem_names"] != theorems or config.get("definition_names") != []:
         raise SystemExit(f"Unexpected theorem or definition targets: {package_path}")
 
     challenge_path = f"{package_path}/{challenge}.lean"
@@ -65,8 +85,8 @@ def check_candidate(package_path, challenge, solution, theorem):
                          statement, flags=re.MULTILINE)
     if [line.strip() for line in imports] != ["public import Mathlib"]:
         raise SystemExit(f"Unexpected Challenge import: {challenge_path}")
-    if re.findall(r"\b(?:sorry|admit|axiom|sorryAx)\b", statement) != ["sorry"]:
-        raise SystemExit(f"Challenge must contain exactly one statement placeholder: {challenge_path}")
+    if re.findall(r"\b(?:sorry|admit|axiom|sorryAx)\b", statement) != ["sorry"] * len(theorems):
+        raise SystemExit(f"Challenge must contain one statement placeholder per selected theorem: {challenge_path}")
     return challenge_path
 
 
@@ -79,7 +99,11 @@ spectrograph_challenge = check_candidate(
     "palomar/theorem-03", "SpectrographChallenge", "SpectrographSolution",
     "TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph",
 )
-print("Registered Theorem 1 package intact; M006 and M007 Lake and Comparator paths agree.")
+general_challenge = check_candidate(
+    "palomar/theorem-04", "GeneralSpectrographChallenge", "GeneralSpectrographSolution",
+    ["TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion","TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery","TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability","TruncatedSieveFluxGeneralSpectrographComparator.rational_diagonal_decoder_correct","TruncatedSieveFluxGeneralSpectrographComparator.ideal_zeta_spectrometer"],
+)
+print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit
 # current Lake root inventory. Extend this check when introducing submodules.
@@ -132,10 +156,10 @@ for name in sorted(sources):
         raise SystemExit(f"Challenge exceeds source limits: {name}")
 print("All tracked Lean sources have module headers and meet source size limits.")
 
-# Each explicitly selected or archived Challenge has one authorized
-# statement placeholder. All other tracked Lean files remain guarded.
+# Each explicitly selected or archived Challenge has authorized
+# statement placeholders matching its selected theorem inventory. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.
-challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge}
+challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge}
 for name in sorted(sources - challenges):
     for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):

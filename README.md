@@ -12,7 +12,7 @@ The first principal theorem proves a positive linear variance law with a square-
 
 The second principal theorem, [unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance), establishes a lower barrier for the averaged remainder and has passed Lean, NanoDa and con-ron in an independent Comparator check. Palomar registered it as [PALOMAR-2026-12-12-000034 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1).
 
-The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) obtains the complete nontrivial zeta zero spectrum, with multiplicities, from the covariance with a fixed period-two reference. Further open questions concern the leading constant, sharper remainder estimates, higher moments, the spectrum of the diagonal variance and possible links with prime counting.
+The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) obtains the complete nontrivial zeta zero spectrum, with multiplicities, from the covariance with a fixed period-two reference. The [fourth principal theorem](#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) establishes an ideal arithmetic spectrometer: every admissible covariance reference gives exact inversion, and an explicit rational decoder recovers unknown multiplicative signs from sparse, sufficiently accurate diagonal variance observations. The resulting Möbius series, formed from an infinite compatible observation sequence, recovers every nontrivial zeta zero with its full multiplicity. All eight selected statements passed independent comparison. Finite zero certification, uniform polynomial diagonal precision, cancellation in the raw variance spectrum and other research questions remain open.
 
 ## Table of contents
 
@@ -22,8 +22,11 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
     - [1.1.1. Positive linear variance law for periodic Möbius rounding errors](#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors)
     - [1.1.2. Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance)
     - [1.1.3. An Exact Arithmetic Spectrograph for the Nontrivial Zeros of the Riemann Zeta Function](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function)
+    - [1.1.4. An Ideal Arithmetic Spectrometer for the Riemann Zeta Function](#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
     - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
+    - [1.2.11. General covariance inversion and ideal arithmetic spectrometry](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry)
+      - [Detailed scientific account](docs/ideal-arithmetic-spectrometer.md)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
@@ -35,6 +38,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
     - [M006 Palomar registration](docs/building-and-verification.md#m006-palomar-registration)
   - [4.4. Human direction and AI-generated mathematics](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics)
   - [4.5. Running independent verification](docs/building-and-verification.md#45-running-independent-verification)
+    - [Ideal arithmetic spectrometer verification](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
@@ -43,7 +47,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -242,6 +246,86 @@ The theorem gives an exact way to recover the nontrivial zeros of the Riemann ze
 
 [↑ Back to table of contents](#table-of-contents)
 
+#### 1.1.4. An Ideal Arithmetic Spectrometer for the Riemann Zeta Function
+
+The scientific question is whether a quadratic observation of a deterministic arithmetic signal can retain enough information to recover its coefficients and, ultimately, the entire nontrivial zero spectrum of the Riemann zeta function. The earlier period-two construction obtains a spectrum from a particular covariance column. Here the reference may be arbitrary, and even the diagonal variance alone suffices under an explicitly stated model of unknown multiplicative signs. The inverse is not supplied with the unknown odd-prime signs. The result combines eight independently checked statements into a complementary account of covariance inversion and diagonal reconstruction, culminating in a data-to-spectrum theorem for the explicit diagonal decoder. The word ideal refers to exact information recovery and spectral completeness, not to an instrument that locates infinitely many zeros from finitely many observations.
+
+The observations. Let a be a real-valued function on the nonnegative integers. For a nonnegative integer cutoff B and a nonnegative integer m, let Eₐ(B,m) be the sum of a(d)·(m mod d)/d over positive integers d ≤ B. Here m mod d is the nonnegative remainder of division by d, a(d) is a real coefficient, and an empty sum is zero. For any positive integer T divisible by every denominator through B, average the signal over m = 0,…,T−1. For nonnegative integer cutoffs B and R use a common such period through max(B,R), the larger cutoff. Subtract each signal's own mean over that period. The covariance is the mean product of the two centered signals, and the variance Vₐ(B) is the mean squared centered signal. These quantities do not depend on the chosen complete common period. Write μ for the Möbius function: μ(1)=1, μ(n)=0 when a prime square divides n, and otherwise μ(n) is −1 raised to the number of distinct prime factors of n. Write Q(B,R) for the covariance with a=μ, so Q(B,B)=V_μ(B).
+
+Universal covariance inversion. For every positive integer n and every integer R≥2 define W(n,R) as the sum of μ(d)·(gcd(n,d)²−1)/d over 1≤d≤R, where gcd denotes the greatest common divisor. The covariance identity gives 12n·[Q(n,R)−Q(n−1,R)]=μ(n)W(n,R). The substantive arithmetic result is W(2k,R)≠0 for every positive integer k and every R≥2, including when k shares primes with the reference. If L(R) is the least common multiple of 1,…,R, then |W(2k,R)|≥1/L(R). The proof separates small references and isolates a prime denominator using Bertrand's postulate, then excludes modular cancellation. Thus the quotient −24k·[Q(2k,R)−Q(2k−1,R)]/W(2k,R) equals −μ(2k) for any such reference, including one chosen independently at each k.
+
+Finite noisy covariance recovery. For any positive cutoff N and every 1≤k≤N, choose an integer reference R≥2 and observe the two required covariance values with individual absolute errors strictly less than 1/(96kL(R)). Evaluate the same quotient with the measured difference, keeping the arithmetic weight exact. The result lies strictly within 1/2 of the integer −μ(2k), which is the unique integer at distance less than 1/2. This gives simultaneous exact recovery from a finite set of perturbed measurements, without excluding indices that share primes with the reference.
+
+Calibrated spectral correspondence. Let z be complex, Re z its real part, and ζ the Riemann zeta function, defined by its absolutely convergent Dirichlet series for Re z>1 and meromorphically continued elsewhere. Powers of a positive integer use its real natural logarithm. The series of the decoded coefficients −μ(2k), weighted by k^(−2z) and summed over k≥1, converges absolutely for Re z>1/2 and equals 1/[(1−2^(−2z))ζ(2z)], independently of the selected references. A second construction at fixed integer R≥2 uses just the exact nonzero calibration Q(2,R). Let P_R be the product of primes p≤R. For gcd(k,P_R)=1 the quantity k·[Q(2k,R)−Q(2k−1,R)]/Q(2,R) equals μ(k); set the coefficient to zero otherwise. Its series equals 1/[F_R(z)ζ(2z)], where F_R(z) is the finite product of (1−p^(−2z)) over primes p≤R. Each factor is nonzero for Re z>0. The normalized zero function Z_R(z) is the entire extension of (2z−1)F_R(z)ζ(2z); at z=1/2 it equals the nonzero product of (1−1/p) over the same primes. The meromorphic function (2z−1)/Z_R(z) continues the series globally and equals 1/[F_R(z)ζ(2z)] as a meromorphic expression away from 2z=1. In the positive half-plane its poles, and the zeros of Z_R, occur exactly at ρ/2 for nontrivial zeta zeros ρ, with identical multiplicities. A nontrivial zero means a zero with real part strictly between zero and one.
+
+The unknown-sign model and the first observable cutoff. Now let a(1)=1, a(2)=−1, a(uv)=a(u)a(v) for coprime positive integers u,v, a(p)∈{−1,+1} at every prime p, and a(n)=0 whenever a prime square divides n. The odd-prime signs can vary independently. Define Mₐ(p) as the sum of a(j)/j over positive odd integers j<p. For every odd prime p, two such models agreeing on all prime signs below p give identical variances at all B<2p, even if they differ at p and at later primes. At cutoff 2p one has the exact increment formula 16p²·[Vₐ(2p)−Vₐ(2p−1)]=1+2p·a(p)Mₐ(p). The response Mₐ(p) is never zero: for p=3 it is 1, and for larger p a prime in the upper half of the summation interval isolates a nonzero signed numerator. The two possible variances at 2p have distance |Mₐ(p)|/(4p), so agreement at this cutoff is equivalent to agreement at p, provided the earlier signs agree. This identifies the earliest cutoff at which the sign becomes observable in this model.
+
+Sparse exact and noisy diagonal identifiability. Let N be a positive integer cutoff and x(p) a real observation indexed by the odd primes p≤N. Given only Vₐ(2p) for each odd prime p≤N, every positive coefficient a(n) with n≤N is uniquely determined. No off-diagonal covariance is required. More generally, suppose x(p) is a common measured value for two admissible models a and b. If |x(p)−Vₐ(2p)|<|Mₐ(p)|/(8p) and |x(p)−V_b(2p)|<|M_b(p)|/(8p) for every odd prime p≤N, then a(n)=b(n) for every 1≤n≤N. The bounds are strict half-gaps and depend only on earlier signs. Induction over the primes proves the assertion, including when the signs at later primes are not known.
+
+Explicit rational reconstruction. The inverse processes the positive integers in increasing order, initially assigning −1 at two and +1 to the other primes. At an odd prime p it completes the current assignment multiplicatively on squarefree positive integers (products of distinct primes, including one) and sets nonsquarefree coefficients to zero. Call this temporary completion f. It computes the base V_f(2p−1)+1/(16p²) and the response M_f(p)/(8p). For the two candidate signs it adds or subtracts the response from the base and chooses the prediction closest to x(p), breaking ties in favor of +1. It then replaces the sign at p. The variance used in the computation is the finite double sum of f(i)f(j)(gcd(i,j)²−1)/(12ij) over 1≤i,j≤B at cutoff B, which equals the actual complete-period variance. With rational input x(p), all arithmetic and comparisons in this finite recursion are rational and executable; x need only be evaluated at the indicated primes. After processing through N, the decoder D(x,N,n) returns the product of the reconstructed signs at the distinct prime divisors of n if n is squarefree, and zero otherwise. At n=1 the product is empty and equals 1. The correctness theorem proves D(x,N,n)=a(n) for 1≤n≤N whenever the observations meet the strict half-gap conditions for a. Thus each recovered coefficient is exact; errors do not propagate as continuously perturbed coefficients into later steps. No complexity or running-time advantage is asserted.
+
+The ideal arithmetic spectrometer theorem. Exact rational observations of the Möbius signal exist. The very same rational decoder is correct for every admissible unknown-sign model satisfying the stated finite precision conditions. For any infinite rational observation sequence compatible with μ at every finite cutoff, define the series H from the actual decoder output, with coefficient D(x,n,n) and weight n^(−2z) at each positive n. For Re z>1/2 this series converges absolutely and equals 1/ζ(2z). It admits a global meromorphic continuation H and an entire normalization Z such that H(z)=(2z−1)/Z(z) and Z(1/2)=1, with H(z)=1/ζ(2z) when 2z≠1 (as meromorphic functions, with pole orders understood locally). In Re z>0, Z(z)=0 exactly when 2z is a nontrivial zeta zero; its order of vanishing, the number of powers of the displacement from the zero that can be removed before reaching a nonzero analytic factor, equals the multiplicity of that zero. For every positive integer r, H has a pole of order r (the negative of its meromorphic local order) at z exactly when 2z is a nontrivial zeta zero of multiplicity r. There are no missing zeros, additional zeros of the normalization or spurious poles in this half-plane. The analytic conclusion is obtained from the decoded sequence, not by defining the decoder in terms of ζ or prescribing the Möbius coefficients. No Riemann hypothesis is assumed.
+
+Scientific significance and scope. The known covariance identity and the classical reciprocal-zeta Dirichlet series are inputs, not novelty claims. The mathematical contribution is the intervening inverse theory: universal noncancellation of all even reference weights; precise visibility of an unknown prime sign in a quadratic variance; sparse exact and stable identification; and a concrete rational inverse connecting these finite observations to a complete analytic spectrum. Unlike a parity computation for a fixed reference, this result establishes what information is retained in the diagonal observations within the unknown-sign model. It does not assert that the raw Dirichlet series of variance increments has all those poles, that a finite number of noisy measurements certifies a count of zeta zeros in a bounded region, that the diagonal tolerance is uniformly polynomial for arbitrary cutoffs, or that computing the observations or decoding is faster than established zeta methods. Spectral completeness uses an infinite compatible sequence, although every coefficient uses only a finite prefix. The eight statements have passed independent formal comparison with the standard three Lean foundational axioms. Scientific originality, priority, practical utility and independent specialist acceptance remain open.
+
+Logical structure of the eight statements. The proof has two complementary arithmetic routes, not a single chain in which every numbered statement depends on the preceding one. The numbers below identify the eight selected statements in their formal comparison order.
+
+The covariance route:
+
+1. Universal covariance inversion establishes nonvanishing at every even step for every reference cutoff R≥2 and recovers −μ(2k).
+2. Finite noisy covariance recovery adds an explicit error tolerance and exact integer recovery to this inverse.
+3. Calibrated exact spectral correspondence connects the recovered coefficients to the reciprocal-zeta series, and proves exact zero and pole multiplicities for the calibrated construction.
+
+The diagonal route:
+
+4. The first observable diagonal cutoff identifies the first measurement that distinguishes an unknown prime sign and proves a strictly positive separation between its two possible values.
+5. Sparse exact diagonal identifiability extends this local distinction by induction to the entire finite coefficient prefix.
+6. Sparse noisy diagonal identifiability extends the uniqueness guarantee to observations within the strict half-gap.
+7. Rational diagonal decoder correctness realizes the local prediction rule as an explicit finite inverse, with exact recovery under the stated error conditions.
+8. The ideal arithmetic spectrometer theorem applies that same decoder to compatible Möbius observations at all finite cutoffs. The recovered full Möbius sequence and the reciprocal-zeta identity yield the complete spectrum with exact multiplicities. This last step uses the analytic correspondence for the full reciprocal zeta function, rather than assuming that the raw diagonal spectrum is complete.
+
+The logical picture can be read as follows (arrows indicate mathematical progression, not necessarily direct dependencies between the named Lean declarations):
+
+    Complete-period covariance kernel
+      ├─ Covariance observations with arbitrary reference
+      │    → (1) Universal inversion
+      │       ├→ (2) Stable integer recovery
+      │       └→ (3) Calibrated spectral correspondence
+      │          → Exact spectrum from covariance
+      │
+      └─ Diagonal variance observations with unknown signs
+           → (4) First observable cutoff and nonzero response
+              ├→ (5) Exact sparse identification
+              ├→ (6) Noisy sparse identification
+              └→ (7) Explicit rational decoder and correctness
+                    + compatible Möbius data at every cutoff
+                    + reciprocal-zeta identity and analytic order theory
+                    → (8) Ideal arithmetic spectrometer theorem
+                       → Exact spectrum from decoded variance.
+
+    Exact spectrum from covariance ─────┐
+                                        ├→ Common spectral outcome:
+    Exact spectrum from decoded variance┘   all nontrivial zeta zeros,
+                                            with their full multiplicities.
+
+Earlier registered research. The complete-period covariance kernel is part of the mathematical foundation of the [positive linear variance law](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), registered on December 7, 2026. The [unconditional two-sided quarter-power oscillation theorem](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1), registered on December 12, 2026, studies the averaged remainder of the original variance and establishes a separate analytic consequence of surviving poles. The present inverse theorem addresses a different question: whether the full nontrivial zero spectrum is recoverable from the observations after decoding. The earlier variance asymptotic and oscillation conclusion are not required as hypotheses of the present inverse. These registrations provide scientific context and provenance, not evidence that the present result has itself been registered or scientifically accepted.
+
+Conclusion: two complementary routes to one complete spectrum. The covariance route establishes universality with respect to the choice of reference: any integer reference cutoff R≥2 permits exact recovery of −μ(2k), with an explicit finite precision guarantee. Writing c(k)=−μ(2k), these coefficients also determine the full Möbius sequence by classical parity identities: for positive odd n, μ(n)=c(n), and for positive even n, μ(n)=−c(n/2). In particular c(1),…,c(N) determine μ(n) for every 1≤n≤N. The diagonal route establishes a different form of identifiability on a class of unknown sign models: the unknown odd-prime signs, not supplied to the inverse, are recoverable from sparse quadratic variance observations alone by an explicit rational decoder. Its precision guarantee is response-dependent, whereas the covariance tolerance can be specified from the cutoff indices alone. Neither route requires observations from the other.
+
+The two routes agree on the spectrum, although they produce different analytic functions. Write H_C for the varying-reference covariance series and H_D for the series of the diagonal decoder output on compatible Möbius data. In their common half-plane of absolute convergence, Re z>1/2,
+
+    H_C(z) = 1/[(1−2^(−2z))ζ(2z)],
+    H_D(z) = 1/ζ(2z),
+    H_D(z) = (1−2^(−2z)) H_C(z).
+
+The finite factor 1−2^(−2z) is analytic and nonzero throughout Re z>0 because |2^(−2z)|=2^(−2 Re z)<1. More generally, the fixed-reference calibrated construction differs from H_D by the finite Euler product F_R defined above: H_D=F_R H_R, where H_R is its calibrated meromorphic continuation. These relations extend meromorphically to the positive half-plane; multiplication by a nonvanishing analytic factor preserves local zero and pole orders. Thus both routes identify exactly the same nontrivial zeros ρ at the rescaled points ρ/2, with no loss of multiplicity. The exact spectral equivalence here is a consequence of the established reciprocal-zeta and order formulas, not an additional independently selected statement.
+
+Taken together, the eight statements establish the ideal arithmetic spectrometer in two complementary senses: freedom of reference in covariance inversion and lossless reconstruction from the diagonal alone within the unknown-sign model. Spectral completeness is their common scientific outcome. In the formal comparison, however, statement (8) specifically proves the diagonal data-to-spectrum theorem, while statement (3) establishes the calibrated covariance correspondence. The common outcome in the diagram summarizes these established results; it is not a ninth theorem or a claim that statement (8) requires covariance observations. Finite coefficient recovery, infinite-data spectral completeness and the unresolved problem of certified finite-data zero counts remain distinct.
+
+**Further reading and verification.** The [full scientific account and supporting proofs](docs/ideal-arithmetic-spectrometer.md) explains all eight selected statements, their dependencies and the separately established conditional polynomial precision result. It forms part of [§1.2.11](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry). The [Mathlib-only Challenge](palomar/theorem-04/GeneralSpectrographChallenge.lean), [Solution](palomar/theorem-04/GeneralSpectrographSolution.lean), [substantive Lean proof](GeneralSpectrographResearch.lean), [scientific metadata](palomar/theorem-04/formalization.yaml) and [verification record](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification) are available. This principal result is promoted by the project lead; it has passed independent formal comparison but has not been submitted to or registered by Palomar.
+
+[↑ Back to table of contents](#table-of-contents)
+
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
@@ -258,4 +342,6 @@ The theorem gives an exact way to recover the nontrivial zeros of the Riemann ze
 - [Fixed-cutoff spectrograph proof](SpectrographResearch.lean) and [third Comparator package](palomar/theorem-03/).
 - [NIST DLMF §27.4](https://dlmf.nist.gov/27.4) and [§25.15](https://dlmf.nist.gov/25.15) document the classical Möbius Dirichlet series and Dirichlet L-functions.
 - H. Davenport, [On some infinite series involving arithmetical functions](https://doi.org/10.1093/qmath/os-8.1.8), 1937, gives related Fourier analysis of arithmetic series.
+- [General covariance and diagonal inverse proof](GeneralSpectrographResearch.lean), [ideal arithmetic spectrometer package](palomar/theorem-04/) and [detailed scientific account](docs/ideal-arithmetic-spectrometer.md).
+- Arnaud Durand and Stéphane Jaffard, [Multivariate Davenport series](https://arxiv.org/abs/1205.2343), related sawtooth series; Christoph Aistleitner, István Berkes and Kristian Seip, [GCD sums and systems of dilated functions](https://arxiv.org/abs/1210.0741), related GCD forms.
 - [Apache License 2.0](LICENSE).

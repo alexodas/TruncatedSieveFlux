@@ -9,7 +9,7 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-02/comparator.json}
+config_source=${1:-palomar/theorem-04/comparator.json}
 
 lake exe cache get
 
@@ -22,6 +22,9 @@ case "$config_source" in
     ;;
   palomar/theorem-03/comparator.json)
     lake build SpectrographChallenge SpectrographSolution
+    ;;
+  palomar/theorem-04/comparator.json)
+    lake build GeneralSpectrographChallenge GeneralSpectrographSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2
@@ -60,7 +63,27 @@ if lake comparator --config "$config"; then
   exit 0
 else
   status=$?
-  if [ "$config_source" = palomar/theorem-02/comparator.json ]; then
+  if [ "$config_source" = palomar/theorem-04/comparator.json ]; then
+    audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
+    audit_dir=$(mktemp -d)
+    trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
+    for module_name in GeneralSpectrographChallenge GeneralSpectrographSolution; do
+      {
+        printf 'module\n\nimport all %s\n\n' "$module_name"
+        printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true'
+        for definition in roundingError errorMean covariance Q W L decode coefficient P calibrated eulerFactor zeroSpectrum poleSpectrum SignModel signedSignal signedMean diagonalVariance oddResponse rationalCompletion rationalVariance rationalOddResponse nearestSign predictSign greedyStep greedySigns rationalDecode Compatible; do
+          printf '#print TruncatedSieveFluxGeneralSpectrographComparator.%s\n' "$definition"
+        done
+      } > "$audit"
+      if lake env lean "$audit" > "$audit_dir/$module_name.txt" 2>&1; then
+        :
+      else
+        cat "$audit_dir/$module_name.txt" >&2
+      fi
+    done
+    echo "Difference in elaborated definitions (Challenge vs Solution):"
+    diff -u "$audit_dir/GeneralSpectrographChallenge.txt" "$audit_dir/GeneralSpectrographSolution.txt" || true
+  elif [ "$config_source" = palomar/theorem-02/comparator.json ]; then
     audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
     audit_dir=$(mktemp -d)
     trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
