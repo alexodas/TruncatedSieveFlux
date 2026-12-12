@@ -1,0 +1,15 @@
+{
+  "challenge_module": "GeneralSpectrographChallenge",
+  "solution_module": "GeneralSpectrographSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion",
+    "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery",
+    "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

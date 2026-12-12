@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Universal Covariance Inversion and Stable Arithmetic Spectrograph for Riemann Zeros"
+  description: >-
+    For periodic Möbius rounding signals, every integer reference R ≥ 2
+    admits exact inversion at every positive even step 2k, including indices
+    sharing primes with the reference. The arithmetic weight
+    W(2k,R) = Σ_{1≤d≤R} μ(d)(gcd(2k,d)²−1)/d never vanishes.
+    The proof uses small-cutoff analysis and isolation of a prime denominator
+    using Bertrand's postulate, followed by modular noncancellation.
+    Its absolute value is at least 1/L, where L is the least common multiple
+    of 1 through R. Two successive covariance values recover −μ(2k).
+    If each observation has absolute error less than 1/(96kL), nearest-integer
+    recovery is exact, simultaneously on any finite index range with
+    independently chosen references. For infinite exact data the decoded
+    series is the classical odd Möbius series. Alternatively a single
+    nonzero calibration Q(2,R) recovers μ(k) on indices coprime to the product
+    of primes through R, with other coefficients set to zero.
+    The resulting Dirichlet series equals the reciprocal of ζ(2z) times the
+    reciprocal of the finite Euler product over these primes for Re z > 1/2.
+    Its meromorphic continuation and holomorphic normalization recover exactly
+    the nontrivial zeta zeros at half their arguments, with full multiplicity
+    and without spurious zeros in Re z > 0. No Riemann hypothesis is assumed.
+    Arithmetic inversion and stability, rather than the classical Euler
+    product, are the focus of the candidate. Finite zero certification,
+    raw diagonal spectral loss, computational superiority and priority
+    are not established here.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.NT", "math.LO"]
+  msc2020: ["11M06", "11M26", "11N37", "03B35"]
+sources:
+  - title: "General-reference covariance inversion and exact spectral correspondence"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/8f17d65fd476b4213e683f6824e4b28604ee054f/GeneralSpectrographResearch.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "Substantive proof in this repository; mathematical priority remains undetermined."
+  - title: "A sum of fractional parts"
+    authors: ["Robert Israel"]
+    id: "https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts"
+    type: "web discussion"
+    relationship: "background"
+    note: "Antecedent of the complete-period covariance calculation."
+  - title: "NIST DLMF, Euler Products and Dirichlet Series"
+    id: "https://dlmf.nist.gov/27.4"
+    relationship: "background"
+    note: "Classical reciprocal zeta Dirichlet series."
+  - title: "NIST DLMF, Dirichlet L-functions"
+    id: "https://dlmf.nist.gov/25.15"
+    relationship: "background"
+    note: "Principal-character Euler products."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "builds-on"
+    note: "Uses the modular covariance identity supporting the registered variance theorem, not its asymptotic conclusion."
+status:
+  scope: >-
+    The substantive unified theorem passed build and kernel replay in run
+    49000073183 at commit 8f17d65fd476b4213e683f6824e4b28604ee054f.
+    Verification of the independent three-statement package is pending.
+automation:
+  methods:
+    - method: "copilot"
+      models: ["GPT-6", "GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Interactive proof construction under human direction, pinned Lean and Mathlib, GitHub kernel checks."
+      prompting_notes: "The project lead directed general-reference research and requested a multi-statement comparison package."
+fidelity:
+  divergences: >-
+    The Challenge imports only Mathlib and defines the signal, covariance,
+    arithmetic weights, inverse and analytic representations directly.
+    The finite precision bound assumes exact reference weights and errors
+    bounded in the two covariance observations.
+    The calibration result assumes exact calibration and exact data.
+    The spectrum statement uses infinite exact data; finite zero counting,
+    unknown diagonal signs and raw diagonal spectral loss remain open.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Independent Comparator and specialist assessment are pending. The classical zeta identity is background, not a novelty claim."
+alignment:
+  namespace: "TruncatedSieveFluxGeneralSpectrographComparator"
+  statements:
+    - source: "universal covariance inversion"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+    - source: "finite noisy covariance recovery"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+    - source: "calibrated exact spectral correspondence"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."

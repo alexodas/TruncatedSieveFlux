@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution"]
 
 [[require]]
 name = "mathlib"
@@ -106,3 +106,13 @@ roots = ["SpectrographChallenge"]
 name = "SpectrographSolution"
 srcDir = "palomar/theorem-03"
 roots = ["SpectrographSolution"]
+
+[[lean_lib]]
+name = "GeneralSpectrographChallenge"
+srcDir = "palomar/theorem-04"
+roots = ["GeneralSpectrographChallenge"]
+
+[[lean_lib]]
+name = "GeneralSpectrographSolution"
+srcDir = "palomar/theorem-04"
+roots = ["GeneralSpectrographSolution"]

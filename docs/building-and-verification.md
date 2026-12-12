@@ -72,7 +72,7 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution
+lake build Zeta23 SieveSupport VarianceResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker SpectrographResearch
@@ -664,3 +664,8 @@ The project lead authorized consolidation as [§1.1.3](../README.md#113-an-exact
 
 
 [Run 49000073183](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49000073183) passed compilation, module kernel replay and repository guards on [commit 8f17d65](https://github.com/alexodas/TruncatedSieveFlux/commit/8f17d65fd476b4213e683f6824e4b28604ee054f). This verifies `generalVariableReferenceDirichletSeries_hasSum`, `generalMeasuredCoefficient_lcm_integer_iff` and the unified `general_arithmetic_spectrograph` theorem. Independent Comparator was skipped; no M008 comparison candidate has been designated. This verification concerns the covariance-reference results of §2.2.1, not the remaining M008 research objectives or scientific priority.
+
+
+#### General-reference independent comparison candidate
+
+The project lead requested independent comparison of the established §2.2.1 results in multiple statements. The new package [theorem-04](../palomar/theorem-04/comparator.json) selects universal nonvanishing and inversion, simultaneous finite noisy covariance recovery, and exact calibrated spectral correspondence. Previous packages remain unchanged. The Mathlib-only [Challenge](../palomar/theorem-04/GeneralSpectrographChallenge.lean) and [Solution](../palomar/theorem-04/GeneralSpectrographSolution.lean) use the same selected statement text and fixed definitions. The configuration has an empty definition allowlist and the three standard foundations. The [metadata](../palomar/theorem-04/formalization.yaml) distinguishes arithmetic inversion and stability from the classical Euler product and states the open diagonal and finite zero-counting questions. The package is pending compilation, kernel replay and strict comparison. Run `bash scripts/check.sh palomar/theorem-04/comparator.json`; submission project path is the repository root, Comparator config `palomar/theorem-04/comparator.json`, metadata `palomar/theorem-04/formalization.yaml`. No submission or promotion is implied.
