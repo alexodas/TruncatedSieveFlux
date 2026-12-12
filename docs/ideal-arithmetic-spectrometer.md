@@ -285,15 +285,23 @@ An infinite compatible observation sequence determines the entire spectrum in th
 
 **Formal references.** Selected statement `ideal_zeta_spectrometer` in the [independent Solution](../palomar/theorem-04/GeneralSpectrographSolution.lean) (namespace `TruncatedSieveFluxGeneralSpectrographComparator`). Its substantive ingredients include `moebiusReal_diagonalSignModel`, `diagonalCompatible_exact`, `diagonalDecodedSequence_eq_moebius`, `diagonalDecodedSequence_hasSum`, `ideal_zeta_spectrometer` in the substantive namespace, `diagonalGreedySequence_eq_decoded`, `rationalDiagonalDecodedSequence_hasSum` and the analytic continuation/order theorems of Section 4 with the empty Euler product. The independently selected statement explicitly proves existence of rational compatible observations and connects its meromorphic function to the executable decoder's series.
 
-The dependency chain is:
+The diagonal data-to-spectrum dependency chain is:
 
     complete-period observations
         → exact covariance kernel
-        → nonvanishing and prime-sign visibility
+        → nonzero diagonal response and prime-sign visibility
         → finite identification and rational reconstruction
         → full Möbius coefficient sequence for compatible inputs
         → absolutely convergent reciprocal-zeta Dirichlet series
         → meromorphic continuation and exact local orders.
+
+### 8.3. Equivalence of the two decoded spectra
+
+The covariance route gives the varying-reference series H₂ from Section 4.1, while the diagonal route gives H from Section 8.1. In their common convergence half-plane Re z>1/2,
+
+    H(z) = (1−2^(−2z)) H₂(z).
+
+More generally H(z)=F_R(z)H_R(z) for the fixed-reference calibrated construction of Section 4.2. These equalities extend as identities of meromorphic functions. The multiplying factors are nonzero in Re z>0, so they preserve the exact local pole orders. Both routes therefore have the same complete nontrivial zero spectrum, although the functions and measurements are different. Universal covariance inversion also determines the entire positive Möbius sequence: from c(k)=−μ(2k), one has μ(n)=c(n) for odd n and μ(n)=−c(n/2) for even n. The diagonal inverse is distinguished by its admissible unknown-sign class and lack of an off-diagonal reference. Neither route requires observations from the other. The combined scientific outcome is a synthesis of selected statements 1–8, not an additional independently selected theorem; statement 8 is specifically the diagonal data-to-spectrum assertion.
 
 ## 9. Supporting result: trading a larger cutoff for polynomial precision
 
