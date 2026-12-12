@@ -2,6 +2,7 @@ module
 
 public import SpectrographResearch
 public import Mathlib.NumberTheory.Bertrand
+public import Mathlib.Algebra.GCDMonoid.Finset
 import all SpectrographResearch
 import all VarianceResearch
 
@@ -775,5 +776,97 @@ theorem generalMeasuredCoefficient_exact_integer (k R : ℕ) (hk : 0 < k)
   refine ⟨-ArithmeticFunction.moebius (2*k), h, ?_⟩
   intro b hb
   exact generalMeasuredCoefficient_unique_integer _ _ _ hb h
+
+
+/-! ## Uniform precision from a common denominator -/
+
+/-- The least common multiple of the reference denominators. -/
+def generalReferenceLCM (R : ℕ) : ℕ :=
+  (Finset.Icc 1 R).lcm id
+
+theorem generalReferenceLCM_pos (R : ℕ) : 0 < generalReferenceLCM R := by
+  apply Nat.pos_of_ne_zero
+  unfold generalReferenceLCM
+  apply Finset.lcm_ne_zero_iff.mpr
+  intro d hd
+  exact Nat.ne_of_gt (Finset.mem_Icc.mp hd).1
+
+theorem dvd_generalReferenceLCM (R d : ℕ) (hd : d ∈ Finset.Icc 1 R) :
+    d ∣ generalReferenceLCM R := by
+  unfold generalReferenceLCM
+  exact Finset.dvd_lcm hd
+
+/-- Any positive common multiple of the reference denominators clears
+all denominators of the weight, giving an integer. -/
+theorem generalReferenceWeight_clear_denominators (n R L : ℕ)
+    (hL : ∀ d ∈ Finset.Icc 1 R, d ∣ L) :
+    ∃ A : ℤ, (L : ℝ) * generalReferenceWeight n R = (A : ℝ) := by
+  refine ⟨∑ d ∈ Finset.Icc 1 R,
+    generalReferenceNumerator n d * ((L/d : ℕ) : ℤ), ?_⟩
+  rw [generalReferenceWeight_eq_integer_numerators, Finset.mul_sum]
+  push_cast
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hd0 : (d : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1)
+  have he : (L/d : ℕ) * d = L := Nat.div_mul_cancel (hL d hd)
+  have he' : ((L/d : ℕ) : ℝ) * (d : ℝ) = (L : ℝ) := by exact_mod_cast he
+  rw [← he']
+  field_simp [hd0] <;> ring
+
+/-- A nonzero weight has magnitude at least the reciprocal of any
+positive common denominator. -/
+theorem generalReferenceWeight_abs_lower_bound (k R L : ℕ)
+    (hk : 0 < k) (hR : 2 ≤ R) (hLp : 0 < L)
+    (hL : ∀ d ∈ Finset.Icc 1 R, d ∣ L) :
+    1 / (L : ℝ) ≤ |generalReferenceWeight (2*k) R| := by
+  obtain ⟨A, hA⟩ := generalReferenceWeight_clear_denominators (2*k) R L hL
+  have hLp' : 0 < (L : ℝ) := by exact_mod_cast hLp
+  have hAn : A ≠ 0 := by
+    intro hz
+    rw [hz, Int.cast_zero] at hA
+    exact (mul_ne_zero (ne_of_gt hLp') (generalReferenceWeight_ne_zero k R hk hR)) hA
+  have hAi : (1 : ℝ) ≤ |(A : ℝ)| := by
+    by_cases h : 0 ≤ A
+    · have h1 : (1 : ℤ) ≤ A := by omega
+      have h1' : (1 : ℝ) ≤ (A : ℝ) := by exact_mod_cast h1
+      rw [abs_of_nonneg (by positivity : 0 ≤ (A : ℝ))]
+      exact h1'
+    · have h1 : A ≤ -1 := by omega
+      have h1' : (A : ℝ) ≤ -1 := by exact_mod_cast h1
+      rw [abs_of_nonpos (by linarith : (A : ℝ) ≤ 0)]
+      linarith
+  have habs := congrArg (fun x : ℝ => |x|) hA
+  rw [abs_mul, abs_of_pos hLp'] at habs
+  apply (div_le_iff₀ hLp').2
+  rw [mul_comm, habs]
+  exact hAi
+
+theorem generalReferenceWeight_abs_lower_bound_lcm (k R : ℕ)
+    (hk : 0 < k) (hR : 2 ≤ R) :
+    1 / (generalReferenceLCM R : ℝ) ≤ |generalReferenceWeight (2*k) R| :=
+  generalReferenceWeight_abs_lower_bound k R (generalReferenceLCM R) hk hR
+    (generalReferenceLCM_pos R) (dvd_generalReferenceLCM R)
+
+/-- An observation tolerance depending only on the two cutoff indices
+is sufficient for unique integer recovery. -/
+theorem generalMeasuredCoefficient_exact_integer_lcm (k R : ℕ) (hk : 0 < k)
+    (hR : 2 ≤ R) (u v : ℝ)
+    (hu : |u - generalCovariance (2*k) R| <
+      1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)))
+    (hv : |v - generalCovariance (2*k-1) R| <
+      1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ))) :
+    ∃! a : ℤ, |generalMeasuredCoefficient k R u v - (a : ℝ)| < 1/2 := by
+  have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
+  have hL : 0 < (generalReferenceLCM R : ℝ) := by
+    exact_mod_cast generalReferenceLCM_pos R
+  have ht : 1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)) ≤
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ)) := by
+    calc
+      _ = (1 / (generalReferenceLCM R : ℝ)) / (96 * (k : ℝ)) := by ring
+      _ ≤ _ := div_le_div_of_nonneg_right
+        (generalReferenceWeight_abs_lower_bound_lcm k R hk hR) (by positivity)
+  exact generalMeasuredCoefficient_exact_integer k R hk hR u v
+    (lt_of_lt_of_le hu ht) (lt_of_lt_of_le hv ht)
 
 end TruncatedSieveFlux
