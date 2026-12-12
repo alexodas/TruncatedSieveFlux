@@ -2031,4 +2031,208 @@ theorem signedVariance_prime_observation_unique {f : ℕ → ℝ}
   rw [hval] at hx
   exact diagonal_sign_response_unique _ _ _ _ _ ht (hf.prime_sign p hp) hpred hx
 
+
+/-! ## Identifiability from sparse diagonal observations -/
+
+/-- Agreement of the prime signs below a cutoff implies agreement of all
+positive coefficients below that cutoff. -/
+theorem DiagonalSignModel.agree_below {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (P : ℕ)
+    (h : ∀ q : ℕ, Nat.Prime q → q < P → f q = g q) :
+    ∀ n : ℕ, 0 < n → n < P → f n = g n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro hn hnP
+    by_cases h1 : n = 1
+    · subst n
+      rw [hf.one, hg.one]
+    by_cases hp : Nat.Prime n
+    · exact h n hp hnP
+    by_cases hs : Squarefree n
+    · obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd h1
+      obtain ⟨m, hm⟩ := hqd
+      have hm0 : 0 < m := by
+        by_contra he
+        have hmz : m = 0 := by omega
+        simp [hmz] at hm
+        omega
+      have hmn : m < n := by
+        rw [hm]
+        have := Nat.mul_le_mul_right m hq.two_le
+        omega
+      have hqn : q ≤ n := Nat.le_of_dvd hn ⟨m, hm⟩
+      have hc : Nat.Coprime q m :=
+        Nat.coprime_of_squarefree_mul (hm ▸ hs)
+      rw [hm, hf.multiplicative q m hc, hg.multiplicative q m hc,
+        h q hq (by omega), ih m hmn hm0 (by omega)]
+    · rw [hf.nonsquarefree n hs, hg.nonsquarefree n hs]
+
+/-- Every composite predecessor of twice the target prime depends only
+on earlier prime signs; the prime itself is the only possible large
+prime factor of a prime predecessor. -/
+theorem DiagonalSignModel.agree_composite_below_twice {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (P n : ℕ)
+    (h : ∀ q : ℕ, Nat.Prime q → q < P → f q = g q)
+    (hn : 0 < n) (hnP : n < 2*P) (hnprime : ¬ Nat.Prime n) :
+    f n = g n := by
+  by_cases h1 : n = 1
+  · subst n
+    rw [hf.one, hg.one]
+  by_cases hs : Squarefree n
+  · obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd h1
+    obtain ⟨m, hm⟩ := hqd
+    have hm0 : 0 < m := by
+      by_contra he
+      have hmz : m = 0 := by omega
+      simp [hmz] at hm
+      omega
+    have hm1 : m ≠ 1 := by
+      intro he
+      rw [he, mul_one] at hm
+      exact hnprime (hm.symm ▸ hq)
+    have hqP : q < P := by
+      have hh := Nat.mul_le_mul_left q (show 2 ≤ m by omega)
+      rw [← hm, mul_comm q 2] at hh
+      omega
+    have hmP : m < P := by
+      have hh := Nat.mul_le_mul_right m hq.two_le
+      rw [← hm] at hh
+      omega
+    have hc : Nat.Coprime q m :=
+      Nat.coprime_of_squarefree_mul (hm ▸ hs)
+    rw [hm, hf.multiplicative q m hc, hg.multiplicative q m hc,
+      h q hq hqP, hf.agree_below hg P h m hm0 hmP]
+  · rw [hf.nonsquarefree n hs, hg.nonsquarefree n hs]
+
+private theorem diagonal_large_prime_square {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g)
+    (q : ℕ) (hq : Nat.Prime q) : f q * f q = g q * g q := by
+  rcases hf.prime_sign q hq with h | h <;>
+    rcases hg.prime_sign q hq with h' | h' <;> rw [h, h'] <;> norm_num
+
+/-- All variance observations below twice the next unknown prime are
+independent of the as-yet unknown prime signs, not merely of a single
+coefficient change. -/
+theorem signedVariance_eq_of_earlier_prime_signs {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (P B : ℕ)
+    (h : ∀ q : ℕ, Nat.Prime q → q < P → f q = g q)
+    (hB : B < 2*P) :
+    signedVariance f B = signedVariance g B := by
+  have hag (d : ℕ) (hd : d ∈ Finset.Icc 1 B)
+      (hx : ¬ (Nat.Prime d ∧ P ≤ d)) : f d = g d := by
+    have hI := Finset.mem_Icc.mp hd
+    by_cases hp : Nat.Prime d
+    · exact h d hp (by
+        by_contra hn
+        exact hx ⟨hp, by omega⟩)
+    · exact hf.agree_composite_below_twice hg P d h hI.1 (by omega) hp
+  have hcop (q d : ℕ) (hq : Nat.Prime q) (hqP : P ≤ q)
+      (hd : d ∈ Finset.Icc 1 B) (hne : d ≠ q) :
+      Nat.gcd d q = 1 := by
+    rw [general_gcd_prime d q hq,
+      if_neg (diagonal_prime_not_dvd_of_lt_twice q d
+        (Finset.mem_Icc.mp hd).1 (by
+          have hdB := (Finset.mem_Icc.mp hd).2
+          omega) hne)]
+  rw [signedVariance_eq_kernel_sum, signedVariance_eq_kernel_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  by_cases hiP : Nat.Prime i ∧ P ≤ i
+  · by_cases he : j = i
+    · subst j
+      simp only [signedVarianceKernel, diagonal_large_prime_square hf hg i hiP.1]
+    · have h1 := hcop i j hiP.1 hiP.2 hj he
+      simp [signedVarianceKernel, Nat.gcd_comm i j, h1]
+  · by_cases hjP : Nat.Prime j ∧ P ≤ j
+    · have hne : i ≠ j := by
+        intro he
+        subst i
+        exact hiP hjP
+      simp [signedVarianceKernel, hcop j i hjP.1 hjP.2 hi hne]
+    · simp only [signedVarianceKernel, hag i hi hiP, hag j hj hjP]
+
+theorem diagonalOddResponse_eq_of_earlier_prime_signs {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (p : ℕ)
+    (h : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q) :
+    diagonalOddResponse f p = diagonalOddResponse g p := by
+  unfold diagonalOddResponse
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hI := Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
+  have hjp : j < p := by omega
+  rw [hf.agree_below hg p h j hI.1 hjp]
+
+/-- A common noisy observation at twice the prime cannot be compatible
+with two distinct signs once all earlier signs agree. -/
+theorem signedVariance_prime_two_models_unique {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g)
+    (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p)
+    (hprev : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q)
+    (x : ℝ)
+    (hx : |x - signedVariance f (2*p)| <
+      |diagonalOddResponse f p / (8 * (p : ℝ))|)
+    (hy : |x - signedVariance g (2*p)| <
+      |diagonalOddResponse g p / (8 * (p : ℝ))|) :
+    f p = g p := by
+  have hbase := signedVariance_eq_of_earlier_prime_signs hf hg p (2*p-1)
+    hprev (by omega)
+  have hresp := diagonalOddResponse_eq_of_earlier_prime_signs hf hg p hprev
+  have he := signedVariance_prime_increment_eq hg p hp hp2
+  have hval : signedVariance g (2*p) =
+      signedVariance g (2*p-1) + 1 / (16 * (p : ℝ)^2) +
+        g p * (diagonalOddResponse g p / (8 * (p : ℝ))) := by linarith
+  rw [hval, ← hbase, ← hresp] at hy
+  exact (signedVariance_prime_observation_unique hf p hp hp2 x (g p)
+    (hg.prime_sign p hp) hx hy).symm
+
+/-- Sparse diagonal observations identify all positive coefficients up
+to N, with model-dependent strict half-gap error bounds on both models.
+Only the values at twice an odd prime up to N are used. -/
+theorem signedVariance_sparse_noisy_identifiability {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g)
+    (N : ℕ) (x : ℕ → ℝ)
+    (hx : ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+      |x p - signedVariance f (2*p)| <
+        |diagonalOddResponse f p / (8 * (p : ℝ))|)
+    (hy : ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+      |x p - signedVariance g (2*p)| <
+        |diagonalOddResponse g p / (8 * (p : ℝ))|) :
+    ∀ n : ℕ, 0 < n → n ≤ N → f n = g n := by
+  have hprime : ∀ p : ℕ, Nat.Prime p → p ≤ N → f p = g p := by
+    intro p
+    induction p using Nat.strong_induction_on with
+    | h p ih =>
+      intro hp hpN
+      by_cases hp2 : p = 2
+      · subst p
+        rw [hf.two, hg.two]
+      have hpgt : 2 < p := by have := hp.two_le; omega
+      exact signedVariance_prime_two_models_unique hf hg p hp hpgt
+        (fun q hq hqp => ih q hqp hq (by omega))
+        (x p) (hx p hp hpgt hpN) (hy p hp hpgt hpN)
+  intro n hn hnN
+  exact hf.agree_below hg (N+1)
+    (fun q hq hqN => hprime q hq (by omega)) n hn (by omega)
+
+/-- Exact recovery from just one diagonal variance value per odd prime.
+Neither model is assumed to be the Möbius function. -/
+theorem signedVariance_sparse_exact_identifiability {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (N : ℕ)
+    (h : ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+      signedVariance f (2*p) = signedVariance g (2*p)) :
+    ∀ n : ℕ, 0 < n → n ≤ N → f n = g n := by
+  apply signedVariance_sparse_noisy_identifiability hf hg N
+    (fun p => signedVariance f (2*p))
+  · intro p hp hp2 hpN
+    rw [sub_self, abs_zero]
+    exact abs_pos.mpr (div_ne_zero (diagonalOddResponse_ne_zero hf p hp hp2)
+      (by have := hp.pos; positivity))
+  · intro p hp hp2 hpN
+    rw [h p hp hp2 hpN, sub_self, abs_zero]
+    exact abs_pos.mpr (div_ne_zero (diagonalOddResponse_ne_zero hg p hp hp2)
+      (by have := hp.pos; positivity))
+
 end TruncatedSieveFlux
