@@ -1031,7 +1031,7 @@ private theorem generalCalibratedCoefficient_cast_eq_character (R : ℕ)
         (ArithmeticFunction.moebius k : ℂ)
   have hu : IsUnit (k : ZMod (generalReferencePrimeProduct R)) ↔
       Nat.Coprime k (generalReferencePrimeProduct R) :=
-    ZMod.isUnit_iff_coprime
+    ZMod.isUnit_iff_coprime k (generalReferencePrimeProduct R)
   by_cases hk : k = 0
   · subst k
     simp [generalCalibratedCoefficient]
