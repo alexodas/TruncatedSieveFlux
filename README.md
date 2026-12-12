@@ -290,6 +290,7 @@ The logical picture can be read as follows (arrows indicate mathematical progres
       │    → (1) Universal inversion
       │       ├→ (2) Stable integer recovery
       │       └→ (3) Calibrated spectral correspondence
+      │          → Exact spectrum from covariance
       │
       └─ Diagonal variance observations with unknown signs
            → (4) First observable cutoff and nonzero response
@@ -298,11 +299,27 @@ The logical picture can be read as follows (arrows indicate mathematical progres
               └→ (7) Explicit rational decoder and correctness
                     + compatible Möbius data at every cutoff
                     + reciprocal-zeta identity and analytic order theory
-                    → (8) Ideal arithmetic spectrometer
-                          → Complete nontrivial zero spectrum
-                            with all multiplicities.
+                    → (8) Ideal arithmetic spectrometer theorem
+                       → Exact spectrum from decoded variance.
+
+    Exact spectrum from covariance ─────┐
+                                        ├→ Common spectral outcome:
+    Exact spectrum from decoded variance┘   all nontrivial zeta zeros,
+                                            with their full multiplicities.
 
 Earlier registered research. The complete-period covariance kernel is part of the mathematical foundation of the [positive linear variance law](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), registered on December 7, 2026. The [unconditional two-sided quarter-power oscillation theorem](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1), registered on December 12, 2026, studies the averaged remainder of the original variance and establishes a separate analytic consequence of surviving poles. The present inverse theorem addresses a different question: whether the full nontrivial zero spectrum is recoverable from the observations after decoding. The earlier variance asymptotic and oscillation conclusion are not required as hypotheses of the present inverse. These registrations provide scientific context and provenance, not evidence that the present result has itself been registered or scientifically accepted.
+
+Conclusion: two complementary routes to one complete spectrum. The covariance route establishes universality with respect to the choice of reference: any integer reference cutoff R≥2 permits exact recovery of −μ(2k), with an explicit finite precision guarantee. These coefficients also determine the full Möbius sequence by the classical parity identities: for odd n, μ(n)=−μ(2n), and for even n, μ(n)=−c(n/2), where c(k)=−μ(2k). The diagonal route establishes a different and stronger form of identifiability within its stated model: the unknown odd-prime signs, not supplied to the inverse, are recoverable from sparse quadratic variance observations alone by an explicit rational decoder. Its precision guarantee is response-dependent, whereas the covariance tolerance can be specified from the cutoff indices alone. Neither route requires observations from the other.
+
+The two routes agree on the spectrum, although they produce different analytic functions. Write H_C for the varying-reference covariance series and H_D for the series of the diagonal decoder output on compatible Möbius data. In their common half-plane of absolute convergence, Re z>1/2,
+
+    H_C(z) = 1/[(1−2^(−2z))ζ(2z)],
+    H_D(z) = 1/ζ(2z),
+    H_D(z) = (1−2^(−2z)) H_C(z).
+
+The finite factor 1−2^(−2z) is analytic and nonzero throughout Re z>0. More generally, the fixed-reference calibrated construction differs from H_D by the finite Euler product F_R defined above: H_D=F_R H_R, where H_R is its calibrated meromorphic continuation. These relations extend meromorphically to the positive half-plane; multiplication by a nonvanishing analytic factor preserves local zero and pole orders. Thus both routes identify exactly the same nontrivial zeros ρ at the rescaled points ρ/2, with no loss of multiplicity. The exact spectral equivalence here is a consequence of the established reciprocal-zeta and order formulas, not an additional independently selected statement.
+
+Taken together, the eight statements establish the ideal arithmetic spectrometer in two complementary senses: freedom of reference in covariance inversion and lossless reconstruction from the diagonal alone within the unknown-sign model. Spectral completeness is their common scientific outcome. In the formal comparison, however, statement (8) specifically proves the diagonal data-to-spectrum theorem, while statement (3) establishes the calibrated covariance correspondence. The common outcome in the diagram summarizes these established results; it is not a ninth theorem or a claim that statement (8) requires covariance observations. Finite coefficient recovery, infinite-data spectral completeness and the unresolved problem of certified finite-data zero counts remain distinct.
 
 **Further reading and verification.** The [full scientific account and supporting proofs](docs/ideal-arithmetic-spectrometer.md) explains all eight selected statements, their dependencies and the separately established conditional polynomial precision result. It forms part of [§1.2.11](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry). The [Mathlib-only Challenge](palomar/theorem-04/GeneralSpectrographChallenge.lean), [Solution](palomar/theorem-04/GeneralSpectrographSolution.lean), [substantive Lean proof](GeneralSpectrographResearch.lean), [scientific metadata](palomar/theorem-04/formalization.yaml) and [verification record](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification) are available. This principal result is promoted by the project lead; it has passed independent formal comparison but has not been submitted to or registered by Palomar.
 
