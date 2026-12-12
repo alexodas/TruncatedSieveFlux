@@ -1956,6 +1956,7 @@ theorem signedVariance_prime_row {f : ℕ → ℝ} (hf : DiagonalSignModel f)
       -(3/2 : ℝ) * ∑ j ∈ s, f j / (j : ℝ)
     rw [Finset.sum_image (by
       intro i hi j hj hij
+      change 2*i = 2*j at hij
       omega), Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j hj
@@ -2005,8 +2006,13 @@ theorem signedVariance_prime_increment_eq {f : ℕ → ℝ} (hf : DiagonalSignMo
       1 / (16 * (p : ℝ)^2) + f p * (diagonalOddResponse f p / (8 * (p : ℝ))) := by
   have h := signedVariance_prime_increment hf p hp hp2
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  field_simp [hp0]
-  linear_combination h
+  calc
+    _ = (1 + 2 * (p : ℝ) * f p * diagonalOddResponse f p) /
+        (16 * (p : ℝ)^2) := by
+      apply (eq_div_iff (by positivity : (16 : ℝ) * (p : ℝ)^2 ≠ 0)).2
+      rw [mul_comm]
+      exact h
+    _ = _ := by field_simp [hp0] <;> ring
 
 /-- If the lower-cutoff variance and the lower-index response are known,
 one noisy observation at twice the prime determines its sign uniquely. -/
