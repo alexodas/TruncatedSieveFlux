@@ -447,7 +447,7 @@ theorem generalReferenceWeight_eq_integer_numerators (n R : ℕ) :
   ring
 
 /-- Sums of fractions with positive denominators not divisible by a
-prime admit a common denominator still not divisible by that prime. -/
+prime can be written with a common denominator still not divisible by that prime. -/
 theorem generalReferenceWeight_prime_free_denominator
     (q : ℕ) (hq : Nat.Prime q) (s : Finset ℕ) (f : ℕ → ℤ) :
     (∀ d ∈ s, 0 < d ∧ ¬ q ∣ d) →
