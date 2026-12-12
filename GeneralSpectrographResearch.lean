@@ -1854,4 +1854,175 @@ theorem diagonalOddResponse_ne_zero {f : ℕ → ℝ}
   exact diagonalOddResponse_ne_zero_of_prime hf p q hq (by omega)
     (by omega) (by omega)
 
+
+/-! ## Exact first-visible diagonal increment -/
+
+private theorem diagonal_prime_not_dvd_of_lt_twice (p d : ℕ)
+    (hd : 0 < d) (hlt : d < 2*p) (hne : d ≠ p) : ¬ p ∣ d := by
+  rintro ⟨t, ht⟩
+  have ht0 : t ≠ 0 := by
+    intro h
+    rw [h, mul_zero] at ht
+    omega
+  have ht1 : t ≠ 1 := by
+    intro h
+    rw [h, mul_one] at ht
+    exact hne ht
+  have hle := Nat.mul_le_mul_left p (show 2 ≤ t by omega)
+  rw [← ht, mul_comm p 2] at hle
+  omega
+
+private theorem DiagonalSignModel.even_coefficient {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (j : ℕ) :
+    f (2*j) = if 2 ∣ j then 0 else -f j := by
+  by_cases hj : 2 ∣ j
+  · rw [if_pos hj]
+    apply hf.nonsquarefree
+    intro hs
+    exact (Nat.prime_two.coprime_iff_not_dvd.mp
+      (Nat.coprime_of_squarefree_mul hs)) hj
+  · rw [if_neg hj, hf.multiplicative 2 j
+      (Nat.prime_two.coprime_iff_not_dvd.mpr hj), hf.two]
+    ring
+
+private theorem diagonal_prime_odd (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) :
+    ¬ 2 ∣ p := by
+  intro hd
+  rcases (Nat.dvd_prime hp).mp hd with h | h <;> omega
+
+/-- At the cutoff twice an odd prime, only that prime and the even
+squarefree predecessors contribute to the weighted row. -/
+theorem signedVariance_prime_row {f : ℕ → ℝ} (hf : DiagonalSignModel f)
+    (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) :
+    (∑ d ∈ Finset.Icc 1 (2*p-1),
+      f d * (((Nat.gcd (2*p) d : ℝ)^2 - 1) / (d : ℝ))) =
+      f p * (((p : ℝ)^2 - 1) / (p : ℝ)) -
+        (3/2 : ℝ) * diagonalOddResponse f p := by
+  classical
+  let s := (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j)
+  let t := s.image (fun j => 2*j)
+  let F : ℕ → ℝ := fun d =>
+    f d * (((Nat.gcd (2*p) d : ℝ)^2 - 1) / (d : ℝ))
+  have hpodd := diagonal_prime_odd p hp hp2
+  have hpt : p ∉ t := by
+    intro hm
+    obtain ⟨j, hj, he⟩ := Finset.mem_image.mp hm
+    exact hpodd ⟨j, he.symm⟩
+  have hsubset : insert p t ⊆ Finset.Icc 1 (2*p-1) := by
+    intro d hd
+    rcases Finset.mem_insert.mp hd with h | h
+    · subst d
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp h
+      have hI := Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hg (d : ℕ) (hd : 0 < d) (hlt : d < 2*p) (hne : d ≠ p) :
+      Nat.gcd (2*p) d = Nat.gcd d 2 := by
+    rw [Nat.gcd_comm (2*p) d]
+    exact general_gcd_remove_prime d 2 p hp
+      (diagonal_prime_not_dvd_of_lt_twice p d hd hlt hne)
+  have hsum : (∑ d ∈ insert p t, F d) =
+      ∑ d ∈ Finset.Icc 1 (2*p-1), F d := by
+    apply Finset.sum_subset hsubset
+    intro d hd hnot
+    have hI := Finset.mem_Icc.mp hd
+    have hne : d ≠ p := fun h => hnot (Finset.mem_insert.mpr (Or.inl h))
+    have hg' := hg d hI.1 (by omega) hne
+    by_cases he : 2 ∣ d
+    · obtain ⟨j, rfl⟩ := he
+      have hjpos : 0 < j := by omega
+      have hjlt : j ≤ p-1 := by omega
+      have hj : 2 ∣ j := by
+        by_contra hn
+        have hjs : j ∈ s := Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨hjpos, hjlt⟩, hn⟩
+        exact hnot (Finset.mem_insert.mpr (Or.inr
+          (Finset.mem_image.mpr ⟨j, hjs, rfl⟩)))
+      simp [F, hf.even_coefficient, hj]
+    · have h1 : Nat.gcd d 2 = 1 :=
+        (Nat.prime_two.coprime_iff_not_dvd.mpr he).symm.gcd_eq_one
+      simp [F, hg', h1]
+  change (∑ d ∈ Finset.Icc 1 (2*p-1), F d) = _
+  rw [← hsum, Finset.sum_insert hpt]
+  have hpp : Nat.gcd (2*p) p = p :=
+    Nat.gcd_eq_right (dvd_mul_left p 2)
+  have hpterm : F p = f p * (((p : ℝ)^2 - 1) / (p : ℝ)) := by
+    simp only [F, hpp]
+  rw [hpterm]
+  have ht : (∑ d ∈ t, F d) =
+      -(3/2 : ℝ) * diagonalOddResponse f p := by
+    unfold t diagonalOddResponse
+    change (∑ d ∈ s.image (fun j => 2*j), F d) =
+      -(3/2 : ℝ) * ∑ j ∈ s, f j / (j : ℝ)
+    rw [Finset.sum_image (by
+      intro i hi j hj hij
+      omega), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hI := Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
+    have hjodd := (Finset.mem_filter.mp hj).2
+    have hne : 2*j ≠ p := fun he => hpodd ⟨j, he.symm⟩
+    have hgg := hg (2*j) (by omega) (by omega) hne
+    have h2 : Nat.gcd (2*j) 2 = 2 := Nat.gcd_eq_right (dvd_mul_right 2 j)
+    have hj0 : (j : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hI.1)
+    simp only [F, hgg, h2, hf.even_coefficient, if_neg hjodd, Nat.cast_mul,
+      Nat.cast_ofNat]
+    field_simp [hj0] <;> ring
+  rw [ht]
+  ring
+
+/-- The first increment sensitive to the unknown prime sign. -/
+theorem signedVariance_prime_increment {f : ℕ → ℝ} (hf : DiagonalSignModel f)
+    (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) :
+    16 * (p : ℝ)^2 * (signedVariance f (2*p) - signedVariance f (2*p-1)) =
+      1 + 2 * (p : ℝ) * f p * diagonalOddResponse f p := by
+  have h := signedVariance_increment f (2*p) (by omega)
+  rw [signedVariance_prime_row hf p hp hp2,
+    hf.even_coefficient, if_neg (diagonal_prime_odd p hp hp2)] at h
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  push_cast at h
+  rcases hf.prime_sign p hp with hs | hs
+  · rw [hs] at h ⊢
+    have h' : (16 : ℝ) * (p : ℝ)^2 *
+        (signedVariance f (2*p) - signedVariance f (2*p-1)) =
+        1 + 2 * (p : ℝ) * 1 * diagonalOddResponse f p := by
+      calc
+        _ = (12 * (2 * (p : ℝ))^2 *
+            (signedVariance f (2*p) - signedVariance f (2*p-1))) / 3 := by ring
+        _ = _ := by rw [h]; field_simp [hp0] <;> ring
+    exact h'
+  · rw [hs] at h ⊢
+    calc
+      _ = (12 * (2 * (p : ℝ))^2 *
+          (signedVariance f (2*p) - signedVariance f (2*p-1))) / 3 := by ring
+      _ = _ := by rw [h]; field_simp [hp0] <;> ring
+
+/-- Explicit separation of the two predicted increments, expressed as
+a nonzero response times the unknown sign. -/
+theorem signedVariance_prime_increment_eq {f : ℕ → ℝ} (hf : DiagonalSignModel f)
+    (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) :
+    signedVariance f (2*p) - signedVariance f (2*p-1) =
+      1 / (16 * (p : ℝ)^2) + f p * (diagonalOddResponse f p / (8 * (p : ℝ))) := by
+  have h := signedVariance_prime_increment hf p hp hp2
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  field_simp [hp0]
+  linear_combination h
+
+/-- If the lower-cutoff variance and the lower-index response are known,
+one noisy observation at twice the prime determines its sign uniquely. -/
+theorem signedVariance_prime_observation_unique {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p)
+    (x t : ℝ) (ht : t = 1 ∨ t = -1)
+    (hx : |x - signedVariance f (2*p)| <
+      |diagonalOddResponse f p / (8 * (p : ℝ))|)
+    (hpred : |x - (signedVariance f (2*p-1) + 1 / (16 * (p : ℝ)^2) +
+      t * (diagonalOddResponse f p / (8 * (p : ℝ))))| <
+      |diagonalOddResponse f p / (8 * (p : ℝ))|) : t = f p := by
+  have he := signedVariance_prime_increment_eq hf p hp hp2
+  have hval : signedVariance f (2*p) =
+      signedVariance f (2*p-1) + 1 / (16 * (p : ℝ)^2) +
+        f p * (diagonalOddResponse f p / (8 * (p : ℝ))) := by linarith
+  rw [hval] at hx
+  exact diagonal_sign_response_unique _ _ _ _ _ ht (hf.prime_sign p hp) hpred hx
+
 end TruncatedSieveFlux
