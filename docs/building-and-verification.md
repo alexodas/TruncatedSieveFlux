@@ -11,7 +11,7 @@
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
-| [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | M008 initial rectangular covariance, period independence, exact increment identity and conditional coefficient recovery (verified); nonvanishing and recovery through reference five (verified); reference six through nine and isolating-prime lemmas (verification pending). |
+| [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | M008 initial rectangular covariance, period independence, exact increment identity and conditional coefficient recovery (verified); nonvanishing and recovery through reference five (verified); reference six through nine and isolating-prime lemmas (verified); denominator isolation (verification pending). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
 | [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
@@ -637,3 +637,6 @@ The project lead authorized consolidation as [§1.1.3](../README.md#113-an-exact
 
 
 [Run 48987132536](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48987132536) passed compilation, module kernel replay and repository guards on [commit ae48fc8](https://github.com/alexodas/TruncatedSieveFlux/commit/ae48fc867dd8984df517018599caac020f9d1156). This verifies `generalReferenceWeight_two`, `generalReferenceWeight_succ_le`, `generalReferenceWeight_le_small`, `generalReferenceWeight_ne_zero_small` and `generalSpectrographCoefficient_eq_fixed_small`. The independent comparison was skipped. Subsequent reference-range extensions require new checks.
+
+
+[Run 48988315950](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48988315950) passed compilation, module kernel replay and repository guards on [commit 7983382](https://github.com/alexodas/TruncatedSieveFlux/commit/79833822afa30bcd4c2cb25ef03bfc57c7f605b3). This verifies `generalReferenceWeight_middle_formula`, `generalReferenceWeight_ne_zero_middle`, `generalSpectrographCoefficient_eq_fixed_through_nine`, `generalReferenceWeight_exists_isolating_prime` and `generalReferenceWeight_isolating_multiples`. Independent Comparator was skipped. The subsequent integer numerator and denominator-isolation declarations require their own verification.

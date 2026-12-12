@@ -428,4 +428,134 @@ theorem generalReferenceWeight_isolating_multiples (q R d : ℕ)
     omega
   interval_cases j <;> simp_all [Nat.mul_comm]
 
+
+/-! ## Denominator isolation -/
+
+/-- The integer numerator of one summand in the reference weight. -/
+def generalReferenceNumerator (n d : ℕ) : ℤ :=
+  ArithmeticFunction.moebius d * ((Nat.gcd n d : ℤ)^2 - 1)
+
+theorem generalReferenceWeight_eq_integer_numerators (n R : ℕ) :
+    generalReferenceWeight n R =
+      ∑ d ∈ Finset.Icc 1 R, (generalReferenceNumerator n d : ℝ) / (d : ℝ) := by
+  unfold generalReferenceWeight
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [moebiusReal_eq_int_cast]
+  simp only [generalReferenceNumerator, Int.cast_mul, Int.cast_sub,
+    Int.cast_pow, Int.cast_natCast, Int.cast_one]
+  ring
+
+/-- Sums of fractions with positive denominators not divisible by a
+prime admit a common denominator still not divisible by that prime. -/
+theorem generalReferenceWeight_prime_free_denominator
+    (q : ℕ) (hq : Nat.Prime q) (s : Finset ℕ) (f : ℕ → ℤ) :
+    (∀ d ∈ s, 0 < d ∧ ¬ q ∣ d) →
+      ∃ A : ℤ, ∃ B : ℕ, 0 < B ∧ ¬ q ∣ B ∧
+        (∑ d ∈ s, (f d : ℝ) / (d : ℝ)) = (A : ℝ) / (B : ℝ) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      intro _
+      exact ⟨0, 1, by decide, hq.not_dvd_one, by simp⟩
+  | @insert d s hd ih =>
+      intro hs
+      obtain ⟨hdpos, hqd⟩ := hs d (Finset.mem_insert_self d s)
+      obtain ⟨A, B, hB, hqB, hEq⟩ :=
+        ih (fun e he => hs e (Finset.mem_insert_of_mem he))
+      refine ⟨f d * (B : ℤ) + A * (d : ℤ), d*B,
+        Nat.mul_pos hdpos hB, ?_, ?_⟩
+      · intro h
+        exact (hq.dvd_mul.mp h).elim hqd hqB
+      · have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hdpos)
+        have hB0 : (B : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hB)
+        rw [Finset.sum_insert hd, hEq]
+        push_cast
+        field_simp [hd0, hB0] <;> ring
+
+/-- Exact identification of the part of the cutoff divisible by q. -/
+theorem generalReferenceWeight_prime_filter (q R : ℕ) (hq : 0 < q)
+    (hlo : 2*q ≤ R) (hhi : R < 4*q) :
+    (Finset.Icc 1 R).filter (fun d => q ∣ d) =
+      if 3*q ≤ R then {q, 2*q, 3*q} else {q, 2*q} := by
+  classical
+  ext d
+  by_cases h : 3*q ≤ R
+  · rw [if_pos h]
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hd, hdiv⟩
+      exact generalReferenceWeight_isolating_multiples q R d hq hhi hd hdiv
+    · rintro (rfl | rfl | rfl)
+      all_goals
+        exact ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
+          by first | exact dvd_rfl | exact dvd_mul_left q _⟩
+  · rw [if_neg h]
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hd, hdiv⟩
+      rcases generalReferenceWeight_isolating_multiples q R d hq hhi hd hdiv with
+        he | he | he
+      · exact Or.inl he
+      · exact Or.inr he
+      · have hdle := (Finset.mem_Icc.mp hd).2
+        omega
+    · rintro (rfl | rfl)
+      all_goals
+        exact ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
+          by first | exact dvd_rfl | exact dvd_mul_left q _⟩
+
+/-- Integer residue contributed by the at most three isolated terms,
+after scaling the sum by 6q. -/
+def generalReferenceIsolatedNumerator (n q R : ℕ) : ℤ :=
+  6 * generalReferenceNumerator n q +
+    3 * generalReferenceNumerator n (2*q) +
+    if 3*q ≤ R then 2 * generalReferenceNumerator n (3*q) else 0
+
+/-- Separate the isolated integer numerator from the part whose
+denominator is not divisible by q. -/
+theorem generalReferenceWeight_scaled_split (n q R : ℕ) (hq : Nat.Prime q)
+    (hlo : 2*q ≤ R) (hhi : R < 4*q) :
+    ∃ A : ℤ, ∃ B : ℕ, 0 < B ∧ ¬ q ∣ B ∧
+      6 * (q : ℝ) * generalReferenceWeight n R =
+        6 * (q : ℝ) * ((A : ℝ) / (B : ℝ)) +
+          (generalReferenceIsolatedNumerator n q R : ℝ) := by
+  classical
+  let f : ℕ → ℝ := fun d => (generalReferenceNumerator n d : ℝ) / (d : ℝ)
+  let s := (Finset.Icc 1 R).filter (fun d => ¬ q ∣ d)
+  obtain ⟨A, B, hB, hqB, hAB⟩ :=
+    generalReferenceWeight_prime_free_denominator q hq s
+      (generalReferenceNumerator n) (by
+        intro d hd
+        have h := Finset.mem_filter.mp hd
+        exact ⟨(Finset.mem_Icc.mp h.1).1, h.2⟩)
+  have hAB' : (∑ d ∈ s, f d) = (A : ℝ) / (B : ℝ) := hAB
+  have hsplit :
+      generalReferenceWeight n R =
+        (∑ d ∈ (Finset.Icc 1 R).filter (fun d => q ∣ d), f d) +
+          ∑ d ∈ s, f d := by
+    rw [generalReferenceWeight_eq_integer_numerators]
+    exact (Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 R)
+      (fun d : ℕ => q ∣ d) f).symm
+  have hqpos : 0 < q := hq.pos
+  have hq0 : (q : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hqpos)
+  have h12 : q ∉ ({2*q} : Finset ℕ) := by simp; omega
+  have h23 : 2*q ∉ ({3*q} : Finset ℕ) := by simp; omega
+  have h123 : q ∉ ({2*q, 3*q} : Finset ℕ) := by
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    omega
+  refine ⟨A, B, hB, hqB, ?_⟩
+  rw [hsplit, hAB', generalReferenceWeight_prime_filter q R hqpos hlo hhi]
+  unfold generalReferenceIsolatedNumerator
+  by_cases h : 3*q ≤ R
+  · rw [if_pos h, if_pos h, Finset.sum_insert h123,
+      Finset.sum_insert h23, Finset.sum_singleton]
+    dsimp [f]
+    push_cast
+    field_simp [hq0] <;> ring
+  · rw [if_neg h, if_neg h, Finset.sum_insert h12, Finset.sum_singleton]
+    dsimp [f]
+    push_cast
+    field_simp [hq0] <;> ring
+
 end TruncatedSieveFlux
