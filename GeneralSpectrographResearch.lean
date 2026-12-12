@@ -2478,4 +2478,275 @@ theorem signedVariance_prime_product_increment {f : ℕ → ℝ}
         rcases hf.prime_sign p hp with he' | he' <;>
         rw [he, he'] <;> field_simp [hl0, hp0] <;> ring
 
+
+/-! ## Quantitative separation of two compatible diagonal models -/
+
+theorem diagonalReciprocalSum_eq_of_earlier_prime_signs {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (p t : ℕ)
+    (ht : t ≤ p) (h : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q) :
+    diagonalReciprocalSum f t = diagonalReciprocalSum g t := by
+  unfold diagonalReciprocalSum
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hI := Finset.mem_Icc.mp hj
+  rw [hf.agree_below hg p h j hI.1 (by omega)]
+
+theorem diagonalAuxResponse_eq_of_earlier_prime_signs {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (l p : ℕ)
+    (hl : Nat.Prime l) (hlp : l < p)
+    (h : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q) :
+    diagonalAuxResponse f l p = diagonalAuxResponse g l p := by
+  unfold diagonalAuxResponse
+  rw [diagonalReciprocalSum_eq_of_earlier_prime_signs hf hg p p le_rfl h, h l hl hlp]
+
+/-- Difference of product-cutoff increments for models agreeing at earlier
+primes; all terms other than the target sign cancel. -/
+theorem signedVariance_prime_product_difference {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (l p : ℕ)
+    (hl : Nat.Prime l) (hp : Nat.Prime p) (hlp : l < p) (hpl : p < 2*l)
+    (hprev : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q) :
+    (signedVariance f (l*p) - signedVariance f (l*p-1)) -
+      (signedVariance g (l*p) - signedVariance g (l*p-1)) =
+      (((l : ℝ)^2 - 1) / (6 * (l : ℝ)^2 * (p : ℝ))) *
+        (f p - g p) * diagonalAuxResponse f l p := by
+  have h1 := signedVariance_prime_product_increment hf l p hl hp hlp hpl
+  have h2 := signedVariance_prime_product_increment hg l p hl hp hlp hpl
+  rw [← hprev l hl hlp,
+    ← diagonalReciprocalSum_eq_of_earlier_prime_signs hf hg p l (le_of_lt hlp) hprev,
+    ← diagonalAuxResponse_eq_of_earlier_prime_signs hf hg l p hl hlp hprev] at h2
+  have hl0 : (l : ℝ) ≠ 0 := by exact_mod_cast hl.ne_zero
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  calc
+    _ = (2 * (p : ℝ) * ((l : ℝ)^2 - 1) *
+        (f p - g p) * diagonalAuxResponse f l p) /
+        (12 * (l : ℝ)^2 * (p : ℝ)^2) := by
+      apply (eq_div_iff (by positivity : 12 * (l : ℝ)^2 * (p : ℝ)^2 ≠ 0)).2
+      linear_combination h1 - h2
+    _ = _ := by field_simp [hl0, hp0] <;> ring
+
+/-- A large auxiliary response produces a strict gap greater than
+1/(40 p²) between the two possible increments. -/
+theorem signedVariance_prime_product_gap {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (l p : ℕ)
+    (hl : Nat.Prime l) (hp : Nat.Prime p) (hlp : l < p) (hpl : p < 2*l)
+    (hprev : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q)
+    (hne : f p ≠ g p)
+    (hlarge : 1 / (10 * (p : ℝ)) < |diagonalAuxResponse f l p|) :
+    1 / (40 * (p : ℝ)^2) <
+      |(signedVariance f (l*p) - signedVariance f (l*p-1)) -
+        (signedVariance g (l*p) - signedVariance g (l*p-1))| := by
+  have hlpos : 0 < (l : ℝ) := by exact_mod_cast hl.pos
+  have hppos : 0 < (p : ℝ) := by exact_mod_cast hp.pos
+  have hl2 : (2 : ℝ) ≤ (l : ℝ) := by exact_mod_cast hl.two_le
+  have hls : (4 : ℝ) ≤ (l : ℝ)^2 := by nlinarith
+  have hnum : 0 ≤ (l : ℝ)^2 - 1 := by linarith
+  have hsign : |f p - g p| = 2 := by
+    rcases hf.prime_sign p hp with h | h <;> rcases hg.prime_sign p hp with h' | h'
+    · exact False.elim (hne (h.trans h'.symm))
+    · rw [h, h']; norm_num
+    · rw [h, h']; norm_num
+    · exact False.elim (hne (h.trans h'.symm))
+  rw [signedVariance_prime_product_difference hf hg l p hl hp hlp hpl hprev,
+    abs_mul, abs_mul, hsign, abs_of_nonneg (div_nonneg hnum (by positivity))]
+  have hfactor : 1 / (4 * (p : ℝ)) ≤
+      ((l : ℝ)^2 - 1) / (3 * (l : ℝ)^2 * (p : ℝ)) := by
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+    have hh := mul_nonneg (show 0 ≤ (l : ℝ)^2 - 4 by linarith) hppos.le
+    nlinarith
+  calc
+    _ = (1 / (4 * (p : ℝ))) * (1 / (10 * (p : ℝ))) := by ring
+    _ < (1 / (4 * (p : ℝ))) * |diagonalAuxResponse f l p| :=
+      mul_lt_mul_of_pos_left hlarge (by positivity)
+    _ ≤ (((l : ℝ)^2 - 1) / (3 * (l : ℝ)^2 * (p : ℝ))) *
+        |diagonalAuxResponse f l p| :=
+      mul_le_mul_of_nonneg_right hfactor (abs_nonneg _)
+    _ = _ := by ring
+
+/-- With an appropriate pair of auxiliary primes, observations bounded by
+1/(160 N²) separate distinct signs at p ≤ N. Only the two neighboring
+cutoffs for each of the two auxiliary products are used. -/
+theorem signedVariance_auxiliary_pair_noisy_unique {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g) (u v p N : ℕ)
+    (hu : Nat.Prime u) (hv : Nat.Prime v) (hp : Nat.Prime p)
+    (huv : u < v) (hvp : v < p) (hpu : p < 2*u) (hpN : p ≤ N)
+    (hgap : 1 / (5 * (p : ℝ)) < 1 / (u : ℝ) - 1 / (v : ℝ))
+    (hprev : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q)
+    (x : ℕ → ℝ)
+    (hx : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance f B| < 1 / (160 * (N : ℝ)^2))
+    (hy : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance g B| < 1 / (160 * (N : ℝ)^2)) :
+    f p = g p := by
+  by_contra hne
+  obtain ⟨l, hlcase, hlarge⟩ :=
+    diagonalAuxResponse_exists_large hf u v p hu hv huv hp.pos hgap
+  have hl : Nat.Prime l := by
+    rcases hlcase with h | h
+    · simpa [h] using hu
+    · simpa [h] using hv
+  have hlp : l < p := by rcases hlcase with h | h <;> omega
+  have hpl : p < 2*l := by rcases hlcase with h | h <;> omega
+  have hprod : l*p ≤ N^2 := by
+    rw [pow_two]
+    exact Nat.mul_le_mul (by omega) hpN
+  have hpred : l*p-1 ≤ N^2 := by omega
+  have he := signedVariance_prime_product_gap hf hg l p hl hp hlp hpl hprev hne hlarge
+  have h1 := abs_lt.mp (hx (l*p) hprod)
+  have h2 := abs_lt.mp (hx (l*p-1) hpred)
+  have h3 := abs_lt.mp (hy (l*p) hprod)
+  have h4 := abs_lt.mp (hy (l*p-1) hpred)
+  have hscale : 1 / (40 * (N : ℝ)^2) = 4 * (1 / (160 * (N : ℝ)^2)) := by ring
+  have hbound :
+      |(signedVariance f (l*p) - signedVariance f (l*p-1)) -
+        (signedVariance g (l*p) - signedVariance g (l*p-1))| <
+        1 / (40 * (N : ℝ)^2) := by
+    rw [hscale]
+    exact abs_lt.mpr ⟨by linarith, by linarith⟩
+  have hppos : 0 < (p : ℝ) := by exact_mod_cast hp.pos
+  have hNpos : 0 < (N : ℝ) := by exact_mod_cast (lt_of_lt_of_le hp.pos hpN)
+  have hpN' : (p : ℝ) ≤ (N : ℝ) := by exact_mod_cast hpN
+  have hmon : 1 / (40 * (N : ℝ)^2) ≤ 1 / (40 * (p : ℝ)^2) := by
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+    nlinarith
+  exact (not_lt_of_ge hmon) (lt_trans he hbound)
+
+/-! ## A diagonal-data reconstruction operator and its ideal spectrum -/
+
+/-- Compatibility uses only the supplied observations and the unknown-sign
+model. It does not assume the Möbius function or any prime signs except two. -/
+def DiagonalCompatible (x : ℕ → ℝ) (N : ℕ) (f : ℕ → ℝ) : Prop :=
+  DiagonalSignModel f ∧
+    ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+      |x p - signedVariance f (2*p)| <
+        |diagonalOddResponse f p / (8 * (p : ℝ))|
+
+/-- Noncomputable finite-data inverse, defined by the admissible model
+constraint. Uniqueness on the requested positive range is proved below.
+The value at zero is fixed to zero as a convention for Dirichlet series. -/
+noncomputable def diagonalDecode (x : ℕ → ℝ) (N n : ℕ) : ℝ := by
+  classical
+  exact if n = 0 then 0 else
+    if h : ∃ f : ℕ → ℝ, DiagonalCompatible x N f then
+      Classical.choose h n
+    else 0
+
+theorem diagonalDecode_eq_of_compatible {x f : ℕ → ℝ} (N n : ℕ)
+    (hf : DiagonalCompatible x N f) (hn : 0 < n) (hnN : n ≤ N) :
+    diagonalDecode x N n = f n := by
+  classical
+  have he : ∃ g : ℕ → ℝ, DiagonalCompatible x N g := ⟨f, hf⟩
+  unfold diagonalDecode
+  rw [if_neg (Nat.ne_of_gt hn), dif_pos he]
+  have hg := Classical.choose_spec he
+  exact signedVariance_sparse_noisy_identifiability hg.1 hf.1 N x hg.2 hf.2 n hn hnN
+
+/-- The infinite decoded sequence uses only the finite prefix needed
+for each coefficient. -/
+noncomputable def diagonalDecodedSequence (x : ℕ → ℝ) (n : ℕ) : ℝ :=
+  diagonalDecode x n n
+
+theorem moebiusReal_diagonalSignModel : DiagonalSignModel moebiusReal := by
+  refine ⟨?_, general_moebius_prime 2 Nat.prime_two, ?_, ?_, ?_⟩
+  · rw [moebiusReal_eq_int_cast]
+    simp
+  · intro m n hc
+    simp only [moebiusReal_eq_int_cast]
+    exact_mod_cast ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hc
+  · intro p hp
+    exact Or.inr (general_moebius_prime p hp)
+  · exact general_moebius_non_squarefree
+
+/-- Exact observations are compatible with their generating model. -/
+theorem diagonalCompatible_exact {f : ℕ → ℝ} (hf : DiagonalSignModel f) (N : ℕ) :
+    DiagonalCompatible (fun p => signedVariance f (2*p)) N f := by
+  refine ⟨hf, ?_⟩
+  intro p hp hp2 hpN
+  rw [sub_self, abs_zero]
+  exact abs_pos.mpr (div_ne_zero (diagonalOddResponse_ne_zero hf p hp hp2)
+    (by have := hp.pos; positivity))
+
+theorem diagonalDecodedSequence_eq_moebius (x : ℕ → ℝ)
+    (hx : ∀ N : ℕ, DiagonalCompatible x N moebiusReal) :
+    diagonalDecodedSequence x = moebiusReal := by
+  funext n
+  by_cases hn : n = 0
+  · subst n
+    simp [diagonalDecodedSequence, diagonalDecode, moebiusReal_eq_int_cast]
+  · exact diagonalDecode_eq_of_compatible n n (hx n) (Nat.pos_of_ne_zero hn) le_rfl
+
+/-- The data-derived sequence, not a supplied arithmetic coefficient
+sequence, has the full reciprocal-zeta Dirichlet series. -/
+theorem diagonalDecodedSequence_hasSum (x : ℕ → ℝ)
+    (hx : ∀ N : ℕ, DiagonalCompatible x N moebiusReal)
+    (z : ℂ) (hz : 1/2 < z.re) :
+    LSeriesHasSum (fun n => (diagonalDecodedSequence x n : ℂ)) (2*z)
+      (1 / riemannZeta (2*z)) := by
+  rw [diagonalDecodedSequence_eq_moebius x hx]
+  have hs : 1 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  have hseq : (fun n => (moebiusReal n : ℂ)) =
+      (fun n => (ArithmeticFunction.moebius n : ℂ)) := by
+    funext n
+    simp only [moebiusReal_eq_int_cast, Complex.ofReal_intCast]
+  rw [hseq]
+  have hm := ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs
+  have hprod := ArithmeticFunction.LSeries_zeta_mul_Lseries_moebius hs
+  rw [ArithmeticFunction.LSeries_zeta_eq_riemannZeta hs] at hprod
+  have he : LSeries (fun n => (ArithmeticFunction.moebius n : ℂ)) (2*z) =
+      1 / riemannZeta (2*z) := by
+    apply (eq_div_iff (riemannZeta_ne_zero_of_one_lt_re hs)).2
+    rw [mul_comm]
+    exact hprod
+  rw [← he]
+  exact hm.LSeriesHasSum
+
+/-- A unitary data-to-spectrum statement. The same inverse is valid for
+all admissible signs; compatible Möbius observations determine a series
+with a global meromorphic continuation and exact zero and pole orders.
+No finite zero-counting or effective complexity claim is made. -/
+theorem ideal_zeta_spectrometer (x : ℕ → ℝ)
+    (hx : ∀ N : ℕ, DiagonalCompatible x N moebiusReal) :
+    (∀ (y f : ℕ → ℝ) (N n : ℕ), DiagonalCompatible y N f →
+      0 < n → n ≤ N → diagonalDecode y N n = f n) ∧
+    diagonalDecodedSequence x = moebiusReal ∧
+    ∃ H Z : ℂ → ℂ,
+      (∀ z : ℂ, 1/2 < z.re →
+        LSeriesHasSum (fun n => (diagonalDecodedSequence x n : ℂ)) (2*z) (H z)) ∧
+      (∀ z : ℂ, 2*z ≠ 1 → H z = 1 / riemannZeta (2*z)) ∧
+      (∀ z : ℂ, H z = (2*z-1) / Z z) ∧
+      (∀ z : ℂ, MeromorphicAt H z ∧ AnalyticAt ℂ Z z) ∧
+      Z (1/2 : ℂ) = 1 ∧
+      (∀ z : ℂ, 0 < z.re →
+        (Z z = 0 ↔ riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1) ∧
+        (Z z = 0 → analyticOrderAt Z z = analyticOrderAt riemannZeta (2*z))) ∧
+      (∀ (z : ℂ) (m : ℕ), 0 < z.re → 0 < m →
+        (meromorphicOrderAt H z = -((m : ℤ) : WithTop ℤ) ↔
+          riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+            analyticOrderAt riemannZeta (2*z) = m)) := by
+  refine ⟨fun y f N n hf hn hnN => diagonalDecode_eq_of_compatible N n hf hn hnN,
+    diagonalDecodedSequence_eq_moebius x hx, ?_⟩
+  have hfactor (z : ℂ) : generalCalibratedEulerFactor 0 z = 1 := by
+    have he : Finset.Icc 1 (0 : ℕ) = ∅ := by decide
+    simp [generalCalibratedEulerFactor, he]
+  obtain ⟨_, _, _, _, _, _, hrecip, han, hhalf, _, hzeros, hpoles⟩ :=
+    general_arithmetic_spectrograph
+  refine ⟨generalCalibratedContinuation 0, generalCalibratedZeroFunction 0,
+    ?_, ?_, fun _ => rfl, han 0, ?_, hzeros 0, hpoles 0⟩
+  · intro z hz
+    have hs : 1 < (2*z).re := by
+      rw [two_mul, Complex.add_re]
+      linarith
+    have hne : 2*z ≠ 1 := by
+      intro he
+      rw [he, Complex.one_re] at hs
+      exact (lt_irrefl _ hs)
+    rw [hrecip 0 z hne, hfactor, one_mul]
+    exact diagonalDecodedSequence_hasSum x hx z hz
+  · intro z hz
+    rw [hrecip 0 z hz, hfactor, one_mul]
+  · rw [hhalf]
+    have he : Finset.Icc 1 (0 : ℕ) = ∅ := by decide
+    simp [he]
+
 end TruncatedSieveFlux
