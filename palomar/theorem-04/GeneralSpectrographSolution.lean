@@ -37,7 +37,7 @@ noncomputable def W (n R : ℕ) : ℝ :=
 def L (R : ℕ) : ℕ := (Finset.Icc 1 R).lcm id
 
 noncomputable def decode (k R : ℕ) (u v : ℝ) : ℝ :=
-  -(24 * (k : ℝ) * (u-v)) / W (2*k) R
+  -(((24 : ℕ) : ℝ) * (k : ℝ) * (u-v)) / W (2*k) R
 
 noncomputable def coefficient (k R : ℕ) : ℝ :=
   decode k R (Q (2*k) R) (Q (2*k-1) R)
@@ -86,11 +86,11 @@ private theorem P_eq (R : ℕ) : P R = TruncatedSieveFlux.generalReferencePrimeP
 
 private theorem decode_eq (k R : ℕ) (u v : ℝ) :
     decode k R u v = TruncatedSieveFlux.generalMeasuredCoefficient k R u v := by
-  simp only [decode, TruncatedSieveFlux.generalMeasuredCoefficient, W_eq]
+  simp only [decode, TruncatedSieveFlux.generalMeasuredCoefficient, W_eq, Nat.cast_ofNat]
 
 private theorem coefficient_eq (k R : ℕ) :
     coefficient k R = TruncatedSieveFlux.generalSpectrographCoefficient k R := by
-  simp only [coefficient, decode, TruncatedSieveFlux.generalSpectrographCoefficient, Q_eq, W_eq]
+  simp only [coefficient, decode, TruncatedSieveFlux.generalSpectrographCoefficient, Q_eq, W_eq, Nat.cast_ofNat]
 
 private theorem calibrated_eq (k R : ℕ) :
     calibrated k R = TruncatedSieveFlux.generalCalibratedCoefficient k R := by

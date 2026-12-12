@@ -34,7 +34,7 @@ noncomputable def W (n R : ℕ) : ℝ :=
 def L (R : ℕ) : ℕ := (Finset.Icc 1 R).lcm id
 
 noncomputable def decode (k R : ℕ) (u v : ℝ) : ℝ :=
-  -(24 * (k : ℝ) * (u-v)) / W (2*k) R
+  -(((24 : ℕ) : ℝ) * (k : ℝ) * (u-v)) / W (2*k) R
 
 noncomputable def coefficient (k R : ℕ) : ℝ :=
   decode k R (Q (2*k) R) (Q (2*k-1) R)

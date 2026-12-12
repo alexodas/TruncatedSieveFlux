@@ -1426,4 +1426,296 @@ theorem general_arithmetic_spectrograph :
   · intro R z m hz hm
     exact generalCalibratedContinuation_pole_order_iff R z hz m hm
 
+
+/-! ## M008 §2.2.2: diagonal observations with unknown multiplicative signs -/
+
+/-- The unknown-sign model, with the sign at two fixed and nonsquarefree
+coefficients zero. The odd prime signs are not supplied to the observer. -/
+structure DiagonalSignModel (f : ℕ → ℝ) : Prop where
+  one : f 1 = 1
+  two : f 2 = -1
+  multiplicative : ∀ m n : ℕ, Nat.Coprime m n → f (m*n) = f m * f n
+  prime_sign : ∀ p : ℕ, Nat.Prime p → f p = 1 ∨ f p = -1
+  nonsquarefree : ∀ n : ℕ, ¬ Squarefree n → f n = 0
+
+noncomputable def signedRoundingError (f : ℕ → ℝ) (m B : ℕ) : ℝ :=
+  ∑ d ∈ Finset.Icc 1 B, f d * (((m % d : ℕ) : ℝ) / (d : ℝ))
+
+noncomputable def signedErrorMean (f : ℕ → ℝ) (B T : ℕ) : ℝ :=
+  (∑ m ∈ Finset.range T, signedRoundingError f m B) / (T : ℝ)
+
+theorem signedErrorMean_eq_sum (f : ℕ → ℝ) (B T : ℕ) :
+    signedErrorMean f B T =
+      ∑ d ∈ Finset.Icc 1 B, f d * modularFractionMean d T := by
+  classical
+  unfold signedErrorMean signedRoundingError modularFractionMean
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum]
+  simp only [div_eq_mul_inv]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro d hd
+  ring
+
+theorem signedCentered_eq_sum (f : ℕ → ℝ) (m B T : ℕ) :
+    signedRoundingError f m B - signedErrorMean f B T =
+      ∑ d ∈ Finset.Icc 1 B, f d * centeredModularFraction m d T := by
+  rw [signedRoundingError, signedErrorMean_eq_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro d hd
+  unfold centeredModularFraction
+  ring
+
+/-- The covariance of two centered rounding signals on a finite period. -/
+noncomputable def signedEmpiricalCovariance (f : ℕ → ℝ) (B R T : ℕ) : ℝ :=
+  (∑ m ∈ Finset.range T,
+    (signedRoundingError f m B - signedErrorMean f B T) *
+    (signedRoundingError f m R - signedErrorMean f R T)) / (T : ℝ)
+
+theorem signedEmpiricalCovariance_eq_pairwise_sum (f : ℕ → ℝ) (B R T : ℕ) :
+    signedEmpiricalCovariance f B R T =
+      (∑ m ∈ Finset.range T,
+        ∑ a ∈ Finset.Icc 1 B,
+        ∑ b ∈ Finset.Icc 1 R,
+          (f a * centeredModularFraction m a T) *
+          (f b * centeredModularFraction m b T)) / (T : ℝ) := by
+  unfold signedEmpiricalCovariance
+  apply congrArg (fun y : ℝ => y / (T : ℝ))
+  apply Finset.sum_congr rfl
+  intro m hm
+  rw [signedCentered_eq_sum, signedCentered_eq_sum]
+  exact Finset.sum_mul_sum (Finset.Icc 1 B) (Finset.Icc 1 R)
+    (fun d => f d * centeredModularFraction m d T)
+    (fun d => f d * centeredModularFraction m d T)
+
+theorem signedEmpiricalCovariance_eq_covariance_sum (f : ℕ → ℝ) (B R T : ℕ) :
+    signedEmpiricalCovariance f B R T =
+      ∑ a ∈ Finset.Icc 1 B,
+      ∑ b ∈ Finset.Icc 1 R,
+        (f a * f b) *
+          empiricalModularCovariance a b T := by
+  classical
+  rw [signedEmpiricalCovariance_eq_pairwise_sum]
+  calc
+    (∑ m ∈ Finset.range T,
+        ∑ a ∈ Finset.Icc 1 B,
+        ∑ b ∈ Finset.Icc 1 R,
+          (f a * centeredModularFraction m a T) *
+            (f b * centeredModularFraction m b T)) / (T : ℝ) =
+      (∑ a ∈ Finset.Icc 1 B,
+        ∑ b ∈ Finset.Icc 1 R,
+        ∑ m ∈ Finset.range T,
+          (f a * centeredModularFraction m a T) *
+            (f b * centeredModularFraction m b T)) / (T : ℝ) := by
+        apply congrArg (fun z : ℝ => z / (T : ℝ))
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro a ha
+        rw [Finset.sum_comm]
+    _ = ∑ a ∈ Finset.Icc 1 B,
+        ∑ b ∈ Finset.Icc 1 R,
+        (f a * f b) *
+          empiricalModularCovariance a b T := by
+        rw [Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro a ha
+        rw [Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro b hb
+        unfold empiricalModularCovariance
+        calc
+          (∑ m ∈ Finset.range T,
+              (f a * centeredModularFraction m a T) *
+                (f b * centeredModularFraction m b T)) / (T : ℝ) =
+            ((f a * f b) *
+              ∑ m ∈ Finset.range T,
+                centeredModularFraction m a T *
+                  centeredModularFraction m b T) / (T : ℝ) := by
+                congr 1
+                rw [Finset.mul_sum]
+                apply Finset.sum_congr rfl
+                intro m hm
+                ring
+          _ = (f a * f b) *
+                ((∑ m ∈ Finset.range T,
+                  centeredModularFraction m a T *
+                    centeredModularFraction m b T) / (T : ℝ)) := by ring
+
+/-- Rectangular version of the established GCD quadratic form. -/
+theorem signedEmpiricalCovariance_eq_gcd_sum (f : ℕ → ℝ) (B R T : ℕ)
+    (hTpos : 0 < T)
+    (hB : ∀ d ∈ Finset.Icc 1 B, d ∣ T)
+    (hR : ∀ d ∈ Finset.Icc 1 R, d ∣ T) :
+    signedEmpiricalCovariance f B R T =
+      ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 R,
+        (f a * f b) *
+          (((Nat.gcd a b : ℝ)^2 - 1) / (12 * (a : ℝ) * (b : ℝ))) := by
+  rw [signedEmpiricalCovariance_eq_covariance_sum]
+  apply Finset.sum_congr rfl
+  intro a ha
+  apply Finset.sum_congr rfl
+  intro b hb
+  rw [empiricalModularCovariance_gcd_general
+    a b T (Finset.mem_Icc.mp ha).1 (Finset.mem_Icc.mp hb).1
+      hTpos (hB a ha) (hR b hb)]
+
+/-- Canonical covariance, using a factorial common period. -/
+noncomputable def signedCovariance (f : ℕ → ℝ) (B R : ℕ) : ℝ :=
+  signedEmpiricalCovariance f B R (max B R).factorial
+
+theorem signedCovariance_eq_gcd_sum (f : ℕ → ℝ) (B R : ℕ) :
+    signedCovariance f B R =
+      ∑ a ∈ Finset.Icc 1 B, ∑ b ∈ Finset.Icc 1 R,
+        (f a * f b) *
+          (((Nat.gcd a b : ℝ)^2 - 1) / (12 * (a : ℝ) * (b : ℝ))) := by
+  apply signedEmpiricalCovariance_eq_gcd_sum f B R _ (Nat.factorial_pos _)
+  · intro d hd
+    exact Nat.dvd_factorial (Finset.mem_Icc.mp hd).1
+      ((Finset.mem_Icc.mp hd).2.trans (le_max_left B R))
+  · intro d hd
+    exact Nat.dvd_factorial (Finset.mem_Icc.mp hd).1
+      ((Finset.mem_Icc.mp hd).2.trans (le_max_right B R))
+
+theorem signedCovariance_eq_common_period (f : ℕ → ℝ) (B R T : ℕ) (hTpos : 0 < T)
+    (hB : ∀ d ∈ Finset.Icc 1 B, d ∣ T)
+    (hR : ∀ d ∈ Finset.Icc 1 R, d ∣ T) :
+    signedCovariance f B R = signedEmpiricalCovariance f B R T := by
+  rw [signedCovariance_eq_gcd_sum,
+    signedEmpiricalCovariance_eq_gcd_sum f B R T hTpos hB hR]
+
+
+/-- The diagonal variance is a special case of the covariance of the
+unknown-sign signal, not the variance with the Möbius values supplied. -/
+noncomputable def signedVariance (f : ℕ → ℝ) (B : ℕ) : ℝ :=
+  signedCovariance f B B
+
+theorem signedVariance_eq_empirical_second_moment (f : ℕ → ℝ) (B T : ℕ)
+    (hT : 0 < T) (hdiv : ∀ d ∈ Finset.Icc 1 B, d ∣ T) :
+    signedVariance f B =
+      (∑ m ∈ Finset.range T, (signedRoundingError f m B - signedErrorMean f B T)^2) /
+        (T : ℝ) := by
+  rw [signedVariance, signedCovariance_eq_common_period f B B T hT hdiv hdiv]
+  simp only [signedEmpiricalCovariance, pow_two]
+
+noncomputable def signedVarianceKernel (f : ℕ → ℝ) (i j : ℕ) : ℝ :=
+  (f i * f j) * (((Nat.gcd i j : ℝ)^2 - 1) / (12 * (i : ℝ) * (j : ℝ)))
+
+theorem signedVarianceKernel_symm (f : ℕ → ℝ) (i j : ℕ) :
+    signedVarianceKernel f i j = signedVarianceKernel f j i := by
+  unfold signedVarianceKernel
+  rw [Nat.gcd_comm i j]
+  ring
+
+theorem signedVariance_eq_kernel_sum (f : ℕ → ℝ) (B : ℕ) :
+    signedVariance f B =
+      ∑ i ∈ Finset.Icc 1 B, ∑ j ∈ Finset.Icc 1 B, signedVarianceKernel f i j := by
+  rw [signedVariance, signedCovariance_eq_gcd_sum]
+  rfl
+
+theorem signedVariance_succ_sub (f : ℕ → ℝ) (B : ℕ) :
+    signedVariance f (B+1) - signedVariance f B =
+      signedVarianceKernel f (B+1) (B+1) +
+        2 * ∑ d ∈ Finset.Icc 1 B, signedVarianceKernel f (B+1) d := by
+  have hset : Finset.Icc 1 (B+1) = insert (B+1) (Finset.Icc 1 B) := by
+    ext d
+    simp only [Finset.mem_Icc, Finset.mem_insert]
+    omega
+  have hnot : B+1 ∉ Finset.Icc 1 B := by simp
+  have hs : (∑ d ∈ Finset.Icc 1 B, signedVarianceKernel f d (B+1)) =
+      ∑ d ∈ Finset.Icc 1 B, signedVarianceKernel f (B+1) d := by
+    apply Finset.sum_congr rfl
+    intro d hd
+    exact signedVarianceKernel_symm f d (B+1)
+  simp only [signedVariance_eq_kernel_sum, hset, Finset.sum_insert hnot,
+    Finset.sum_add_distrib, hs]
+  ring
+
+/-- Exact row-and-column increment, valid for arbitrary real coefficients. -/
+theorem signedVariance_increment (f : ℕ → ℝ) (n : ℕ) (hn : 0 < n) :
+    12 * (n : ℝ)^2 * (signedVariance f n - signedVariance f (n-1)) =
+      ((n : ℝ)^2 - 1) * (f n)^2 +
+        2 * (n : ℝ) * f n *
+          ∑ d ∈ Finset.Icc 1 (n-1),
+            f d * (((Nat.gcd n d : ℝ)^2 - 1) / (d : ℝ)) := by
+  have hsucc : n-1+1 = n := by omega
+  have h := signedVariance_succ_sub f (n-1)
+  rw [hsucc] at h
+  rw [h, mul_add, ← mul_assoc, Finset.mul_sum, Finset.mul_sum]
+  congr 1
+  · unfold signedVarianceKernel
+    rw [Nat.gcd_self]
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+    field_simp [hn0] <;> ring
+  · apply Finset.sum_congr rfl
+    intro d hd
+    unfold signedVarianceKernel
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+    have hd0 : (d : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1)
+    field_simp [hn0, hd0] <;> ring
+
+/-- Before twice a prime, that prime has no off-diagonal interaction.
+Changing only its sign cannot change any of those diagonal observations. -/
+theorem signedVariance_prime_invisible (f g : ℕ → ℝ) (p B : ℕ)
+    (hp : Nat.Prime p) (hB : B < 2*p)
+    (hag : ∀ d ∈ Finset.Icc 1 B, d ≠ p → f d = g d)
+    (hsq : (f p)^2 = (g p)^2) :
+    signedVariance f B = signedVariance g B := by
+  have hcop (d : ℕ) (hd : d ∈ Finset.Icc 1 B) (hne : d ≠ p) :
+      Nat.gcd d p = 1 := by
+    rw [general_gcd_prime d p hp]
+    have hnd : ¬ p ∣ d := by
+      rintro ⟨t, ht⟩
+      have ht0 : t ≠ 0 := by
+        intro hz
+        rw [hz, mul_zero] at ht
+        exact (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1) ht
+      have ht1 : t ≠ 1 := by
+        intro he
+        rw [he, mul_one] at ht
+        exact hne ht
+      have hle := Nat.mul_le_mul_left p (show 2 ≤ t by omega)
+      have hdB := (Finset.mem_Icc.mp hd).2
+      rw [← ht, mul_comm p 2] at hle
+      omega
+    simp [hnd]
+  rw [signedVariance_eq_kernel_sum, signedVariance_eq_kernel_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  by_cases hip : i = p
+  · subst i
+    by_cases hjp : j = p
+    · subst j
+      simp only [signedVarianceKernel, ← pow_two, hsq]
+    · have h := hcop j hj hjp
+      simp [signedVarianceKernel, Nat.gcd_comm p j, h]
+  · by_cases hjp : j = p
+    · subst j
+      simp [signedVarianceKernel, hcop i hi hip]
+    · simp only [signedVarianceKernel, hag i hi hip, hag j hj hjp]
+
+/-- Two possible signs with nonzero response can be distinguished from
+a noisy observation whenever the noise is less than half their gap. -/
+theorem diagonal_sign_response_unique (base response x : ℝ) (s t : ℝ)
+    (hs : s = 1 ∨ s = -1) (ht : t = 1 ∨ t = -1)
+    (hu : |x - (base + s*response)| < |response|)
+    (hv : |x - (base + t*response)| < |response|) : s = t := by
+  by_contra hne
+  have hdist : |(base + s*response) - (base + t*response)| = 2 * |response| := by
+    rcases hs with hs | hs <;> rcases ht with ht | ht
+    · exact False.elim (hne (hs.trans ht.symm))
+    · rw [hs, ht]
+      rw [show base + 1*response - (base + -1*response) = 2*response by ring,
+        abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    · rw [hs, ht]
+      rw [show base + -1*response - (base + 1*response) = -(2*response) by ring,
+        abs_neg, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    · exact False.elim (hne (hs.trans ht.symm))
+  have htriangle := abs_add_le ((base + s*response)-x) (x-(base+t*response))
+  rw [show (base+s*response)-x + (x-(base+t*response)) =
+      (base+s*response)-(base+t*response) by ring, hdist, abs_sub_comm (base+s*response) x] at htriangle
+  linarith
+
 end TruncatedSieveFlux

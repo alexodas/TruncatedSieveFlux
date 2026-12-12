@@ -72,6 +72,8 @@ Each factor of the finite product is nonzero for Re z > 0. The normalized zero f
 
 To test whether the data really determine unknown signs, replace μ by a real multiplicative function a. This means a(1) = 1 and a(uv) = a(u)a(v) for coprime positive integers u,v. Set a(2) = −1, let each odd prime have an independently chosen sign ±1 and put a(n) = 0 whenever a prime square divides n. Write Vₐ for the variance of this signal and ΔVₐ(n) = Vₐ(n) − Vₐ(n−1). The sign at 2 is part of the assumptions. No odd prime sign is supplied to the reconstruction.
 
+**Formalization status.** The new Lean development introduces arbitrary real coefficients and the unknown multiplicative-sign model, proves the complete-period quadratic form and row-and-column increment, and implements prime invisibility below twice the prime and a half-gap sign discrimination lemma. These declarations are pending compilation and kernel replay. The specialized first-visible increment, noncancellation of its response, recovery induction and uniform precision remain to be formalized.
+
 **Claim.** For each odd prime p the first cutoff at which its sign can affect the variance is exactly 2p. In increasing order of p, just the values Vₐ(2p) for odd primes p ≤ N suffice to recover every a(n) for n ≤ N.
 
 For any n ≥ 1, adding the last row and column of the quadratic form gives
