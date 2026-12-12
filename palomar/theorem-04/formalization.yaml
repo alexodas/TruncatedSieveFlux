@@ -78,8 +78,53 @@ status:
     The original three-statement package and the substantive diagonal
     identifiability proofs passed build, kernel replay and strict comparison
     of the original selection in run 49014465618 at commit
-    21f4ddedb28188111666cb64319c7a35f2bd667a. Strict comparison of the
-    expanded six-statement selection is pending.
+    21f4ddedb28188111666cb64319c7a35f2bd667a. The expanded six-statement selection passed strict Comparator in run
+    49016391448, job 150767465572, at commit
+    de4bfe7d72b5c65bc5beb01c433f2cdeabacafa7. All six declarations use
+    only the three standard foundations; Lean, NanoDa and con-ron
+    accepted the solution. Full repository compilation and replay of the
+    identical Lean sources passed in run 49016202469 at commit
+    5fb20fe400ae3ff95887974697d8b88e90f0e4e2.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"
+      file: "palomar/theorem-04/GeneralSpectrographSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/theorem-04/comparator.json"
+      literature_dependencies: []
 automation:
   methods:
     - method: "copilot"
@@ -102,32 +147,32 @@ fidelity:
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Original three-statement comparison passed; expanded six-statement comparison and specialist assessment are pending. The classical zeta identity is background, not a novelty claim."
+  notes: "Strict six-statement comparison passed in run 49016391448; specialist assessment of originality, priority and significance remains open. The classical zeta identity is background, not a novelty claim."
 alignment:
   namespace: "TruncatedSieveFluxGeneralSpectrographComparator"
   statements:
     - source: "universal covariance inversion"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "finite noisy covariance recovery"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "calibrated exact spectral correspondence"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "first observable diagonal cutoff"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "sparse exact diagonal identifiability"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "sparse noisy diagonal identifiability"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"
       module: "GeneralSpectrographChallenge"
-      status: "candidate; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
 acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
