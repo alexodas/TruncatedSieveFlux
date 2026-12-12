@@ -690,3 +690,6 @@ The initial §2.2.2 declarations use arbitrary real coefficients, separately fro
 
 
 [Run 49018340039](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49018340039) passed compilation and full kernel replay at commit 0afae95. The unchanged Comparator was intentionally skipped. The new local polynomial separation and data-only inverse with full reciprocal-zeta spectral connection are pending verification; the global polynomial precision guarantee is not yet formalized.
+
+
+The sequential real decoder's initial build in [run 49020074982](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/49020074982) reported one dependent rewrite error in the squarefree completion proof. The error is addressed by explicit squarefree cases. The new rational realization, its agreement with the real recursion and its data-derived Dirichlet series are pending verification. The unchanged six-statement Comparator is intentionally not rerun.

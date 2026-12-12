@@ -2769,13 +2769,16 @@ theorem diagonalSignCompletion_model (s : ℕ → ℝ) (h2 : s 2 = -1)
   · rw [diagonalSignCompletion_prime s 2 Nat.prime_two, h2]
   · intro m n hc
     unfold diagonalSignCompletion
-    rw [Nat.squarefree_mul hc]
     by_cases hm : Squarefree m <;> by_cases hn : Squarefree n
-    · simp only [hm, hn, and_self, if_true]
+    · have hmn : Squarefree (m*n) := (Nat.squarefree_mul hc).2 ⟨hm, hn⟩
+      simp only [hm, hn, hmn, if_true]
       rw [hc.primeFactors_mul, Finset.prod_union hc.disjoint_primeFactors]
-    · simp [hm, hn]
-    · simp [hm, hn]
-    · simp [hm, hn]
+    · have hmn : ¬ Squarefree (m*n) := fun h => hn ((Nat.squarefree_mul hc).1 h).2
+      simp [hm, hn, hmn]
+    · have hmn : ¬ Squarefree (m*n) := fun h => hm ((Nat.squarefree_mul hc).1 h).1
+      simp [hm, hn, hmn]
+    · have hmn : ¬ Squarefree (m*n) := fun h => hm ((Nat.squarefree_mul hc).1 h).1
+      simp [hm, hn, hmn]
   · intro p hp
     rw [diagonalSignCompletion_prime s p hp]
     exact hs p
@@ -2932,5 +2935,155 @@ theorem diagonalGreedyDecode_eq_decode {x f : ℕ → ℝ} (N n : ℕ)
     (hf : DiagonalCompatible x N f) (hn : 0 < n) (hnN : n ≤ N) :
     diagonalGreedyDecode x N n = diagonalDecode x N n := by
   rw [diagonalGreedyDecode_correct N n hf hn hnN, diagonalDecode_eq_of_compatible N n hf hn hnN]
+
+
+/-! ## Executable rational realization of the explicit inverse -/
+
+/-- Rational completion of the known prime signs. -/
+def rationalDiagonalCompletion (s : ℕ → ℚ) (n : ℕ) : ℚ :=
+  if Squarefree n then ∏ q ∈ n.primeFactors, s q else 0
+
+/-- The finite covariance kernel avoids enumerating a factorial period. -/
+def rationalDiagonalVariance (f : ℕ → ℚ) (B : ℕ) : ℚ :=
+  ∑ i ∈ Finset.Icc 1 B, ∑ j ∈ Finset.Icc 1 B,
+    (f i * f j) * (((Nat.gcd i j : ℚ)^2 - 1) / (12 * (i : ℚ) * (j : ℚ)))
+
+def rationalDiagonalOddResponse (f : ℕ → ℚ) (p : ℕ) : ℚ :=
+  ∑ j ∈ (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j), f j / (j : ℚ)
+
+def rationalDiagonalNearestSign (x base response : ℚ) : ℚ :=
+  if |x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|
+  then 1 else -1
+
+def rationalDiagonalPredictSign (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℚ :=
+  rationalDiagonalNearestSign (x p)
+    (rationalDiagonalVariance (rationalDiagonalCompletion s) (2*p-1) +
+      1 / (16 * (p : ℚ)^2))
+    (rationalDiagonalOddResponse (rationalDiagonalCompletion s) p / (8 * (p : ℚ)))
+
+def rationalDiagonalGreedyStep (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℕ → ℚ :=
+  fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then rationalDiagonalPredictSign x p s else s q
+
+def rationalDiagonalGreedySigns (x : ℕ → ℚ) : ℕ → ℕ → ℚ
+  | 0 => fun q => if q = 2 then -1 else 1
+  | n+1 => rationalDiagonalGreedyStep x (n+1) (rationalDiagonalGreedySigns x n)
+
+def rationalDiagonalDecode (x : ℕ → ℚ) (N n : ℕ) : ℚ :=
+  rationalDiagonalCompletion (rationalDiagonalGreedySigns x N) n
+
+theorem rationalDiagonalCompletion_cast (s : ℕ → ℚ) (n : ℕ) :
+    (rationalDiagonalCompletion s n : ℝ) =
+      diagonalSignCompletion (fun q => (s q : ℝ)) n := by
+  by_cases h : Squarefree n
+  · simp only [rationalDiagonalCompletion, diagonalSignCompletion, if_pos h]
+    push_cast <;> rfl
+  · simp [rationalDiagonalCompletion, diagonalSignCompletion, h]
+
+theorem rationalDiagonalVariance_cast (f : ℕ → ℚ) (B : ℕ) :
+    (rationalDiagonalVariance f B : ℝ) =
+      signedVariance (fun q => (f q : ℝ)) B := by
+  rw [signedVariance_eq_kernel_sum]
+  unfold rationalDiagonalVariance signedVarianceKernel
+  push_cast <;> rfl
+
+theorem rationalDiagonalOddResponse_cast (f : ℕ → ℚ) (p : ℕ) :
+    (rationalDiagonalOddResponse f p : ℝ) =
+      diagonalOddResponse (fun q => (f q : ℝ)) p := by
+  unfold rationalDiagonalOddResponse diagonalOddResponse
+  push_cast <;> rfl
+
+theorem rationalDiagonalNearestSign_cast (x base response : ℚ) :
+    (rationalDiagonalNearestSign x base response : ℝ) =
+      diagonalNearestSign (x : ℝ) (base : ℝ) (response : ℝ) := by
+  have he :
+      (|x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|) ↔
+      (|(x : ℝ) - ((base : ℝ) + (1 : ℝ)*(response : ℝ))| ≤
+       |(x : ℝ) - ((base : ℝ) + (-1 : ℝ)*(response : ℝ))|) := by
+    norm_cast
+  by_cases h : |x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|
+  · simp [rationalDiagonalNearestSign, diagonalNearestSign, h, he.mp h]
+  · simp [rationalDiagonalNearestSign, diagonalNearestSign, h, show ¬ (|(x : ℝ) - ((base : ℝ) + (1 : ℝ)*(response : ℝ))| ≤
+        |(x : ℝ) - ((base : ℝ) + (-1 : ℝ)*(response : ℝ))|) from fun h' => h (he.mpr h')]
+
+theorem rationalDiagonalPredictSign_cast (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) :
+    (rationalDiagonalPredictSign x p s : ℝ) =
+      diagonalPredictSign (fun q => (x q : ℝ)) p (fun q => (s q : ℝ)) := by
+  have hcompletion :
+      (fun q => (rationalDiagonalCompletion s q : ℝ)) =
+        diagonalSignCompletion (fun q => (s q : ℝ)) := by
+    funext q
+    exact rationalDiagonalCompletion_cast s q
+  unfold rationalDiagonalPredictSign diagonalPredictSign
+  rw [rationalDiagonalNearestSign_cast]
+  push_cast
+  rw [rationalDiagonalVariance_cast, rationalDiagonalOddResponse_cast, hcompletion]
+
+theorem rationalDiagonalGreedySigns_cast (x : ℕ → ℚ) (N q : ℕ) :
+    (rationalDiagonalGreedySigns x N q : ℝ) =
+      diagonalGreedySigns (fun i => (x i : ℝ)) N q := by
+  induction N generalizing q with
+  | zero =>
+    by_cases h : q = 2 <;> simp [rationalDiagonalGreedySigns, diagonalGreedySigns, h]
+  | succ n ih =>
+    rw [rationalDiagonalGreedySigns, diagonalGreedySigns]
+    unfold rationalDiagonalGreedyStep diagonalGreedyStep
+    by_cases h : Nat.Prime (n+1) ∧ 2 < n+1 ∧ q = n+1
+    · rw [if_pos h, if_pos h, rationalDiagonalPredictSign_cast]
+      have he :
+          (fun i => (rationalDiagonalGreedySigns x n i : ℝ)) =
+            diagonalGreedySigns (fun i => (x i : ℝ)) n := funext ih
+      rw [he]
+    · rw [if_neg h, if_neg h]
+      exact ih q
+
+theorem rationalDiagonalDecode_cast (x : ℕ → ℚ) (N n : ℕ) :
+    (rationalDiagonalDecode x N n : ℝ) =
+      diagonalGreedyDecode (fun i => (x i : ℝ)) N n := by
+  unfold rationalDiagonalDecode diagonalGreedyDecode
+  rw [rationalDiagonalCompletion_cast]
+  have he :
+      (fun q => (rationalDiagonalGreedySigns x N q : ℝ)) =
+        diagonalGreedySigns (fun i => (x i : ℝ)) N :=
+    funext (rationalDiagonalGreedySigns_cast x N)
+  rw [he]
+
+/-- Executable rational reconstruction is correct for every compatible
+real sign model, under the same observation tolerance. -/
+theorem rationalDiagonalDecode_correct {f : ℕ → ℝ} (x : ℕ → ℚ) (N n : ℕ)
+    (hf : DiagonalCompatible (fun i => (x i : ℝ)) N f)
+    (hn : 0 < n) (hnN : n ≤ N) :
+    (rationalDiagonalDecode x N n : ℝ) = f n := by
+  rw [rationalDiagonalDecode_cast]
+  exact diagonalGreedyDecode_correct N n hf hn hnN
+
+/-- Realization of the full decoded sequence by the explicit recursion. -/
+theorem diagonalGreedySequence_eq_decoded {x f : ℕ → ℝ}
+    (hf : ∀ N : ℕ, DiagonalCompatible x N f) :
+    (fun n => diagonalGreedyDecode x n n) = diagonalDecodedSequence x := by
+  funext n
+  by_cases hn : n = 0
+  · subst n
+    simp [diagonalGreedyDecode, diagonalSignCompletion, diagonalDecodedSequence, diagonalDecode]
+  · exact diagonalGreedyDecode_eq_decode n n (hf n) (Nat.pos_of_ne_zero hn) le_rfl
+
+theorem rationalDiagonalDecodedSequence_hasSum (x : ℕ → ℚ)
+    (hx : ∀ N : ℕ, DiagonalCompatible (fun i => (x i : ℝ)) N moebiusReal)
+    (z : ℂ) (hz : 1/2 < z.re) :
+    LSeriesHasSum (fun n => ((rationalDiagonalDecode x n n : ℝ) : ℂ)) (2*z)
+      (1 / riemannZeta (2*z)) := by
+  have he : (fun n => (rationalDiagonalDecode x n n : ℝ)) =
+      diagonalDecodedSequence (fun i => (x i : ℝ)) := by
+    calc
+      _ = (fun n => diagonalGreedyDecode (fun i => (x i : ℝ)) n n) := by
+        funext n
+        exact rationalDiagonalDecode_cast x n n
+      _ = _ := diagonalGreedySequence_eq_decoded hx
+  have hc :
+      (fun n => ((rationalDiagonalDecode x n n : ℝ) : ℂ)) =
+        (fun n => (diagonalDecodedSequence (fun i => (x i : ℝ)) n : ℂ)) := by
+    funext n
+    exact congrArg (fun r : ℝ => (r : ℂ)) (congrFun he n)
+  rw [hc]
+  exact diagonalDecodedSequence_hasSum _ hx z hz
 
 end TruncatedSieveFlux
