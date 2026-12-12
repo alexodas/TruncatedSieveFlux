@@ -50,7 +50,7 @@ Adding one row to the rectangular covariance sum proves
 
     12n · ΔQ(n,R) = μ(n) W(n,R).
 
-At an even index n=2k, where k≥1 is an integer, the objective is to recover −μ(2k) by division by W(2k,R). The difficulty is that W is a signed sum; a nonzero individual summand is not sufficient to ensure that it survives cancellation.
+By the same bilinear expansion, if the moving signal has coefficients b while the reference still uses μ, the right side is b(n)W(n,R). This is an elementary consequence of the covariance kernel; the selected covariance theorem itself concerns the Möbius signal. At an even index n=2k, where k≥1 is an integer, the objective is to recover −μ(2k) by division by W(2k,R). The difficulty is that W is a signed sum; a nonzero individual summand is not sufficient to ensure that it survives cancellation.
 
 ### 2.2. Why every reference works
 
@@ -89,7 +89,7 @@ The measured quantity
 
     c(k) = −24k · ΔQ(2k,R)/W(2k,R)
 
-therefore equals −μ(2k), independently of the choice of R. At R=2, W(2k,2)=−3/2, giving c(k)=16kΔQ(2k,2), the earlier fixed-reference rule. R=1 is excluded for a genuine reason: the fractional part of division by 1 is zero. The nonvanishing assertion is for even steps, not all steps.
+therefore equals −μ(2k), independently of the choice of R. At R=2, W(2k,2)=−3/2, giving c(k)=16kΔQ(2k,2), the earlier fixed-reference rule. R=1 is excluded for a genuine reason: the fractional part of division by 1 is zero. The nonvanishing assertion is for even steps, not all steps: at an odd step n coprime to all denominators through R, the weight is zero.
 
 The first selected statement, `universal_covariance_inversion`, combines period independence, the increment identity, universal nonvanishing, exact decoding and the lower bound. Its formal ingredients include `generalCovariance_increment_weight`, `generalReferenceWeight_two`, `generalReferenceWeight_succ_le`, `generalReferenceWeight_le_small`, `generalReferenceWeight_ne_zero_small`, `generalReferenceWeight_middle_formula`, `generalReferenceWeight_ne_zero_middle`, `generalReferenceWeight_exists_isolating_prime`, `generalReferenceWeight_isolating_multiples`, `generalReferenceWeight_eq_integer_numerators`, `generalReferenceWeight_prime_free_denominator`, `generalReferenceWeight_prime_filter`, `generalReferenceWeight_scaled_split`, `generalReferenceIsolatedNumerator_ne_zero_zmod`, `generalReferenceWeight_ne_zero_of_isolated_residue`, `generalReferenceWeight_ne_zero`, `generalReferenceWeight_clear_denominators`, `generalReferenceWeight_abs_lower_bound`, `generalReferenceWeight_abs_lower_bound_lcm` and `generalSpectrographCoefficient_eq_fixed_all`.
 
@@ -142,7 +142,7 @@ The zeta function has a simple pole of residue one at s=1. Let Z_R be the entire
 
 At z=1/2 its value is F_R(1/2)=∏(1−1/p), a positive number. Define the meromorphic continuation of H_R by the quotient (2z−1)/Z_R(z); away from the pole of ζ this is the reciprocal formula, interpreted meromorphically at the poles of H_R.
 
-A nontrivial zeta zero is a point ρ with ζ(ρ)=0 and 0<Re ρ<1. Its multiplicity is the positive integer r such that locally ζ(s)=(s−ρ)^r times an analytic factor nonzero at ρ. A pole of order r means that multiplication by (z−z₀)^r removes the singularity and gives a nonzero analytic value at z₀. The change s=2z is invertible and linear, so it preserves the local order at z=ρ/2. Neither F_R nor 2z−1 vanishes at those points. Consequently, in Re z>0 the zeros of Z_R are exactly the points ρ/2, with their original multiplicities, and the poles of the continuation of H_R have precisely those same orders. There is no extra zero or pole at z=1/2: Z_R is nonzero there and H_R has a regular zero. The classical nonvanishing of ζ on Re s≥1 away from its pole rules out additional zeros in the right half-plane. No assumption on the real parts of nontrivial zeros beyond their defining strip is needed.
+A nontrivial zeta zero is a point ρ with ζ(ρ)=0 and 0<Re ρ<1. Its multiplicity is the positive integer r such that locally ζ(s)=(s−ρ)^r times an analytic factor nonzero at ρ. A pole of order r means that multiplication by (z−z₀)^r removes the singularity and gives a nonzero analytic value at z₀. The change s=2z is invertible and linear, so it preserves the local order at z=ρ/2. Neither F_R nor 2z−1 vanishes at those points. Consequently, in Re z>0 the zeros of Z_R are exactly the points ρ/2, with their original multiplicities, and the poles of the continuation of H_R have precisely those same orders. There is no extra zero of Z_R or pole of H_R at z=1/2: Z_R is nonzero there and H_R has a regular zero. The classical nonvanishing of ζ on Re s≥1 away from its pole rules out additional zeros in the right half-plane. No assumption on the real parts of nontrivial zeros beyond their defining strip is needed.
 
 This is a multiplicity-sensitive equality of spectra, not just a set inclusion. It does not assert the same equality for an unscaled covariance column.
 
