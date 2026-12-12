@@ -968,4 +968,127 @@ theorem generalCalibratedCoefficient_eq_moebius (k R : ℕ)
     linear_combination (1/24 : ℝ) * h - (moebiusReal k / 48) * hcal
   · rw [if_neg hc, if_neg hc]
 
+
+/-! ## The calibrated Dirichlet series -/
+
+theorem generalReferencePrimeProduct_pos (R : ℕ) :
+    0 < generalReferencePrimeProduct R := by
+  unfold generalReferencePrimeProduct
+  apply Finset.prod_pos
+  intro p hp
+  exact (Finset.mem_filter.mp hp).2.pos
+
+private theorem general_prime_dvd_product_mem (p : ℕ) (hp : Nat.Prime p)
+    (s : Finset ℕ) (hs : ∀ q ∈ s, Nat.Prime q)
+    (hd : p ∣ ∏ q ∈ s, q) : p ∈ s := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      simp only [Finset.prod_empty] at hd
+      exact False.elim (hp.not_dvd_one hd)
+  | @insert q s hq ih =>
+      rw [Finset.prod_insert hq] at hd
+      rcases hp.dvd_mul.mp hd with hdq | hds
+      · have hqp : Nat.Prime q := hs q (Finset.mem_insert_self q s)
+        have he : p = q := by
+          rcases (Nat.dvd_prime hqp).mp hdq with h | h
+          · exact False.elim (hp.ne_one h)
+          · exact h
+        rw [he]
+        exact Finset.mem_insert_self q s
+      · exact Finset.mem_insert_of_mem
+          (ih (fun t ht => hs t (Finset.mem_insert_of_mem ht)) hds)
+
+theorem generalReferencePrimeProduct_primeFactors (R : ℕ) :
+    (generalReferencePrimeProduct R).primeFactors =
+      (Finset.Icc 1 R).filter Nat.Prime := by
+  ext p
+  constructor
+  · intro hp
+    obtain ⟨hp', hd, _⟩ := Nat.mem_primeFactors.mp hp
+    exact general_prime_dvd_product_mem p hp' _ (fun q hq =>
+      (Finset.mem_filter.mp hq).2) hd
+  · intro hp
+    obtain ⟨hI, hp'⟩ := Finset.mem_filter.mp hp
+    exact Nat.mem_primeFactors.mpr ⟨hp',
+      generalReferencePrime_dvd_product R p hp' (Finset.mem_Icc.mp hI).2,
+      Nat.ne_of_gt (generalReferencePrimeProduct_pos R)⟩
+
+open scoped ArithmeticFunction.Moebius LSeries.notation
+
+/-- Finite Euler product associated with the reference cutoff. -/
+noncomputable def generalCalibratedEulerFactor (R : ℕ) (z : ℂ) : ℂ :=
+  ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, (1 - (p : ℂ)^(-(2*z)))
+
+private theorem generalCalibratedCoefficient_cast_eq_character (R : ℕ)
+    (hR : 2 ≤ R) :
+    (fun k => (generalCalibratedCoefficient k R : ℂ)) =
+      (↗(1 : DirichletCharacter ℂ (generalReferencePrimeProduct R)) * ↗μ) := by
+  funext k
+  change (generalCalibratedCoefficient k R : ℂ) =
+    (1 : DirichletCharacter ℂ (generalReferencePrimeProduct R))
+      (k : ZMod (generalReferencePrimeProduct R)) *
+        (ArithmeticFunction.moebius k : ℂ)
+  have hu : IsUnit (k : ZMod (generalReferencePrimeProduct R)) ↔
+      Nat.Coprime k (generalReferencePrimeProduct R) :=
+    ZMod.isUnit_iff_coprime
+  by_cases hk : k = 0
+  · subst k
+    simp [generalCalibratedCoefficient]
+  rw [generalCalibratedCoefficient_eq_moebius k R (Nat.pos_of_ne_zero hk) hR]
+  by_cases hc : Nat.Coprime k (generalReferencePrimeProduct R)
+  · rw [if_pos hc, MulChar.one_apply (hu.mpr hc), one_mul, moebiusReal_eq_int_cast]
+    norm_cast
+  · rw [if_neg hc, MulChar.map_nonunit _ (fun h => hc (hu.mp h))]
+    simp
+
+/-- Absolute convergence and the exact finite Euler product for the
+Dirichlet series of the calibrated covariance coefficients. -/
+theorem generalCalibratedDirichletSeries_hasSum (R : ℕ) (hR : 2 ≤ R)
+    (z : ℂ) (hz : 1/2 < z.re) :
+    LSeriesHasSum (fun k => (generalCalibratedCoefficient k R : ℂ)) (2*z)
+      (1 / (generalCalibratedEulerFactor R z * riemannZeta (2*z))) := by
+  letI : NeZero (generalReferencePrimeProduct R) :=
+    ⟨Nat.ne_of_gt (generalReferencePrimeProduct_pos R)⟩
+  have hs : 1 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  rw [generalCalibratedCoefficient_cast_eq_character R hR]
+  let χ : DirichletCharacter ℂ (generalReferencePrimeProduct R) := 1
+  change LSeriesHasSum (↗χ * ↗μ) (2*z) _
+  have hsum := χ.LSeriesSummable_mul (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs)
+  have hprod := DirichletCharacter.LSeries.mul_mu_eq_one χ hs
+  have hne : 2*z ≠ 1 := by
+    intro he
+    rw [he, Complex.one_re] at hs
+    exact (lt_irrefl _ hs)
+  have hχ : LSeries (↗χ) (2*z) =
+      generalCalibratedEulerFactor R z * riemannZeta (2*z) := by
+    rw [← DirichletCharacter.LFunction_eq_LSeries χ hs]
+    change DirichletCharacter.LFunctionTrivChar (generalReferencePrimeProduct R) (2*z) = _
+    rw [DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta hne,
+      generalReferencePrimeProduct_primeFactors, generalCalibratedEulerFactor]
+  have hχne := χ.LSeries_ne_zero_of_one_lt_re hs
+  have he : LSeries (↗χ * ↗μ) (2*z) = 1 / LSeries (↗χ) (2*z) :=
+    (eq_div_iff hχne).mpr (by rw [mul_comm]; exact hprod)
+  rw [← hχ, ← he]
+  exact hsum.LSeriesHasSum
+
+/-- Each finite Euler factor is nonzero throughout the positive half-plane. -/
+theorem generalCalibratedEulerFactor_ne_zero (R : ℕ) {z : ℂ}
+    (hz : 0 < z.re) : generalCalibratedEulerFactor R z ≠ 0 := by
+  unfold generalCalibratedEulerFactor
+  apply Finset.prod_ne_zero_iff.mpr
+  intro p hp
+  have hp' := (Finset.mem_filter.mp hp).2
+  have hre : 0 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  intro h
+  have hn : ‖(p : ℂ)^(-(2*z))‖ < 1 := by
+    rw [Complex.norm_natCast_cpow_of_pos hp'.pos, Complex.neg_re]
+    exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp'.one_lt) (by linarith)
+  have he : (p : ℂ)^(-(2*z)) = 1 := (sub_eq_zero.mp h).symm
+  simp [he] at hn
+
 end TruncatedSieveFlux
