@@ -804,7 +804,7 @@ theorem generalReferenceWeight_clear_denominators (n R L : ℕ)
   refine ⟨∑ d ∈ Finset.Icc 1 R,
     generalReferenceNumerator n d * ((L/d : ℕ) : ℤ), ?_⟩
   rw [generalReferenceWeight_eq_integer_numerators, Finset.mul_sum]
-  push_cast
+  simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast]
   apply Finset.sum_congr rfl
   intro d hd
   have hd0 : (d : ℝ) ≠ 0 := by
