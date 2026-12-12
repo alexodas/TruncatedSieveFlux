@@ -1843,7 +1843,8 @@ theorem diagonalOddResponse_ne_zero {f : ℕ → ℝ}
   · subst p
     have hset : (Finset.Icc 1 (3-1 : ℕ)).filter (fun j => ¬ 2 ∣ j) =
         ({1} : Finset ℕ) := by decide
-    simp [diagonalOddResponse, hset, hf.one]
+    rw [diagonalOddResponse, hset]
+    simp [hf.one]
   have hp4 : p ≠ 4 := by
     intro h
     subst p
