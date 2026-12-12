@@ -277,4 +277,109 @@ theorem generalSpectrographCoefficient_eq_fixed_small (k R : ℕ)
   generalSpectrographCoefficient_eq_fixed k R hk
     (generalReferenceWeight_ne_zero_small k R hk hlo hhi)
 
+
+/-! ## Nonvanishing through reference nine -/
+
+private theorem general_gcd_prime (n p : ℕ) (hp : Nat.Prime p) :
+    Nat.gcd n p = if p ∣ n then p else 1 := by
+  by_cases h : p ∣ n
+  · rw [if_pos h]
+    exact Nat.gcd_eq_right h
+  · rw [if_neg h]
+    exact (hp.coprime_iff_not_dvd.mpr h).symm.gcd_eq_one
+
+private theorem general_moebius_prime (p : ℕ) (hp : Nat.Prime p) :
+    moebiusReal p = -1 := by
+  rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_apply_prime hp]
+  norm_num
+
+private theorem general_moebius_non_squarefree (n : ℕ) (h : ¬ Squarefree n) :
+    moebiusReal n = 0 := by
+  rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]
+  norm_num
+
+private theorem general_moebius_six : moebiusReal 6 = 1 := by
+  have hm := ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime
+    (by decide : Nat.Coprime 2 3)
+  have he : moebiusReal (2*3) = moebiusReal 2 * moebiusReal 3 := by
+    simp only [moebiusReal_eq_int_cast]
+    exact_mod_cast hm
+  rw [show (6 : ℕ) = 2*3 by decide, he,
+    general_moebius_prime 2 Nat.prime_two,
+    general_moebius_prime 3 (by decide)]
+  norm_num
+
+/-- An exact decomposition valid for references six through nine. -/
+theorem generalReferenceWeight_middle_formula (k R : ℕ)
+    (hlo : 6 ≤ R) (hhi : R ≤ 9) :
+    generalReferenceWeight (2*k) R =
+      (if 3 ∣ k then (5/3 : ℝ) else -1) -
+      (if 5 ∣ 2*k then (24/5 : ℝ) else 0) -
+      (if 7 ≤ R ∧ 7 ∣ 2*k then (48/7 : ℝ) else 0) := by
+  have hmu3 := general_moebius_prime 3 (by decide)
+  have hmu5 := general_moebius_prime 5 (by decide)
+  have hmu7 := general_moebius_prime 7 (by decide)
+  have hmu4 : moebiusReal 4 = 0 := by
+    apply general_moebius_non_squarefree
+    intro hs
+    have hc : Nat.Coprime 2 2 :=
+      Nat.coprime_of_squarefree_mul (show Squarefree (2*2 : ℕ) from hs)
+    exact (by decide : ¬ Nat.Coprime 2 2) hc
+  have hmu8 : moebiusReal 8 = 0 := by
+    apply general_moebius_non_squarefree
+    intro hs
+    have hc : Nat.Coprime 2 4 :=
+      Nat.coprime_of_squarefree_mul (show Squarefree (2*4 : ℕ) from hs)
+    exact (by decide : ¬ Nat.Coprime 2 4) hc
+  have hmu9 : moebiusReal 9 = 0 := by
+    apply general_moebius_non_squarefree
+    intro hs
+    have hc : Nat.Coprime 3 3 :=
+      Nat.coprime_of_squarefree_mul (show Squarefree (3*3 : ℕ) from hs)
+    exact (by decide : ¬ Nat.Coprime 3 3) hc
+  have hd3 : 3 ∣ 2*k ↔ 3 ∣ k := by
+    constructor
+    · intro h
+      rcases (Nat.Prime.dvd_mul (by decide : Nat.Prime 3)).mp h with h | h
+      · exact False.elim ((by decide : ¬ 3 ∣ (2 : ℕ)) h)
+      · exact h
+    · intro h
+      exact dvd_mul_of_dvd_right h 2
+  have hg3 : Nat.gcd (2*k) 3 = if 3 ∣ k then 3 else 1 := by
+    rw [general_gcd_prime (2*k) 3 (by decide), hd3]
+  have hg5 := general_gcd_prime (2*k) 5 (by decide)
+  have hg7 := general_gcd_prime (2*k) 7 (by decide)
+  have hg6 : Nat.gcd (2*k) 6 = 2 * (if 3 ∣ k then 3 else 1) := by
+    rw [show (6 : ℕ) = 2*3 by decide, Nat.gcd_mul_left,
+      general_gcd_prime k 3 (by decide)]
+  have hw3 := generalReferenceWeight_succ (2*k) 2
+  have hw4 := generalReferenceWeight_succ (2*k) 3
+  have hw5 := generalReferenceWeight_succ (2*k) 4
+  have hw6 := generalReferenceWeight_succ (2*k) 5
+  have hw7 := generalReferenceWeight_succ (2*k) 6
+  have hw8 := generalReferenceWeight_succ (2*k) 7
+  have hw9 := generalReferenceWeight_succ (2*k) 8
+  norm_num only [Nat.reduceAdd] at hw3 hw4 hw5 hw6 hw7 hw8 hw9
+  interval_cases R <;>
+    simp only [hw9, hw8, hw7, hw6, hw5, hw4, hw3,
+      generalReferenceWeight_two, hmu3, hmu4, hmu5, general_moebius_six,
+      hmu7, hmu8, hmu9, zero_mul, zero_add, hg3, hg5, hg6, hg7] <;>
+    by_cases h3 : 3 ∣ k <;> by_cases h5 : 5 ∣ 2*k <;>
+    by_cases h7 : 7 ∣ 2*k <;> norm_num [h3, h5, h7]
+
+theorem generalReferenceWeight_ne_zero_middle (k R : ℕ)
+    (hlo : 6 ≤ R) (hhi : R ≤ 9) :
+    generalReferenceWeight (2*k) R ≠ 0 := by
+  rw [generalReferenceWeight_middle_formula k R hlo hhi]
+  split_ifs <;> norm_num
+
+/-- All admissible references up to nine recover the M007 coefficient. -/
+theorem generalSpectrographCoefficient_eq_fixed_through_nine (k R : ℕ)
+    (hk : 0 < k) (hlo : 2 ≤ R) (hhi : R ≤ 9) :
+    generalSpectrographCoefficient k R = spectrographCoefficient k := by
+  apply generalSpectrographCoefficient_eq_fixed k R hk
+  by_cases h : R ≤ 5
+  · exact generalReferenceWeight_ne_zero_small k R hk hlo h
+  · exact generalReferenceWeight_ne_zero_middle k R (by omega) hhi
+
 end TruncatedSieveFlux

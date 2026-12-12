@@ -11,7 +11,7 @@
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
-| [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | M008 initial rectangular covariance, period independence, exact increment identity and conditional coefficient recovery (verified); small-reference nonvanishing and recovery (verification pending). |
+| [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | M008 initial rectangular covariance, period independence, exact increment identity and conditional coefficient recovery (verified); nonvanishing and recovery through reference nine (verification pending). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
 | [OscillationZetaBridge](../OscillationZetaBridge.lean) | Verified Zeta23 adapter, unconditional poles, real-axis regularity, direct Landau application, quantitative boundary comparison and M006 energy and integral variance oscillation theorems. |
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
