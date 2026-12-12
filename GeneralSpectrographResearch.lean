@@ -2749,4 +2749,188 @@ theorem ideal_zeta_spectrometer (x : ℕ → ℝ)
     have he : Finset.Icc 1 (0 : ℕ) = ∅ := by decide
     simp [he]
 
+
+/-! ## Explicit sequential sign reconstruction -/
+
+/-- Completion of a prime-sign assignment using finite products, with
+zero on nonsquarefree indices. This is independent of Möbius data. -/
+noncomputable def diagonalSignCompletion (s : ℕ → ℝ) (n : ℕ) : ℝ :=
+  if Squarefree n then ∏ q ∈ n.primeFactors, s q else 0
+
+theorem diagonalSignCompletion_prime (s : ℕ → ℝ) (p : ℕ) (hp : Nat.Prime p) :
+    diagonalSignCompletion s p = s p := by
+  simp [diagonalSignCompletion, hp.squarefree, hp.primeFactors]
+
+theorem diagonalSignCompletion_model (s : ℕ → ℝ) (h2 : s 2 = -1)
+    (hs : ∀ q : ℕ, s q = 1 ∨ s q = -1) :
+    DiagonalSignModel (diagonalSignCompletion s) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [diagonalSignCompletion]
+  · rw [diagonalSignCompletion_prime s 2 Nat.prime_two, h2]
+  · intro m n hc
+    unfold diagonalSignCompletion
+    rw [Nat.squarefree_mul hc]
+    by_cases hm : Squarefree m <;> by_cases hn : Squarefree n
+    · simp only [hm, hn, and_self, if_true]
+      rw [hc.primeFactors_mul, Finset.prod_union hc.disjoint_primeFactors]
+    · simp [hm, hn]
+    · simp [hm, hn]
+    · simp [hm, hn]
+  · intro p hp
+    rw [diagonalSignCompletion_prime s p hp]
+    exact hs p
+  · intro n hn
+    simp [diagonalSignCompletion, hn]
+
+/-- Deterministic two-way comparison. A tie is assigned the positive
+sign; strict half-gap observations never create a wrong tie. -/
+noncomputable def diagonalNearestSign (x base response : ℝ) : ℝ :=
+  if |x - (base + (1 : ℝ)*response)| ≤ |x - (base + (-1 : ℝ)*response)|
+  then 1 else -1
+
+theorem diagonalNearestSign_values (x base response : ℝ) :
+    diagonalNearestSign x base response = 1 ∨
+      diagonalNearestSign x base response = -1 := by
+  unfold diagonalNearestSign
+  split
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+theorem diagonalNearestSign_correct (x base response t : ℝ)
+    (ht : t = 1 ∨ t = -1)
+    (hx : |x - (base+t*response)| < |response|) :
+    diagonalNearestSign x base response = t := by
+  apply diagonal_sign_response_unique base response x _ t
+    (diagonalNearestSign_values x base response) ht _ hx
+  unfold diagonalNearestSign
+  split
+  · rename_i h
+    rcases ht with ht | ht
+    · simpa only [ht] using hx
+    · rw [ht] at hx
+      exact lt_of_le_of_lt h hx
+  · rename_i h
+    rcases ht with ht | ht
+    · rw [ht] at hx
+      exact lt_trans (lt_of_not_ge h) hx
+    · simpa only [ht] using hx
+
+/-- Predict the next sign from the previous finite prefix, filling
+unprocessed prime signs arbitrarily. No supplied true sign is used. -/
+noncomputable def diagonalPredictSign (x : ℕ → ℝ) (p : ℕ) (s : ℕ → ℝ) : ℝ :=
+  diagonalNearestSign (x p)
+    (signedVariance (diagonalSignCompletion s) (2*p-1) + 1 / (16 * (p : ℝ)^2))
+    (diagonalOddResponse (diagonalSignCompletion s) p / (8 * (p : ℝ)))
+
+noncomputable def diagonalGreedyStep (x : ℕ → ℝ) (p : ℕ) (s : ℕ → ℝ) : ℕ → ℝ :=
+  fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then diagonalPredictSign x p s else s q
+
+/-- Explicit recursion through the integer cutoff. Only odd prime
+steps update the assignment, and each reads just one observation. -/
+noncomputable def diagonalGreedySigns (x : ℕ → ℝ) : ℕ → ℕ → ℝ
+  | 0 => fun q => if q = 2 then -1 else 1
+  | n+1 => diagonalGreedyStep x (n+1) (diagonalGreedySigns x n)
+
+theorem diagonalGreedySigns_two (x : ℕ → ℝ) (N : ℕ) :
+    diagonalGreedySigns x N 2 = -1 := by
+  induction N with
+  | zero => simp [diagonalGreedySigns]
+  | succ n ih =>
+    rw [diagonalGreedySigns, diagonalGreedyStep]
+    have h : ¬ (Nat.Prime (n+1) ∧ 2 < n+1 ∧ 2 = n+1) := by omega
+    rw [if_neg h]
+    exact ih
+
+theorem diagonalGreedySigns_values (x : ℕ → ℝ) (N q : ℕ) :
+    diagonalGreedySigns x N q = 1 ∨ diagonalGreedySigns x N q = -1 := by
+  induction N with
+  | zero =>
+    simp only [diagonalGreedySigns]
+    split
+    · exact Or.inr rfl
+    · exact Or.inl rfl
+  | succ n ih =>
+    rw [diagonalGreedySigns, diagonalGreedyStep]
+    split
+    · exact diagonalNearestSign_values _ _ _
+    · exact ih
+
+/-- Every reconstructed prefix is completed to a valid sign model. -/
+theorem diagonalGreedyCompletion_model (x : ℕ → ℝ) (N : ℕ) :
+    DiagonalSignModel (diagonalSignCompletion (diagonalGreedySigns x N)) :=
+  diagonalSignCompletion_model _ (diagonalGreedySigns_two x N)
+    (diagonalGreedySigns_values x N)
+
+/-- The predictor is correct whenever the earlier signs are correct and
+the observation of the next prime is within its strict half gap. -/
+theorem diagonalPredictSign_correct {x f : ℕ → ℝ} (hf : DiagonalSignModel f)
+    (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) (s : ℕ → ℝ)
+    (hs2 : s 2 = -1) (hs : ∀ q : ℕ, s q = 1 ∨ s q = -1)
+    (hprev : ∀ q : ℕ, Nat.Prime q → q < p → s q = f q)
+    (hx : |x p - signedVariance f (2*p)| <
+      |diagonalOddResponse f p / (8 * (p : ℝ))|) :
+    diagonalPredictSign x p s = f p := by
+  have hm := diagonalSignCompletion_model s hs2 hs
+  have hag : ∀ q : ℕ, Nat.Prime q → q < p → diagonalSignCompletion s q = f q := by
+    intro q hq hqp
+    rw [diagonalSignCompletion_prime s q hq, hprev q hq hqp]
+  have hb := signedVariance_eq_of_earlier_prime_signs hm hf p (2*p-1) hag (by omega)
+  have hr := diagonalOddResponse_eq_of_earlier_prime_signs hm hf p hag
+  have he := signedVariance_prime_increment_eq hf p hp hp2
+  have hval : signedVariance f (2*p) =
+      signedVariance f (2*p-1) + 1 / (16 * (p : ℝ)^2) +
+        f p * (diagonalOddResponse f p / (8 * (p : ℝ))) := by linarith
+  unfold diagonalPredictSign
+  rw [hb, hr]
+  apply diagonalNearestSign_correct _ _ _ _ (hf.prime_sign p hp)
+  simpa only [hval] using hx
+
+theorem diagonalGreedySigns_correct {x f : ℕ → ℝ} (N : ℕ)
+    (hf : DiagonalCompatible x N f) :
+    ∀ q : ℕ, Nat.Prime q → q ≤ N → diagonalGreedySigns x N q = f q := by
+  induction N with
+  | zero =>
+    intro q hq hqN
+    have := hq.pos
+    omega
+  | succ n ih =>
+    have hsmall : DiagonalCompatible x n f :=
+      ⟨hf.1, fun p hp hp2 hpN => hf.2 p hp hp2 (by omega)⟩
+    intro q hq hqN
+    by_cases he : q = n+1
+    · subst q
+      by_cases h2 : n+1 = 2
+      · rw [h2, diagonalGreedySigns_two, hf.1.two]
+      · have hp2 : 2 < n+1 := by have := hq.two_le; omega
+        rw [diagonalGreedySigns, diagonalGreedyStep, if_pos ⟨hq, hp2, rfl⟩]
+        exact diagonalPredictSign_correct hf.1 (n+1) hq hp2 _
+          (diagonalGreedySigns_two x n) (diagonalGreedySigns_values x n)
+          (fun p hp hpn => ih hsmall p hp (by omega))
+          (hf.2 (n+1) hq hp2 le_rfl)
+    · rw [diagonalGreedySigns, diagonalGreedyStep, if_neg (by
+        intro h
+        exact he h.2.2)]
+      exact ih hsmall q hq (by omega)
+
+/-- Explicit finite inverse: complete the sign prefix through N, then
+read the coefficient at n. The definition contains no model selection. -/
+noncomputable def diagonalGreedyDecode (x : ℕ → ℝ) (N n : ℕ) : ℝ :=
+  diagonalSignCompletion (diagonalGreedySigns x N) n
+
+theorem diagonalGreedyDecode_correct {x f : ℕ → ℝ} (N n : ℕ)
+    (hf : DiagonalCompatible x N f) (hn : 0 < n) (hnN : n ≤ N) :
+    diagonalGreedyDecode x N n = f n := by
+  unfold diagonalGreedyDecode
+  apply (diagonalGreedyCompletion_model x N).agree_below hf.1 (N+1) _ n hn (by omega)
+  intro q hq hqN
+  rw [diagonalSignCompletion_prime _ q hq,
+    diagonalGreedySigns_correct N hf q hq (by omega)]
+
+/-- The explicit recursion agrees with the existential inverse on every
+compatible finite input. -/
+theorem diagonalGreedyDecode_eq_decode {x f : ℕ → ℝ} (N n : ℕ)
+    (hf : DiagonalCompatible x N f) (hn : 0 < n) (hnN : n ≤ N) :
+    diagonalGreedyDecode x N n = diagonalDecode x N n := by
+  rw [diagonalGreedyDecode_correct N n hf hn hnN, diagonalDecode_eq_of_compatible N n hf hn hnN]
+
 end TruncatedSieveFlux
