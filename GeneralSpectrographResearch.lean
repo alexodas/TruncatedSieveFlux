@@ -1112,9 +1112,11 @@ private theorem generalCalibratedEulerFactor_differentiable (R : ℕ) :
         have hp' := ht p (Finset.mem_insert_self p t)
         have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp'.ne_zero
         have hf : Differentiable ℂ (fun z : ℂ => 1 - (p : ℂ)^(-(2*z))) := by
-          apply differentiable_const.sub
-          exact (show Differentiable ℂ (fun z : ℂ => -(2*z)) by fun_prop).const_cpow
-            (Or.inl hp0)
+          have hc : Differentiable ℂ (fun _ : ℂ => (1 : ℂ)) := by fun_prop
+          have hpw : Differentiable ℂ (fun z : ℂ => (p : ℂ)^(-(2*z))) :=
+            (show Differentiable ℂ (fun z : ℂ => -(2*z)) by fun_prop).const_cpow
+              (Or.inl hp0)
+          exact hc.sub hpw
         exact hf.mul (ih (fun q hq => ht q (Finset.mem_insert_of_mem hq)))
   exact h s (fun p hp => (Finset.mem_filter.mp hp).2)
 
@@ -1242,7 +1244,6 @@ theorem generalCalibratedContinuation_eq_dirichletSeries (R : ℕ) (hR : 2 ≤ R
     rw [he, Complex.one_re] at hre
     exact (lt_irrefl _ hre)
   rw [(generalCalibratedContinuation_eq_reciprocal R) he, generalCalibratedDirichletSeries_eq_zeta R hR z hz]
-  rfl
 
 theorem generalCalibratedContinuation_analyticAt_half (R : ℕ) :
     AnalyticAt ℂ (generalCalibratedContinuation R) (1/2 : ℂ) := by
