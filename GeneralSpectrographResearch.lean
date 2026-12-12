@@ -1,6 +1,7 @@
 module
 
 public import SpectrographResearch
+import all SpectrographResearch
 import all VarianceResearch
 
 public section
@@ -133,7 +134,9 @@ theorem empiricalGeneralCovariance_diagonal (B T : ℕ) :
   simp only [empiricalGeneralCovariance, empiricalSecondMoment, pow_two]
 
 theorem generalCovariance_two (B : ℕ) :
-    generalCovariance B 2 = fixedCutoffCovariance B := rfl
+    generalCovariance B 2 = fixedCutoffCovariance B := by
+  unfold generalCovariance fixedCutoffCovariance
+    empiricalGeneralCovariance empiricalFixedCutoffCovariance <;> rfl
 
 /-- The arithmetic weight of the reference column at index n. -/
 noncomputable def generalReferenceWeight (n R : ℕ) : ℝ :=
@@ -168,7 +171,7 @@ theorem generalCovariance_increment_weight (n R : ℕ) (hn : 0 < n) :
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
   have hd0 : (d : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1)
-  field_simp [hn0, hd0] <;> ring
+  field_simp [hn0, hd0]
 
 /-- Decode the even increment using the known reference weight. -/
 noncomputable def generalSpectrographCoefficient (k R : ℕ) : ℝ :=
