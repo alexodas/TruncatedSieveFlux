@@ -6,14 +6,14 @@
 
 **M008 — A general arithmetic spectrograph for Riemann zeros from covariance and variance.** The project lead has designated this extension of [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) under [§6.6](maintenance-rules.md#66-research-workflow). The question is what one can recover from a single reference other than 2, or even from the diagonal alone. A useful answer must say how many observations suffice, what precision they need and what can be certified about zeros.
 
-**Observations.** For integers B, R ≥ 0 let E(B,m) be the [Möbius rounding signal](main-result-details.md#121-definitions-periodicity-and-centering), with E(0,m) = 0. Write Q(B,R) for the covariance of E(B,m) and E(R,m), averaging the product of their deviations from their means over m = 0,…,T−1. The positive integer T must be divisible by 1,…,max(B,R). Write V(B) = Q(B,B). An observation is one complete-period value. A bound on the number of observations does not bound the cost of generating them.
+**Observations.** For integers B, R ≥ 0 let E(B,m) be the [Möbius rounding signal](main-result-details.md#121-definitions-periodicity-and-centering), with E(0,m) = 0. Write Q(B,R) for the covariance of E(B,m) and E(R,m), averaging the product of their deviations from their means over m = 0,…,T−1. The positive integer T must be divisible by 1,…,max(B,R). Write V(B) = Q(B,B). An observation is one complete-period value. Generating one such value may itself require a very long period.
 
 **Proposed theorem.** For any integer N ≥ 2, recover the coefficients c(k) = −μ(2k) for 1 ≤ k ≤ N in either of two ways.
 
 - At each k choose **any** integer R ≥ 2, even a different one for each k. Use only Q(2k,R) and Q(2k−1,R) from that column, with the reference known.
 - Use only the diagonal V(B) through B = 2N. Require a genuine inverse result also for unknown multiplicative signs on squarefree numbers. Prove when a sign becomes identifiable and give a quantitative tolerance for errors in the observations.
 
-For exact data over all k the decoded series must satisfy
+For exact data over all k the decoded series must converge absolutely and satisfy
 
     H(z) = Σ c(k) · k^(−2z) = 1 / [(1 − 2^(−2z)) · ζ(2z)]     for Re z > 1/2.
 
@@ -56,9 +56,19 @@ For example, when q does not divide n, the term at 2q gives 9 and the term at 3q
 
 **Precision.** If the two observed values each have absolute error less than |W(2k,R)|/(96k), rounding the decoded value to the nearest integer is exact. The factor 96 accounts for two input errors and a half-unit rounding margin. Since the least common multiple L of 1,…,R clears the denominators of W, the smaller tolerance 1/(96kL) always suffices. Large R can make this guarantee costly. This bound assumes exact reference weights.
 
+**An alternative using only one measured calibration.** For fixed R let P_R be the product of the primes at most R. If gcd(k,P_R) = 1, every d ≤ R satisfies gcd(2k,d) = gcd(2,d). Thus W(2k,R) = W(2,R) and ΔQ(2,R) = Q(2,R) ≠ 0, since Q(1,R) = 0. Consequently
+
+    k · ΔQ(2k,R) / Q(2,R) = μ(k)     when gcd(k,P_R) = 1.
+
+Define the coefficient to be zero at all other k. The Dirichlet series of these coefficients with weights k^(−2z), initially for Re z > 1/2, is
+
+    H_R(z) = 1 / [ζ(2z) · ∏ (1 − p^(−2z))],     product over primes p ≤ R.
+
+Each factor of the finite product is nonzero for Re z > 0. The normalized zero function (2z − 1)/H_R(z) therefore preserves all nontrivial zeta zeros with multiplicity and has no additional zeros there. Its value at z = 1/2 is ∏ (1 − 1/p) over the same primes. At R = 2 this gives precisely the original normalization. This version avoids evaluating W but discards the indices sharing a prime with the reference. The earlier formula retains them and also works for changing R. Neither statement identifies the spectrum of the raw, unscaled column.
+
 #### 2.2.2. The first observable cutoff on the diagonal
 
-To test whether the data really determine unknown signs, replace μ by a multiplicative function a. This means a(1) = 1 and a(uv) = a(u)a(v) for coprime positive integers u,v. Set a(2) = −1, let each odd prime have an independently chosen sign ±1 and put a(n) = 0 whenever a prime square divides n. Write Vₐ for the variance of this signal and ΔVₐ(n) = Vₐ(n) − Vₐ(n−1). The sign at 2 is part of the assumptions. No odd prime sign is supplied to the reconstruction.
+To test whether the data really determine unknown signs, replace μ by a real multiplicative function a. This means a(1) = 1 and a(uv) = a(u)a(v) for coprime positive integers u,v. Set a(2) = −1, let each odd prime have an independently chosen sign ±1 and put a(n) = 0 whenever a prime square divides n. Write Vₐ for the variance of this signal and ΔVₐ(n) = Vₐ(n) − Vₐ(n−1). The sign at 2 is part of the assumptions. No odd prime sign is supplied to the reconstruction.
 
 **Claim.** For each odd prime p the first cutoff at which its sign can affect the variance is exactly 2p. In increasing order of p, just the values Vₐ(2p) for odd primes p ≤ N suffice to recover every a(n) for n ≤ N.
 
@@ -85,5 +95,67 @@ For ℓ equal to u or v, put S(t) = Σ a(j)/j over 1 ≤ j < t and M(ℓ,p) = S(
 All terms except a(p) are known from previous steps. The two predicted increments differ by (1 − 1/ℓ²) · |M(ℓ,p)|/(3p) > 1/(40p²). Subtraction at most doubles the measurement error, so the nearest prediction is unique. The induction uses previously recovered discrete signs, preventing accumulation of rounding errors. These bounds concern the unknown-sign model. They do not measure the cost of computing a complete-period variance.
 
 **Finite checks.** Run `python3 experiments/check_m008.py` from the repository root with Python 3.10 or later. [Source](../experiments/check_m008.py). It compares actual period averages through cutoff 12 with the row and column formulas, checks 65,280 even-step weights for 2 ≤ R ≤ 256, decodes all 256 prime-sign assignments through 23 from their eight diagonal samples, and tests 80 two-prime identities. These are finite checks of the arithmetic, with no numerical claim about zeta zeros.
+
+#### 2.2.3. A finite test for zero counts
+
+Now specialize to a = μ. The previous reconstructions give exactly the coefficients of [M007](main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence), so its continuation and both multiplicity statements apply to the decoded infinite series. For finite observations there is a different question. Can they certify a zero count in a bounded region without assuming a lower bound on the spacing between zeros?
+
+**Proposed certificate.** From c(1),…,c(N) recover μ(n) for n ≤ N by taking c(n) for odd n and −c(n/2) for even n. For a complex variable s define the following functions using the data cutoff N.
+
+    M_N(s) = Σ μ(n) · n^(−s),     1 ≤ n ≤ N.
+    g(s) = s(s−1) · π^(−s/2) · Γ(s/2) / 2.
+    ξ(s) = g(s) · ζ(s), continued to an entire function.
+
+Here Γ is the gamma function. The zeros of the completed function ξ are exactly the nontrivial zeta zeros, with their multiplicities. Choose a real height t and a positive integer j. Set A = 4j + 2, w = A + it and m = ⌊j · log₂ N⌋. Compute the degree-at-most-m Taylor polynomial P of g/M_N at w. Only the derivatives at w are used. In particular this construction never divides by M_N near the unknown zeros.
+
+Put b = 3A/2 and define the explicit constant
+
+    C = 1/2 + (|w| + 2A)(|w−1| + 2A) · Γ(b) / [π^b · (1 − exp(−π))].
+
+The proposed uniform error bound is
+
+    |P(s) − ξ(s)| ≤ 6C / N^j     whenever |s − w| ≤ A.
+
+For a simple closed contour with its interior in this disk, certify that the minimum of |P| on the contour is strictly greater than 6C / N^j. Rouché's theorem then gives exactly as many nontrivial zeta zeros inside as roots of P, counting multiplicity. For the spectrograph divide the locations by two. With fixed j and t, the test eventually passes on every such fixed contour free of zeros of ξ. A failed test gives no zero count.
+
+**Error calculation.** On the disk of radius 2A about w, the classical theta integral for ξ gives |ξ| ≤ C. Indeed, for x ≥ 1 write θ₊(x) = Σ exp(−πn²x) over n ≥ 1. In the identity
+
+    ξ(s) = 1/2 + [s(s−1)/2] · ∫₁^∞ θ₊(x) · [x^(s/2) + x^((1−s)/2)] dx/x,
+
+each power has modulus at most x^b. Bound θ₊(x) by exp(−πx)/(1 − exp(−π)) and extend the resulting gamma integral to start at zero.
+
+On the disk of radius A/2, Re s ≥ 2j + 1. The absolutely convergent reciprocal-zeta series gives |1/ζ(s) − M_N(s)| ≤ N^(−2j)/(2j) by the integral test. Also |M_N(s) − 1| ≤ Σ n⁻² over n ≥ 2, which is less than 3/4. Hence
+
+    |g(s)/M_N(s) − ξ(s)| ≤ 2C · N^(−2j) / j.
+
+Apply Cauchy's coefficient estimate on this smaller circle to compare the first m + 1 Taylor coefficients. Evaluating at distance at most A amplifies their combined error by at most 1 + 2 + … + 2^m < 2N^j. The tail of the Taylor series of ξ, bounded on the circle of radius 2A, contributes at most C · 2^(−m) ≤ 2C / N^j. Adding the two errors proves the proposed bound.
+
+**Scope.** The inputs beyond the recovered coefficients are universal analytic functions and explicit bounds. A numerical application needs certified arithmetic for the coefficients, the boundary inequality and the polynomial root count. No such numerical localization is claimed here. The constant grows rapidly with j and height. This is a sufficient test, with no assertion of practical superiority to direct zeta evaluation. Background on ξ and its functional equation is in [DLMF §25.4](https://dlmf.nist.gov/25.4) and Titchmarsh, revised by Heath-Brown, *The Theory of the Riemann Zeta-Function*, second edition, Chapter II.
+
+#### 2.2.4. How much multiplicity can the variance lose?
+
+This comparison uses the original variance increments, with no sign recovery. For Re z > 1 define
+
+    Dᵥ(z) = Σ [V(n) − V(n−1)] · n^(−z),     n ≥ 1.
+
+Let ρ = β + iγ, with real β and γ, run over **distinct** nontrivial zeta zeros with γ > 0. Write m(ρ) for the multiplicity of ρ and p(ρ) for the pole order of the continuation of Dᵥ at ρ/2, taken as zero at a regular point. For real T ≥ 0 and H > 0 define the total loss
+
+    L(T,H) = Σ [m(ρ) − p(ρ)]     over T < γ ≤ T + H.
+
+**Proposed bound.** There is an absolute constant K such that, writing N(σ,U) for the number of zeta zeros with β ≥ σ and 0 < γ ≤ U counted with multiplicity,
+
+    0 ≤ L(T,H) ≤ K(H + 1) + 3N(2/3,T + H).
+
+In particular, summing over 0 < γ ≤ X gives L(0,X) = O(X). The fraction of the full multiplicity lost is O(1/log X) as X tends to infinity. This sharpens the [existence of surviving poles at arbitrarily large heights](main-result-details.md#1278-unconditional-poles-at-arbitrarily-large-heights) at the level of aggregate counts. No individual zero is guaranteed to survive by this estimate.
+
+**Passage to the variance.** By [§1.2.4.1](main-result-details.md#1241-canonical-variance-and-bounded-averaged-harmonic-correction) the difference between the normalized energy and V(n) is h(n)²/12, where h(n) = Σ μ(d)/d for 1 ≤ d ≤ n and |h(n)| ≤ 2. Its increments are bounded by 1/(3n) in absolute value, so the resulting Dirichlet series is holomorphic on Re z > 0. Adding this correction cannot change a pole or its order. The [energy factorization](main-result-details.md#1257-factorization-of-the-energy-dirichlet-series) and [local order identity](main-result-details.md#1271-meromorphic-local-orders-and-a-conditional-non-cancellation-criterion) therefore give
+
+    m(ρ) − p(ρ) = min{m(ρ), ord_(ρ/2) ζ + ord_(ρ/2) F}.
+
+Here F is the holomorphic arithmetic factor of the energy series and ord is the order of vanishing, zero at a nonzero analytic value.
+
+**Counting the possible losses.** For β outside [1/3,2/3] charge the full multiplicity. Reflection about the critical line preserves height and multiplicity, so the two outer ranges together cost at most 2N(2/3,T + H). In the middle range, 1/6 ≤ Re(ρ/2) ≤ 1/3. Reflecting any numerator zeta zero at ρ/2 charges at most another N(2/3,T + H) in total, since distinct points remain distinct. The zeros of F in this fixed strip over a height interval of length H/2 cost at most K(H + 1) by covering it with the [uniform Jensen disks of §1.2.6.5](main-result-details.md#1265-uniform-local-zero-count-bound-from-jensens-inequality). This proves the claimed inequality.
+
+**Classical input for the rate.** [Ingham's density estimate](https://doi.org/10.1093/qmath/os-11.1.201) gives N(2/3,X) = O(X^(3/4) · (log X)⁵). Use the full classical Riemann–von Mangoldt formula (Titchmarsh, Chapter IX), N(0,X) = (X/(2π)) · log(X/(2π)) − X/(2π) + O(log X), whose [dyadic consequence](main-result-details.md#1277-exact-reduction-from-the-classical-riemannvon-mangoldt-estimate) was used in M006. Together these imply the claimed fraction. For any fixed 0 < ε < 1/4 they also give a lost fraction O(1/log T) uniformly for T^(3/4 + ε) ≤ H ≤ T as T tends to infinity, by subtracting the classical count at the two endpoints. The density estimate and these deductions are additional proof obligations for M008. The existing Lean result on F supplies only its part of the bound.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
