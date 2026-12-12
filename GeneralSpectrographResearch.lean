@@ -558,4 +558,143 @@ theorem generalReferenceWeight_scaled_split (n q R : ℕ) (hq : Nat.Prime q)
     push_cast
     field_simp [hq0] <;> ring
 
+
+/-! ## Noncancellation in the prime residue field -/
+
+private theorem general_gcd_remove_prime (n a q : ℕ) (hq : Nat.Prime q)
+    (hn : ¬ q ∣ n) : Nat.gcd n (a*q) = Nat.gcd n a := by
+  apply Nat.dvd_antisymm
+  · apply Nat.dvd_gcd (Nat.gcd_dvd_left n (a*q))
+    have hc : Nat.Coprime (Nat.gcd n (a*q)) q :=
+      ((hq.coprime_iff_not_dvd.mpr hn).symm).of_dvd_left
+        (Nat.gcd_dvd_left n (a*q))
+    exact hc.dvd_of_dvd_mul_right (Nat.gcd_dvd_right n (a*q))
+  · exact Nat.dvd_gcd (Nat.gcd_dvd_left n a)
+      (dvd_mul_of_dvd_left (Nat.gcd_dvd_right n a) q)
+
+private theorem general_moebius_prime_pair (a q : ℕ)
+    (ha : Nat.Prime a) (hq : Nat.Prime q) (hne : a ≠ q) :
+    ArithmeticFunction.moebius (a*q) = 1 := by
+  rw [ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime
+      ((Nat.coprime_primes ha hq).mpr hne),
+    ArithmeticFunction.moebius_apply_prime ha,
+    ArithmeticFunction.moebius_apply_prime hq]
+  norm_num
+
+/-- The isolated integer numerator has a nonzero residue at the prime
+chosen by the selection lemma, for every even index. -/
+theorem generalReferenceIsolatedNumerator_ne_zero_zmod (k q R : ℕ)
+    (hq : Nat.Prime q) (hq5 : 5 ≤ q) (hex : 7 ≤ q ∨ R < 3*q) :
+    (generalReferenceIsolatedNumerator (2*k) q R : ZMod q) ≠ 0 := by
+  letI : Fact (Nat.Prime q) := ⟨hq⟩
+  have hm1 := ArithmeticFunction.moebius_apply_prime hq
+  have hm2 := general_moebius_prime_pair 2 q Nat.prime_two hq (by omega)
+  have hm3 := general_moebius_prime_pair 3 q (by decide) hq (by omega)
+  have h3z : (3 : ZMod q) ≠ 0 := by
+    intro hz
+    have hd : q ∣ 3 := (ZMod.natCast_eq_zero_iff 3 q).mp (by simpa using hz)
+    have := Nat.le_of_dvd (by decide : 0 < 3) hd
+    omega
+  have h9z : (9 : ZMod q) ≠ 0 := by
+    have h := mul_ne_zero h3z h3z
+    norm_num at h ⊢
+    exact h
+  have h25z (h7 : 7 ≤ q) : (25 : ZMod q) ≠ 0 := by
+    have h5z : (5 : ZMod q) ≠ 0 := by
+      intro hz
+      have hd : q ∣ 5 := (ZMod.natCast_eq_zero_iff 5 q).mp (by simpa using hz)
+      have := Nat.le_of_dvd (by decide : 0 < 5) hd
+      omega
+    have h := mul_ne_zero h5z h5z
+    norm_num at h ⊢
+    exact h
+  by_cases hn : q ∣ 2*k
+  · have hg1 : (Nat.gcd (2*k) q : ZMod q) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_gcd hn dvd_rfl)
+    have hg2 : (Nat.gcd (2*k) (2*q) : ZMod q) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_gcd hn (dvd_mul_left q 2))
+    have hg3 : (Nat.gcd (2*k) (3*q) : ZMod q) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_gcd hn (dvd_mul_left q 3))
+    by_cases hR : 3*q ≤ R
+    · simp only [generalReferenceIsolatedNumerator, if_pos hR,
+        generalReferenceNumerator, hm1, hm2, hm3]
+      push_cast
+      rw [hg1, hg2, hg3]
+      norm_num
+    · simp only [generalReferenceIsolatedNumerator, if_neg hR,
+        generalReferenceNumerator, hm1, hm2]
+      push_cast
+      rw [hg1, hg2]
+      norm_num <;> exact h3z
+  · have hg1 : Nat.gcd (2*k) q = 1 := by
+      rw [general_gcd_prime (2*k) q hq, if_neg hn]
+    have hg2 : Nat.gcd (2*k) (2*q) = 2 := by
+      rw [general_gcd_remove_prime (2*k) 2 q hq hn]
+      exact Nat.gcd_eq_right (dvd_mul_right 2 k)
+    have hg3 : Nat.gcd (2*k) (3*q) = if 3 ∣ 2*k then 3 else 1 := by
+      rw [general_gcd_remove_prime (2*k) 3 q hq hn,
+        general_gcd_prime (2*k) 3 (by decide)]
+    by_cases hR : 3*q ≤ R
+    · have h7 : 7 ≤ q := hex.resolve_right (by omega)
+      by_cases h3 : 3 ∣ 2*k
+      · simp only [generalReferenceIsolatedNumerator, if_pos hR,
+          generalReferenceNumerator, hm1, hm2, hm3, hg1, hg2, hg3, if_pos h3]
+        push_cast
+        norm_num <;> exact h25z h7
+      · simp only [generalReferenceIsolatedNumerator, if_pos hR,
+          generalReferenceNumerator, hm1, hm2, hm3, hg1, hg2, hg3, if_neg h3]
+        push_cast
+        norm_num <;> exact h9z
+    · simp only [generalReferenceIsolatedNumerator, if_neg hR,
+        generalReferenceNumerator, hm1, hm2, hg1, hg2]
+      push_cast
+      norm_num <;> exact h9z
+
+/-- A nonzero isolated residue prevents cancellation of the full weight. -/
+theorem generalReferenceWeight_ne_zero_of_isolated_residue (n q R : ℕ)
+    (hq : Nat.Prime q) (hlo : 2*q ≤ R) (hhi : R < 4*q)
+    (hC : (generalReferenceIsolatedNumerator n q R : ZMod q) ≠ 0) :
+    generalReferenceWeight n R ≠ 0 := by
+  letI : Fact (Nat.Prime q) := ⟨hq⟩
+  obtain ⟨A, B, hB, hqB, hsplit⟩ :=
+    generalReferenceWeight_scaled_split n q R hq hlo hhi
+  intro hz
+  rw [hz, mul_zero] at hsplit
+  have hB0 : (B : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hB)
+  have hr : (6 : ℝ) * (q : ℝ) * (A : ℝ) +
+      (generalReferenceIsolatedNumerator n q R : ℝ) * (B : ℝ) = 0 := by
+    field_simp [hB0] at hsplit
+    linarith
+  have hi : (6 : ℤ) * (q : ℤ) * A +
+      generalReferenceIsolatedNumerator n q R * (B : ℤ) = 0 := by
+    exact_mod_cast hr
+  have hcast := congrArg (fun x : ℤ => (x : ZMod q)) hi
+  push_cast at hcast
+  have hqz : (q : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff q q).mpr dvd_rfl
+  have hBz : (B : ZMod q) ≠ 0 := fun h =>
+    hqB ((ZMod.natCast_eq_zero_iff B q).mp h)
+  rw [hqz, mul_zero, zero_mul, zero_add] at hcast
+  exact (mul_ne_zero hC hBz) hcast
+
+/-- Nonvanishing of every admissible reference weight at positive even
+indices, without any restriction on the reference cutoff. -/
+theorem generalReferenceWeight_ne_zero (k R : ℕ) (hk : 0 < k) (hR : 2 ≤ R) :
+    generalReferenceWeight (2*k) R ≠ 0 := by
+  by_cases h : R ≤ 9
+  · by_cases h' : R ≤ 5
+    · exact generalReferenceWeight_ne_zero_small k R hk hR h'
+    · exact generalReferenceWeight_ne_zero_middle k R (by omega) h
+  · obtain ⟨q, hq, hq5, hlo, hhi, hex⟩ :=
+      generalReferenceWeight_exists_isolating_prime R (by omega)
+    exact generalReferenceWeight_ne_zero_of_isolated_residue (2*k) q R hq hlo hhi
+      (generalReferenceIsolatedNumerator_ne_zero_zmod k q R hq hq5 hex)
+
+/-- Universal recovery: every reference cutoff at least two returns
+the same coefficient as the fixed-cutoff-two spectrograph. -/
+theorem generalSpectrographCoefficient_eq_fixed_all (k R : ℕ)
+    (hk : 0 < k) (hR : 2 ≤ R) :
+    generalSpectrographCoefficient k R = spectrographCoefficient k :=
+  generalSpectrographCoefficient_eq_fixed k R hk
+    (generalReferenceWeight_ne_zero k R hk hR)
+
 end TruncatedSieveFlux
