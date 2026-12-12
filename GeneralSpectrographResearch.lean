@@ -1,6 +1,7 @@
 module
 
 public import SpectrographResearch
+public import Mathlib.NumberTheory.Bertrand
 import all SpectrographResearch
 import all VarianceResearch
 
@@ -346,7 +347,8 @@ theorem generalReferenceWeight_middle_formula (k R : ℕ)
     · intro h
       exact dvd_mul_of_dvd_right h 2
   have hg3 : Nat.gcd (2*k) 3 = if 3 ∣ k then 3 else 1 := by
-    rw [general_gcd_prime (2*k) 3 (by decide), hd3]
+    rw [general_gcd_prime (2*k) 3 (by decide)]
+    simp only [hd3]
   have hg5 := general_gcd_prime (2*k) 5 (by decide)
   have hg7 := general_gcd_prime (2*k) 7 (by decide)
   have hg6 : Nat.gcd (2*k) 6 = 2 * (if 3 ∣ k then 3 else 1) := by
@@ -381,5 +383,49 @@ theorem generalSpectrographCoefficient_eq_fixed_through_nine (k R : ℕ)
   by_cases h : R ≤ 5
   · exact generalReferenceWeight_ne_zero_small k R hk hlo h
   · exact generalReferenceWeight_ne_zero_middle k R (by omega) hhi
+
+
+/-! ## Prime isolation for arbitrary large reference cutoffs -/
+
+/-- The prime used for the denominator isolation argument. The extra
+condition excludes the exceptional residue 25 modulo 5. -/
+theorem generalReferenceWeight_exists_isolating_prime (R : ℕ) (hR : 10 ≤ R) :
+    ∃ q : ℕ, Nat.Prime q ∧ 5 ≤ q ∧ 2*q ≤ R ∧ R < 4*q ∧
+      (7 ≤ q ∨ R < 3*q) := by
+  by_cases h : R < 14
+  · exact ⟨5, by decide, by decide, by omega, by omega, Or.inr (by omega)⟩
+  by_cases h' : R < 20
+  · exact ⟨7, by decide, by decide, by omega, by omega, Or.inl (by decide)⟩
+  have hn : R / 4 ≠ 0 := by omega
+  obtain ⟨q, hq, hqlo, hqhi⟩ :=
+    Nat.exists_prime_lt_and_le_two_mul (R/4) hn
+  have hq6 : q ≠ 6 := by
+    intro he
+    subst q
+    exact (by decide : ¬ Nat.Prime 6) hq
+  have hq7 : 7 ≤ q := by omega
+  exact ⟨q, hq, by omega, by omega, by omega, Or.inl hq7⟩
+
+/-- Only the first three positive multiples of the isolating prime can
+occur in the reference sum. -/
+theorem generalReferenceWeight_isolating_multiples (q R d : ℕ)
+    (hq : 0 < q) (hR : R < 4*q) (hd : d ∈ Finset.Icc 1 R)
+    (hdiv : q ∣ d) :
+    d = q ∨ d = 2*q ∨ d = 3*q := by
+  obtain ⟨j, hj⟩ := hdiv
+  have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
+  have hdle : d ≤ R := (Finset.mem_Icc.mp hd).2
+  have hjpos : 0 < j := by
+    by_contra h
+    have hz : j = 0 := by omega
+    simp [hz] at hj
+    omega
+  have hjlt : j < 4 := by
+    by_contra h
+    have hjge : 4 ≤ j := by omega
+    have hm : q * 4 ≤ q * j := Nat.mul_le_mul_left q hjge
+    rw [← hj] at hm
+    omega
+  interval_cases j <;> simp_all [Nat.mul_comm]
 
 end TruncatedSieveFlux
