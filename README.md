@@ -267,6 +267,43 @@ The ideal arithmetic spectrometer theorem. Exact rational observations of the M�
 
 Scientific significance and scope. The known covariance identity and the classical reciprocal-zeta Dirichlet series are inputs, not novelty claims. The mathematical contribution is the intervening inverse theory: universal noncancellation of all even reference weights; precise visibility of an unknown prime sign in a quadratic variance; sparse exact and stable identification; and a concrete rational inverse connecting these finite observations to a complete analytic spectrum. Unlike a parity computation for a fixed reference, this result establishes what information is retained in the diagonal observations within the unknown-sign model. It does not assert that the raw Dirichlet series of variance increments has all those poles, that a finite number of noisy measurements certifies a count of zeta zeros in a bounded region, that the diagonal tolerance is uniformly polynomial for arbitrary cutoffs, or that computing the observations or decoding is faster than established zeta methods. Spectral completeness uses an infinite compatible sequence, although every coefficient uses only a finite prefix. The eight statements have passed independent formal comparison with the standard three Lean foundational axioms. Scientific originality, priority, practical utility and independent specialist acceptance remain open.
 
+Logical structure of the eight statements. The proof has two complementary arithmetic routes, not a single chain in which every numbered statement depends on the preceding one. The numbers below identify the eight selected statements in their formal comparison order.
+
+The covariance route:
+
+1. Universal covariance inversion establishes nonvanishing at every even step for every reference cutoff R≥2 and recovers −μ(2k).
+2. Finite noisy covariance recovery adds an explicit error tolerance and exact integer recovery to this inverse.
+3. Calibrated exact spectral correspondence connects the recovered coefficients to the reciprocal-zeta series, and proves exact zero and pole multiplicities for the calibrated construction.
+
+The diagonal route:
+
+4. The first observable diagonal cutoff identifies the first measurement that distinguishes an unknown prime sign and proves a strictly positive separation between its two possible values.
+5. Sparse exact diagonal identifiability extends this local distinction by induction to the entire finite coefficient prefix.
+6. Sparse noisy diagonal identifiability extends the uniqueness guarantee to observations within the strict half-gap.
+7. Rational diagonal decoder correctness realizes the local prediction rule as an explicit finite inverse, with exact recovery under the stated error conditions.
+8. The ideal arithmetic spectrometer theorem applies that same decoder to compatible Möbius observations at all finite cutoffs. The recovered full Möbius sequence and the reciprocal-zeta identity yield the complete spectrum with exact multiplicities. This last step uses the analytic correspondence for the full reciprocal zeta function, rather than assuming that the raw diagonal spectrum is complete.
+
+The logical picture can be read as follows (arrows indicate mathematical progression, not necessarily direct dependencies between the named Lean declarations):
+
+    Complete-period covariance kernel
+      ├─ Covariance observations with arbitrary reference
+      │    → (1) Universal inversion
+      │       ├→ (2) Stable integer recovery
+      │       └→ (3) Calibrated spectral correspondence
+      │
+      └─ Diagonal variance observations with unknown signs
+           → (4) First observable cutoff and nonzero response
+              ├→ (5) Exact sparse identification
+              ├→ (6) Noisy sparse identification
+              └→ (7) Explicit rational decoder and correctness
+                    + compatible Möbius data at every cutoff
+                    + reciprocal-zeta identity and analytic order theory
+                    → (8) Ideal arithmetic spectrometer
+                          → Complete nontrivial zero spectrum
+                            with all multiplicities.
+
+Earlier registered research. The complete-period covariance kernel is part of the mathematical foundation of the [positive linear variance law](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1), registered on December 7, 2026. The [unconditional two-sided quarter-power oscillation theorem](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1), registered on December 12, 2026, studies the averaged remainder of the original variance and establishes a separate analytic consequence of surviving poles. The present inverse theorem addresses a different question: whether the full nontrivial zero spectrum is recoverable from the observations after decoding. The earlier variance asymptotic and oscillation conclusion are not required as hypotheses of the present inverse. These registrations provide scientific context and provenance, not evidence that the present result has itself been registered or scientifically accepted.
+
 **Further reading and verification.** The [full scientific account and supporting proofs](docs/ideal-arithmetic-spectrometer.md) explains all eight selected statements, their dependencies and the separately established conditional polynomial precision result. It forms part of [§1.2.11](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry). The [Mathlib-only Challenge](palomar/theorem-04/GeneralSpectrographChallenge.lean), [Solution](palomar/theorem-04/GeneralSpectrographSolution.lean), [substantive Lean proof](GeneralSpectrographResearch.lean), [scientific metadata](palomar/theorem-04/formalization.yaml) and [verification record](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification) are available. This principal result is promoted by the project lead; it has passed independent formal comparison but has not been submitted to or registered by Palomar.
 
 [↑ Back to table of contents](#table-of-contents)
