@@ -11,7 +11,8 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M003 | Bound the centered fourth moment by O(B²) | Open |
 | M004 | Explore a rigorous connection to prime counting | Exploratory |
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
-| M007 | Assess the relation of the spectrograph to prior work, diagonal variance and finite data | Open |
+| M007 | Assess prior work on the period-two construction | Open |
+| [M008](#m008--general-arithmetic-spectrograph) | General references, diagonal recovery and quantitative zero counts | [Current target](work-in-progress.md#21-current-research-target) |
 
 ### M001 — Certified leading constant
 
@@ -47,4 +48,8 @@ This exploratory milestone complements M001, M002 and M004. No new theorem or im
 
 ### M007 — Fixed-cutoff-2 arithmetic spectrograph
 
-Assess whether the construction from the period-two covariance in [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) has an explicit precedent. Use its exact spectrum as a reference for M005’s question of which zeta zeros and multiplicities survive in the original variance. Investigate what zero recovery can be certified from a finite sequence of covariance values.
+Assess whether the construction from the period-two covariance in [§1.1.3](../README.md#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) has an explicit precedent.
+
+### M008 — General arithmetic spectrograph
+
+Verify the [proposed inverse theorem](work-in-progress.md#21-current-research-target) for all reference cutoffs R ≥ 2 and for diagonal variance data alone. Establish the data and precision needed for recovery and a rigorous finite-data zero-count certificate. Compare the decoded spectrum with the original variance by quantifying how much pole multiplicity can be lost. Coordinate the remaining individual cancellation question with [M005](#m005--dirichlet-series-structure-and-spectral-asymptotics). Assess distinctiveness and practical costs separately.
