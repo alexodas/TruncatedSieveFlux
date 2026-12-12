@@ -2372,8 +2372,10 @@ theorem signedVariance_prime_product_row {f : ℕ → ℝ}
         omega
       have hjl : j = l := by
         by_contra he
-        exact hnot (Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr
-          ⟨j, Finset.mem_erase.mpr ⟨he, Finset.mem_Icc.mpr ⟨hj0, by omega⟩⟩, rfl⟩))))
+        have hjs : j ∈ s := Finset.mem_erase.mpr
+          ⟨he, Finset.mem_Icc.mpr ⟨hj0, by omega⟩⟩
+        have hmem : l*j ∈ A := Finset.mem_image.mpr ⟨j, hjs, rfl⟩
+        exact hnot (Finset.mem_union.mpr (Or.inl hmem))
       subst j
       simp [F, diagonal_mul_prime_coefficient hf l l hl]
     · by_cases hpd : p ∣ d
@@ -2387,8 +2389,9 @@ theorem signedVariance_prime_product_row {f : ℕ → ℝ}
           have hh := Nat.mul_le_mul_left p (show l ≤ j by omega)
           rw [mul_comm p l] at hh
           omega
-        exact False.elim (hnot (Finset.mem_union.mpr (Or.inr
-          (Finset.mem_image.mpr ⟨j, Finset.mem_Icc.mpr ⟨hj0, by omega⟩, rfl⟩)))))
+        have hjt : j ∈ t := Finset.mem_Icc.mpr ⟨hj0, by omega⟩
+        have hmem : p*j ∈ B := Finset.mem_image.mpr ⟨j, hjt, rfl⟩
+        exact False.elim (hnot (Finset.mem_union.mpr (Or.inr hmem)))
       · have hg : Nat.gcd (l*p) d = 1 := by
           rw [Nat.gcd_comm (l*p) d, general_gcd_remove_prime d l p hp hpd,
             general_gcd_prime d l hl, if_neg hld]
