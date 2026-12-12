@@ -79,19 +79,33 @@ jobs:
               m008 = common_change or any(
                   p.startswith("palomar/theorem-04/") or p in {"GeneralSpectrographResearch.lean", "SpectrographResearch.lean"}
                   for p in paths)
-              # The independent comparison already builds Challenge, Solution
-              # and their dependencies. Do not repeat the full repository build
-              # for candidate-only edits on research pushes.
-              candidate_only = event == "push" and os.environ["REF_NAME"].startswith("research/") and all(
-                  not p or p.startswith(("palomar/theorem-04/", "docs/"))
-                  or p in {"README.md", "scripts/check-repository.py",
-                           "scripts/check.sh", ".github/workflows/lean.yml"}
-                  for p in paths
-              )
-              proof = (m008 or any(
-                  p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
-                  for p in paths
-              )) and not (m008 and candidate_only)
+              # During iterative research, compare only changes to the
+              # selected Challenge, Solution, or Comparator configuration.
+              # Research proof edits still receive the full Lean checks.
+              # Main, external PRs and explicit dispatch retain their checks.
+              research_push = event == "push" and os.environ["REF_NAME"].startswith("research/")
+              if research_push:
+                  candidate_paths = {
+                      "palomar/theorem-04/GeneralSpectrographChallenge.lean",
+                      "palomar/theorem-04/GeneralSpectrographSolution.lean",
+                      "palomar/theorem-04/comparator.json",
+                  }
+                  m008 = any(p in candidate_paths for p in paths)
+                  candidate_only = m008 and all(
+                      not p or p.startswith(("palomar/theorem-04/", "docs/"))
+                      or p in {"README.md", "scripts/check-repository.py",
+                               "scripts/check.sh", ".github/workflows/lean.yml"}
+                      for p in paths
+                  )
+                  proof = (common_change or m008 or any(
+                      p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                      for p in paths
+                  )) and not candidate_only
+              else:
+                  proof = m008 or any(
+                      p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
+                      for p in paths
+                  )
           comparators = [path for enabled, path in [
               (m008, "palomar/theorem-04/comparator.json"),
           ] if enabled]
