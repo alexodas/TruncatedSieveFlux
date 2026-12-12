@@ -1718,4 +1718,139 @@ theorem diagonal_sign_response_unique (base response x : ℝ) (s t : ℝ)
       (base+s*response)-(base+t*response) by ring, hdist, abs_sub_comm (base+s*response) x] at htriangle
   linarith
 
+
+/-! ## Noncancellation of the first diagonal response -/
+
+/-- Every coefficient of the model is one of the three signed integers. -/
+theorem DiagonalSignModel.coefficient_values {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (n : ℕ) (hn : 0 < n) :
+    f n = 0 ∨ f n = 1 ∨ f n = -1 := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases h1 : n = 1
+    · exact Or.inr (Or.inl (h1 ▸ hf.one))
+    by_cases hs : Squarefree n
+    · obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (show n ≠ 1 from h1)
+      obtain ⟨m, hm⟩ := hpd
+      have hm0 : 0 < m := by
+        by_contra h
+        have hmz : m = 0 := by omega
+        simp [hmz] at hm
+        omega
+      have hmn : m < n := by
+        rw [hm]
+        have := Nat.mul_le_mul_right m hp.two_le
+        omega
+      have hcop : Nat.Coprime p m :=
+        Nat.coprime_of_squarefree_mul (hm ▸ hs)
+      rw [hm, hf.multiplicative p m hcop]
+      rcases hf.prime_sign p hp with h | h <;>
+        rcases ih m hmn hm0 with h' | h' | h' <;>
+        simp [h, h']
+    · exact Or.inl (hf.nonsquarefree n hs)
+
+/-- Integer-valuedness is the arithmetic input to denominator isolation. -/
+theorem DiagonalSignModel.coefficient_integer {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (n : ℕ) (hn : 0 < n) :
+    ∃ a : ℤ, f n = (a : ℝ) := by
+  rcases hf.coefficient_values n hn with h | h | h
+  · exact ⟨0, by simpa using h⟩
+  · exact ⟨1, by simpa using h⟩
+  · exact ⟨-1, by simpa using h⟩
+
+noncomputable def diagonalOddResponse (f : ℕ → ℝ) (p : ℕ) : ℝ :=
+  ∑ j ∈ (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j),
+    f j / (j : ℝ)
+
+/-- A prime in the upper half of the summation interval occurs in exactly
+one denominator. Its nonzero signed numerator prevents cancellation. -/
+theorem diagonalOddResponse_ne_zero_of_prime {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (p q : ℕ) (hq : Nat.Prime q)
+    (hq2 : 2 < q) (hqp : q < p) (hpq : p ≤ 2*q) :
+    diagonalOddResponse f p ≠ 0 := by
+  classical
+  let s := (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j)
+  have hqodd : ¬ 2 ∣ q := by
+    intro hd
+    rcases (Nat.dvd_prime hq).mp hd with h | h <;> omega
+  have hqs : q ∈ s := Finset.mem_filter.mpr
+    ⟨Finset.mem_Icc.mpr ⟨hq.pos, by omega⟩, hqodd⟩
+  have hfree (d : ℕ) (hd : d ∈ s.erase q) : 0 < d ∧ ¬ q ∣ d := by
+    have hds := Finset.mem_of_mem_erase hd
+    have hI := Finset.mem_Icc.mp (Finset.mem_filter.mp hds).1
+    refine ⟨hI.1, ?_⟩
+    rintro ⟨m, hm⟩
+    have hm0 : m ≠ 0 := by
+      intro h
+      rw [h, mul_zero] at hm
+      omega
+    have hm1 : m ≠ 1 := by
+      intro h
+      rw [h, mul_one] at hm
+      exact (Finset.ne_of_mem_erase hd) hm
+    have hle := Nat.mul_le_mul_left q (show 2 ≤ m by omega)
+    rw [← hm, mul_comm q 2] at hle
+    omega
+  let a : ℕ → ℤ := fun d =>
+    if h : 0 < d then Classical.choose (hf.coefficient_integer d h) else 0
+  have ha (d : ℕ) (hd : 0 < d) : f d = (a d : ℝ) := by
+    unfold a
+    rw [dif_pos hd]
+    exact Classical.choose_spec (hf.coefficient_integer d hd)
+  obtain ⟨A, B, hB, hqB, hsum⟩ :=
+    generalReferenceWeight_prime_free_denominator q hq (s.erase q) a hfree
+  have hsplit : diagonalOddResponse f p = f q / (q : ℝ) + (A : ℝ) / (B : ℝ) := by
+    unfold diagonalOddResponse
+    change (∑ j ∈ s, f j / (j : ℝ)) = _
+    rw [← Finset.insert_erase hqs, Finset.sum_insert (Finset.notMem_erase q s)]
+    congr 1
+    rw [← hsum]
+    apply Finset.sum_congr rfl
+    intro d hd
+    rw [← ha d (hfree d hd).1]
+  intro hz
+  rw [hz] at hsplit
+  have hq0 : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hB0 : (B : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hB)
+  rcases hf.prime_sign q hq with hsign | hsign
+  · rw [hsign] at hsplit
+    have hr : (B : ℝ) + (q : ℝ) * (A : ℝ) = 0 := by
+      field_simp [hq0, hB0] at hsplit
+      linarith
+    have hi : (B : ℤ) + (q : ℤ) * A = 0 := by exact_mod_cast hr
+    have hc := congrArg (fun x : ℤ => (x : ZMod q)) hi
+    push_cast at hc
+    have hqz : (q : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff q q).mpr dvd_rfl
+    rw [hqz, zero_mul, add_zero] at hc
+    exact hqB ((ZMod.natCast_eq_zero_iff B q).mp hc)
+  · rw [hsign] at hsplit
+    have hr : -(B : ℝ) + (q : ℝ) * (A : ℝ) = 0 := by
+      field_simp [hq0, hB0] at hsplit
+      linarith
+    have hi : -(B : ℤ) + (q : ℤ) * A = 0 := by exact_mod_cast hr
+    have hc := congrArg (fun x : ℤ => (x : ZMod q)) hi
+    push_cast at hc
+    have hqz : (q : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff q q).mpr dvd_rfl
+    rw [hqz, zero_mul, add_zero, neg_eq_zero] at hc
+    exact hqB ((ZMod.natCast_eq_zero_iff B q).mp hc)
+
+/-- The first diagonal response is nonzero at every odd prime, for
+every admissible assignment of the unknown prime signs. -/
+theorem diagonalOddResponse_ne_zero {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (p : ℕ) (hp : Nat.Prime p) (hp2 : 2 < p) :
+    diagonalOddResponse f p ≠ 0 := by
+  by_cases h3 : p = 3
+  · subst p
+    have hset : (Finset.Icc 1 (3-1 : ℕ)).filter (fun j => ¬ 2 ∣ j) =
+        ({1} : Finset ℕ) := by decide
+    simp [diagonalOddResponse, hset, hf.one]
+  have hp4 : p ≠ 4 := by
+    intro h
+    subst p
+    exact (by decide : ¬ Nat.Prime 4) hp
+  have hn : (p-1)/2 ≠ 0 := by omega
+  obtain ⟨q, hq, hlo, hhi⟩ := Nat.exists_prime_lt_and_le_two_mul ((p-1)/2) hn
+  exact diagonalOddResponse_ne_zero_of_prime hf p q hq (by omega)
+    (by omega) (by omega)
+
 end TruncatedSieveFlux
