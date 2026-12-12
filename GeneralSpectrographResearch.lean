@@ -869,4 +869,103 @@ theorem generalMeasuredCoefficient_exact_integer_lcm (k R : ℕ) (hk : 0 < k)
   exact generalMeasuredCoefficient_exact_integer k R hk hR u v
     (lt_of_lt_of_le hu ht) (lt_of_lt_of_le hv ht)
 
+
+/-! ## Recovery from one measured calibration -/
+
+/-- The product of primes not exceeding the reference cutoff. -/
+def generalReferencePrimeProduct (R : ℕ) : ℕ :=
+  ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, p
+
+theorem generalReferencePrime_dvd_product (R p : ℕ)
+    (hp : Nat.Prime p) (hR : p ≤ R) :
+    p ∣ generalReferencePrimeProduct R := by
+  unfold generalReferencePrimeProduct
+  exact Finset.dvd_prod_of_mem id
+    (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, hR⟩, hp⟩)
+
+theorem generalReferenceCoprime_denominator (k R d : ℕ)
+    (hk : Nat.Coprime k (generalReferencePrimeProduct R))
+    (hd : d ∈ Finset.Icc 1 R) : Nat.Coprime k d := by
+  by_contra hn
+  obtain ⟨p, hp, hpk, hpd⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
+  have hpR : p ≤ R :=
+    (Nat.le_of_dvd (Finset.mem_Icc.mp hd).1 hpd).trans (Finset.mem_Icc.mp hd).2
+  have hc : Nat.Coprime p p :=
+    hk.of_dvd hpk (generalReferencePrime_dvd_product R p hp hpR)
+  have he : p = 1 := by simpa [Nat.Coprime] using hc
+  exact hp.ne_one he
+
+private theorem general_gcd_remove_coprime_factor (a k d : ℕ)
+    (h : Nat.Coprime k d) : Nat.gcd (a*k) d = Nat.gcd a d := by
+  apply Nat.dvd_antisymm
+  · apply Nat.dvd_gcd _ (Nat.gcd_dvd_right (a*k) d)
+    have hc : Nat.Coprime (Nat.gcd (a*k) d) k :=
+      h.symm.of_dvd_left (Nat.gcd_dvd_right (a*k) d)
+    exact hc.dvd_of_dvd_mul_right (Nat.gcd_dvd_left (a*k) d)
+  · exact Nat.dvd_gcd (dvd_mul_of_dvd_left (Nat.gcd_dvd_left a d) k)
+      (Nat.gcd_dvd_right a d)
+
+theorem generalReferenceWeight_eq_calibration (k R : ℕ)
+    (hk : Nat.Coprime k (generalReferencePrimeProduct R)) :
+    generalReferenceWeight (2*k) R = generalReferenceWeight 2 R := by
+  unfold generalReferenceWeight
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [general_gcd_remove_coprime_factor 2 k d
+    (generalReferenceCoprime_denominator k R d hk)]
+
+theorem generalCovariance_one (R : ℕ) : generalCovariance 1 R = 0 := by
+  rw [generalCovariance_eq_gcd_sum]
+  have h : Finset.Icc 1 (1 : ℕ) = {1} := by decide
+  rw [h, Finset.sum_singleton]
+  simp [Nat.gcd_one_left]
+
+theorem generalCovariance_calibration_identity (R : ℕ) :
+    48 * generalCovariance 2 R = -generalReferenceWeight 2 R * 2 := by
+  have h := generalCovariance_increment_weight 2 R (by decide)
+  norm_num [generalCovariance_one, general_moebius_prime 2 Nat.prime_two] at h
+  linarith
+
+theorem generalCovariance_calibration_ne_zero (R : ℕ) (hR : 2 ≤ R) :
+    generalCovariance 2 R ≠ 0 := by
+  have hw : generalReferenceWeight 2 R ≠ 0 := by
+    simpa using generalReferenceWeight_ne_zero 1 R (by decide) hR
+  intro hz
+  have h := generalCovariance_calibration_identity R
+  rw [hz] at h
+  apply hw
+  linarith
+
+/-- Calibrated reconstruction without evaluating the reference weight:
+retain precisely the indices coprime to the reference prime product. -/
+noncomputable def generalCalibratedCoefficient (k R : ℕ) : ℝ :=
+  if Nat.Coprime k (generalReferencePrimeProduct R) then
+    (k : ℝ) * (generalCovariance (2*k) R - generalCovariance (2*k-1) R) /
+      generalCovariance 2 R
+  else 0
+
+/-- The measured calibration gives the restricted Möbius coefficients. -/
+theorem generalCalibratedCoefficient_eq_moebius (k R : ℕ)
+    (hk : 0 < k) (hR : 2 ≤ R) :
+    generalCalibratedCoefficient k R =
+      if Nat.Coprime k (generalReferencePrimeProduct R) then moebiusReal k else 0 := by
+  unfold generalCalibratedCoefficient
+  by_cases hc : Nat.Coprime k (generalReferencePrimeProduct R)
+  · rw [if_pos hc, if_pos hc]
+    have hc2 : Nat.Coprime k 2 :=
+      generalReferenceCoprime_denominator k R 2 hc (Finset.mem_Icc.mpr ⟨by decide, hR⟩)
+    have hm : moebiusReal (2*k) = -moebiusReal k := by
+      have h := ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hc2.symm
+      rw [ArithmeticFunction.moebius_apply_prime Nat.prime_two] at h
+      simp only [moebiusReal_eq_int_cast]
+      exact_mod_cast (show ArithmeticFunction.moebius (2*k) = -ArithmeticFunction.moebius k by
+        simpa using h)
+    have h := generalCovariance_increment_weight (2*k) R (by omega)
+    rw [generalReferenceWeight_eq_calibration k R hc, hm] at h
+    push_cast at h
+    have hcal := generalCovariance_calibration_identity R
+    apply (div_eq_iff (generalCovariance_calibration_ne_zero R hR)).2
+    linear_combination (1/24 : ℝ) * h - (moebiusReal k / 48) * hcal
+  · rw [if_neg hc, if_neg hc]
+
 end TruncatedSieveFlux
