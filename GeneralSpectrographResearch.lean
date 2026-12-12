@@ -3001,9 +3001,11 @@ theorem rationalDiagonalNearestSign_cast (x base response : ℚ) :
        |(x : ℝ) - ((base : ℝ) + (-1 : ℝ)*(response : ℝ))|) := by
     norm_cast
   by_cases h : |x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|
-  · simp [rationalDiagonalNearestSign, diagonalNearestSign, h, he.mp h]
-  · simp [rationalDiagonalNearestSign, diagonalNearestSign, h, show ¬ (|(x : ℝ) - ((base : ℝ) + (1 : ℝ)*(response : ℝ))| ≤
-        |(x : ℝ) - ((base : ℝ) + (-1 : ℝ)*(response : ℝ))|) from fun h' => h (he.mpr h')]
+  · unfold rationalDiagonalNearestSign diagonalNearestSign
+    rw [if_pos h, if_pos (he.mp h)] <;> norm_num
+  · have hn := fun h' => h (he.mpr h')
+    unfold rationalDiagonalNearestSign diagonalNearestSign
+    rw [if_neg h, if_neg hn] <;> norm_num
 
 theorem rationalDiagonalPredictSign_cast (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) :
     (rationalDiagonalPredictSign x p s : ℝ) =
