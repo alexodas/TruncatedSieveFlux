@@ -990,3 +990,10 @@ The function (2z − 1)/Z₂(z) is meromorphic and agrees with H₂(z) on Re z >
 **Formal references.** See `spectrographContinuation_meromorphicAt`, `spectrographContinuation_eq_dirichletSeries`, `spectrographContinuation_analyticAt_half` and `spectrographContinuation_pole_order_iff` in [SpectrographResearch.lean](../SpectrographResearch.lean).
 
 [↑ Back to table of contents](../README.md#table-of-contents)
+
+
+### 1.2.11. General covariance inversion and ideal arithmetic spectrometry
+
+The [fourth principal theorem](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) unifies exact inversion for every covariance reference, stable identification of unknown multiplicative signs from sparse diagonal observations, explicit rational reconstruction and the complete nontrivial zeta spectrum with multiplicities. Its detailed definitions, hypotheses, proof arguments, examples, exact formal references and scope are organized in the dedicated [scientific account](ideal-arithmetic-spectrometer.md), which is an integral part of this section rather than a separate scientific ledger. It also preserves the supporting theorems on prime-product increments, local separation, the conditional global polynomial tolerance and its unconditional finite-range corollary for cutoffs below 53. These latter results passed full Lean replay but are outside the eight-statement independent comparison. The [verification history](building-and-verification.md#ideal-arithmetic-spectrometer-verification) and the [remaining research questions](research-roadmap.md#5-research-roadmap-and-open-questions) are maintained separately.
+
+[↑ Back to table of contents](../README.md#table-of-contents)
