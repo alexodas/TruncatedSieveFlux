@@ -36,7 +36,7 @@ Fix integers R ≥ 2 and n ≥ 1. Let ΔQ(n,R) = Q(n,R) − Q(n−1,R). Define t
 
 The second line follows by expanding the reference and applying [the complete-period covariance formula](main-result-details.md#122-proof-of-the-variance-asymptotic) term by term. It proves period independence as well. If the moving signal uses an unknown coefficient b(n) in place of μ(n), the right side is b(n) · W(n,R), provided the reference still uses μ.
 
-**Formalization status.** The initial [M008 Lean module](../GeneralSpectrographResearch.lean) implements the rectangular covariance formula, period independence, the scaled increment identity and coefficient recovery conditional on a nonzero reference weight. Compilation and kernel replay of this new module are pending. The general nonvanishing argument below remains a separate proof obligation.
+**Formalization status.** The initial [M008 Lean module](../GeneralSpectrographResearch.lean) implements the rectangular covariance formula, period independence, the scaled increment identity and coefficient recovery conditional on a nonzero reference weight. Compilation and kernel replay of these initial declarations passed on [the verified snapshot](https://github.com/alexodas/TruncatedSieveFlux/commit/d56ed0df20ae87ebe8ef239743002fcc610c7cf2), as recorded in [Chapter 4](building-and-verification.md). The next formal step implements the exact weight at R = 2, the nonpositive-coefficient step inequality, and unconditional recovery for 2 ≤ R ≤ 5. Verification of those new declarations is pending. The remaining reference ranges are separate proof obligations.
 
 **Nonvanishing claim.** W(n,R) ≠ 0 for every even n. Thus the same two successive observations yield
 

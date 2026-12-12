@@ -196,4 +196,85 @@ theorem generalSpectrographCoefficient_eq_fixed (k R : ℕ)
   rw [generalSpectrographCoefficient_eq_neg_moebius k R hk hw,
     spectrographCoefficient_eq_neg_moebius k hk]
 
+
+/-! ## Nonvanishing for the first four admissible references -/
+
+theorem generalReferenceWeight_succ (n R : ℕ) :
+    generalReferenceWeight n (R+1) =
+      moebiusReal (R+1) * (((Nat.gcd n (R+1) : ℝ)^2 - 1) / ((R+1 : ℕ) : ℝ)) +
+        generalReferenceWeight n R := by
+  have hset : Finset.Icc 1 (R+1) = insert (R+1) (Finset.Icc 1 R) := by
+    ext d
+    simp only [Finset.mem_Icc, Finset.mem_insert]
+    omega
+  have hnot : R+1 ∉ Finset.Icc 1 R := by simp
+  rw [generalReferenceWeight, hset, Finset.sum_insert hnot] <;> rfl
+
+theorem generalReferenceWeight_two (k : ℕ) :
+    generalReferenceWeight (2*k) 2 = -(3/2 : ℝ) := by
+  have hset : Finset.Icc 1 (2 : ℕ) = {1, 2} := by decide
+  have hgcd : Nat.gcd (2*k) 2 = 2 := Nat.gcd_eq_right (dvd_mul_right 2 k)
+  have hmu : moebiusReal 2 = -1 := by
+    rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_apply_prime Nat.prime_two]
+    norm_num
+  rw [generalReferenceWeight, hset]
+  norm_num [hgcd, hmu]
+
+/-- A nonpositive Möbius coefficient cannot increase a reference weight. -/
+theorem generalReferenceWeight_succ_le (n R : ℕ) (hn : 0 < n)
+    (hmu : moebiusReal (R+1) ≤ 0) :
+    generalReferenceWeight n (R+1) ≤ generalReferenceWeight n R := by
+  have hg : 1 ≤ Nat.gcd n (R+1) :=
+    Nat.gcd_pos_of_pos_left (R+1) hn
+  have hgR : (1 : ℝ) ≤ (Nat.gcd n (R+1) : ℝ) := by exact_mod_cast hg
+  have hnum : 0 ≤ (Nat.gcd n (R+1) : ℝ)^2 - 1 := by nlinarith
+  have hterm : moebiusReal (R+1) *
+      (((Nat.gcd n (R+1) : ℝ)^2 - 1) / ((R+1 : ℕ) : ℝ)) ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hmu (div_nonneg hnum (by positivity))
+  rw [generalReferenceWeight_succ]
+  linarith
+
+theorem generalReferenceWeight_le_small (k R : ℕ) (hk : 0 < k)
+    (hlo : 2 ≤ R) (hhi : R ≤ 5) :
+    generalReferenceWeight (2*k) R ≤ -(3/2 : ℝ) := by
+  have hn : 0 < 2*k := by omega
+  have h3 : moebiusReal 3 ≤ 0 := by
+    rw [moebiusReal_eq_int_cast,
+      ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 3)]
+    norm_num
+  have h4 : moebiusReal 4 ≤ 0 := by
+    have hn4 : ¬ Squarefree (4 : ℕ) := by
+      intro hs
+      have hc : Nat.Coprime 2 2 :=
+        Nat.coprime_of_squarefree_mul (show Squarefree (2*2 : ℕ) from hs)
+      exact (by decide : ¬ Nat.Coprime 2 2) hc
+    rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hn4]
+    norm_num
+  have h5 : moebiusReal 5 ≤ 0 := by
+    rw [moebiusReal_eq_int_cast,
+      ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 5)]
+    norm_num
+  have h32 : generalReferenceWeight (2*k) 3 ≤ generalReferenceWeight (2*k) 2 :=
+    generalReferenceWeight_succ_le (2*k) 2 hn h3
+  have h43 : generalReferenceWeight (2*k) 4 ≤ generalReferenceWeight (2*k) 3 :=
+    generalReferenceWeight_succ_le (2*k) 3 hn h4
+  have h54 : generalReferenceWeight (2*k) 5 ≤ generalReferenceWeight (2*k) 4 :=
+    generalReferenceWeight_succ_le (2*k) 4 hn h5
+  have h2 := generalReferenceWeight_two k
+  interval_cases R <;> linarith
+
+theorem generalReferenceWeight_ne_zero_small (k R : ℕ) (hk : 0 < k)
+    (hlo : 2 ≤ R) (hhi : R ≤ 5) :
+    generalReferenceWeight (2*k) R ≠ 0 := by
+  have h := generalReferenceWeight_le_small k R hk hlo hhi
+  intro hz
+  rw [hz] at h
+  norm_num at h
+
+theorem generalSpectrographCoefficient_eq_fixed_small (k R : ℕ)
+    (hk : 0 < k) (hlo : 2 ≤ R) (hhi : R ≤ 5) :
+    generalSpectrographCoefficient k R = spectrographCoefficient k :=
+  generalSpectrographCoefficient_eq_fixed k R hk
+    (generalReferenceWeight_ne_zero_small k R hk hlo hhi)
+
 end TruncatedSieveFlux
