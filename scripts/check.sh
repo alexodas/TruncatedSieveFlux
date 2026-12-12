@@ -9,7 +9,7 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-02/comparator.json}
+config_source=${1:-palomar/theorem-04/comparator.json}
 
 lake exe cache get
 

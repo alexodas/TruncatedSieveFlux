@@ -62,7 +62,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison is `palomar/theorem-02/`. M007 has its own explicit comparison in `palomar/theorem-03/`. The two registered packages, `palomar/theorem-01/` and `palomar/theorem-02/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
+The two original substantive modules retain their established names and locations. The active and default comparison is `palomar/theorem-04/`. Earlier candidates retain their explicit configurations for historical reproduction. The two registered packages, `palomar/theorem-01/` and `palomar/theorem-02/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -131,7 +131,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local comparison selects the [second registered result, M006](#m006-palomar-registration). M007 has its own selectable configuration. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local and automatic CI comparison selects the [general-reference candidate](#general-reference-independent-comparison-candidate). Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
@@ -569,15 +569,15 @@ researchers to examine, criticize, reproduce or extend it.
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-02/comparator.json
+bash scripts/check.sh palomar/theorem-04/comparator.json
 ```
 
 The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three named Challenge files each have one authorized statement placeholder. The guard checks the file identities of the first registered package and the exact placeholder counts of the M006 and M007 Challenges. Kernel checking and independent axiom verification provide separate evidence.
 
-Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the archived first Comparator. Edits to the active M006 proof closure trigger the active comparison. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+Changes to the active theorem-04 package, its proof closure, toolchain, Lake configuration or verification scripts trigger only the theorem-04 Comparator after successful Lean verification. A manual dispatch with `run_general_spectrograph_comparator` enabled also invokes the command above. Earlier Comparators are not automatically rerun; their exact configurations remain available for explicit local historical reproduction. All completed modules remain subject to Lean build and kernel replay. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
 
 
-The script defaults to M006. Pass `palomar/theorem-01/comparator.json` for the archived comparison or `palomar/theorem-03/comparator.json` for M007. All three source directories resolve through the root Lake project. CI checks the first package's file identities, the M006 and M007 package inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+The script defaults to theorem-04. Pass an explicit configuration in theorem-01, theorem-02 or theorem-03 for historical reproduction. All four source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
 
 
 **Module migration and strict-definition comparison.** The module-header guard,
@@ -624,7 +624,7 @@ From the repository root, run the M007 comparison with:
 bash scripts/check.sh palomar/theorem-03/comparator.json
 ```
 
-In GitHub Actions, M007 changes trigger the corresponding comparison after Lean verification. A manual dispatch can also select `run_spectrograph_comparator`. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
+M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; automatic CI now selects only theorem-04. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
 
 The full build and module kernel replay passed on [commit 5a6b91c](https://github.com/alexodas/TruncatedSieveFlux/commit/5a6b91c4ba4cc4e5ee66ce5b4287d230bdc782ef). The [strict M007 Comparator job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48823368912/job/150122039810) accepted the selected statement with `definition_names: []`. Con-ron verified 59,026 declarations, NanoDa accepted the solution, and the Lean comparison reported `Your solution is okay!`. The declared dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 

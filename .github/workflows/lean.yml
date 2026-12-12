@@ -6,15 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      run_comparator:
-        description: 'Also verify the M006 candidate with independent kernels'
-        type: boolean
-        default: false
-      run_spectrograph_comparator:
-        description: 'Also verify the M007 candidate with independent kernels'
-        type: boolean
-        default: false
-
       run_general_spectrograph_comparator:
         description: 'Also verify the general-reference candidate with independent kernels'
         type: boolean
@@ -45,8 +36,6 @@ jobs:
           HEAD_SHA: ${{ github.event.after || github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          MANUAL_COMPARATOR: ${{ inputs.run_comparator }}
-          MANUAL_SPECTROGRAPH_COMPARATOR: ${{ inputs.run_spectrograph_comparator }}
           MANUAL_GENERAL_COMPARATOR: ${{ inputs.run_general_spectrograph_comparator }}
         run: |
           python3 - <<'PY'
@@ -60,8 +49,6 @@ jobs:
           event = os.environ["EVENT"]
           if event == "workflow_dispatch":
               proof = True
-              m006 = os.environ["MANUAL_COMPARATOR"].lower() == "true"
-              m007 = os.environ["MANUAL_SPECTROGRAPH_COMPARATOR"].lower() == "true"
               m008 = os.environ["MANUAL_GENERAL_COMPARATOR"].lower() == "true"
           else:
               head = os.environ["HEAD_SHA"]
@@ -82,23 +69,14 @@ jobs:
                   "scripts/check.sh", "formalization.yaml", "comparator.json",
               }
               common_change = any(p in shared for p in paths)
-              m006 = common_change or any(
-                  p.startswith(("palomar/theorem-01/", "palomar/theorem-02/", "Zeta23/"))
-                  or p in {"OscillationResearch.lean", "OscillationZetaBridge.lean"}
-                  for p in paths)
-              m007 = common_change or any(
-                  p.startswith("palomar/theorem-03/") or p == "SpectrographResearch.lean"
-                  for p in paths)
               m008 = common_change or any(
                   p.startswith("palomar/theorem-04/") or p in {"GeneralSpectrographResearch.lean", "SpectrographResearch.lean"}
                   for p in paths)
-              proof = m006 or m007 or m008 or any(
+              proof = m008 or any(
                   p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
                   for p in paths
               )
           comparators = [path for enabled, path in [
-              (m006, "palomar/theorem-02/comparator.json"),
-              (m007, "palomar/theorem-03/comparator.json"),
               (m008, "palomar/theorem-04/comparator.json"),
           ] if enabled]
           print("Lean verification:", proof, "Comparator:", comparators)
