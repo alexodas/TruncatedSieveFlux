@@ -199,9 +199,10 @@ def predictSign (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℚ :=
 def greedyStep (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℕ → ℚ :=
   fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then predictSign x p s else s q
 
-def greedySigns (x : ℕ → ℚ) : ℕ → ℕ → ℚ
-  | 0 => fun q => if q = 2 then -1 else 1
-  | n+1 => greedyStep x (n+1) (greedySigns x n)
+def greedySigns (x : ℕ → ℚ) (N : ℕ) : ℕ → ℚ :=
+  Nat.rec (motive := fun _ => ℕ → ℚ)
+    (fun q => if q = 2 then -1 else 1)
+    (fun n s => greedyStep x (n+1) s) N
 
 def rationalDecode (x : ℕ → ℚ) (N n : ℕ) : ℚ :=
   rationalCompletion (greedySigns x N) n

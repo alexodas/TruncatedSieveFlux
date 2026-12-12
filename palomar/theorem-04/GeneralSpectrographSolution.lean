@@ -331,9 +331,10 @@ def predictSign (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℚ :=
 def greedyStep (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℕ → ℚ :=
   fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then predictSign x p s else s q
 
-def greedySigns (x : ℕ → ℚ) : ℕ → ℕ → ℚ
-  | 0 => fun q => if q = 2 then -1 else 1
-  | n+1 => greedyStep x (n+1) (greedySigns x n)
+def greedySigns (x : ℕ → ℚ) (N : ℕ) : ℕ → ℚ :=
+  Nat.rec (motive := fun _ => ℕ → ℚ)
+    (fun q => if q = 2 then -1 else 1)
+    (fun n s => greedyStep x (n+1) s) N
 
 def rationalDecode (x : ℕ → ℚ) (N n : ℕ) : ℚ :=
   rationalCompletion (greedySigns x N) n
@@ -371,7 +372,9 @@ private theorem greedySigns_eq (x : ℕ → ℚ) (N : ℕ) :
   induction N with
   | zero => rfl
   | succ n ih =>
-    rw [greedySigns, TruncatedSieveFlux.rationalDiagonalGreedySigns, ih]
+    change greedyStep x (n+1) (greedySigns x n) =
+      TruncatedSieveFlux.rationalDiagonalGreedySigns x (n+1)
+    rw [TruncatedSieveFlux.rationalDiagonalGreedySigns, ih]
     funext q
     simp only [greedyStep, TruncatedSieveFlux.rationalDiagonalGreedyStep, predictSign_eq]
 
