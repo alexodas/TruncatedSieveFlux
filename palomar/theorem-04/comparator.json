@@ -4,7 +4,10 @@
   "theorem_names": [
     "TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion",
     "TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery",
-    "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
+    "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability",
+    "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"
   ],
   "definition_names": [],
   "permitted_axioms": [

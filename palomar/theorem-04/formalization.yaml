@@ -22,10 +22,20 @@ project:
     Its meromorphic continuation and holomorphic normalization recover exactly
     the nontrivial zeta zeros at half their arguments, with full multiplicity
     and without spurious zeros in Re z > 0. No Riemann hypothesis is assumed.
-    Arithmetic inversion and stability, rather than the classical Euler
-    product, are the focus of the candidate. Finite zero certification,
-    raw diagonal spectral loss, computational superiority and priority
-    are not established here.
+    Independently, for squarefree-supported real multiplicative signals
+    with prime signs ±1 and the sign at two fixed at −1, the diagonal
+    variance is independent of later prime signs before twice the next
+    odd prime p. At 2p its increment satisfies 16p² ΔV = 1 + 2p f(p) M(p),
+    with M(p) the sum of f(j)/j over positive odd j < p. This response is
+    nonzero for every admissible assignment by prime-denominator isolation.
+    A single exact diagonal observation at 2p for each odd prime p ≤ N
+    identifies every positive coefficient through N. Common perturbed
+    observations also identify all these coefficients if each candidate
+    satisfies the strict local half-gap bound |M(p)|/(8p).
+    Arithmetic inversion, identifiability and stability, rather than the
+    classical Euler product, are the focus. Finite zero certification,
+    raw diagonal spectral loss, a uniform polynomial diagonal precision
+    guarantee, computational superiority and priority are not established here.
   authors: ["Alessandro Odasso"]
   responsible_maintainers: ["Alessandro Odasso"]
   license: "Apache-2.0"
@@ -38,6 +48,11 @@ sources:
     type: "original-proof"
     relationship: "other"
     note: "Substantive proof in this repository; mathematical priority remains undetermined."
+  - title: "Unknown-sign diagonal identifiability"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/21f4ddedb28188111666cb64319c7a35f2bd667a/GeneralSpectrographResearch.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "Verified substantive proof of sparse exact and noisy diagonal identifiability; priority remains undetermined."
   - title: "A sum of fractional parts"
     authors: ["Robert Israel"]
     id: "https://math.stackexchange.com/questions/140499/a-sum-of-fractional-parts"
@@ -60,7 +75,11 @@ status:
   scope: >-
     The substantive unified theorem passed build and kernel replay in run
     49000073183 at commit 8f17d65fd476b4213e683f6824e4b28604ee054f.
-    Verification of the independent three-statement package is pending.
+    The original three-statement package and the substantive diagonal
+    identifiability proofs passed build, kernel replay and strict comparison
+    of the original selection in run 49014465618 at commit
+    21f4ddedb28188111666cb64319c7a35f2bd667a. Strict comparison of the
+    expanded six-statement selection is pending.
 automation:
   methods:
     - method: "copilot"
@@ -75,12 +94,15 @@ fidelity:
     The finite precision bound assumes exact reference weights and errors
     bounded in the two covariance observations.
     The calibration result assumes exact calibration and exact data.
-    The spectrum statement uses infinite exact data; finite zero counting,
-    unknown diagonal signs and raw diagonal spectral loss remain open.
+    The spectrum statement uses infinite exact data. Diagonal identification
+    concerns unknown signs and uses only actual complete-period variance;
+    its noisy version assumes each candidate satisfies the response-dependent
+    error bound. Finite zero counting, a uniform polynomial diagonal
+    precision guarantee and raw diagonal spectral loss remain open.
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Independent Comparator and specialist assessment are pending. The classical zeta identity is background, not a novelty claim."
+  notes: "Original three-statement comparison passed; expanded six-statement comparison and specialist assessment are pending. The classical zeta identity is background, not a novelty claim."
 alignment:
   namespace: "TruncatedSieveFluxGeneralSpectrographComparator"
   statements:
@@ -94,6 +116,18 @@ alignment:
       status: "candidate; independent comparison pending"
     - source: "calibrated exact spectral correspondence"
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+    - source: "first observable diagonal cutoff"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+    - source: "sparse exact diagonal identifiability"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; independent comparison pending"
+    - source: "sparse noisy diagonal identifiability"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"
       module: "GeneralSpectrographChallenge"
       status: "candidate; independent comparison pending"
 acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."

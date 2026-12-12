@@ -101,7 +101,7 @@ spectrograph_challenge = check_candidate(
 )
 general_challenge = check_candidate(
     "palomar/theorem-04", "GeneralSpectrographChallenge", "GeneralSpectrographSolution",
-    ["TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion","TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery","TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence"],
+    ["TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion","TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery","TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"],
 )
 print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
