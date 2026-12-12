@@ -697,4 +697,83 @@ theorem generalSpectrographCoefficient_eq_fixed_all (k R : ℕ)
   generalSpectrographCoefficient_eq_fixed k R hk
     (generalReferenceWeight_ne_zero k R hk hR)
 
+
+/-! ## Finite precision of arbitrary-reference observations -/
+
+/-- Decode from two measured values, with the reference weight known exactly. -/
+noncomputable def generalMeasuredCoefficient (k R : ℕ) (u v : ℝ) : ℝ :=
+  -(24 * (k : ℝ) * (u-v)) / generalReferenceWeight (2*k) R
+
+/-- Two observation errors below the stated tolerance give a decoded
+value strictly within half a unit of the exact coefficient. -/
+theorem generalMeasuredCoefficient_error_lt_half (k R : ℕ) (hk : 0 < k)
+    (hR : 2 ≤ R) (u v : ℝ)
+    (hu : |u - generalCovariance (2*k) R| <
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ)))
+    (hv : |v - generalCovariance (2*k-1) R| <
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ))) :
+    |generalMeasuredCoefficient k R u v - spectrographCoefficient k| < 1/2 := by
+  have hw := generalReferenceWeight_ne_zero k R hk hR
+  have hwp : 0 < |generalReferenceWeight (2*k) R| := abs_pos.mpr hw
+  have hkp : 0 < (k : ℝ) := by exact_mod_cast hk
+  have hscale : |generalReferenceWeight (2*k) R| / (48 * (k : ℝ)) =
+      2 * (|generalReferenceWeight (2*k) R| / (96 * (k : ℝ))) := by ring
+  have hd :
+      |(u-generalCovariance (2*k) R) -
+        (v-generalCovariance (2*k-1) R)| <
+      |generalReferenceWeight (2*k) R| / (48 * (k : ℝ)) := by
+    rw [hscale]
+    apply abs_lt.mpr
+    have hu' := abs_lt.mp hu
+    have hv' := abs_lt.mp hv
+    constructor <;> linarith
+  rw [← generalSpectrographCoefficient_eq_fixed_all k R hk hR]
+  unfold generalMeasuredCoefficient generalSpectrographCoefficient
+  rw [show -(24 * (k : ℝ) * (u-v)) / generalReferenceWeight (2*k) R -
+      -(24 * (k : ℝ) * (generalCovariance (2*k) R -
+        generalCovariance (2*k-1) R)) / generalReferenceWeight (2*k) R =
+      -(24 * (k : ℝ) * ((u-generalCovariance (2*k) R) -
+        (v-generalCovariance (2*k-1) R))) / generalReferenceWeight (2*k) R by ring]
+  rw [abs_div, abs_neg, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 24 * (k : ℝ))]
+  apply (div_lt_iff₀ hwp).2
+  calc
+    _ < 24 * (k : ℝ) * (|generalReferenceWeight (2*k) R| / (48 * (k : ℝ))) :=
+      mul_lt_mul_of_pos_left hd (by positivity)
+    _ = _ := by field_simp [ne_of_gt hkp] <;> ring
+
+/-- Distinct integers cannot both lie strictly within half a unit of
+the same real observation. -/
+theorem generalMeasuredCoefficient_unique_integer (x : ℝ) (a b : ℤ)
+    (ha : |x - (a : ℝ)| < 1/2) (hb : |x - (b : ℝ)| < 1/2) :
+    a = b := by
+  have ha' := abs_lt.mp ha
+  have hb' := abs_lt.mp hb
+  have h₁ : (a : ℝ) - (b : ℝ) < 1 := by linarith
+  have h₂ : (b : ℝ) - (a : ℝ) < 1 := by linarith
+  have h₁' : a - b < 1 := by exact_mod_cast h₁
+  have h₂' : b - a < 1 := by exact_mod_cast h₂
+  omega
+
+/-- The actual integer coefficient is the unique integer within the
+half-unit error margin of the measured reconstruction. -/
+theorem generalMeasuredCoefficient_exact_integer (k R : ℕ) (hk : 0 < k)
+    (hR : 2 ≤ R) (u v : ℝ)
+    (hu : |u - generalCovariance (2*k) R| <
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ)))
+    (hv : |v - generalCovariance (2*k-1) R| <
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ))) :
+    ∃! a : ℤ, |generalMeasuredCoefficient k R u v - (a : ℝ)| < 1/2 := by
+  have hc : spectrographCoefficient k =
+      ((-ArithmeticFunction.moebius (2*k) : ℤ) : ℝ) := by
+    rw [← generalSpectrographCoefficient_eq_fixed_all k R hk hR,
+      generalSpectrographCoefficient_eq_neg_moebius k R hk
+        (generalReferenceWeight_ne_zero k R hk hR),
+      moebiusReal_eq_int_cast]
+    push_cast <;> rfl
+  have h := generalMeasuredCoefficient_error_lt_half k R hk hR u v hu hv
+  rw [hc] at h
+  refine ⟨-ArithmeticFunction.moebius (2*k), h, ?_⟩
+  intro b hb
+  exact generalMeasuredCoefficient_unique_integer _ _ _ hb h
+
 end TruncatedSieveFlux
