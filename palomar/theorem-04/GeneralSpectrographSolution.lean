@@ -306,4 +306,166 @@ theorem diagonal_sparse_noisy_identifiability (f g : ℕ → ℝ)
 #print axioms diagonal_sparse_exact_identifiability
 #print axioms diagonal_sparse_noisy_identifiability
 
+ 
+/-- Rational finite-product completion and exact covariance kernel. -/
+def rationalCompletion (s : ℕ → ℚ) (n : ℕ) : ℚ :=
+  if Squarefree n then ∏ q ∈ n.primeFactors, s q else 0
+
+def rationalVariance (f : ℕ → ℚ) (B : ℕ) : ℚ :=
+  ∑ i ∈ Finset.Icc 1 B, ∑ j ∈ Finset.Icc 1 B,
+    (f i * f j) * (((Nat.gcd i j : ℚ)^2 - 1) / (((12 : ℕ) : ℚ) * (i : ℚ) * (j : ℚ)))
+
+def rationalOddResponse (f : ℕ → ℚ) (p : ℕ) : ℚ :=
+  ∑ j ∈ (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j), f j / (j : ℚ)
+
+def nearestSign (x base response : ℚ) : ℚ :=
+  if |x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|
+  then 1 else -1
+
+def predictSign (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℚ :=
+  nearestSign (x p)
+    (rationalVariance (rationalCompletion s) (2*p-1) +
+      1 / (((16 : ℕ) : ℚ) * (p : ℚ)^2))
+    (rationalOddResponse (rationalCompletion s) p / (((8 : ℕ) : ℚ) * (p : ℚ)))
+
+def greedyStep (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℕ → ℚ :=
+  fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then predictSign x p s else s q
+
+def greedySigns (x : ℕ → ℚ) : ℕ → ℕ → ℚ
+  | 0 => fun q => if q = 2 then -1 else 1
+  | n+1 => greedyStep x (n+1) (greedySigns x n)
+
+def rationalDecode (x : ℕ → ℚ) (N n : ℕ) : ℚ :=
+  rationalCompletion (greedySigns x N) n
+
+/-- Compatibility is expressed using the actual complete-period variance,
+not the quadratic kernel used by the executable inverse. -/
+def Compatible (x : ℕ → ℚ) (N : ℕ) (f : ℕ → ℝ) : Prop :=
+  SignModel f ∧ ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+    |(x p : ℝ) - diagonalVariance f (2*p)| <
+      |oddResponse f p / (((8 : ℕ) : ℝ) * (p : ℝ))|
+
+
+private theorem rationalCompletion_eq (s : ℕ → ℚ) (n : ℕ) :
+    rationalCompletion s n = TruncatedSieveFlux.rationalDiagonalCompletion s n := rfl
+
+private theorem rationalVariance_eq (f : ℕ → ℚ) (B : ℕ) :
+    rationalVariance f B = TruncatedSieveFlux.rationalDiagonalVariance f B := by
+  simp only [rationalVariance, TruncatedSieveFlux.rationalDiagonalVariance, Nat.cast_ofNat]
+
+private theorem rationalOddResponse_eq (f : ℕ → ℚ) (p : ℕ) :
+    rationalOddResponse f p = TruncatedSieveFlux.rationalDiagonalOddResponse f p := rfl
+
+private theorem nearestSign_eq (x base response : ℚ) :
+    nearestSign x base response = TruncatedSieveFlux.rationalDiagonalNearestSign x base response := rfl
+
+private theorem predictSign_eq (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) :
+    predictSign x p s = TruncatedSieveFlux.rationalDiagonalPredictSign x p s := by
+  simp only [predictSign, TruncatedSieveFlux.rationalDiagonalPredictSign, nearestSign_eq,
+    rationalVariance_eq, rationalCompletion_eq, rationalOddResponse_eq, Nat.cast_ofNat]
+
+private theorem greedySigns_eq (x : ℕ → ℚ) (N : ℕ) :
+    greedySigns x N = TruncatedSieveFlux.rationalDiagonalGreedySigns x N := by
+  induction N with
+  | zero => rfl
+  | succ n ih =>
+    rw [greedySigns, TruncatedSieveFlux.rationalDiagonalGreedySigns, ih]
+    funext q
+    simp only [greedyStep, TruncatedSieveFlux.rationalDiagonalGreedyStep, predictSign_eq]
+
+private theorem rationalDecode_eq (x : ℕ → ℚ) (N n : ℕ) :
+    rationalDecode x N n = TruncatedSieveFlux.rationalDiagonalDecode x N n := by
+  simp only [rationalDecode, TruncatedSieveFlux.rationalDiagonalDecode,
+    rationalCompletion_eq, greedySigns_eq]
+
+private theorem compatible_bridge {x : ℕ → ℚ} {N : ℕ} {f : ℕ → ℝ}
+    (h : Compatible x N f) :
+    TruncatedSieveFlux.DiagonalCompatible (fun i => (x i : ℝ)) N f := by
+  refine ⟨model_bridge h.1, ?_⟩
+  simpa only [diagonalVariance_eq, oddResponse_eq, Nat.cast_ofNat] using h.2
+
+/-- The explicit rational inverse is correct for every compatible unknown
+sign model, with just one observation per odd prime. -/
+theorem rational_diagonal_decoder_correct (x : ℕ → ℚ) (f : ℕ → ℝ)
+    (N : ℕ) (hf : Compatible x N f) :
+    ∀ n : ℕ, 0 < n → n ≤ N → (rationalDecode x N n : ℝ) = f n := by
+  intro n hn hnN
+  rw [rationalDecode_eq]
+  exact TruncatedSieveFlux.rationalDiagonalDecode_correct x N n
+    (compatible_bridge hf) hn hnN
+
+/-- Ideal arithmetic spectrometer: exact rational data exist, the same
+decoder works for arbitrary compatible signs, and its output for compatible
+Möbius observations determines the complete meromorphic spectrum. -/
+theorem ideal_zeta_spectrometer :
+    (∃ x : ℕ → ℚ, ∀ N : ℕ, Compatible x N (fun n => (ArithmeticFunction.moebius n : ℝ))) ∧
+    (∀ (x : ℕ → ℚ) (f : ℕ → ℝ) (N n : ℕ), Compatible x N f →
+      0 < n → n ≤ N → (rationalDecode x N n : ℝ) = f n) ∧
+    (∀ x : ℕ → ℚ,
+      (∀ N : ℕ, Compatible x N (fun n => (ArithmeticFunction.moebius n : ℝ))) →
+      ∃ H Z : ℂ → ℂ,
+        (∀ z : ℂ, 1/2 < z.re →
+          LSeriesHasSum (fun n => ((rationalDecode x n n : ℝ) : ℂ)) (2*z) (H z)) ∧
+        (∀ z : ℂ, 2*z ≠ 1 → H z = 1 / riemannZeta (2*z)) ∧
+        (∀ z : ℂ, H z = (2*z-1) / Z z) ∧
+        (∀ z : ℂ, MeromorphicAt H z ∧ AnalyticAt ℂ Z z) ∧
+        Z (1/2 : ℂ) = 1 ∧
+        (∀ z : ℂ, 0 < z.re →
+          (Z z = 0 ↔ riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1) ∧
+          (Z z = 0 → analyticOrderAt Z z = analyticOrderAt riemannZeta (2*z))) ∧
+        (∀ (z : ℂ) (m : ℕ), 0 < z.re → 0 < m →
+          (meromorphicOrderAt H z = -((m : ℤ) : WithTop ℤ) ↔
+            riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+              analyticOrderAt riemannZeta (2*z) = m))) := by
+  have hm : (fun n => (ArithmeticFunction.moebius n : ℝ)) =
+      TruncatedSieveFlux.moebiusReal := by
+    funext n
+    exact (TruncatedSieveFlux.moebiusReal_eq_int_cast n).symm
+  refine ⟨?_, ?_, ?_⟩
+  · let f : ℕ → ℚ := fun n => (ArithmeticFunction.moebius n : ℚ)
+    let x : ℕ → ℚ := fun p => rationalVariance f (2*p)
+    refine ⟨x, fun N => ?_⟩
+    have hc : (fun n => (f n : ℝ)) = TruncatedSieveFlux.moebiusReal := by
+      funext n
+      simp only [f, Rat.cast_intCast, TruncatedSieveFlux.moebiusReal_eq_int_cast]
+    have hx : ∀ p : ℕ, (x p : ℝ) =
+        TruncatedSieveFlux.signedVariance TruncatedSieveFlux.moebiusReal (2*p) := by
+      intro p
+      change (rationalVariance f (2*p) : ℝ) = _
+      rw [rationalVariance_eq, TruncatedSieveFlux.rationalDiagonalVariance_cast, hc]
+    have hmodel := TruncatedSieveFlux.moebiusReal_diagonalSignModel
+    rw [hm]
+    refine ⟨⟨hmodel.one, hmodel.two, hmodel.multiplicative,
+      hmodel.prime_sign, hmodel.nonsquarefree⟩, ?_⟩
+    intro p hp hp2 hpN
+    rw [hx, diagonalVariance_eq, sub_self, abs_zero, oddResponse_eq]
+    exact abs_pos.mpr (div_ne_zero
+      (TruncatedSieveFlux.diagonalOddResponse_ne_zero hmodel p hp hp2)
+      (by have := hp.pos; positivity))
+  · intro x f N n hf hn hnN
+    exact rational_diagonal_decoder_correct x f N hf n hn hnN
+  · intro x hx
+    have hc : ∀ N : ℕ, TruncatedSieveFlux.DiagonalCompatible
+        (fun i => (x i : ℝ)) N TruncatedSieveFlux.moebiusReal := by
+      intro N
+      rw [← hm]
+      exact compatible_bridge (hx N)
+    obtain ⟨_, _, H, Z, _, hrecip, hnorm, han, hhalf, hzeros, hpoles⟩ :=
+      TruncatedSieveFlux.ideal_zeta_spectrometer (fun i => (x i : ℝ)) hc
+    refine ⟨H, Z, ?_, hrecip, hnorm, han, hhalf, hzeros, hpoles⟩
+    intro z hz
+    have hs : 1 < (2*z).re := by
+      rw [two_mul, Complex.add_re]
+      linarith
+    have hne : 2*z ≠ 1 := by
+      intro he
+      rw [he, Complex.one_re] at hs
+      exact (lt_irrefl _ hs)
+    rw [hrecip z hne]
+    simp only [rationalDecode_eq]
+    exact TruncatedSieveFlux.rationalDiagonalDecodedSequence_hasSum x hc z hz
+
+#print axioms rational_diagonal_decoder_correct
+#print axioms ideal_zeta_spectrometer
+
 end TruncatedSieveFluxGeneralSpectrographComparator

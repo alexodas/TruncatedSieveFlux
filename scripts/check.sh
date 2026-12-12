@@ -71,7 +71,7 @@ else
       {
         printf 'module\n\nimport all %s\n\n' "$module_name"
         printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true'
-        for definition in roundingError errorMean covariance Q W L decode coefficient P calibrated eulerFactor zeroSpectrum poleSpectrum SignModel signedSignal signedMean diagonalVariance oddResponse; do
+        for definition in roundingError errorMean covariance Q W L decode coefficient P calibrated eulerFactor zeroSpectrum poleSpectrum SignModel signedSignal signedMean diagonalVariance oddResponse rationalCompletion rationalVariance rationalOddResponse nearestSign predictSign greedyStep greedySigns rationalDecode Compatible; do
           printf '#print TruncatedSieveFluxGeneralSpectrographComparator.%s\n' "$definition"
         done
       } > "$audit"

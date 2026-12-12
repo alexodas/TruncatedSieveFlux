@@ -174,4 +174,75 @@ theorem diagonal_sparse_noisy_identifiability (f g : ℕ → ℝ)
     ∀ n : ℕ, 0 < n → n ≤ N → f n = g n := by
   sorry
 
+ 
+/-- Rational finite-product completion and exact covariance kernel. -/
+def rationalCompletion (s : ℕ → ℚ) (n : ℕ) : ℚ :=
+  if Squarefree n then ∏ q ∈ n.primeFactors, s q else 0
+
+def rationalVariance (f : ℕ → ℚ) (B : ℕ) : ℚ :=
+  ∑ i ∈ Finset.Icc 1 B, ∑ j ∈ Finset.Icc 1 B,
+    (f i * f j) * (((Nat.gcd i j : ℚ)^2 - 1) / (((12 : ℕ) : ℚ) * (i : ℚ) * (j : ℚ)))
+
+def rationalOddResponse (f : ℕ → ℚ) (p : ℕ) : ℚ :=
+  ∑ j ∈ (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j), f j / (j : ℚ)
+
+def nearestSign (x base response : ℚ) : ℚ :=
+  if |x - (base + (1 : ℚ)*response)| ≤ |x - (base + (-1 : ℚ)*response)|
+  then 1 else -1
+
+def predictSign (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℚ :=
+  nearestSign (x p)
+    (rationalVariance (rationalCompletion s) (2*p-1) +
+      1 / (((16 : ℕ) : ℚ) * (p : ℚ)^2))
+    (rationalOddResponse (rationalCompletion s) p / (((8 : ℕ) : ℚ) * (p : ℚ)))
+
+def greedyStep (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) : ℕ → ℚ :=
+  fun q => if Nat.Prime p ∧ 2 < p ∧ q = p then predictSign x p s else s q
+
+def greedySigns (x : ℕ → ℚ) : ℕ → ℕ → ℚ
+  | 0 => fun q => if q = 2 then -1 else 1
+  | n+1 => greedyStep x (n+1) (greedySigns x n)
+
+def rationalDecode (x : ℕ → ℚ) (N n : ℕ) : ℚ :=
+  rationalCompletion (greedySigns x N) n
+
+/-- Compatibility is expressed using the actual complete-period variance,
+not the quadratic kernel used by the executable inverse. -/
+def Compatible (x : ℕ → ℚ) (N : ℕ) (f : ℕ → ℝ) : Prop :=
+  SignModel f ∧ ∀ p : ℕ, Nat.Prime p → 2 < p → p ≤ N →
+    |(x p : ℝ) - diagonalVariance f (2*p)| <
+      |oddResponse f p / (((8 : ℕ) : ℝ) * (p : ℝ))|
+
+/-- The explicit rational inverse is correct for every compatible unknown
+sign model, with just one observation per odd prime. -/
+theorem rational_diagonal_decoder_correct (x : ℕ → ℚ) (f : ℕ → ℝ)
+    (N : ℕ) (hf : Compatible x N f) :
+    ∀ n : ℕ, 0 < n → n ≤ N → (rationalDecode x N n : ℝ) = f n := by
+  sorry
+
+/-- Ideal arithmetic spectrometer: exact rational data exist, the same
+decoder works for arbitrary compatible signs, and its output for compatible
+Möbius observations determines the complete meromorphic spectrum. -/
+theorem ideal_zeta_spectrometer :
+    (∃ x : ℕ → ℚ, ∀ N : ℕ, Compatible x N (fun n => (ArithmeticFunction.moebius n : ℝ))) ∧
+    (∀ (x : ℕ → ℚ) (f : ℕ → ℝ) (N n : ℕ), Compatible x N f →
+      0 < n → n ≤ N → (rationalDecode x N n : ℝ) = f n) ∧
+    (∀ x : ℕ → ℚ,
+      (∀ N : ℕ, Compatible x N (fun n => (ArithmeticFunction.moebius n : ℝ))) →
+      ∃ H Z : ℂ → ℂ,
+        (∀ z : ℂ, 1/2 < z.re →
+          LSeriesHasSum (fun n => ((rationalDecode x n n : ℝ) : ℂ)) (2*z) (H z)) ∧
+        (∀ z : ℂ, 2*z ≠ 1 → H z = 1 / riemannZeta (2*z)) ∧
+        (∀ z : ℂ, H z = (2*z-1) / Z z) ∧
+        (∀ z : ℂ, MeromorphicAt H z ∧ AnalyticAt ℂ Z z) ∧
+        Z (1/2 : ℂ) = 1 ∧
+        (∀ z : ℂ, 0 < z.re →
+          (Z z = 0 ↔ riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1) ∧
+          (Z z = 0 → analyticOrderAt Z z = analyticOrderAt riemannZeta (2*z))) ∧
+        (∀ (z : ℂ) (m : ℕ), 0 < z.re → 0 < m →
+          (meromorphicOrderAt H z = -((m : ℤ) : WithTop ℤ) ↔
+            riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+              analyticOrderAt riemannZeta (2*z) = m))) := by
+  sorry
+
 end TruncatedSieveFluxGeneralSpectrographComparator

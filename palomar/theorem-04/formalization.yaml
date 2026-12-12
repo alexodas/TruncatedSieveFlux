@@ -32,6 +32,14 @@ project:
     identifies every positive coefficient through N. Common perturbed
     observations also identify all these coefficients if each candidate
     satisfies the strict local half-gap bound |M(p)|/(8p).
+    An explicit recursive rational decoder selects the nearer of two
+    predicted diagonal variances at each odd prime, using finite products
+    of the previously decoded signs and the exact quadratic covariance kernel.
+    It recovers every coefficient through N for any compatible sign model.
+    Exact rational Möbius observations exist. For compatible Möbius data,
+    the series formed from the decoder output is the full reciprocal of
+    ζ(2z), with a global meromorphic continuation and a holomorphic
+    normalization detecting precisely the nontrivial zeros with multiplicity.
     Arithmetic inversion, identifiability and stability, rather than the
     classical Euler product, are the focus. Finite zero certification,
     raw diagonal spectral loss, a uniform polynomial diagonal precision
@@ -85,6 +93,11 @@ status:
     accepted the solution. Full repository compilation and replay of the
     identical Lean sources passed in run 49016202469 at commit
     5fb20fe400ae3ff95887974697d8b88e90f0e4e2.
+    The explicit rational inverse, data-derived Dirichlet series, unified
+    spectral theorem and local conditional polynomial separation passed
+    full Lean compilation and replay in run 49020976952 at commit
+    9fc80d06e6011a4d4ef623a0404eb0b13f365c1a. The two additional candidate
+    statements have not yet passed strict independent comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -139,7 +152,9 @@ fidelity:
     The finite precision bound assumes exact reference weights and errors
     bounded in the two covariance observations.
     The calibration result assumes exact calibration and exact data.
-    The spectrum statement uses infinite exact data. Diagonal identification
+    Spectral continuation uses infinitely many compatible observations;
+    each decoded coefficient depends on a finite prefix. The rational
+    decoder has no asserted runtime bound or numerical zero certification. Diagonal identification
     concerns unknown signs and uses only actual complete-period variance;
     its noisy version assumes each candidate satisfies the response-dependent
     error bound. Finite zero counting, a uniform polynomial diagonal
@@ -147,7 +162,7 @@ fidelity:
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Strict six-statement comparison passed in run 49016391448; specialist assessment of originality, priority and significance remains open. The classical zeta identity is background, not a novelty claim."
+  notes: "Strict six-statement comparison passed in run 49016391448; the expanded eight-statement selection is pending comparison. Specialist assessment of originality, priority and significance remains open. The classical zeta identity is background, not a novelty claim."
 alignment:
   namespace: "TruncatedSieveFluxGeneralSpectrographComparator"
   statements:
@@ -175,4 +190,12 @@ alignment:
       lean: "TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability"
       module: "GeneralSpectrographChallenge"
       status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
+    - source: "explicit rational diagonal decoder correctness"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.rational_diagonal_decoder_correct"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; strict independent comparison pending"
+    - source: "ideal arithmetic spectrometer from decoded diagonal observations"
+      lean: "TruncatedSieveFluxGeneralSpectrographComparator.ideal_zeta_spectrometer"
+      module: "GeneralSpectrographChallenge"
+      status: "candidate; strict independent comparison pending"
 acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
