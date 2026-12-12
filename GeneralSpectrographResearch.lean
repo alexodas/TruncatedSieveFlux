@@ -3088,4 +3088,149 @@ theorem rationalDiagonalDecodedSequence_hasSum (x : ℕ → ℚ)
   rw [hc]
   exact diagonalDecodedSequence_hasSum _ hx z hz
 
+
+/-! ## From local separation to uniform finite-data identification -/
+
+/-- The small primes need no auxiliary product observations: the
+constant term of the odd reciprocal response dominates the other terms. -/
+theorem diagonalOddResponse_small_lower_bound {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (p : ℕ) (hp2 : 2 < p) (hp11 : p ≤ 11) :
+    (1/5 : ℝ) ≤ |diagonalOddResponse f p| := by
+  classical
+  let s := (Finset.Icc 1 (p-1)).filter (fun j => ¬ 2 ∣ j)
+  have h1 : 1 ∈ s := Finset.mem_filter.mpr
+    ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by decide⟩
+  have hsubset : s.erase 1 ⊆ ({3,5,7,9} : Finset ℕ) := by
+    intro j hj
+    have hjne := Finset.ne_of_mem_erase hj
+    have hjm := Finset.mem_filter.mp (Finset.mem_of_mem_erase hj)
+    have hji := Finset.mem_Icc.mp hjm.1
+    have hjodd := hjm.2
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    omega
+  have hupper : (∑ j ∈ s.erase 1, (1 : ℝ) / (j : ℝ)) ≤ 4/5 := by
+    calc
+      _ ≤ ∑ j ∈ ({3,5,7,9} : Finset ℕ), (1 : ℝ) / (j : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsubset (fun j _ _ => by positivity)
+      _ ≤ _ := by norm_num [Finset.sum_insert, Finset.sum_singleton]
+  have hlow :
+      -(∑ j ∈ s.erase 1, (1 : ℝ) / (j : ℝ)) ≤
+        ∑ j ∈ s.erase 1, f j / (j : ℝ) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjpos := (Finset.mem_Icc.mp
+      (Finset.mem_filter.mp (Finset.mem_of_mem_erase hj)).1).1
+    have hfj : (-1 : ℝ) ≤ f j := by
+      rcases hf.coefficient_values j hjpos with h | h | h <;> rw [h] <;> norm_num
+    rw [← neg_div]
+    exact div_le_div_of_nonneg_right hfj (by positivity)
+  have he : diagonalOddResponse f p = 1 + ∑ j ∈ s.erase 1, f j / (j : ℝ) := by
+    unfold diagonalOddResponse
+    change (∑ j ∈ s, f j / (j : ℝ)) = _
+    rw [← Finset.insert_erase h1, Finset.sum_insert (Finset.notMem_erase 1 s), hf.one]
+    norm_num
+  have hreal : (1/5 : ℝ) ≤ diagonalOddResponse f p := by linarith
+  exact le_trans hreal (le_abs_self _)
+
+/-- The only remaining prime-distribution input for polynomial precision.
+Both auxiliary primes are below p, and their reciprocal gap is explicit. -/
+def SeparatedAuxiliaryPrimes (p : ℕ) : Prop :=
+  ∃ u v : ℕ, Nat.Prime u ∧ Nat.Prime v ∧ u < v ∧ v < p ∧ p < 2*u ∧
+    1 / (5 * (p : ℝ)) < 1 / (u : ℝ) - 1 / (v : ℝ)
+
+/-- The finite initial range of the auxiliary-prime requirement is
+discharged explicitly, leaving only the prime-distribution tail. -/
+theorem separatedAuxiliaryPrimes_small (p : ℕ) (hp : Nat.Prime p)
+    (h13 : 13 ≤ p) (h53 : p < 53) : SeparatedAuxiliaryPrimes p := by
+  unfold SeparatedAuxiliaryPrimes
+  interval_cases p <;> norm_num at hp
+  all_goals first
+    | exact ⟨7, 11, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨11, 13, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨13, 17, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨17, 23, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨19, 23, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨23, 29, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+    | exact ⟨29, 37, by decide, by decide, by decide, by decide, by decide, by norm_num⟩
+
+/-- At small primes the requested uniform tolerance is contained in the
+local half gap, with no assumption on unknown signs. -/
+theorem diagonal_small_prime_tolerance {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (p N : ℕ) (hp2 : 2 < p) (hp11 : p ≤ 11)
+    (hpN : p ≤ N) :
+    1 / (160 * (N : ℝ)^2) ≤ |diagonalOddResponse f p / (8 * (p : ℝ))| := by
+  have hp0 : 0 < (p : ℝ) := by exact_mod_cast (show 0 < p by omega)
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpN' : (p : ℝ) ≤ (N : ℝ) := by exact_mod_cast hpN
+  have hN0 : 0 < (N : ℝ) := by linarith
+  have hsq : (N : ℝ) ≤ (N : ℝ)^2 := by
+    nlinarith [mul_nonneg hN0.le (sub_nonneg.mpr hN1)]
+  rw [abs_div, abs_of_pos (show 0 < 8 * (p : ℝ) by positivity)]
+  calc
+    _ ≤ (1/5 : ℝ) / (8 * (p : ℝ)) := by
+      apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+      nlinarith
+    _ ≤ _ := div_le_div_of_nonneg_right
+      (diagonalOddResponse_small_lower_bound hf p hp2 hp11) (by positivity)
+
+/-- Global uniform polynomial precision conditional only on the explicit
+prime-distribution tail. All coefficients through N are identified by
+variance values through N²; the tolerance is independent of the model. -/
+theorem signedVariance_uniform_polynomial_identifiability_conditional {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g)
+    (N : ℕ) (x : ℕ → ℝ)
+    (htail : ∀ p : ℕ, Nat.Prime p → 53 ≤ p → p ≤ N → SeparatedAuxiliaryPrimes p)
+    (hx : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance f B| < 1 / (160 * (N : ℝ)^2))
+    (hy : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance g B| < 1 / (160 * (N : ℝ)^2)) :
+    ∀ n : ℕ, 0 < n → n ≤ N → f n = g n := by
+  have hprime : ∀ p : ℕ, Nat.Prime p → p ≤ N → f p = g p := by
+    intro p
+    induction p using Nat.strong_induction_on with
+    | h p ih =>
+      intro hp hpN
+      by_cases hp2 : p = 2
+      · subst p
+        rw [hf.two, hg.two]
+      have hpgt : 2 < p := by have := hp.two_le; omega
+      have hprev : ∀ q : ℕ, Nat.Prime q → q < p → f q = g q :=
+        fun q hq hqp => ih q hqp hq (by omega)
+      by_cases hp11 : p ≤ 11
+      · have hB : 2*p ≤ N^2 := by
+          rw [pow_two]
+          exact Nat.mul_le_mul (by omega) hpN
+        exact signedVariance_prime_two_models_unique hf hg p hp hpgt hprev (x (2*p))
+          (lt_of_lt_of_le (hx (2*p) hB) (diagonal_small_prime_tolerance hf p N hpgt hp11 hpN))
+          (lt_of_lt_of_le (hy (2*p) hB) (diagonal_small_prime_tolerance hg p N hpgt hp11 hpN))
+      · have h13 : 13 ≤ p := by
+          by_contra h
+          have he : p = 12 := by omega
+          subst p
+          exact (by decide : ¬ Nat.Prime 12) hp
+        have hpair : SeparatedAuxiliaryPrimes p := by
+          by_cases h53 : p < 53
+          · exact separatedAuxiliaryPrimes_small p hp h13 h53
+          · exact htail p hp (by omega) hpN
+        obtain ⟨u, v, hu, hv, huv, hvp, hpu, hgap⟩ := hpair
+        exact signedVariance_auxiliary_pair_noisy_unique hf hg u v p N hu hv hp
+          huv hvp hpu hpN hgap hprev x hx hy
+  intro n hn hnN
+  exact hf.agree_below hg (N+1)
+    (fun q hq hqN => hprime q hq (by omega)) n hn (by omega)
+
+/-- In particular, the polynomial bound needs no additional prime
+distribution hypothesis on finite ranges below 53. -/
+theorem signedVariance_uniform_polynomial_identifiability_small {f g : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (hg : DiagonalSignModel g)
+    (N : ℕ) (hN : N < 53) (x : ℕ → ℝ)
+    (hx : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance f B| < 1 / (160 * (N : ℝ)^2))
+    (hy : ∀ B : ℕ, B ≤ N^2 →
+      |x B - signedVariance g B| < 1 / (160 * (N : ℝ)^2)) :
+    ∀ n : ℕ, 0 < n → n ≤ N → f n = g n :=
+  signedVariance_uniform_polynomial_identifiability_conditional hf hg N x
+    (fun p _ hp53 hpN => False.elim (by omega)) hx hy
+
 end TruncatedSieveFlux
