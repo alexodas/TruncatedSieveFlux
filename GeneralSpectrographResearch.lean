@@ -912,7 +912,7 @@ theorem generalReferenceWeight_eq_calibration (k R : ℕ)
   apply Finset.sum_congr rfl
   intro d hd
   rw [general_gcd_remove_coprime_factor 2 k d
-    (generalReferenceCoprime_denominator k R d hk)]
+    (generalReferenceCoprime_denominator k R d hk hd)]
 
 theorem generalCovariance_one (R : ℕ) : generalCovariance 1 R = 0 := by
   rw [generalCovariance_eq_gcd_sum]
