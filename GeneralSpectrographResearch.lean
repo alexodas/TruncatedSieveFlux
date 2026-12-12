@@ -1295,4 +1295,135 @@ theorem generalCalibratedContinuation_pole_order_iff (R : ℕ) (z : ℂ) (hz : 0
     · rintro ⟨_, _, _, hm⟩
       exact horderζ.trans hm
 
+
+/-! ## Unified general-reference spectrograph theorem -/
+
+/-- The reference may change at each positive index without changing the
+decoded Dirichlet series or its convergence half-plane. -/
+theorem generalVariableReferenceDirichletSeries_hasSum (r : ℕ → ℕ)
+    (hr : ∀ k, 0 < k → 2 ≤ r k) (z : ℂ) (hz : 1/2 < z.re) :
+    LSeriesHasSum (fun k => (generalSpectrographCoefficient k (r k) : ℂ)) (2*z)
+      (spectrographContinuation z) := by
+  have he : (fun k => (generalSpectrographCoefficient k (r k) : ℂ)) =
+      (fun k => (spectrographCoefficient k : ℂ)) := by
+    funext k
+    by_cases hk : k = 0
+    · simp [hk, generalSpectrographCoefficient, spectrographCoefficient]
+    · rw [generalSpectrographCoefficient_eq_fixed_all k (r k)
+        (Nat.pos_of_ne_zero hk) (hr k (Nat.pos_of_ne_zero hk))]
+  rw [he, spectrographContinuation_eq_dirichletSeries z hz]
+  have hs := spectrographDirichletSeries_hasSum z hz
+  rw [← spectrographDirichletSeries_eq_zeta z hz] at hs
+  exact hs
+
+/-- Under the uniform observation tolerance the integer identified by
+rounding is precisely the desired Möbius coefficient. -/
+theorem generalMeasuredCoefficient_lcm_integer_iff (k R : ℕ)
+    (hk : 0 < k) (hR : 2 ≤ R) (u v : ℝ)
+    (hu : |u - generalCovariance (2*k) R| <
+      1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)))
+    (hv : |v - generalCovariance (2*k-1) R| <
+      1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ))) (a : ℤ) :
+    |generalMeasuredCoefficient k R u v - (a : ℝ)| < 1/2 ↔
+      a = -ArithmeticFunction.moebius (2*k) := by
+  have ht : 1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)) ≤
+      |generalReferenceWeight (2*k) R| / (96 * (k : ℝ)) := by
+    calc
+      _ = (1 / (generalReferenceLCM R : ℝ)) / (96 * (k : ℝ)) := by ring
+      _ ≤ _ := div_le_div_of_nonneg_right
+        (generalReferenceWeight_abs_lower_bound_lcm k R hk hR) (by positivity)
+  have hc : spectrographCoefficient k =
+      ((-ArithmeticFunction.moebius (2*k) : ℤ) : ℝ) := by
+    rw [spectrographCoefficient_eq_neg_moebius k hk, moebiusReal_eq_int_cast]
+    push_cast <;> rfl
+  have h := generalMeasuredCoefficient_error_lt_half k R hk hR u v
+    (lt_of_lt_of_le hu ht) (lt_of_lt_of_le hv ht)
+  rw [hc] at h
+  constructor
+  · intro ha
+    exact generalMeasuredCoefficient_unique_integer _ _ _ ha h
+  · intro ha
+    rwa [ha]
+
+open WithTop.LinearOrderedAddCommGroup in
+/-- Unified research statement for M008 §2.2.1: complete-period covariance,
+universal decoding, uniform finite precision, variable-reference and
+single-calibration series, and exact spectral correspondence.
+The independent comparison statement is a separate research milestone. -/
+theorem general_arithmetic_spectrograph :
+    (∀ B R T : ℕ, 0 < T →
+      (∀ d ∈ Finset.Icc 1 B, d ∣ T) →
+      (∀ d ∈ Finset.Icc 1 R, d ∣ T) →
+      generalCovariance B R = empiricalGeneralCovariance B R T) ∧
+    (∀ k R : ℕ, 0 < k → 2 ≤ R →
+      generalReferenceWeight (2*k) R ≠ 0 ∧
+      generalSpectrographCoefficient k R = -moebiusReal (2*k) ∧
+      1 / (generalReferenceLCM R : ℝ) ≤ |generalReferenceWeight (2*k) R|) ∧
+    (∀ (k R : ℕ), 0 < k → 2 ≤ R → ∀ u v : ℝ,
+      |u - generalCovariance (2*k) R| <
+        1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)) →
+      |v - generalCovariance (2*k-1) R| <
+        1 / (96 * (k : ℝ) * (generalReferenceLCM R : ℝ)) →
+      ∀ a : ℤ, (|generalMeasuredCoefficient k R u v - (a : ℝ)| < 1/2 ↔
+        a = -ArithmeticFunction.moebius (2*k))) ∧
+    (∀ r : ℕ → ℕ, (∀ k, 0 < k → 2 ≤ r k) →
+      ∀ z : ℂ, 1/2 < z.re →
+        LSeriesHasSum (fun k => (generalSpectrographCoefficient k (r k) : ℂ))
+          (2*z) (spectrographContinuation z)) ∧
+    (∀ R : ℕ, 2 ≤ R → generalCovariance 2 R ≠ 0 ∧
+      ∀ k : ℕ, 0 < k → generalCalibratedCoefficient k R =
+        if Nat.Coprime k (generalReferencePrimeProduct R) then moebiusReal k else 0) ∧
+    (∀ R : ℕ, 2 ≤ R → ∀ z : ℂ, 1/2 < z.re →
+      LSeriesHasSum (fun k => (generalCalibratedCoefficient k R : ℂ)) (2*z)
+        (generalCalibratedContinuation R z)) ∧
+    (∀ (R : ℕ) (z : ℂ), 2*z ≠ 1 →
+      generalCalibratedContinuation R z =
+        1 / (generalCalibratedEulerFactor R z * riemannZeta (2*z))) ∧
+    (∀ (R : ℕ) (z : ℂ), MeromorphicAt (generalCalibratedContinuation R) z ∧
+      AnalyticAt ℂ (generalCalibratedZeroFunction R) z) ∧
+    (∀ R : ℕ, generalCalibratedZeroFunction R (1/2 : ℂ) =
+      ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, (1 - (p : ℂ)⁻¹)) ∧
+    (∀ R : ℕ, generalCalibratedZeroFunction R (1/2 : ℂ) ≠ 0) ∧
+    (∀ (R : ℕ) (z : ℂ), 0 < z.re →
+      (generalCalibratedZeroFunction R z = 0 ↔
+        riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1) ∧
+      (generalCalibratedZeroFunction R z = 0 →
+        analyticOrderAt (generalCalibratedZeroFunction R) z =
+          analyticOrderAt riemannZeta (2*z))) ∧
+    (∀ (R : ℕ) (z : ℂ) (m : ℕ), 0 < z.re → 0 < m →
+      (meromorphicOrderAt (generalCalibratedContinuation R) z = -((m : ℤ) : WithTop ℤ) ↔
+        riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+          analyticOrderAt riemannZeta (2*z) = m)) := by
+  refine ⟨generalCovariance_eq_common_period, ?_, ?_,
+    generalVariableReferenceDirichletSeries_hasSum, ?_, ?_,
+    ?_, ?_, generalCalibratedZeroFunction_half,
+    generalCalibratedZeroFunction_half_ne_zero, ?_, ?_⟩
+  · intro k R hk hR
+    have hw := generalReferenceWeight_ne_zero k R hk hR
+    exact ⟨hw, generalSpectrographCoefficient_eq_neg_moebius k R hk hw,
+      generalReferenceWeight_abs_lower_bound_lcm k R hk hR⟩
+  · exact generalMeasuredCoefficient_lcm_integer_iff
+  · intro R hR
+    exact ⟨generalCovariance_calibration_ne_zero R hR,
+      fun k hk => generalCalibratedCoefficient_eq_moebius k R hk hR⟩
+  · intro R hR z hz
+    rw [generalCalibratedContinuation_eq_dirichletSeries R hR z hz,
+      generalCalibratedDirichletSeries_eq_zeta R hR z hz]
+    exact generalCalibratedDirichletSeries_hasSum R hR z hz
+  · intro R z hz
+    exact generalCalibratedContinuation_eq_reciprocal R hz
+  · intro R z
+    exact ⟨generalCalibratedContinuation_meromorphicAt R z,
+      generalCalibratedZeroFunction_analyticAt R z⟩
+  · intro R z hz
+    refine ⟨generalCalibratedZeroFunction_eq_zero_iff R z hz, ?_⟩
+    intro hzero
+    have hne : 2*z ≠ 1 := by
+      intro he
+      have hh : z = 1/2 := by linear_combination he / 2
+      exact generalCalibratedZeroFunction_half_ne_zero R (hh ▸ hzero)
+    exact generalCalibratedZeroFunction_order R z hz hne
+  · intro R z m hz hm
+    exact generalCalibratedContinuation_pole_order_iff R z hz m hm
+
 end TruncatedSieveFlux
