@@ -361,8 +361,10 @@ private theorem nearestSign_eq (x base response : ℚ) :
 
 private theorem predictSign_eq (x : ℕ → ℚ) (p : ℕ) (s : ℕ → ℚ) :
     predictSign x p s = TruncatedSieveFlux.rationalDiagonalPredictSign x p s := by
+  have hc : rationalCompletion s = TruncatedSieveFlux.rationalDiagonalCompletion s :=
+    funext (rationalCompletion_eq s)
   simp only [predictSign, TruncatedSieveFlux.rationalDiagonalPredictSign, nearestSign_eq,
-    rationalVariance_eq, rationalCompletion_eq, rationalOddResponse_eq, Nat.cast_ofNat]
+    rationalVariance_eq, rationalOddResponse_eq, hc, Nat.cast_ofNat]
 
 private theorem greedySigns_eq (x : ℕ → ℚ) (N : ℕ) :
     greedySigns x N = TruncatedSieveFlux.rationalDiagonalGreedySigns x N := by
