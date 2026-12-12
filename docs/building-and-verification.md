@@ -16,7 +16,7 @@
 | [VarianceChallenge](../palomar/theorem-01/VarianceChallenge.lean) | Independent Mathlib-only theorem statement, one intentional placeholder. |
 | [VarianceSolution](../palomar/theorem-01/VarianceSolution.lean) | Archived first statement's proof using the substantive library. |
 | [OscillationChallenge](../palomar/theorem-02/OscillationChallenge.lean) | Independent Mathlib-only M006 statement, one intentional statement placeholder. |
-| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | M006 candidate proof using the verified substantive library; strict independent comparison passed. |
+| [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | Proof of the registered M006 statement using the verified substantive library. |
 | [SpectrographChallenge](../palomar/theorem-03/SpectrographChallenge.lean) | Mathlib-only M007 statement with a single statement placeholder. |
 | [SpectrographSolution](../palomar/theorem-03/SpectrographSolution.lean) | M007 proof linking the independent definitions to the substantive spectrograph results. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -61,7 +61,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison is `palomar/theorem-02/`. M007 has its own explicit comparison in `palomar/theorem-03/`. The registered `palomar/theorem-01/` is immutable and retained for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
+The two original substantive modules retain their established names and locations. The default comparison is `palomar/theorem-02/`. M007 has its own explicit comparison in `palomar/theorem-03/`. The two registered packages, `palomar/theorem-01/` and `palomar/theorem-02/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -129,7 +129,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local comparison selects M006. M007 has its own selectable configuration. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local comparison selects the [second registered result, M006](#m006-palomar-registration). M007 has its own selectable configuration. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
@@ -493,23 +493,23 @@ The toolchain and dependency lock are unchanged. The existing Lake-change
 Comparator trigger is retained.
 
 
-**Second Comparator candidate (M006; strict comparison passed).** The project lead
-authorized independent comparison before scientific consolidation. The new
-candidate consists of the Mathlib-only
-[OscillationChallenge.lean](../palomar/theorem-02/OscillationChallenge.lean),
-[OscillationSolution.lean](../palomar/theorem-02/OscillationSolution.lean),
-[comparator.json](../palomar/theorem-02/comparator.json), and
-[formalization.yaml](../palomar/theorem-02/formalization.yaml).
-The statement explicitly couples the first full-period variance law with
-the M006 integral oscillations through one common leading coefficient.
-The six defining expressions are fixed, fully specified in both modules, and
-compared through the theorem's dependency closure; the definition-hole list
-is empty.
-The selected project remains the repository root; the configuration and
-metadata paths for a future submission are the two explicit paths above.
-The project lead subsequently authorized scientific promotion and consolidation into §1.1.2. External submission remains a separate decision and has not occurred.
-The registered first package remains byte-for-byte unchanged and is not
-the active comparison target.
+#### M006 Palomar registration
+
+Palomar registered `TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation` as [PALOMAR-2026-12-12-000034 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1) on December 12, 2026. The [combined statement](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance) uses one leading coefficient for the full-period variance law and the two-sided oscillations of its averaged remainder.
+
+| Submission detail | Value |
+| --- | --- |
+| Source revision | [`28b1c10f01f9dce305d556ff7bc3b8a540f052f4`](https://github.com/alexodas/TruncatedSieveFlux/tree/28b1c10f01f9dce305d556ff7bc3b8a540f052f4) |
+| Lean project | Repository root |
+| Comparator configuration | [`palomar/theorem-02/comparator.json`](../palomar/theorem-02/comparator.json) |
+| Formalization metadata | [`palomar/theorem-02/formalization.yaml`](../palomar/theorem-02/formalization.yaml) |
+| Submitted | `2026-12-11T06:55:14Z` |
+| Palomar verification | [Run 48732094962](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/48732094962) |
+| Registered | `2026-12-12T09:12:19Z` |
+
+The [Mathlib-only Challenge](../palomar/theorem-02/OscillationChallenge.lean) and [Solution](../palomar/theorem-02/OscillationSolution.lean) fix all six defining expressions. Comparator checks them through the theorem's dependency closure with an empty definition-hole list. The four files match the [submitted package](https://github.com/alexodas/TruncatedSieveFlux/tree/28b1c10f01f9dce305d556ff7bc3b8a540f052f4/palomar/theorem-02). The disclaimer in `status.scope` predates the registry decision and remains part of the original metadata. The [public record](https://data.palomar-registry.org/entries/PALOMAR-2026-12-12-000034-v1.json) documents the subsequent registration.
+
+The project lead first authorized independent comparison and later approved consolidation in §1.1.2. The repository checks below are separate from Palomar's verification run. The first registered package remains unchanged.
 
 Current [Palomar intake requirements](https://palomar-registry.org/how-to-submit)
 require module-system headers in all regular Lean sources.
@@ -524,7 +524,7 @@ and license notices. The one already module-based imported file is left
 unchanged. The tactic module uses the public meta section convention of its
 Mathlib upstream. The Solution uses the same public-definition visibility as
 the Mathlib-only Challenge, with internal imports of the substantive proof.
-The subsequent migration and strict comparison passed in the run recorded below; external submission requirements must be checked again at submission time. The metadata follows the v0.4
+The subsequent migration and strict comparison passed in the run recorded below. The metadata follows the v0.4
 [formalization.yaml schema](https://github.com/mathlib-initiative/formalization.yaml).
 
 ### 4.4. Human direction and AI-generated mathematics
@@ -570,12 +570,12 @@ From the repository root, with the pinned toolchain, Linux sandbox prerequisites
 bash scripts/check.sh palomar/theorem-02/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three named Challenge files each have one authorized statement placeholder. The guard checks the archived file identity and the exact placeholder counts of the M006 and M007 Challenges. Kernel checking and independent axiom verification provide separate evidence.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three named Challenge files each have one authorized statement placeholder. The guard checks the file identities of the first registered package and the exact placeholder counts of the M006 and M007 Challenges. Kernel checking and independent axiom verification provide separate evidence.
 
 Changes to candidate packages, toolchain, Lake configuration or the independent verification script trigger Comparator after successful Lean verification. A manual dispatch with `run_comparator` enabled also invokes the command above. Ordinary substantive research edits do not rerun the archived first Comparator. Edits to the active M006 proof closure trigger the active comparison. Before consolidation or merge, explicitly verify the applicable selected candidate and exact proposed head in accordance with Chapter 6; a skipped job is not independent verification. Each future candidate needs its own immutable package and explicit selection. The existing pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
 
 
-The script defaults to M006. Pass `palomar/theorem-01/comparator.json` for the archived comparison or `palomar/theorem-03/comparator.json` for M007. All three source directories resolve through the root Lake project. CI checks the archived file identities, candidate inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+The script defaults to M006. Pass `palomar/theorem-01/comparator.json` for the archived comparison or `palomar/theorem-03/comparator.json` for M007. All three source directories resolve through the root Lake project. CI checks the first package's file identities, the M006 and M007 package inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
 
 
 **Module migration and strict-definition comparison.** The module-header guard,
@@ -606,7 +606,7 @@ was pending at that stage.
 
 **Final strict M006 verification and consolidation.** On commit [400bd2e](https://github.com/alexodas/TruncatedSieveFlux/commit/400bd2e745d8637308d2a9690a94760c5683d4c3), [run 48214542436](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436) completed successfully. Source inventory, module-header and source-size guards, registered-package integrity, Lean compilation and replay of every completed module, and the Riemann–von Mangoldt axiom audit passed. The strict Comparator job [148002236970](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48214542436/job/148002236970) accepted `TruncatedSieveFluxOscillationComparator.variance_quarterPower_oscillation` with `definition_names: []`; con-ron verified 69,417 declarations, NanoDa accepted the solution, Lean's default kernel accepted the solution, and the log concluded `Your solution is okay!`. The substantive energy theorem, integral variance theorem and selected combined theorem use only `propext`, `Classical.choice`, and `Quot.sound`. The two Challenge placeholders are the only intentional exceptions in the source guard; neither is in the corresponding Solution's proof closure. The initial comparison with definition targets in run 48206238673 also passed its kernels but did not check definition bodies as strictly and is not the final evidence. The corrected shared definition uses the explicit real integral instances and the denominator 1 + 1, provably equal to 2, avoiding module-private numeral proof names. This preserves the mathematical meaning and the full comparison boundary.
 
-The project lead authorized consolidation of M006 as [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); the 41 intermediate statements and their formal references are preserved in §1.2.4–§1.2.9 with stable original M006 identifiers. The candidate scientific description is retained verbatim in §1.1.2 and in the active metadata. The later clarification distinguishes the explicitly compared pointwise law and two-sided averaged oscillations from the derived averaged outer bounds; the earlier description remains preserved in the verified candidate snapshot and Git history. Neither the compared statement nor its proof is changed. The [verified candidate snapshot](https://github.com/alexodas/TruncatedSieveFlux/tree/400bd2e745d8637308d2a9690a94760c5683d4c3/palomar/theorem-02) retains its original metadata and exact source artifacts in Git; the active metadata records the successful run and the clarified scientific description without changing the selected statement or proof. No external registration is asserted. The first registered candidate package is unchanged. The consolidation changes documentation and metadata only, not the verified Lean statements, proof closure, toolchain or Comparator configuration. Exact-head checks remain required before any proposed merge.
+The project lead authorized consolidation of M006 as [§1.1.2](../README.md#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance); the 41 intermediate statements and their formal references are preserved in §1.2.4–§1.2.9 with stable original M006 identifiers. The scientific description in §1.1.2 matches the registered metadata verbatim. The later clarification distinguishes the explicitly compared pointwise law and two-sided averaged oscillations from the derived averaged outer bounds; the earlier description remains preserved in the verified candidate snapshot and Git history. Neither the compared statement nor its proof is changed. The [verified candidate snapshot](https://github.com/alexodas/TruncatedSieveFlux/tree/400bd2e745d8637308d2a9690a94760c5683d4c3/palomar/theorem-02) retains its original metadata and exact source artifacts in Git; the active metadata records the successful run and the clarified scientific description without changing the selected statement or proof. The [Palomar registration](#m006-palomar-registration) refers to the later submission from `28b1c10`. The first registered package is unchanged. The consolidation changes documentation and metadata only, not the verified Lean statements, proof closure, toolchain or Comparator configuration. Exact-head checks remain required before any proposed merge.
 
 #### M007 fixed-cutoff spectrograph verification
 
