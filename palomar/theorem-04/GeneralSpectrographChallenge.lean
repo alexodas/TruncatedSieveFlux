@@ -47,13 +47,13 @@ noncomputable def calibrated (k R : ℕ) : ℝ :=
   else 0
 
 noncomputable def eulerFactor (R : ℕ) (z : ℂ) : ℂ :=
-  ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, (1 - (p : ℂ)^(-(2*z)))
+  ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, (1 - (p : ℂ)^(-(((2 : ℕ) : ℂ)*z)))
 
 noncomputable def zeroSpectrum (R : ℕ) (z : ℂ) : ℂ :=
-  eulerFactor R z * riemannZeta₁ (2*z)
+  eulerFactor R z * riemannZeta₁ (((2 : ℕ) : ℂ)*z)
 
 noncomputable def poleSpectrum (R : ℕ) (z : ℂ) : ℂ :=
-  (2*z-1) / zeroSpectrum R z
+  (((2 : ℕ) : ℂ)*z-1) / zeroSpectrum R z
 
 /-- Universal noncancellation of the even reference weights, including
 indices sharing primes with the reference, with a uniform lower bound. -/
@@ -93,13 +93,13 @@ theorem calibrated_exact_spectral_correspondence :
         if Nat.Coprime k (P R) then (ArithmeticFunction.moebius k : ℝ) else 0) ∧
     (∀ r : ℕ → ℕ, (∀ k, 0 < k → 2 ≤ r k) →
       ∀ z : ℂ, 1/2 < z.re →
-        LSeriesHasSum (fun k => (coefficient k (r k) : ℂ)) (2*z)
-          (1 / ((1 - (2 : ℂ)^(-(2*z))) * riemannZeta (2*z)))) ∧
+        LSeriesHasSum (fun k => (coefficient k (r k) : ℂ)) (((2 : ℕ) : ℂ)*z)
+          (1 / ((1 - ((2 : ℕ) : ℂ)^(-(((2 : ℕ) : ℂ)*z))) * riemannZeta (((2 : ℕ) : ℂ)*z)))) ∧
     (∀ R : ℕ, 2 ≤ R → ∀ z : ℂ, 1/2 < z.re →
-      LSeriesHasSum (fun k => (calibrated k R : ℂ)) (2*z)
+      LSeriesHasSum (fun k => (calibrated k R : ℂ)) (((2 : ℕ) : ℂ)*z)
         (poleSpectrum R z)) ∧
-    (∀ (R : ℕ) (z : ℂ), 2*z ≠ 1 →
-      poleSpectrum R z = 1 / (eulerFactor R z * riemannZeta (2*z))) ∧
+    (∀ (R : ℕ) (z : ℂ), ((2 : ℕ) : ℂ)*z ≠ 1 →
+      poleSpectrum R z = 1 / (eulerFactor R z * riemannZeta (((2 : ℕ) : ℂ)*z))) ∧
     (∀ (R : ℕ) (z : ℂ), MeromorphicAt (poleSpectrum R) z ∧
       AnalyticAt ℂ (zeroSpectrum R) z) ∧
     (∀ R : ℕ, zeroSpectrum R (1/2 : ℂ) =
@@ -107,13 +107,13 @@ theorem calibrated_exact_spectral_correspondence :
     (∀ R : ℕ, zeroSpectrum R (1/2 : ℂ) ≠ 0) ∧
     (∀ (R : ℕ) (z : ℂ), 0 < z.re →
       (zeroSpectrum R z = 0 ↔
-        riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1) ∧
+        riemannZeta (((2 : ℕ) : ℂ)*z) = 0 ∧ 0 < (((2 : ℕ) : ℂ)*z).re ∧ (((2 : ℕ) : ℂ)*z).re < 1) ∧
       (zeroSpectrum R z = 0 →
-        analyticOrderAt (zeroSpectrum R) z = analyticOrderAt riemannZeta (2*z))) ∧
+        analyticOrderAt (zeroSpectrum R) z = analyticOrderAt riemannZeta (((2 : ℕ) : ℂ)*z))) ∧
     (∀ (R : ℕ) (z : ℂ) (m : ℕ), 0 < z.re → 0 < m →
       (meromorphicOrderAt (poleSpectrum R) z = -((m : ℤ) : WithTop ℤ) ↔
-        riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
-          analyticOrderAt riemannZeta (2*z) = m)) := by
+        riemannZeta (((2 : ℕ) : ℂ)*z) = 0 ∧ 0 < (((2 : ℕ) : ℂ)*z).re ∧ (((2 : ℕ) : ℂ)*z).re < 1 ∧
+          analyticOrderAt riemannZeta (((2 : ℕ) : ℂ)*z) = m)) := by
   sorry
 
 end TruncatedSieveFluxGeneralSpectrographComparator
