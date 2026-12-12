@@ -2235,4 +2235,244 @@ theorem signedVariance_sparse_exact_identifiability {f g : ℕ → ℝ}
     exact abs_pos.mpr (div_ne_zero (diagonalOddResponse_ne_zero hg p hp hp2)
       (by have := hp.pos; positivity))
 
+
+/-! ## Quantitative diagonal separation at a product of two primes -/
+
+noncomputable def diagonalReciprocalSum (f : ℕ → ℝ) (p : ℕ) : ℝ :=
+  ∑ j ∈ Finset.Icc 1 (p-1), f j / (j : ℝ)
+
+noncomputable def diagonalAuxResponse (f : ℕ → ℝ) (l p : ℕ) : ℝ :=
+  diagonalReciprocalSum f p - f l / (l : ℝ)
+
+/-- The two auxiliary responses cannot both be small: the inequality
+is independent of the unknown assignment of prime signs. -/
+theorem diagonalAuxResponse_pair_separation {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (u v p : ℕ)
+    (hu : Nat.Prime u) (hv : Nat.Prime v) (huv : u < v) :
+    1 / (u : ℝ) - 1 / (v : ℝ) ≤
+      |diagonalAuxResponse f u p| + |diagonalAuxResponse f v p| := by
+  have hu0 : 0 < (u : ℝ) := by exact_mod_cast hu.pos
+  have hv0 : 0 < (v : ℝ) := by exact_mod_cast hv.pos
+  have ha : 0 ≤ 1 / (u : ℝ) := by positivity
+  have hb : 0 ≤ 1 / (v : ℝ) := by positivity
+  have htri := abs_add_le (diagonalAuxResponse f v p) (-diagonalAuxResponse f u p)
+  rw [abs_neg] at htri
+  have he : diagonalAuxResponse f v p + -diagonalAuxResponse f u p =
+      f u / (u : ℝ) - f v / (v : ℝ) := by
+    unfold diagonalAuxResponse
+    ring
+  rw [he, add_comm |diagonalAuxResponse f v p|] at htri
+  apply le_trans _ htri
+  rcases hf.prime_sign u hu with hs | hs <;> rcases hf.prime_sign v hv with ht | ht
+  · rw [hs, ht]
+    exact le_abs_self _
+  · rw [hs, ht, neg_div]
+    linarith [le_abs_self (1 / (u : ℝ) - -(1 / (v : ℝ)))]
+  · rw [hs, ht, neg_div]
+    linarith [neg_le_abs (-(1 / (u : ℝ)) - 1 / (v : ℝ))]
+  · rw [hs, ht, neg_div, neg_div]
+    linarith [neg_le_abs (-(1 / (u : ℝ)) - -(1 / (v : ℝ)))]
+
+/-- A prime pair with reciprocal gap greater than 1/(5p) provides a
+response larger than 1/(10p), regardless of the previous signs. -/
+theorem diagonalAuxResponse_exists_large {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (u v p : ℕ)
+    (hu : Nat.Prime u) (hv : Nat.Prime v) (huv : u < v)
+    (hp : 0 < p)
+    (hgap : 1 / (5 * (p : ℝ)) < 1 / (u : ℝ) - 1 / (v : ℝ)) :
+    ∃ l : ℕ, (l = u ∨ l = v) ∧
+      1 / (10 * (p : ℝ)) < |diagonalAuxResponse f l p| := by
+  have h := diagonalAuxResponse_pair_separation hf u v p hu hv huv
+  have hscale : 1 / (5 * (p : ℝ)) = 2 * (1 / (10 * (p : ℝ))) := by ring
+  rw [hscale] at hgap
+  by_cases hu' : 1 / (10 * (p : ℝ)) < |diagonalAuxResponse f u p|
+  · exact ⟨u, Or.inl rfl, hu'⟩
+  · exact ⟨v, Or.inr rfl, by linarith⟩
+
+private theorem diagonal_mul_prime_coefficient {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (l j : ℕ) (hl : Nat.Prime l) :
+    f (l*j) = if l ∣ j then 0 else f l * f j := by
+  by_cases hd : l ∣ j
+  · rw [if_pos hd]
+    apply hf.nonsquarefree
+    intro hs
+    exact (hl.coprime_iff_not_dvd.mp (Nat.coprime_of_squarefree_mul hs)) hd
+  · rw [if_neg hd, hf.multiplicative l j (hl.coprime_iff_not_dvd.mpr hd)]
+
+private theorem diagonal_prime_not_dvd_prime_mul (l p j : ℕ)
+    (hl : Nat.Prime l) (hp : Nat.Prime p) (hne : l ≠ p)
+    (hj : 0 < j) (hjp : j < p) : ¬ p ∣ l*j := by
+  intro hd
+  rcases hp.dvd_mul.mp hd with hd | hd
+  · rcases (Nat.dvd_prime hl).mp hd with he | he
+    · exact hp.ne_one he
+    · exact hne he.symm
+  · exact (not_le_of_gt hjp) (Nat.le_of_dvd hj hd)
+
+/-- Exact row at a product of two primes in the required range.
+The two images isolate multiples of each prime; nonsquarefree
+multiples make no contribution. -/
+theorem signedVariance_prime_product_row {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (l p : ℕ)
+    (hl : Nat.Prime l) (hp : Nat.Prime p) (hlp : l < p) (hpl : p < 2*l) :
+    (∑ d ∈ Finset.Icc 1 (l*p-1),
+      f d * (((Nat.gcd (l*p) d : ℝ)^2 - 1) / (d : ℝ))) =
+      f l * (((l : ℝ)^2 - 1) / (l : ℝ)) * diagonalAuxResponse f l p +
+      f p * (((p : ℝ)^2 - 1) / (p : ℝ)) * diagonalReciprocalSum f l := by
+  classical
+  let s := (Finset.Icc 1 (p-1)).erase l
+  let t := Finset.Icc 1 (l-1)
+  let A := s.image (fun j => l*j)
+  let B := t.image (fun j => p*j)
+  let F : ℕ → ℝ := fun d =>
+    f d * (((Nat.gcd (l*p) d : ℝ)^2 - 1) / (d : ℝ))
+  have hlpos := hl.pos
+  have hppos := hp.pos
+  have hne : l ≠ p := Nat.ne_of_lt hlp
+  have hsI (j : ℕ) (hj : j ∈ s) : 0 < j ∧ j < p := by
+    have h := Finset.mem_Icc.mp (Finset.mem_of_mem_erase hj)
+    exact ⟨h.1, by omega⟩
+  have htI (j : ℕ) (hj : j ∈ t) : 0 < j ∧ j < l := by
+    have h := Finset.mem_Icc.mp hj
+    exact ⟨h.1, by omega⟩
+  have hA (d : ℕ) (hd : d ∈ A) : l ∣ d ∧ ¬ p ∣ d := by
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hd
+    exact ⟨dvd_mul_right l j, diagonal_prime_not_dvd_prime_mul l p j hl hp hne
+      (hsI j hj).1 (hsI j hj).2⟩
+  have hB (d : ℕ) (hd : d ∈ B) : p ∣ d ∧ ¬ l ∣ d := by
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hd
+    exact ⟨dvd_mul_right p j, diagonal_prime_not_dvd_prime_mul p l j hp hl hne.symm
+      (htI j hj).1 (htI j hj).2⟩
+  have hdisj : Disjoint A B := Finset.disjoint_left.mpr
+    (fun d hd he => (hA d hd).2 (hB d he).1)
+  have hsubset : A ∪ B ⊆ Finset.Icc 1 (l*p-1) := by
+    intro d hd
+    rcases Finset.mem_union.mp hd with hd | hd
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hd
+      have hh := Nat.mul_lt_mul_of_pos_left (hsI j hj).2 hlpos
+      exact Finset.mem_Icc.mpr ⟨Nat.mul_pos hlpos (hsI j hj).1, by omega⟩
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hd
+      have hh := Nat.mul_lt_mul_of_pos_left (htI j hj).2 hppos
+      rw [mul_comm p l] at hh
+      exact Finset.mem_Icc.mpr ⟨Nat.mul_pos hppos (htI j hj).1, by omega⟩
+  have hsum : (∑ d ∈ A ∪ B, F d) = ∑ d ∈ Finset.Icc 1 (l*p-1), F d := by
+    apply Finset.sum_subset hsubset
+    intro d hd hnot
+    have hI := Finset.mem_Icc.mp hd
+    have hdlt : d < l*p := by omega
+    by_cases hld : l ∣ d
+    · obtain ⟨j, rfl⟩ := hld
+      have hj0 : 0 < j := by
+        by_contra he
+        have hz : j = 0 := by omega
+        simp [hz] at hI
+      have hjp : j < p := by
+        by_contra he
+        have hh := Nat.mul_le_mul_left l (show p ≤ j by omega)
+        omega
+      have hjl : j = l := by
+        by_contra he
+        exact hnot (Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr
+          ⟨j, Finset.mem_erase.mpr ⟨he, Finset.mem_Icc.mpr ⟨hj0, by omega⟩⟩, rfl⟩))))
+      subst j
+      simp [F, diagonal_mul_prime_coefficient hf l l hl]
+    · by_cases hpd : p ∣ d
+      · obtain ⟨j, rfl⟩ := hpd
+        have hj0 : 0 < j := by
+          by_contra he
+          have hz : j = 0 := by omega
+          simp [hz] at hI
+        have hjl : j < l := by
+          by_contra he
+          have hh := Nat.mul_le_mul_left p (show l ≤ j by omega)
+          rw [mul_comm p l] at hh
+          omega
+        exact False.elim (hnot (Finset.mem_union.mpr (Or.inr
+          (Finset.mem_image.mpr ⟨j, Finset.mem_Icc.mpr ⟨hj0, by omega⟩, rfl⟩)))))
+      · have hg : Nat.gcd (l*p) d = 1 := by
+          rw [Nat.gcd_comm (l*p) d, general_gcd_remove_prime d l p hp hpd,
+            general_gcd_prime d l hl, if_neg hld]
+        simp [F, hg]
+  have hl0 : (l : ℝ) ≠ 0 := by exact_mod_cast hl.ne_zero
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hls : (∑ j ∈ s, f j / (j : ℝ)) = diagonalAuxResponse f l p := by
+    have hm : l ∈ Finset.Icc 1 (p-1) := Finset.mem_Icc.mpr ⟨hlpos, by omega⟩
+    have he := Finset.sum_erase_add (s := Finset.Icc 1 (p-1))
+      (f := fun j => f j / (j : ℝ)) hm
+    unfold diagonalAuxResponse diagonalReciprocalSum
+    change (∑ j ∈ s, f j / (j : ℝ)) + f l / (l : ℝ) = _ at he
+    linarith
+  have hAsum : (∑ d ∈ A, F d) =
+      f l * (((l : ℝ)^2 - 1) / (l : ℝ)) * diagonalAuxResponse f l p := by
+    rw [← hls]
+    unfold A
+    rw [Finset.sum_image (by
+      intro i hi j hj hij
+      change l*i = l*j at hij
+      exact Nat.eq_of_mul_eq_mul_left hlpos hij), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hjI := hsI j hj
+    have hjl : ¬ l ∣ j := diagonal_prime_not_dvd_of_lt_twice l j hjI.1
+      (by omega) (Finset.ne_of_mem_erase hj)
+    have hpd := diagonal_prime_not_dvd_prime_mul l p j hl hp hne hjI.1 hjI.2
+    have hg : Nat.gcd (l*p) (l*j) = l := by
+      rw [Nat.gcd_comm (l*p) (l*j), general_gcd_remove_prime (l*j) l p hp hpd]
+      exact Nat.gcd_eq_right (dvd_mul_right l j)
+    have hj0 : (j : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hjI.1)
+    simp only [F, hg, diagonal_mul_prime_coefficient hf l j hl, if_neg hjl, Nat.cast_mul]
+    field_simp [hl0, hj0] <;> ring
+  have hBsum : (∑ d ∈ B, F d) =
+      f p * (((p : ℝ)^2 - 1) / (p : ℝ)) * diagonalReciprocalSum f l := by
+    unfold B diagonalReciprocalSum
+    change (∑ d ∈ t.image (fun j => p*j), F d) = _ * ∑ j ∈ t, f j / (j : ℝ)
+    rw [Finset.sum_image (by
+      intro i hi j hj hij
+      change p*i = p*j at hij
+      exact Nat.eq_of_mul_eq_mul_left hppos hij), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hjI := htI j hj
+    have hjp : ¬ p ∣ j := fun hd => (not_le_of_gt (show j < p by omega))
+      (Nat.le_of_dvd hjI.1 hd)
+    have hld := diagonal_prime_not_dvd_prime_mul p l j hp hl hne.symm hjI.1 hjI.2
+    have hg : Nat.gcd (l*p) (p*j) = p := by
+      rw [Nat.gcd_comm (l*p) (p*j), mul_comm l p,
+        general_gcd_remove_prime (p*j) p l hl hld]
+      exact Nat.gcd_eq_right (dvd_mul_right p j)
+    have hj0 : (j : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hjI.1)
+    simp only [F, hg, diagonal_mul_prime_coefficient hf p j hp, if_neg hjp, Nat.cast_mul]
+    field_simp [hp0, hj0] <;> ring
+  change (∑ d ∈ Finset.Icc 1 (l*p-1), F d) = _
+  rw [← hsum, Finset.sum_union hdisj, hAsum, hBsum]
+
+/-- At the auxiliary product cutoff the increment is affine in the
+next unknown prime sign. All other terms involve earlier signs. -/
+theorem signedVariance_prime_product_increment {f : ℕ → ℝ}
+    (hf : DiagonalSignModel f) (l p : ℕ)
+    (hl : Nat.Prime l) (hp : Nat.Prime p) (hlp : l < p) (hpl : p < 2*l) :
+    12 * (l : ℝ)^2 * (p : ℝ)^2 *
+      (signedVariance f (l*p) - signedVariance f (l*p-1)) =
+      (l : ℝ)^2 * (p : ℝ)^2 - 1 +
+      2 * (p : ℝ) * ((l : ℝ)^2 - 1) * f p * diagonalAuxResponse f l p +
+      2 * (l : ℝ) * ((p : ℝ)^2 - 1) * f l * diagonalReciprocalSum f l := by
+  have h := signedVariance_increment f (l*p) (Nat.mul_pos hl.pos hp.pos)
+  rw [signedVariance_prime_product_row hf l p hl hp hlp hpl,
+    hf.multiplicative l p ((Nat.coprime_primes hl hp).mpr (Nat.ne_of_lt hlp))] at h
+  push_cast at h
+  have hl0 : (l : ℝ) ≠ 0 := by exact_mod_cast hl.ne_zero
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hls : f l ^ 2 = 1 := by
+    rcases hf.prime_sign l hl with he | he <;> rw [he] <;> norm_num
+  have hps : f p ^ 2 = 1 := by
+    rcases hf.prime_sign p hp with he | he <;> rw [he] <;> norm_num
+  calc
+    _ = 12 * ((l : ℝ) * (p : ℝ))^2 *
+        (signedVariance f (l*p) - signedVariance f (l*p-1)) := by ring
+    _ = _ := by
+      rw [h]
+      rcases hf.prime_sign l hl with he | he <;>
+        rcases hf.prime_sign p hp with he' | he' <;>
+        rw [he, he'] <;> field_simp [hl0, hp0] <;> ring
+
 end TruncatedSieveFlux
