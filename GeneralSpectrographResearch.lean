@@ -1091,4 +1091,207 @@ theorem generalCalibratedEulerFactor_ne_zero (R : ℕ) {z : ℂ}
   have he : (p : ℂ)^(-(2*z)) = 1 := (sub_eq_zero.mp h).symm
   simp [he] at hn
 
+
+/-! ## Exact spectral correspondence for every calibrated reference -/
+
+open Filter
+open scoped Topology
+
+private theorem generalCalibratedEulerFactor_differentiable (R : ℕ) :
+    Differentiable ℂ (generalCalibratedEulerFactor R) := by
+  unfold generalCalibratedEulerFactor
+  classical
+  let s := (Finset.Icc 1 R).filter Nat.Prime
+  change Differentiable ℂ (fun z : ℂ => ∏ p ∈ s, (1 - (p : ℂ)^(-(2*z))))
+  have h (t : Finset ℕ) (ht : ∀ p ∈ t, Nat.Prime p) :
+      Differentiable ℂ (fun z : ℂ => ∏ p ∈ t, (1 - (p : ℂ)^(-(2*z)))) := by
+    induction t using Finset.induction_on with
+    | empty => simp
+    | @insert p t hp ih =>
+        simp only [Finset.prod_insert hp]
+        have hp' := ht p (Finset.mem_insert_self p t)
+        have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp'.ne_zero
+        have hf : Differentiable ℂ (fun z : ℂ => 1 - (p : ℂ)^(-(2*z))) := by
+          apply differentiable_const.sub
+          exact (show Differentiable ℂ (fun z : ℂ => -(2*z)) by fun_prop).const_cpow
+            (Or.inl hp0)
+        exact hf.mul (ih (fun q hq => ht q (Finset.mem_insert_of_mem hq)))
+  exact h s (fun p hp => (Finset.mem_filter.mp hp).2)
+
+noncomputable def generalCalibratedDirichletSeries (R : ℕ) (z : ℂ) : ℂ :=
+  LSeries (fun k => (generalCalibratedCoefficient k R : ℂ)) (2*z)
+
+theorem generalCalibratedDirichletSeries_eq_zeta (R : ℕ) (hR : 2 ≤ R)
+    (z : ℂ) (hz : 1/2 < z.re) :
+    generalCalibratedDirichletSeries R z =
+      1 / (generalCalibratedEulerFactor R z * riemannZeta (2*z)) :=
+  (generalCalibratedDirichletSeries_hasSum R hR z hz).LSeries_eq
+
+/-- The holomorphic spectrograph, with the zeta pole at one removed. -/
+noncomputable def generalCalibratedZeroFunction (R : ℕ) (z : ℂ) : ℂ :=
+  (generalCalibratedEulerFactor R) z * riemannZeta₁ (2*z)
+
+theorem generalCalibratedZeroFunction_analyticAt (R : ℕ) (z : ℂ) :
+    AnalyticAt ℂ (generalCalibratedZeroFunction R) z := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt]
+  apply Filter.Eventually.of_forall
+  intro w
+  exact ((generalCalibratedEulerFactor_differentiable R).mul
+    (differentiable_riemannZeta₁.comp (by fun_prop))) w
+
+theorem generalCalibratedZeroFunction_half (R : ℕ) :
+    generalCalibratedZeroFunction R (1/2 : ℂ) =
+      ∏ p ∈ (Finset.Icc 1 R).filter Nat.Prime, (1 - (p : ℂ)⁻¹) := by
+  have h : (2 : ℂ) * (1/2 : ℂ) = 1 := by norm_num
+  rw [generalCalibratedZeroFunction, h, riemannZeta₁_one, mul_one]
+  unfold generalCalibratedEulerFactor
+  rw [h]
+  simp only [Complex.cpow_neg, Complex.cpow_one]
+
+theorem generalCalibratedZeroFunction_half_ne_zero (R : ℕ) :
+    generalCalibratedZeroFunction R (1/2 : ℂ) ≠ 0 := by
+  have h : (2 : ℂ) * (1/2 : ℂ) = 1 := by norm_num
+  rw [generalCalibratedZeroFunction, h, riemannZeta₁_one, mul_one]
+  exact generalCalibratedEulerFactor_ne_zero (z := (1/2 : ℂ)) (R := R) (by norm_num)
+
+theorem generalCalibratedZeroFunction_eq_zeta (R : ℕ) {z : ℂ} (hz : 2*z ≠ 1) :
+    (generalCalibratedZeroFunction R) z =
+      ((generalCalibratedEulerFactor R) z * (2*z-1)) * riemannZeta (2*z) := by
+  rw [generalCalibratedZeroFunction, riemannZeta_eq_inv_sub_mul hz]
+  field_simp [sub_ne_zero.mpr hz]
+
+/-- Every zero of the holomorphic spectrograph comes from the critical strip,
+and every nontrivial zeta zero is recovered at half its argument. -/
+theorem generalCalibratedZeroFunction_eq_zero_iff (R : ℕ) (z : ℂ) (hz : 0 < z.re) :
+    (generalCalibratedZeroFunction R) z = 0 ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 := by
+  have hre : 0 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  by_cases h : 2*z = 1
+  · have hh : z = 1/2 := by linear_combination h / 2
+    have hn : generalCalibratedZeroFunction R z ≠ 0 := hh ▸ generalCalibratedZeroFunction_half_ne_zero R
+    simp only [h, Complex.one_re, lt_irrefl, and_false, iff_false]
+    exact hn
+  · rw [(generalCalibratedZeroFunction_eq_zeta R) h,
+      mul_eq_zero, or_iff_right (mul_ne_zero ((generalCalibratedEulerFactor_ne_zero R) hz) (sub_ne_zero.mpr h))]
+    refine ⟨fun hζ => ⟨hζ, hre, ?_⟩, fun hζ => hζ.1⟩
+    exact lt_of_not_ge (fun hge => (riemannZeta_ne_zero_of_one_le_re hge) hζ)
+
+theorem generalCalibratedZeroFunction_order (R : ℕ) (z : ℂ) (hz : 0 < z.re) (h : 2*z ≠ 1) :
+    analyticOrderAt (generalCalibratedZeroFunction R) z = analyticOrderAt riemannZeta (2*z) := by
+  have hlin : AnalyticAt ℂ (fun w : ℂ => 2*w) z := by fun_prop
+  have hd : HasDerivAt (fun w : ℂ => 2*w) 2 z := by
+    simpa using (hasDerivAt_id z).const_mul (2 : ℂ)
+  have he : AnalyticAt ℂ (generalCalibratedEulerFactor R) z := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    exact Filter.Eventually.of_forall (generalCalibratedEulerFactor_differentiable R)
+  have hfac : AnalyticAt ℂ (fun w => (generalCalibratedEulerFactor R) w * (2*w-1)) z :=
+    he.mul (by fun_prop)
+  have hfac0 : (generalCalibratedEulerFactor R) z * (2*z-1) ≠ 0 :=
+    mul_ne_zero ((generalCalibratedEulerFactor_ne_zero R) hz) (sub_ne_zero.mpr h)
+  have hζ := analyticOn_riemannZeta (2*z) (by simpa using h)
+  have heq : (generalCalibratedZeroFunction R) =ᶠ[𝓝 z]
+      (fun w => (generalCalibratedEulerFactor R) w * (2*w-1)) *
+        (fun w => riemannZeta (2*w)) := by
+    have H : ∀ᶠ w in 𝓝 z, 2*w ≠ (1 : ℂ) :=
+      (show ContinuousAt (fun w : ℂ => 2*w) z by fun_prop).tendsto.eventually_ne h
+    filter_upwards [H] with w hw
+    exact (generalCalibratedZeroFunction_eq_zeta R) hw
+  have hζcomp : AnalyticAt ℂ (fun w : ℂ => riemannZeta (2*w)) z := hζ.comp hlin
+  rw [analyticOrderAt_congr heq, analyticOrderAt_mul hfac hζcomp,
+    hfac.analyticOrderAt_eq_zero.mpr hfac0, zero_add]
+  exact analyticOrderAt_comp_of_deriv_ne_zero (f := riemannZeta) hlin
+    (by rw [hd.deriv]; norm_num)
+
+/-- The zero spectrum has no spurious zeros and preserves multiplicities. -/
+theorem generalCalibratedZeroFunction_zero_order_iff (R : ℕ) (z : ℂ) (hz : 0 < z.re) (r : ℕ) :
+    ((generalCalibratedZeroFunction R) z = 0 ∧ analyticOrderAt (generalCalibratedZeroFunction R) z = r) ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+        analyticOrderAt riemannZeta (2*z) = r := by
+  by_cases h : 2*z = 1
+  · rw [(generalCalibratedZeroFunction_eq_zero_iff R) z hz, h]
+    norm_num
+  · rw [(generalCalibratedZeroFunction_eq_zero_iff R) z hz, (generalCalibratedZeroFunction_order R) z hz h]
+    tauto
+
+/-- The meromorphic continuation of the series of covariance increments. -/
+noncomputable def generalCalibratedContinuation (R : ℕ) (z : ℂ) : ℂ :=
+  (2*z-1) / (generalCalibratedZeroFunction R) z
+
+theorem generalCalibratedContinuation_meromorphicAt (R : ℕ) (z : ℂ) :
+    MeromorphicAt (generalCalibratedContinuation R) z := by
+  have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) z := by fun_prop
+  exact hn.meromorphicAt.div ((generalCalibratedZeroFunction_analyticAt R) z).meromorphicAt
+
+theorem generalCalibratedContinuation_eq_reciprocal (R : ℕ) {z : ℂ} (hz : 2*z ≠ 1) :
+    (generalCalibratedContinuation R) z =
+      1 / ((generalCalibratedEulerFactor R) z * riemannZeta (2*z)) := by
+  rw [generalCalibratedContinuation, (generalCalibratedZeroFunction_eq_zeta R) hz]
+  rw [show ((generalCalibratedEulerFactor R) z * (2*z-1)) * riemannZeta (2*z) =
+    (2*z-1) * ((generalCalibratedEulerFactor R) z * riemannZeta (2*z)) by ring,
+    ← div_div, div_self (sub_ne_zero.mpr hz)]
+
+theorem generalCalibratedContinuation_eq_dirichletSeries (R : ℕ) (hR : 2 ≤ R) (z : ℂ) (hz : 1/2 < z.re) :
+    (generalCalibratedContinuation R) z = (generalCalibratedDirichletSeries R) z := by
+  have hre : 1 < (2*z).re := by
+    rw [two_mul, Complex.add_re]
+    linarith
+  have he : 2*z ≠ 1 := by
+    intro he
+    rw [he, Complex.one_re] at hre
+    exact (lt_irrefl _ hre)
+  rw [(generalCalibratedContinuation_eq_reciprocal R) he, generalCalibratedDirichletSeries_eq_zeta R hR z hz]
+  rfl
+
+theorem generalCalibratedContinuation_analyticAt_half (R : ℕ) :
+    AnalyticAt ℂ (generalCalibratedContinuation R) (1/2 : ℂ) := by
+  have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) (1/2) := by fun_prop
+  exact hn.div ((generalCalibratedZeroFunction_analyticAt R) _) (by
+    exact generalCalibratedZeroFunction_half_ne_zero R)
+
+open WithTop.LinearOrderedAddCommGroup in
+/-- The poles and their orders recover exactly the nontrivial zeta zeros. -/
+theorem generalCalibratedContinuation_pole_order_iff (R : ℕ) (z : ℂ) (hz : 0 < z.re)
+    (r : ℕ) (hr : 0 < r) :
+    meromorphicOrderAt (generalCalibratedContinuation R) z = -((r : ℤ) : WithTop ℤ) ↔
+      riemannZeta (2*z) = 0 ∧ 0 < (2*z).re ∧ (2*z).re < 1 ∧
+        analyticOrderAt riemannZeta (2*z) = r := by
+  by_cases he : 2*z = 1
+  · have hh : z = 1/2 := by linear_combination he / 2
+    have hn := hh ▸ (generalCalibratedContinuation_analyticAt_half R)
+    have hnot : meromorphicOrderAt (generalCalibratedContinuation R) z ≠ ((-(r : ℤ)) : WithTop ℤ) := by
+      intro h
+      have hnonneg := hn.meromorphicOrderAt_nonneg
+      rw [h] at hnonneg
+      exact (not_le_of_gt (by exact_mod_cast (show -(r : ℤ) < 0 by omega))) hnonneg
+    simp only [he, Complex.one_re, lt_irrefl, false_and, and_false, iff_false]
+    simpa only [coe_neg] using hnot
+  · have hn : AnalyticAt ℂ (fun w : ℂ => 2*w-1) z := by fun_prop
+    have hzero := (generalCalibratedZeroFunction_analyticAt R) z
+    have hlin : meromorphicOrderAt (fun w : ℂ => 2*w-1) z = 0 := by
+      rw [hn.meromorphicOrderAt_eq, hn.analyticOrderAt_eq_zero.mpr (sub_ne_zero.mpr he)]
+      simp
+    have horder : meromorphicOrderAt (generalCalibratedContinuation R) z =
+        -(ENat.map (Nat.cast : ℕ → ℤ) (analyticOrderAt (generalCalibratedZeroFunction R) z)) := by
+      change meromorphicOrderAt ((fun w : ℂ => 2*w-1) / (generalCalibratedZeroFunction R)) z = _
+      rw [meromorphicOrderAt_div hn.meromorphicAt hzero.meromorphicAt,
+        hlin, hzero.meromorphicOrderAt_eq, zero_sub]
+    have hneg : -((r : ℤ) : WithTop ℤ) =
+        -(ENat.map (Nat.cast : ℕ → ℤ) (r : ℕ∞)) := by
+      rw [ENat.map_natCast]
+    rw [horder, hneg, neg_inj, ENat.map_natCast_inj]
+    have horderζ := (generalCalibratedZeroFunction_order R) z hz he
+    constructor
+    · intro hm
+      have hv : (generalCalibratedZeroFunction R) z = 0 := by
+        by_contra hv
+        have h0 := hzero.analyticOrderAt_eq_zero.mpr hv
+        rw [hm] at h0
+        exact (Nat.ne_of_gt hr) (by exact_mod_cast h0)
+      obtain ⟨hζ, hpos, hlt⟩ := ((generalCalibratedZeroFunction_eq_zero_iff R) z hz).mp hv
+      exact ⟨hζ, hpos, hlt, horderζ ▸ hm⟩
+    · rintro ⟨_, _, _, hm⟩
+      exact horderζ.trans hm
+
 end TruncatedSieveFlux
