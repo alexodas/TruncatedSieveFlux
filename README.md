@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23736533.svg)](https://doi.org/10.5281/zenodo.23736533)
 
-**Lean 4 and Mathlib formalization of the arithmetic structure and fluctuations of periodic Möbius rounding errors.**
+**Formalized research on Möbius rounding errors, arithmetic inverse problems and exact spectral recovery of the Riemann zeta function, using Lean 4 and Mathlib.**
 
 ## Executive summary
 
