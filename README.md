@@ -35,7 +35,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
   - [4.3. Palomar and independent statement verification](docs/building-and-verification.md#43-palomar-and-independent-statement-verification)
-    - [M006 Palomar registration](docs/building-and-verification.md#m006-palomar-registration)
+    - [Palomar registration — Quarter-power oscillations](docs/building-and-verification.md#m006-palomar-registration)
   - [4.4. Human direction and AI-generated mathematics](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics)
   - [4.5. Running independent verification](docs/building-and-verification.md#45-running-independent-verification)
     - [Ideal arithmetic spectrometer verification](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification)
@@ -52,7 +52,7 @@ The research studies the signed sum of fractional parts of integer quotients, us
 
 ### 1.1. Main scientific results
 
-This section is cumulative: each formally established principal result explicitly promoted by the project lead has its own permanent numbered subsection. A new result or Comparator candidate does not replace an earlier principal result. Supporting mathematics is in [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas).
+This section is cumulative: each formally established principal result explicitly promoted by the project lead has its own permanent numbered subsection. New scientific results complement rather than replace earlier principal results. Supporting mathematics is in [§1.2](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas).
 
 #### 1.1.1. Positive linear variance law for periodic Möbius rounding errors
 
@@ -239,7 +239,7 @@ The factor 1 − 2^(−2z) cannot vanish when Re z > 0, because 2^(−2z) has mo
 **Independent formal verification.** The selected declaration is `TruncatedSieveFluxSpectrographComparator.fixed_cutoff_two_spectrograph`. The Mathlib-only Challenge specifies the covariance, Dirichlet series and zero and pole correspondences. Lean, NanoDa and con-ron accepted the proof in strict Comparator. Historical verification evidence and the candidate metadata are linked below. Specialist assessment of originality remains open. [Verification record](docs/building-and-verification.md#m007-independent-comparison-candidate) · [Candidate metadata](palomar/theorem-03/formalization.yaml)
 
 <details>
-<summary>Exact scientific description for the Palomar candidate</summary>
+<summary>Exact scientific description of the third principal result</summary>
 
 The theorem gives an exact way to recover the nontrivial zeros of the Riemann zeta function from periodic Möbius rounding errors. For each nonnegative integer cutoff B, sum the fractional parts of integer divisions by denominators from 1 to B, weighted by the Möbius function. Let Q(B,2) be the covariance of this sum with the same sum at cutoff 2, averaged over any positive common period of the denominators through max(B,2). The covariance is independent of the chosen period. For each positive integer k, set c(k) = 16k · [Q(2k,2) − Q(2k−1,2)]. For complex z with Re z > 1/2, the Dirichlet series H₂(z) with terms c(k) · k^(−2z) converges absolutely and equals 1 / [(1 − 2^(−2z)) · ζ(2z)], where ζ is the Riemann zeta function. Its meromorphic continuation to Re z > 0 has a pole of order r at z exactly when 2z is a nontrivial zero of ζ of multiplicity r. The holomorphic normalization Z₂(z) = (2z − 1)/H₂(z) has the removable value 1/2 at z = 1/2. Its zeros in Re z > 0 are exactly the points ρ/2 for nontrivial zeta zeros ρ, with the same multiplicities and no spurious zeros. The theorem is unconditional. A single covariance with the fixed parity reference supplies the full spectrum and gives an exact reference for studying which zeros survive in the variance of the original rounding signal.
 
