@@ -441,7 +441,11 @@ theorem mem_squarefreeSet (m X q : ℕ) :
     m ∈ squarefreeSet X q ↔ 0 < m ∧ m ≤ X ∧ m.Coprime q ∧ Squarefree m := by
   classical
   simp only [squarefreeSet, Finset.mem_filter, Finset.mem_Icc]
-  omega
+  constructor
+  · rintro ⟨⟨hm, hx⟩, hc, hsf⟩
+    exact ⟨by omega, hx, hc, hsf⟩
+  · rintro ⟨hm, hx, hc, hsf⟩
+    exact ⟨⟨by omega, hx⟩, hc, hsf⟩
 
 /-- Split the squarefree count into integers avoiding p and those equal
 to p times a squarefree integer avoiding both p and q. -/
@@ -490,7 +494,13 @@ theorem squarefreeSet_card_prime_split (X q p : ℕ)
       exact Nat.mul_div_cancel' (Finset.mem_filter.mp hm).2
   have hsplit := Finset.card_filter_add_card_filter_not (s := S) (fun m => p ∣ m)
   rw [← hdiv, havoid] at hsplit
-  omega
+  change (squarefreeSet (X/p) (p*q)).card +
+    (squarefreeSet X (p*q)).card = (squarefreeSet X q).card at hsplit
+  calc
+    (squarefreeSet X q).card =
+        (squarefreeSet (X/p) (p*q)).card + (squarefreeSet X (p*q)).card :=
+      hsplit.symm
+    _ = _ := Nat.add_comm _ _
 
 theorem squarefreeCount_prime_split (X q p : ℕ)
     (hp : p.Prime) (hpq : ¬ p ∣ q) :
