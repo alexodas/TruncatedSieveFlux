@@ -1542,7 +1542,6 @@ theorem globalSector_resolution (N : ℕ) (hN : 0 < N) :
   classical
   ext x y
   simp only [Matrix.sum_apply, globalSector_apply]
-  rw [← Fintype.prod_sum]
   have hh (p : N.primeFactors) :
       (∑ k : Fin (N.factorization p+1), primeSector (p : ℕ) (N.factorization p) k.val
         (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)) =
@@ -1553,14 +1552,35 @@ theorem globalSector_resolution (N : ℕ) (hN : 0 < N) :
       (primeSector_sum_fin (p : ℕ) (N.factorization p)
         (Nat.prime_of_mem_primeFactors p.property).pos)
     simpa only [Matrix.sum_apply] using hh
-  simp_rw [hh]
-  rw [← tensorMatrix_apply, tensorMatrix_one]
-  simp only [Matrix.one_apply]
-  by_cases he : x = y
-  · rw [he]
-  · have he' : primeCRTEquiv N hN x ≠ primeCRTEquiv N hN y :=
-      fun h => he ((primeCRTEquiv N hN).injective h)
-    rw [if_neg he', if_neg he]
+  calc
+    _ = ∏ p : N.primeFactors, ∑ k : Fin (N.factorization p+1),
+        primeSector (p : ℕ) (N.factorization p) k.val
+          (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p) := by
+      exact (Fintype.prod_sum (fun (p : N.primeFactors)
+        (k : Fin (N.factorization p+1)) =>
+          primeSector (p : ℕ) (N.factorization p) k.val
+            (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p))).symm
+    _ = ∏ p : N.primeFactors, (1 : RegisterMatrix (primeRegisterDim N p))
+        (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p) := by
+      apply Finset.prod_congr rfl
+      intro p _
+      exact hh p
+    _ = (1 : Matrix ((p : N.primeFactors) → Fin (primeRegisterDim N p))
+        ((p : N.primeFactors) → Fin (primeRegisterDim N p)) ℂ)
+        (primeCRTEquiv N hN x) (primeCRTEquiv N hN y) := by
+      have h := congrArg (fun A : Matrix
+        ((p : N.primeFactors) → Fin (primeRegisterDim N p))
+        ((p : N.primeFactors) → Fin (primeRegisterDim N p)) ℂ =>
+          A (primeCRTEquiv N hN x) (primeCRTEquiv N hN y))
+        (tensorMatrix_one (primeRegisterDim N))
+      simpa only [tensorMatrix_apply] using h
+    _ = (1 : RegisterMatrix N) x y := by
+      simp only [Matrix.one_apply]
+      by_cases he : x = y
+      · simp [he]
+      · have he' : primeCRTEquiv N hN x ≠ primeCRTEquiv N hN y :=
+          fun h => he ((primeCRTEquiv N hN).injective h)
+        simp [he, he']
 
 theorem globalSector_trace (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
     Matrix.trace (globalSector N hN k) =
@@ -1573,11 +1593,17 @@ theorem globalSector_trace (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
           ∏ p : N.primeFactors, primeSector (p : ℕ) (N.factorization p) (k p).val
             (z p) (z p) := by
       exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = ∏ p : N.primeFactors, ∑ z : Fin (primeRegisterDim N p),
+          primeSector (p : ℕ) (N.factorization p) (k p).val z z := by
+      exact (Fintype.prod_sum (fun (p : N.primeFactors)
+        (z : Fin (primeRegisterDim N p)) =>
+          primeSector (p : ℕ) (N.factorization p) (k p).val z z)).symm
     _ = _ := by
-      rw [← Fintype.prod_sum]
       apply Finset.prod_congr rfl
       intro p _
-      exact primeSector_trace _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+      simpa only [Matrix.trace, Matrix.diag_apply] using
+        (primeSector_trace (p : ℕ) (N.factorization p) (k p).val
+          (Nat.prime_of_mem_primeFactors p.property))
 
 theorem globalSector_diagonal (N : ℕ) (hN : 0 < N)
     (k : SectorLabels N) (x : Fin N) :
