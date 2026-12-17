@@ -1179,5 +1179,197 @@ theorem primeSector_projectedBasis_sum (p h : ℕ) (hp : p.Prime)
   simpa only [Finset.sum_apply, Matrix.sum_apply, Matrix.mulVec_single_one,
     Matrix.col_apply, Matrix.one_apply, Pi.single_apply, eq_comm] using he
 
+/-! ## CRT for an arbitrary finite family of physical registers -/
+
+section FiniteCRT
+
+variable {ι : Type*}
+
+/-- Congruence modulo a product of pairwise coprime moduli is exactly
+simultaneous congruence modulo all its factors. -/
+theorem modEq_finset_prod (s : Finset ι) (n : ι → ℕ)
+    (hc : Pairwise (fun i j => (n i).Coprime (n j))) (a b : ℕ) :
+    a ≡ b [MOD ∏ i ∈ s, n i] ↔ ∀ i ∈ s, a ≡ b [MOD n i] := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [Nat.modEq_one]
+  | @insert i s hi ih =>
+    have hcop : (n i).Coprime (∏ j ∈ s, n j) :=
+      Nat.coprime_prod_right_iff.mpr (fun j hj => hc (fun he => hi (he ▸ hj)))
+    rw [Finset.prod_insert hi, ← Nat.modEq_and_modEq_iff_modEq_mul hcop, ih]
+    simp
+
+variable [Fintype ι]
+
+theorem finiteRegisterDimension_pos (n : ι → ℕ) (hn : ∀ i, 0 < n i) :
+    0 < ∏ i, n i :=
+  Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr (fun i _ => (hn i).ne'))
+
+/-- Physical coordinate map on a finite product of cyclic registers. -/
+def finiteCRTCoordinates (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (x : Fin (∏ i, n i)) : (i : ι) → Fin (n i) :=
+  fun i => residueIndex (n i) (hn i) x.val
+
+theorem finiteCRTCoordinates_apply (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (x : Fin (∏ i, n i)) (i : ι) :
+    finiteCRTCoordinates n hn x i = residueIndex (n i) (hn i) x.val := by
+  unfold finiteCRTCoordinates
+  rfl
+
+theorem finiteCRTCoordinates_bijective (n : ι → ℕ)
+    (hn : ∀ i, 0 < n i) (hc : Pairwise (fun i j => (n i).Coprime (n j))) :
+    Function.Bijective (finiteCRTCoordinates n hn) := by
+  classical
+  constructor
+  · intro x y he
+    have hh (i : ι) : x.val % n i = y.val % n i := by
+      have hh := congrArg Fin.val (congrFun he i)
+      simpa only [finiteCRTCoordinates_apply, residueIndex_val] using hh
+    have hm := (modEq_finset_prod Finset.univ n hc x.val y.val).mpr
+      (fun i _ => hh i)
+    change x.val % (∏ i, n i) = y.val % (∏ i, n i) at hm
+    rw [Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] at hm
+    exact Fin.ext hm
+  · intro v
+    have hn' : ∀ i ∈ (Finset.univ : Finset ι), n i ≠ 0 :=
+      fun i _ => (hn i).ne'
+    have hc' : Set.Pairwise (↑(Finset.univ : Finset ι) : Set ι)
+        (fun i j => (n i).Coprime (n j)) :=
+      fun _ _ _ _ hij => hc hij
+    let m := Nat.chineseRemainderOfFinset (fun i => (v i).val) n Finset.univ hn' hc'
+    let x : Fin (∏ i, n i) :=
+      ⟨m.val, Nat.chineseRemainderOfFinset_lt_prod _ _ hn' hc'⟩
+    refine ⟨x, ?_⟩
+    funext i
+    apply Fin.ext
+    rw [finiteCRTCoordinates_apply, residueIndex_val]
+    change m.val % n i = (v i).val
+    have hh := m.property i (Finset.mem_univ i)
+    change m.val % n i = (v i).val % n i at hh
+    simpa only [Nat.mod_eq_of_lt (v i).isLt] using hh
+
+/-- Global CRT basis permutation for any finite coprime family. -/
+noncomputable def finiteCRTEquiv (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (hc : Pairwise (fun i j => (n i).Coprime (n j))) :
+    Fin (∏ i, n i) ≃ ((i : ι) → Fin (n i)) :=
+  Equiv.ofBijective _ (finiteCRTCoordinates_bijective n hn hc)
+
+theorem finiteCRTEquiv_apply (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (hc : Pairwise (fun i j => (n i).Coprime (n j))) (x : Fin (∏ i, n i)) :
+    finiteCRTEquiv n hn hc x = finiteCRTCoordinates n hn x := by
+  unfold finiteCRTEquiv
+  rfl
+
+theorem finiteCRTCoordinates_rotate (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (x : Fin (∏ i, n i)) (i : ι) :
+    finiteCRTCoordinates n hn (finRotate (∏ i, n i) x) i =
+      finRotate (n i) (finiteCRTCoordinates n hn x i) := by
+  rw [finiteCRTCoordinates_apply, finiteCRTCoordinates_apply, finRotate_residueIndex]
+  apply Fin.ext
+  rw [residueIndex_val, residueIndex_val]
+  exact finRotate_mod_divisor _ _ (Finset.dvd_prod_of_mem n (Finset.mem_univ i)) x
+
+/-- The basis permutation preserves the full Hermitian coordinate pairing. -/
+theorem ketPair_finiteCRT (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (hc : Pairwise (fun i j => (n i).Coprime (n j)))
+    (u v : ((i : ι) → Fin (n i)) → ℂ) :
+    ketPair (∏ i, n i) (u ∘ finiteCRTEquiv n hn hc)
+      (v ∘ finiteCRTEquiv n hn hc) =
+      ∑ i : ((i : ι) → Fin (n i)), star (u i) * v i := by
+  rw [ketPair_apply]
+  exact Fintype.sum_equiv (finiteCRTEquiv n hn hc) _ _ (fun i => rfl)
+
+/-- The global cyclic shift factors entrywise into all the local
+physical shifts, under the finite CRT basis permutation. -/
+theorem cyclicTranslation_finiteCRT (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+    (hc : Pairwise (fun i j => (n i).Coprime (n j)))
+    (x y : Fin (∏ i, n i)) :
+    cyclicTranslation (∏ i, n i) x y =
+      ∏ i, cyclicTranslation (n i) (finiteCRTCoordinates n hn x i)
+        (finiteCRTCoordinates n hn y i) := by
+  classical
+  simp only [cyclicTranslation_entry, Finset.prod_ite_zero, Finset.prod_const_one,
+    Finset.mem_univ, true_implies]
+  have he : x = finRotate (∏ i, n i) y ↔
+      ∀ i, finiteCRTCoordinates n hn x i =
+        finRotate (n i) (finiteCRTCoordinates n hn y i) := by
+    constructor
+    · intro hh i
+      subst x
+      exact finiteCRTCoordinates_rotate n hn y i
+    · intro hh
+      apply (finiteCRTCoordinates_bijective n hn hc).1
+      funext i
+      rw [finiteCRTCoordinates_rotate]
+      exact hh i
+  by_cases hh : x = finRotate (∏ i, n i) y
+  · rw [if_pos hh, if_pos (he.mp hh)]
+  · rw [if_neg hh, if_neg (fun ht => hh (he.mpr ht))]
+
+/-- The full congruence projector factors entrywise into the local
+congruence projectors for all coprime factors of its modulus. -/
+theorem congruenceProjector_finiteCRT (n d : ι → ℕ)
+    (hn : ∀ i, 0 < n i) (hd : ∀ i, d i ∣ n i)
+    (hc : Pairwise (fun i j => (d i).Coprime (d j)))
+    (x y : Fin (∏ i, n i)) :
+    congruenceProjector (∏ i, n i) (∏ i, d i) x y =
+      ∏ i, congruenceProjector (n i) (d i)
+        (finiteCRTCoordinates n hn x i) (finiteCRTCoordinates n hn y i) := by
+  classical
+  simp only [congruenceProjector_apply, finiteCRTCoordinates_apply,
+    residueIndex_mod_divisor _ _ _ (hd _), Finset.prod_ite_zero,
+    Finset.mem_univ, true_implies, Nat.cast_prod, Finset.prod_div_distrib]
+  have he : x.val % (∏ i, d i) = y.val % (∏ i, d i) ↔
+      ∀ i, x.val % d i = y.val % d i := by
+    simpa only [Nat.ModEq, Finset.mem_univ, true_implies] using
+      modEq_finset_prod Finset.univ d hc x.val y.val
+  by_cases hh : x.val % (∏ i, d i) = y.val % (∏ i, d i)
+  · rw [if_pos hh, if_pos (he.mp hh)]
+  · rw [if_neg hh, if_neg (fun ht => hh (he.mpr ht))]
+
+end FiniteCRT
+
+/-! ## Specialization to the actual prime factors of a register -/
+
+/-- The dimension of the local register indexed by a prime factor of N. -/
+def primeRegisterDim (N : ℕ) (p : N.primeFactors) : ℕ :=
+  (p : ℕ)^N.factorization p
+
+theorem primeRegisterDim_eq (N : ℕ) (p : N.primeFactors) :
+    primeRegisterDim N p = (p : ℕ)^N.factorization p := by
+  unfold primeRegisterDim
+  rfl
+
+theorem primeRegisterDim_pos (N : ℕ) (p : N.primeFactors) :
+    0 < primeRegisterDim N p := by
+  rw [primeRegisterDim_eq]
+  exact pow_pos (Nat.prime_of_mem_primeFactors p.property).pos _
+
+theorem primeRegisterDim_product (N : ℕ) (hN : 0 < N) :
+    N = ∏ p : N.primeFactors, primeRegisterDim N p := by
+  simpa only [primeRegisterDim_eq] using Nat.prod_primeFactors_coe_pow_factorization hN.ne'
+
+theorem primeRegisterDim_pairwise (N : ℕ) :
+    Pairwise (fun i j : N.primeFactors =>
+      (primeRegisterDim N i).Coprime (primeRegisterDim N j)) := by
+  simpa only [primeRegisterDim_eq, Function.onFun] using
+    (Nat.pairwise_coprime_pow_primeFactors_factorization (n := N))
+
+/-- The actual prime-factor register decomposition of a positive
+cyclic register, including the empty tensor product when N=1. -/
+noncomputable def primeCRTEquiv (N : ℕ) (hN : 0 < N) :
+    Fin N ≃ ((p : N.primeFactors) → Fin (primeRegisterDim N p)) :=
+  (finCongr (primeRegisterDim_product N hN)).trans
+    (finiteCRTEquiv (primeRegisterDim N) (primeRegisterDim_pos N)
+      (primeRegisterDim_pairwise N))
+
+theorem primeCRTEquiv_apply (N : ℕ) (hN : 0 < N) (x : Fin N)
+    (p : N.primeFactors) :
+    primeCRTEquiv N hN x p =
+      residueIndex (primeRegisterDim N p) (primeRegisterDim_pos N p) x.val := by
+  unfold primeCRTEquiv
+  rw [Equiv.trans_apply, finiteCRTEquiv_apply, finiteCRTCoordinates_apply]
+  rfl
+
 end QuantumRegister
 end TruncatedSieveFlux
