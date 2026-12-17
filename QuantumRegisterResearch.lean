@@ -2587,5 +2587,187 @@ theorem primeCoherenceOperator_compression (p h e j k : ℕ)
     primeUnitKet_pair p h j 0 hp hj (Nat.zero_le h)]
   by_cases hj0 : j = 0 <;> by_cases hek : e = k <;> simp [hj0, hek]
 
+/-! ## Full-register observable algebra and physical tensor compression -/
+
+theorem primeThreshold_idempotent (p h e : ℕ) (hp : 0 < p) :
+    primeThreshold p h e * primeThreshold p h e = primeThreshold p h e := by
+  classical
+  unfold primeThreshold
+  rw [Matrix.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [Matrix.mul_sum]
+  have hjh : j ≤ h := by
+    have := Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+    omega
+  calc
+    _ = primeSector p h j * primeSector p h j := by
+      apply Finset.sum_eq_single_of_mem j hj
+      intro k hk hkj
+      have hkh : k ≤ h := by
+        have := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
+        omega
+      exact primeSector_mul_of_ne p h j k hp hjh hkh (Ne.symm hkj)
+    _ = _ := primeSector_idempotent p h j hp hjh
+
+theorem primeSector_commutes_translationAdjoint (p h k : ℕ) (hk : k ≤ h) :
+    primeSector p h k * (cyclicTranslation (p^h)).conjTranspose =
+      (cyclicTranslation (p^h)).conjTranspose * primeSector p h k := by
+  have hh := congrArg (fun A : RegisterMatrix (p^h) => A.conjTranspose)
+    (primeSector_commutes_translation p h k hk)
+  simpa only [Matrix.conjTranspose_mul, primeSector_selfAdjoint] using hh.symm
+
+theorem primeThreshold_commutes_translation (p h e : ℕ) :
+    primeThreshold p h e * cyclicTranslation (p^h) =
+      cyclicTranslation (p^h) * primeThreshold p h e := by
+  classical
+  unfold primeThreshold
+  rw [Matrix.sum_mul, Matrix.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  apply primeSector_commutes_translation
+  have := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
+  omega
+
+theorem primeThreshold_commutes_translationAdjoint (p h e : ℕ) :
+    primeThreshold p h e * (cyclicTranslation (p^h)).conjTranspose =
+      (cyclicTranslation (p^h)).conjTranspose * primeThreshold p h e := by
+  have hh := congrArg (fun A : RegisterMatrix (p^h) => A.conjTranspose)
+    (primeThreshold_commutes_translation p h e)
+  simpa only [Matrix.conjTranspose_mul, primeThreshold_selfAdjoint] using hh.symm
+
+theorem primeThreshold_commutes_symmetricTranslation (p h e : ℕ) :
+    primeThreshold p h e * symmetricTranslation (p^h) =
+      symmetricTranslation (p^h) * primeThreshold p h e := by
+  unfold symmetricTranslation
+  rw [Matrix.mul_smul, Matrix.smul_mul, mul_add, add_mul,
+    primeThreshold_commutes_translation, primeThreshold_commutes_translationAdjoint]
+
+theorem primeCorrelationOperator_selfAdjoint (p h e : ℕ) :
+    (primeCorrelationOperator p h e).conjTranspose = primeCorrelationOperator p h e := by
+  unfold primeCorrelationOperator
+  rw [Matrix.conjTranspose_mul, symmetricTranslation_selfAdjoint,
+    primeThreshold_selfAdjoint, primeThreshold_commutes_symmetricTranslation]
+
+/-- Pull a family of physical local operators back to the original
+cyclic residue register via the actual prime CRT coordinates. -/
+noncomputable def physicalTensorOperator (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p)) :
+    RegisterMatrix N :=
+  (tensorMatrix (primeRegisterDim N) A).submatrix (primeCRTEquiv N hN) (primeCRTEquiv N hN)
+
+theorem physicalTensorOperator_selfAdjoint (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (hA : ∀ p, (A p).conjTranspose = A p) :
+    (physicalTensorOperator N hN A).conjTranspose = physicalTensorOperator N hN A := by
+  ext x y
+  unfold physicalTensorOperator
+  simp only [Matrix.conjTranspose_apply, Matrix.submatrix_apply, tensorMatrix_apply, star_prod]
+  apply Finset.prod_congr rfl
+  intro p _
+  have hh := congrArg (fun M : RegisterMatrix (primeRegisterDim N p) =>
+    M (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)) (hA p)
+  simpa only [Matrix.conjTranspose_apply] using hh
+
+theorem physicalTensorOperator_one (N : ℕ) (hN : 0 < N) :
+    physicalTensorOperator N hN (fun p => (1 : RegisterMatrix (primeRegisterDim N p))) = 1 := by
+  unfold physicalTensorOperator
+  rw [tensorMatrix_one]
+  ext x y
+  simp [Matrix.submatrix_apply, Matrix.one_apply, (primeCRTEquiv N hN).injective.eq_iff]
+
+/-- Matrix elements of a physical product operator on the product
+sector kets factor into the actual local matrix elements. -/
+theorem physicalTensorOperator_compression (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a)
+      (physicalTensorOperator N hN A *ᵥ globalProductKet N hN k a) =
+      ∏ p : N.primeFactors, ketPair (primeRegisterDim N p)
+        (primeUnitKet (p : ℕ) (N.factorization p) (j p).val (primeCRTEquiv N hN a p))
+        (A p *ᵥ primeUnitKet (p : ℕ) (N.factorization p) (k p).val
+          (primeCRTEquiv N hN a p)) := by
+  classical
+  let u : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ :=
+    fun p => primeUnitKet (p : ℕ) (N.factorization p) (j p).val (primeCRTEquiv N hN a p)
+  let v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ :=
+    fun p => primeUnitKet (p : ℕ) (N.factorization p) (k p).val (primeCRTEquiv N hN a p)
+  have he (x : Fin N) :
+      (physicalTensorOperator N hN A *ᵥ globalProductKet N hN k a) x =
+        ∏ p : N.primeFactors, (A p *ᵥ v p) (primeCRTEquiv N hN x p) := by
+    calc
+      _ = (tensorMatrix (primeRegisterDim N) A *ᵥ
+          (fun y => ∏ p : N.primeFactors, v p (y p))) (primeCRTEquiv N hN x) := by
+        simp only [Matrix.mulVec, dotProduct, physicalTensorOperator,
+          Matrix.submatrix_apply, globalProductKet]
+        exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+      _ = _ := tensorMatrix_mulVec_product (primeRegisterDim N) A v (primeCRTEquiv N hN x)
+  rw [ketPair_apply]
+  simp_rw [he]
+  calc
+    _ = ∑ z : ((p : N.primeFactors) → Fin (primeRegisterDim N p)),
+        star (∏ p : N.primeFactors, u p (z p)) *
+          ∏ p : N.primeFactors, (A p *ᵥ v p) (z p) := by
+      exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = _ := tensorKet_pair (primeRegisterDim N) u (fun p => A p *ᵥ v p)
+
+/-- The selected local factors of the physical correlation observable.
+Primes outside n act by the identity. -/
+noncomputable def correlationLocalFactor (N n : ℕ) (p : N.primeFactors) :
+    RegisterMatrix (primeRegisterDim N p) :=
+  if n.factorization p = 0 then 1
+  else primeCorrelationOperator (p : ℕ) (N.factorization p) (n.factorization p)
+
+noncomputable def globalCorrelationOperator (N : ℕ) (hN : 0 < N) (n : ℕ) :
+    RegisterMatrix N :=
+  physicalTensorOperator N hN (correlationLocalFactor N n)
+
+theorem globalCorrelationOperator_selfAdjoint (N : ℕ) (hN : 0 < N) (n : ℕ) :
+    (globalCorrelationOperator N hN n).conjTranspose = globalCorrelationOperator N hN n := by
+  unfold globalCorrelationOperator
+  apply physicalTensorOperator_selfAdjoint
+  intro p
+  unfold correlationLocalFactor
+  split
+  · simp
+  · exact primeCorrelationOperator_selfAdjoint _ _ _
+
+theorem globalCorrelationOperator_one (N : ℕ) (hN : 0 < N) :
+    globalCorrelationOperator N hN 1 = 1 := by
+  unfold globalCorrelationOperator
+  have hh : correlationLocalFactor N 1 =
+      (fun p : N.primeFactors => (1 : RegisterMatrix (primeRegisterDim N p))) := by
+    funext p
+    simp [correlationLocalFactor]
+  rw [hh, physicalTensorOperator_one]
+
+/-- The selected transition factors, at the actual CRT reference
+coordinate of the physical localized ket. -/
+noncomputable def coherenceLocalFactor (N : ℕ) (hN : 0 < N) (n : ℕ)
+    (a : Fin N) (p : N.primeFactors) : RegisterMatrix (primeRegisterDim N p) :=
+  if n.factorization p = 0 then 1
+  else primeCoherenceOperator (p : ℕ) (N.factorization p) (n.factorization p)
+    (primeCRTEquiv N hN a p)
+
+noncomputable def globalCoherenceTransition (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (a : Fin N) : RegisterMatrix N :=
+  physicalTensorOperator N hN (coherenceLocalFactor N hN n a)
+
+noncomputable def globalCoherenceObservable (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (a : Fin N) : RegisterMatrix N :=
+  (1 / 2 : ℂ) • (globalCoherenceTransition N hN n a +
+    (globalCoherenceTransition N hN n a).conjTranspose)
+
+theorem globalCoherenceObservable_selfAdjoint (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (a : Fin N) :
+    (globalCoherenceObservable N hN n a).conjTranspose =
+      globalCoherenceObservable N hN n a := by
+  unfold globalCoherenceObservable
+  ext i j
+  simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.add_apply,
+    smul_eq_mul, star_mul, star_add, star_star]
+  norm_num
+  ring
+
 end QuantumRegister
 end TruncatedSieveFlux
