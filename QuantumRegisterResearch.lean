@@ -1939,6 +1939,7 @@ theorem cutoffDimension_pos (B : ℕ) : 0 < cutoffDimension B := by
   unfold cutoffDimension
   apply Finset.lcm_ne_zero_iff.mpr
   intro d hd
+  change d ≠ 0
   have h := (Finset.mem_Icc.mp hd).1
   omega
 
