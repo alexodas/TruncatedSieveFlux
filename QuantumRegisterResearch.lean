@@ -229,5 +229,226 @@ theorem congruenceDifference_trace (N d e : ℕ) (hN : 0 < N) :
   rw [Matrix.trace_sub, congruenceProjector_trace N e hN,
     congruenceProjector_trace N d hN]
 
+/-! ## Prime-power sectors and their translated traces -/
+
+/-- The columns of the physical matrix are shifted by the forward
+rotation when multiplying on the right by the physical translation. -/
+theorem mul_cyclicTranslation_apply (N : ℕ) (A : RegisterMatrix N)
+    (x y : Fin N) :
+    (A * cyclicTranslation N) x y = A x (finRotate N y) := by
+  unfold cyclicTranslation
+  rw [PEquiv.mul_toMatrix_apply]
+  simp [Equiv.toPEquiv_symm, Equiv.toPEquiv_apply, Equiv.Perm.inv_def]
+
+theorem cyclicTranslation_mul_apply (N : ℕ) (A : RegisterMatrix N)
+    (x y : Fin N) :
+    (cyclicTranslation N * A) x y = A ((finRotate N).symm x) y := by
+  unfold cyclicTranslation
+  rw [PEquiv.toMatrix_mul_apply]
+  simp [Equiv.toPEquiv_apply, Equiv.Perm.inv_def]
+
+/-- Rotating a physical residue once is addition of one modulo
+every divisor of the register dimension. -/
+theorem finRotate_mod_divisor (N d : ℕ) (hdN : d ∣ N) (x : Fin N) :
+    (finRotate N x).val % d = (x.val+1) % d := by
+  letI : NeZero N := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt x.isLt)⟩
+  rw [finRotate_apply, Fin.val_add, Fin.val_one',
+    Nat.mod_mod_of_dvd _ hdN]
+  rw [Nat.add_mod x.val (1 % N) d, Nat.mod_mod_of_dvd 1 hdN,
+    ← Nat.add_mod x.val 1 d]
+
+/-- Congruence is preserved, in both directions, by simultaneous
+physical cyclic translation. -/
+theorem finRotate_congruence_iff (N d : ℕ) (hdN : d ∣ N) (x y : Fin N) :
+    (finRotate N x).val % d = (finRotate N y).val % d ↔
+      x.val % d = y.val % d := by
+  rw [finRotate_mod_divisor N d hdN, finRotate_mod_divisor N d hdN]
+  constructor
+  · intro h
+    exact Nat.ModEq.add_right_cancel' 1 h
+  · intro h
+    exact Nat.ModEq.add_right 1 h
+
+theorem congruenceProjector_commutes_translation (N d : ℕ) (hdN : d ∣ N) :
+    congruenceProjector N d * cyclicTranslation N =
+      cyclicTranslation N * congruenceProjector N d := by
+  ext x y
+  rw [mul_cyclicTranslation_apply, cyclicTranslation_mul_apply,
+    congruenceProjector_apply, congruenceProjector_apply]
+  have h := finRotate_congruence_iff N d hdN ((finRotate N).symm x) y
+  rw [Equiv.apply_symm_apply] at h
+  rw [h]
+
+/-- The diagonal of the translated projector is constant. A shift by
+one preserves the congruence class exactly when the modulus is one. -/
+theorem congruenceProjector_translation_diagonal (N d : ℕ) (hdN : d ∣ N)
+    (x : Fin N) :
+    (congruenceProjector N d * cyclicTranslation N) x x =
+      if d = 1 then (d : ℂ)/(N : ℂ) else 0 := by
+  rw [mul_cyclicTranslation_apply, congruenceProjector_apply,
+    finRotate_mod_divisor N d hdN]
+  have h : x.val % d = (x.val+1) % d ↔ d = 1 := by
+    change x.val ≡ x.val+1 [MOD d] ↔ d = 1
+    rw [Nat.left_modEq_add_iff, Nat.dvd_one]
+  rw [h]
+
+theorem congruenceProjector_translation_trace (N d : ℕ)
+    (hN : 0 < N) (hdN : d ∣ N) :
+    Matrix.trace (congruenceProjector N d * cyclicTranslation N) =
+      if d = 1 then 1 else 0 := by
+  have hnC : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  unfold Matrix.trace
+  simp_rw [congruenceProjector_translation_diagonal N d hdN]
+  by_cases hd : d = 1
+  · subst d
+    simp [nsmul_eq_mul, hnC]
+  · simp [hd]
+
+/-- Exact-period candidate sector on a prime-power register. The
+spectral identification will be proved from the physical translation. -/
+noncomputable def primeSector (p h : ℕ) : ℕ → RegisterMatrix (p^h)
+  | 0 => congruenceProjector (p^h) 1
+  | k+1 => congruenceDifference (p^h) (p^k) (p^(k+1))
+
+theorem primeSector_zero (p h : ℕ) :
+    primeSector p h 0 = congruenceProjector (p^h) 1 := by
+  unfold primeSector
+  rfl
+
+theorem primeSector_succ (p h k : ℕ) :
+    primeSector p h (k+1) =
+      congruenceProjector (p^h) (p^(k+1)) -
+        congruenceProjector (p^h) (p^k) := by
+  unfold primeSector congruenceDifference
+  rfl
+
+theorem primeSector_selfAdjoint (p h k : ℕ) :
+    (primeSector p h k).conjTranspose = primeSector p h k := by
+  cases k with
+  | zero => rw [primeSector_zero, congruenceProjector_selfAdjoint]
+  | succ k =>
+    rw [primeSector_succ, Matrix.conjTranspose_sub,
+      congruenceProjector_selfAdjoint, congruenceProjector_selfAdjoint]
+
+theorem primeSector_idempotent (p h k : ℕ) (hp : 0 < p) (hk : k ≤ h) :
+    primeSector p h k * primeSector p h k = primeSector p h k := by
+  cases k with
+  | zero =>
+    rw [primeSector_zero]
+    exact congruenceProjector_idempotent _ _ (pow_pos hp _) (by decide) (one_dvd _)
+  | succ k =>
+    rw [primeSector_succ]
+    exact congruenceDifference_idempotent _ _ _ (pow_pos hp _) (pow_pos hp _)
+      (pow_pos hp _) (Nat.pow_dvd_pow p (by omega)) (Nat.pow_dvd_pow p hk)
+
+/-- A fine difference annihilates every coarser averaging projector. -/
+theorem congruenceDifference_mul_coarser (N a d e : ℕ)
+    (hN : 0 < N) (ha : 0 < a) (hd : 0 < d) (he : 0 < e)
+    (had : a ∣ d) (hde : d ∣ e) (heN : e ∣ N) :
+    congruenceDifference N d e * congruenceProjector N a = 0 := by
+  unfold congruenceDifference
+  rw [sub_mul, congruenceProjector_mul_of_dvd_reverse N a e hN ha he
+      (had.trans hde) heN,
+    congruenceProjector_mul_of_dvd_reverse N a d hN ha hd had (hde.trans heN),
+    sub_self]
+
+theorem primeSector_mul_coarse (p h k j : ℕ) (hp : 0 < p)
+    (hkh : k+1 ≤ h) (hjk : j ≤ k) :
+    primeSector p h (k+1) * congruenceProjector (p^h) (p^j) = 0 := by
+  rw [primeSector_succ]
+  exact congruenceDifference_mul_coarser _ _ _ _ (pow_pos hp _)
+    (pow_pos hp _) (pow_pos hp _) (pow_pos hp _)
+    (Nat.pow_dvd_pow p hjk) (Nat.pow_dvd_pow p (by omega)) (Nat.pow_dvd_pow p hkh)
+
+theorem primeSector_mul_of_lt (p h j k : ℕ) (hp : 0 < p)
+    (hjk : j < k) (hkh : k ≤ h) :
+    primeSector p h k * primeSector p h j = 0 := by
+  cases k with
+  | zero => omega
+  | succ k =>
+    cases j with
+    | zero =>
+      rw [primeSector_zero, ← pow_zero p]
+      exact primeSector_mul_coarse p h k 0 hp hkh (by omega)
+    | succ j =>
+      rw [primeSector_succ p h j, mul_sub,
+        primeSector_mul_coarse p h k (j+1) hp hkh (by omega),
+        primeSector_mul_coarse p h k j hp hkh (by omega), sub_self]
+
+theorem primeSector_mul_of_ne (p h j k : ℕ) (hp : 0 < p)
+    (hj : j ≤ h) (hk : k ≤ h) (hne : j ≠ k) :
+    primeSector p h j * primeSector p h k = 0 := by
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hh := congrArg (fun A : RegisterMatrix (p^h) => A.conjTranspose)
+      (primeSector_mul_of_lt p h j k hp hlt hk)
+    simpa only [Matrix.conjTranspose_mul, primeSector_selfAdjoint,
+      Matrix.conjTranspose_zero] using hh
+  · exact primeSector_mul_of_lt p h k j hp hgt hj
+
+/-- The partial sum of sector differences telescopes to the
+congruence projector at the corresponding prime power. -/
+theorem primeSector_sum_range (p h k : ℕ) :
+    (∑ j ∈ Finset.range (k+1), primeSector p h j) =
+      congruenceProjector (p^h) (p^k) := by
+  induction k with
+  | zero => simp [primeSector_zero]
+  | succ k ih =>
+    rw [Finset.sum_range_succ, ih, primeSector_succ]
+    abel
+
+theorem primeSector_resolution (p h : ℕ) (hp : 0 < p) :
+    (∑ j ∈ Finset.range (h+1), primeSector p h j) = 1 := by
+  rw [primeSector_sum_range, congruenceProjector_full _ (pow_pos hp _)]
+
+/-- The totient dimension comes from a difference of actual
+congruence-projection traces, not an assigned multiplicity. -/
+theorem primeSector_trace (p h k : ℕ) (hp : p.Prime) :
+    Matrix.trace (primeSector p h k) = (Nat.totient (p^k) : ℂ) := by
+  cases k with
+  | zero => rw [primeSector_zero, congruenceProjector_trace _ _ (pow_pos hp.pos _)]; simp
+  | succ k =>
+    rw [primeSector_succ, Matrix.trace_sub,
+      congruenceProjector_trace _ _ (pow_pos hp.pos _),
+      congruenceProjector_trace _ _ (pow_pos hp.pos _),
+      Nat.totient_prime_pow_succ hp, Nat.cast_mul, Nat.cast_sub hp.pos]
+    push_cast
+    rw [pow_succ]
+    ring
+
+theorem primeSector_commutes_translation (p h k : ℕ) (hk : k ≤ h) :
+    primeSector p h k * cyclicTranslation (p^h) =
+      cyclicTranslation (p^h) * primeSector p h k := by
+  cases k with
+  | zero =>
+    rw [primeSector_zero, congruenceProjector_commutes_translation _ _ (one_dvd _)]
+  | succ k =>
+    rw [primeSector_succ, sub_mul, mul_sub,
+      congruenceProjector_commutes_translation _ _ (Nat.pow_dvd_pow p hk),
+      congruenceProjector_commutes_translation _ _ (Nat.pow_dvd_pow p (by omega))]
+
+/-- The primitive translated trace is the Möbius function of the
+prime power. Its value is derived from the physical shift matrix. -/
+theorem primeSector_translation_trace (p h k : ℕ) (hp : p.Prime) (hk : k ≤ h) :
+    Matrix.trace (primeSector p h k * cyclicTranslation (p^h)) =
+      (ArithmeticFunction.moebius (p^k) : ℂ) := by
+  cases k with
+  | zero =>
+    rw [primeSector_zero, congruenceProjector_translation_trace _ _ (pow_pos hp.pos _) (one_dvd _)]
+    simp [ArithmeticFunction.moebius_apply_one]
+  | succ k =>
+    rw [primeSector_succ, sub_mul, Matrix.trace_sub,
+      congruenceProjector_translation_trace _ _ (pow_pos hp.pos _) (Nat.pow_dvd_pow p hk),
+      congruenceProjector_translation_trace _ _ (pow_pos hp.pos _) (Nat.pow_dvd_pow p (by omega))]
+    have hne (j : ℕ) : p^(j+1) ≠ 1 := by
+      have hh : 1 < p^(j+1) := one_lt_pow₀ hp.one_lt (by omega)
+      exact hh.ne'
+    rw [if_neg (hne k)]
+    cases k with
+    | zero => simp [ArithmeticFunction.moebius_apply_prime hp]
+    | succ k =>
+      rw [if_neg (hne k),
+        ArithmeticFunction.moebius_apply_prime_pow hp (by omega : k+1+1 ≠ 0)]
+      simp
+
 end QuantumRegister
 end TruncatedSieveFlux
