@@ -2284,7 +2284,7 @@ theorem globalSector_projectedBasis_tensor (N : ℕ) (hN : 0 < N)
   have hc : ((∏ p : N.primeFactors,
       primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℝ) : ℂ) =
       ∏ p : N.primeFactors, (primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℂ) := by
-    push_cast
+    push_cast <;> rfl
   rw [hc, ← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro p _
