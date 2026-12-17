@@ -2396,5 +2396,196 @@ theorem cutoffState_tensor_expansion_period (B : ℕ) (hB : 0 < B) :
   intro k
   rw [Equiv.symm_apply_apply, cutoffSectorEquiv_apply]
 
+/-! ## Physical local correlation and coherence operators -/
+
+theorem ketPair_add_right (N : ℕ) (u v w : Fin N → ℂ) :
+    ketPair N u (v + w) = ketPair N u v + ketPair N u w := by
+  simp only [ketPair_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
+theorem ketPair_smul_right (N : ℕ) (u v : Fin N → ℂ) (c : ℂ) :
+    ketPair N u (c • v) = c * ketPair N u v := by
+  simp only [ketPair_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem ketPair_adjoint (N : ℕ) (A : RegisterMatrix N) (u v : Fin N → ℂ) :
+    ketPair N u (A.conjTranspose *ᵥ v) = star (ketPair N v (A *ᵥ u)) := by
+  classical
+  simp only [ketPair_apply, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply,
+    star_sum, star_mul, star_star, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Hermitian part of the actual cyclic shift. -/
+noncomputable def symmetricTranslation (N : ℕ) : RegisterMatrix N :=
+  (1 / 2 : ℂ) • (cyclicTranslation N + (cyclicTranslation N).conjTranspose)
+
+theorem symmetricTranslation_selfAdjoint (N : ℕ) :
+    (symmetricTranslation N).conjTranspose = symmetricTranslation N := by
+  unfold symmetricTranslation
+  ext i j
+  simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.add_apply,
+    smul_eq_mul, star_mul, star_add, star_star]
+  norm_num
+  ring
+
+/-- Compression of the real part of translation, on the actual local
+normalized sector vectors. No invariant one-dimensional line is assumed. -/
+theorem primeUnitKet_symmetricTranslation (p h j k : ℕ)
+    (hp : p.Prime) (hj : j ≤ h) (hk : k ≤ h) (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x)
+      (symmetricTranslation (p^h) *ᵥ primeUnitKet p h k x) =
+      if j = k then (ArithmeticFunction.moebius (p^k) : ℂ) /
+        (Nat.totient (p^k) : ℂ) else 0 := by
+  unfold symmetricTranslation
+  rw [Matrix.smul_mulVec, Matrix.add_mulVec, ketPair_smul_right,
+    ketPair_add_right, ketPair_adjoint]
+  by_cases he : j = k
+  · subst j
+    rw [if_pos rfl, primeUnitKet_translation p h k hp hk]
+    have hr : star ((ArithmeticFunction.moebius (p^k) : ℂ) /
+        (Nat.totient (p^k) : ℂ)) =
+        (ArithmeticFunction.moebius (p^k) : ℂ) / (Nat.totient (p^k) : ℂ) := by
+      simp
+    rw [hr]
+    ring
+  · rw [if_neg he, primeUnitKet_translation_offDiagonal p h j k hp hj hk he,
+      primeUnitKet_translation_offDiagonal p h k j hp hk hj (Ne.symm he)]
+    simp
+
+theorem primeSector_mulVec_unitKet (p h j k : ℕ) (hp : p.Prime)
+    (hj : j ≤ h) (hk : k ≤ h) (x : Fin (p^h)) :
+    primeSector p h j *ᵥ primeUnitKet p h k x =
+      if j = k then primeUnitKet p h k x else 0 := by
+  by_cases he : j = k
+  · subst j
+    rw [if_pos rfl, primeUnitKet_in_sector p h k hp hk]
+  · rw [if_neg he, primeUnitKet_eq, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+      primeSector_mul_of_ne p h j k hp.pos hj hk he, Matrix.zero_mulVec, smul_zero]
+
+/-- Sum of the physical sectors with exponent at least e. -/
+noncomputable def primeThreshold (p h e : ℕ) : RegisterMatrix (p^h) :=
+  ∑ j ∈ (Finset.range (h+1)).filter (fun j => e ≤ j), primeSector p h j
+
+theorem primeThreshold_mulVec_unitKet (p h e k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    primeThreshold p h e *ᵥ primeUnitKet p h k x =
+      if e ≤ k then primeUnitKet p h k x else 0 := by
+  classical
+  unfold primeThreshold
+  rw [Matrix.sum_mulVec]
+  by_cases he : e ≤ k
+  · rw [if_pos he]
+    have hm : k ∈ (Finset.range (h+1)).filter (fun j => e ≤ j) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), he⟩
+    calc
+      _ = primeSector p h k *ᵥ primeUnitKet p h k x := by
+        apply Finset.sum_eq_single_of_mem k hm
+        intro j hj hjk
+        have hjh : j ≤ h := by
+          have := Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+          omega
+        rw [primeSector_mulVec_unitKet p h j k hp hjh hk, if_neg hjk]
+      _ = _ := primeUnitKet_in_sector p h k hp hk x
+  · rw [if_neg he]
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hjh : j ≤ h := by
+      have := Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+      omega
+    have hjk : j ≠ k := fun heq => he (heq ▸ (Finset.mem_filter.mp hj).2)
+    rw [primeSector_mulVec_unitKet p h j k hp hjh hk, if_neg hjk]
+
+theorem primeThreshold_selfAdjoint (p h e : ℕ) :
+    (primeThreshold p h e).conjTranspose = primeThreshold p h e := by
+  classical
+  unfold primeThreshold
+  ext i j
+  simp only [Matrix.conjTranspose_apply, Matrix.sum_apply, star_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  have hh := congrArg (fun A : RegisterMatrix (p^h) => A i j) (primeSector_selfAdjoint p h k)
+  simpa only [Matrix.conjTranspose_apply] using hh
+
+theorem ketPair_move_selfAdjoint (N : ℕ) (A : RegisterMatrix N) (u v : Fin N → ℂ)
+    (hA : A.conjTranspose = A) :
+    ketPair N u (A *ᵥ v) = ketPair N (A *ᵥ u) v := by
+  calc
+    _ = star (ketPair N v (A *ᵥ u)) := by
+      rw [← ketPair_adjoint, hA]
+    _ = _ := by
+      simp only [ketPair_apply, star_sum, star_mul, star_star, mul_comm]
+
+/-- The full physical local correlation operator, prior to compression. -/
+noncomputable def primeCorrelationOperator (p h e : ℕ) : RegisterMatrix (p^h) :=
+  primeThreshold p h e * symmetricTranslation (p^h)
+
+theorem primeCorrelationOperator_compression (p h e j k : ℕ)
+    (hp : p.Prime) (hj : j ≤ h) (hk : k ≤ h) (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x)
+      (primeCorrelationOperator p h e *ᵥ primeUnitKet p h k x) =
+      if j = k ∧ e ≤ k then (ArithmeticFunction.moebius (p^k) : ℂ) /
+        (Nat.totient (p^k) : ℂ) else 0 := by
+  unfold primeCorrelationOperator
+  rw [← Matrix.mulVec_mulVec, ketPair_move_selfAdjoint _ _ _ _
+    (primeThreshold_selfAdjoint p h e), primeThreshold_mulVec_unitKet p h e j hp hj]
+  by_cases he : e ≤ j
+  · rw [if_pos he, primeUnitKet_symmetricTranslation p h j k hp hj hk]
+    by_cases hjk : j = k
+    · subst j
+      simp [he]
+    · simp [hjk]
+  · rw [if_neg he]
+    have hne : ¬ (j = k ∧ e ≤ k) := fun h => he (h.1.symm ▸ h.2)
+    rw [if_neg hne]
+    simp [ketPair_apply]
+
+/-- Physical rank-one operator |u><v| in the residue basis. -/
+def ketOuter (N : ℕ) (u v : Fin N → ℂ) : RegisterMatrix N :=
+  Matrix.of (fun i j => u i * star (v j))
+
+theorem ketOuter_mulVec (N : ℕ) (u v w : Fin N → ℂ) :
+    ketOuter N u v *ᵥ w = ketPair N v w • u := by
+  funext i
+  simp only [ketOuter, Matrix.mulVec, dotProduct, Matrix.of_apply,
+    ketPair_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Physical local transition from sector e to the period-one ket,
+after the Hermitian translation, at the actual localized coordinate x. -/
+noncomputable def primeCoherenceOperator (p h e : ℕ) (x : Fin (p^h)) :
+    RegisterMatrix (p^h) :=
+  ketOuter (p^h) (primeUnitKet p h 0 x) (primeUnitKet p h e x) *
+    symmetricTranslation (p^h)
+
+theorem primeUnitKet_pair (p h j k : ℕ) (hp : p.Prime)
+    (hj : j ≤ h) (hk : k ≤ h) (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x) (primeUnitKet p h k x) =
+      if j = k then 1 else 0 := by
+  by_cases he : j = k
+  · subst j
+    rw [if_pos rfl, primeUnitKet_normalized p h k hp hk]
+  · rw [if_neg he, primeUnitKet_orthogonal p h j k hp hj hk he]
+
+theorem primeCoherenceOperator_compression (p h e j k : ℕ)
+    (hp : p.Prime) (he : e ≤ h) (hj : j ≤ h) (hk : k ≤ h)
+    (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x)
+      (primeCoherenceOperator p h e x *ᵥ primeUnitKet p h k x) =
+      if j = 0 ∧ e = k then (ArithmeticFunction.moebius (p^k) : ℂ) /
+        (Nat.totient (p^k) : ℂ) else 0 := by
+  unfold primeCoherenceOperator
+  rw [← Matrix.mulVec_mulVec, ketOuter_mulVec, ketPair_smul_right,
+    primeUnitKet_symmetricTranslation p h e k hp he hk,
+    primeUnitKet_pair p h j 0 hp hj (Nat.zero_le h)]
+  by_cases hj0 : j = 0 <;> by_cases hek : e = k <;> simp [hj0, hek]
+
 end QuantumRegister
 end TruncatedSieveFlux
