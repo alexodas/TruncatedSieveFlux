@@ -725,7 +725,7 @@ theorem localCrossMoment_eq_kernel_sum (B H C K T : ℕ)
         hT (hA a ha) (hD b hb)
       unfold localKernel
       rw [← hcov]
-      unfold empiricalModularCovariance
+      rw [empiricalModularCovariance_eq_sum]
       calc
         _ = ((moebiusReal a * moebiusReal b) *
             ∑ m ∈ Finset.range T,
@@ -792,18 +792,25 @@ theorem localWindow_multiples_card (B H d : ℕ) (hd : 0 < d) :
       (B+H)/d - B/d := by
   classical
   rw [← Nat.card_Ioc]
-  refine Finset.card_bij' (fun a _ => a/d) (fun k _ => d*k) ?_ ?_ ?_ ?_ ?_
+  refine Finset.card_bij' (fun a _ => a/d) (fun k _ => d*k) ?_ ?_ ?_ ?_
   · intro a ha
     obtain ⟨ha', had⟩ := Finset.mem_filter.mp ha
     have ha'' := (mem_localWindow a B H).mp ha'
     refine Finset.mem_Ioc.mpr ⟨?_, Nat.div_le_div_right ha''.2⟩
-    apply (Nat.div_lt_iff_lt_mul hd).2
-    simpa [Nat.div_mul_cancel had] using ha''.1
+    by_contra h
+    have hle : a/d ≤ B/d := by omega
+    have hm := (Nat.le_div_iff_mul_le hd).mp hle
+    rw [Nat.div_mul_cancel had] at hm
+    omega
   · intro k hk
     have hk' := Finset.mem_Ioc.mp hk
     refine Finset.mem_filter.mpr ⟨(mem_localWindow (d*k) B H).mpr ⟨?_, ?_⟩,
       ⟨k, rfl⟩⟩
-    · simpa [Nat.mul_comm] using (Nat.div_lt_iff_lt_mul hd).mp hk'.1
+    · by_contra h
+      have hle : d*k ≤ B := by omega
+      have hq : k ≤ B/d := (Nat.le_div_iff_mul_le hd).mpr (by
+        simpa [Nat.mul_comm] using hle)
+      omega
     · simpa [Nat.mul_comm] using (Nat.le_div_iff_mul_le hd).mp hk'.2
   · intro a ha
     exact Nat.mul_div_cancel' (Finset.mem_filter.mp ha).2

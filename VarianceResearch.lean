@@ -281,6 +281,14 @@ noncomputable def empiricalModularCovariance (a b H : ℕ) : ℝ :=
   (∑ m ∈ Finset.range H,
     centeredModularFraction m a H * centeredModularFraction m b H) / (H : ℝ)
 
+/-- Public finite-sum expansion of the modular covariance, allowing
+research modules to use the empirical definition without unfolding it. -/
+theorem empiricalModularCovariance_eq_sum (a b H : ℕ) :
+    empiricalModularCovariance a b H =
+      (∑ m ∈ Finset.range H,
+        centeredModularFraction m a H * centeredModularFraction m b H) / (H : ℝ) := by
+  rfl
+
 /-- Exact pairwise expansion of the centered second moment. This exposes the
 two-modulus correlations to be evaluated in the next arithmetic step. -/
 theorem empiricalSecondMoment_eq_pairwise_sum (B H : ℕ) :
