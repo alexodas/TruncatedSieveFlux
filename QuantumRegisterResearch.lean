@@ -3011,7 +3011,8 @@ theorem registerContraction_adjoint (N : ℕ) (A : RegisterMatrix N)
   intro v
   let w := A.conjTranspose *ᵥ v
   have hh : ketPair N w w = ketPair N (A *ᵥ w) v := by
-    rw [ketPair_mulVec_left]
+    change ketPair N w (A.conjTranspose *ᵥ v) = ketPair N (A *ᵥ w) v
+    exact (ketPair_mulVec_left N A w v).symm
   have hc := ketPair_norm_le N (A *ᵥ w) v
   rw [← hh, ketPair_self_norm, norm_pow, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (registerNorm_nonneg N w)] at hc
