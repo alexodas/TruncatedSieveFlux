@@ -10,7 +10,7 @@
 | --- | --- |
 | [SieveSupport](../SieveSupport.lean) | Finite divisor and rounding identities. |
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
-| [ArithmeticQuantumResearch](../ArithmeticQuantumResearch.lean) | M012 arithmetic foundations in development; verification pending. |
+| [ArithmeticQuantumResearch](../ArithmeticQuantumResearch.lean) | M012 arithmetic foundations and restricted totient density estimate; incremental verification. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
 | [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
@@ -737,3 +737,7 @@ The active [scientific metadata](../palomar/theorem-04/formalization.yaml) repro
 #### Palomar registration — Ideal arithmetic spectrometer
 
 Palomar registered the [fourth principal result](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) on December 15, 2026 as [PALOMAR-2026-12-15-000034 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1). The associated [theorem-04 package](../palomar/theorem-04/) is preserved unchanged. The repository verification evidence above is distinct from the external registry record. Registration does not establish mathematical originality or constitute independent human specialist review.
+
+### M012 arithmetic foundations: verification record
+
+The six initial supporting lemmas in `ArithmeticQuantumResearch.lean` at commit [b9ad9dc](https://github.com/alexodas/TruncatedSieveFlux/commit/b9ad9dc0424e22537f87c6ca42d4d0f77afd3618) passed the full Lean build, kernel replay and repository integrity checks in [GitHub Actions run 50064062401](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50064062401). Comparator was skipped; no M012 external candidate exists. This records the verified earlier revision, not the subsequent restricted-totient proof scripts, which require their own checks.
