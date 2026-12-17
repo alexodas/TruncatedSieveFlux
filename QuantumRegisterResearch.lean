@@ -1270,7 +1270,7 @@ theorem finiteCRTCoordinates_rotate (n : ι → ℕ) (hn : ∀ i, 0 < n i)
   exact finRotate_mod_divisor _ _ (Finset.dvd_prod_of_mem n (Finset.mem_univ i)) x
 
 /-- The basis permutation preserves the full Hermitian coordinate pairing. -/
-theorem ketPair_finiteCRT (n : ι → ℕ) (hn : ∀ i, 0 < n i)
+theorem ketPair_finiteCRT [DecidableEq ι] (n : ι → ℕ) (hn : ∀ i, 0 < n i)
     (hc : Pairwise (fun i j => (n i).Coprime (n j)))
     (u v : ((i : ι) → Fin (n i)) → ℂ) :
     ketPair (∏ i, n i) (u ∘ finiteCRTEquiv n hn hc)
