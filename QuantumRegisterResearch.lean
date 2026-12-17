@@ -4063,7 +4063,6 @@ theorem coherence_diagonal_zero_of_sector (N : ℕ) (hN : 0 < N)
         globalSector N hN k) *ᵥ v) := by
       rw [ketPair_mulVec_left, globalSector_selfAdjoint,
         Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-      simp only [Matrix.mul_assoc]
     _ = 0 := by
       rw [globalCoherenceObservable_sector_sandwich_zero N hN n hn hd, Matrix.zero_mulVec]
       simp [ketPair_apply]
