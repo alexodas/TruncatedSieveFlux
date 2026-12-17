@@ -1400,7 +1400,11 @@ theorem localCovarianceCoefficient_ratio (n : ℕ) (hn : 0 < n) :
   · have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
     have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnR
     have hp : (∏ p ∈ n.primeFactors, (p : ℝ)) = (n : ℝ) := by
-      exact_mod_cast Nat.prod_primeFactors_of_squarefree hsf
+      calc
+        _ = ((∏ p ∈ n.primeFactors, p : ℕ) : ℝ) := by
+          rw [Nat.cast_prod]
+        _ = _ := congrArg (fun k : ℕ => (k : ℝ))
+          (Nat.prod_primeFactors_of_squarefree hsf)
     have hden : 0 < ∏ p ∈ n.primeFactors, ((p : ℝ)+1) := by
       apply Finset.prod_pos
       intro p _
@@ -1551,13 +1555,18 @@ theorem normalizedLocalError_le_rate (B H n : ℕ)
       calc
         _ = 1*(1/(B : ℝ)^2) + ((n : ℝ)*((n : ℝ)+1))*((H : ℝ)^2/(B : ℝ)^2) +
             (n.divisors.card : ℝ)*(Real.sqrt (B : ℝ)/(H : ℝ)) := by ring
-        _ ≤ _ := by
-          rw [mul_add, mul_add]
+        _ ≤ ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1) *
+              (1/(B : ℝ)^2) +
+            ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1) *
+              ((H : ℝ)^2/(B : ℝ)^2) +
+            ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1) *
+              (Real.sqrt (B : ℝ)/(H : ℝ)) := by
           apply add_le_add
           · apply add_le_add
             · exact mul_le_mul_of_nonneg_right (by linarith) h1
             · exact mul_le_mul_of_nonneg_right (by linarith) h2
           · exact mul_le_mul_of_nonneg_right (by linarith) h3
+        _ = _ := by ring
 
 end ArithmeticQuantum
 end TruncatedSieveFlux
