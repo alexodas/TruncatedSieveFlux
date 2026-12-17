@@ -3579,19 +3579,21 @@ theorem cutoffCorrelation_summand (B n : ℕ) (hB : 0 < B) (hn : 0 < n)
   let m := sectorPeriod (cutoffDimension B) k / n
   have he : sectorPeriod (cutoffDimension B) k = n*m := (Nat.mul_div_cancel' hd).symm
   have hm : 0 < m := by
-    by_contra! hh
-    have hz : m = 0 := by omega
-    rw [hz, mul_zero] at he
-    exact (sectorPeriod_pos _ k).ne' he
+    change 0 < sectorPeriod (cutoffDimension B) k / n
+    exact Nat.div_pos (Nat.le_of_dvd (sectorPeriod_pos _ k) hd) hn
   have hw := sectorCorrelationWeight_mul_totient (cutoffDimension B) n m
     (cutoffDimension_pos B) hn hm k he
-  change _ = if m.Coprime n then _ else 0
+  change _ = if m.Coprime n then
+    (ArithmeticFunction.moebius n : ℂ) * (Nat.totient m : ℂ) /
+      (cutoffTotientWeight B : ℂ) else 0
   calc
     _ = ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ) *
         sectorCorrelationWeight (cutoffDimension B) n k) / (cutoffTotientWeight B : ℂ) := by ring
     _ = _ := by
       rw [hw]
-      by_cases hc : m.Coprime n <;> simp [hc]
+      by_cases hc : m.Coprime n
+      · simp only [if_pos hc]
+      · simp only [if_neg hc, zero_div]
 
 /-- Finite correlation identity for the physical cutoff state.
 The restricted totient sum is written out to keep the register module
@@ -3651,7 +3653,9 @@ theorem cutoffCorrelation_expectation_exact (B n : ℕ) (hB : 0 < B)
       rw [Finset.mul_sum, Finset.sum_div]
       apply Finset.sum_congr rfl
       intro m _
-      by_cases hc : m.Coprime n <;> simp [hc]
+      by_cases hc : m.Coprime n
+      · simp only [if_pos hc, mul_ite, mul_zero]
+      · simp only [if_neg hc, mul_ite, mul_zero, zero_div]
 
 end QuantumRegister
 end TruncatedSieveFlux
