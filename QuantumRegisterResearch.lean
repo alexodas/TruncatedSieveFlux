@@ -3338,10 +3338,10 @@ theorem globalCoherenceTransition_period_support (N : ℕ) (hN : 0 < N)
       if sectorPeriod N k = n * sectorPeriod N j ∧ (sectorPeriod N j).Coprime n
       then sectorTransitionWeight N n else 0 := by
   classical
-  rw [globalCoherenceTransition_compression N hN n hn hd,
-    ← sectorTransitionCompatible_iff N hN n hn hd j k]
+  rw [globalCoherenceTransition_compression N hN n hn hd]
+  have hs := sectorTransitionCompatible_iff N hN n hn hd j k
   by_cases h : sectorTransitionCompatible N n j k
-  · rw [if_pos h]
+  · rw [if_pos (hs.mp h)]
     unfold sectorTransitionWeight
     apply Finset.prod_congr rfl
     intro p _
@@ -3351,7 +3351,7 @@ theorem globalCoherenceTransition_period_support (N : ℕ) (hN : 0 < N)
       simp [h0,hp]
     · simp only [if_neg h0] at hp
       simp [h0,hp.1,hp.2]
-  · rw [if_neg h]
+  · rw [if_neg (fun hh => h (hs.mpr hh))]
     have hex : ∃ p : N.primeFactors,
         ¬ (if n.factorization p = 0 then j p = k p
           else (j p).val = 0 ∧ n.factorization p = (k p).val) := by
