@@ -1329,7 +1329,7 @@ theorem pearson_error_of_covariance_bounds (c v w t s e f : ℝ)
     (hc : |c-t| ≤ e) (hv : |v-s| ≤ f) (hw : |w-s| ≤ f) :
     0 < v ∧ 0 < w ∧
       |c/(Real.sqrt v*Real.sqrt w) - t/s| ≤
-        (2/s)*(e + |t|*f/s) := by
+        (2/s)*(e + |t| * f / s) := by
   have hvb := abs_le.mp hv
   have hwb := abs_le.mp hw
   have hl : 0 < s-f := by linarith
@@ -1353,7 +1353,7 @@ theorem pearson_error_of_covariance_bounds (c v w t s e f : ℝ)
   have hgsmall : |s-g| ≤ f := abs_le.mpr ⟨by linarith, by linarith⟩
   have hgden : s/2 ≤ g := by linarith
   have he : 0 ≤ e := (abs_nonneg _).trans hc
-  have hnum : |(c-t) + t*(s-g)/s| ≤ e+|t|*f/s := by
+  have hnum : |(c-t) + t*(s-g)/s| ≤ e + |t| * f / s := by
     apply (abs_add_le _ _).trans
     rw [abs_div, abs_mul, abs_of_nonneg hs.le]
     exact add_le_add hc (div_le_div_of_nonneg_right
@@ -1365,9 +1365,9 @@ theorem pearson_error_of_covariance_bounds (c v w t s e f : ℝ)
       congr 1
       field_simp
       <;> ring
-    _ = |(c-t)+t*(s-g)/s|/g := by rw [abs_div, abs_of_nonneg hg0.le]
-    _ ≤ (e+|t|*f/s)/g := div_le_div_of_nonneg_right hnum hg0.le
-    _ ≤ (e+|t|*f/s)/(s/2) := div_le_div_of_nonneg_left
+    _ = |(c-t)+t*(s-g)/s| / g := by rw [abs_div, abs_of_nonneg hg0.le]
+    _ ≤ (e + |t| * f / s)/g := div_le_div_of_nonneg_right hnum hg0.le
+    _ ≤ (e + |t| * f / s)/(s/2) := div_le_div_of_nonneg_left
       (by positivity) (by positivity) hgden
     _ = _ := by ring
 
