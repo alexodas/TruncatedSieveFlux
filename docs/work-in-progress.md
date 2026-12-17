@@ -110,6 +110,92 @@ Develop and verify each theorem separately in dependency order: shared arithmeti
 
 ### 2.2. Intermediate results
 
-No new M012 results have yet been acquired or formally verified. The proposed statements and proof strategies are recorded in §2.1 as objectives only. There are no unconsolidated acquired results from the preceding cycle. The [detailed scientific account](ideal-arithmetic-spectrometer.md) in §1.2.11 preserves the acquired arithmetic, analytic and algorithmic mathematics, including the conditional polynomial precision theorem. The exploratory finite zero certificate and raw diagonal multiplicity-loss proposals remain open, not established results. Their original mathematical drafts and the previous research objective are preserved in the [pre-consolidation research record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md). Verification evidence is in [Chapter 4](building-and-verification.md#ideal-arithmetic-spectrometer-verification).
+The three selected M012 theorems remain open at the formal-verification level. The following supporting reductions have mathematical derivations, but have not yet been encoded or checked in Lean. No M012 principal result is promoted or independently verified. There are no unconsolidated acquired results from the preceding cycle. The [detailed scientific account](ideal-arithmetic-spectrometer.md) in §1.2.11 preserves the acquired arithmetic, analytic and algorithmic mathematics, including the conditional polynomial precision theorem. The exploratory finite zero certificate and raw diagonal multiplicity-loss proposals remain open, not established results. Their original mathematical drafts and the previous research objective are preserved in the [pre-consolidation research record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md). Verification evidence is in [Chapter 4](building-and-verification.md#ideal-arithmetic-spectrometer-verification).
+
+#### 2.2.1. A common density without infinite Euler products
+
+**Mathematical derivation; formal verification pending.** For a positive integer q, let A_q(x) count positive squarefree integers at most the real number x ≥ 0 that are coprime to q. The existing declaration `coprimeSquarefreeCount_sub_density_le` in [VarianceResearch.lean](../VarianceResearch.lean), specialized to the two coprimality parameters 1 and q, supplies A_q(x) = δ(q)x + O_q(√x) for x ≥ 1 (extend from integer x by taking the floor), where at this stage δ(q) is the existing formal constant `squarefreeDensity q`. The declaration `squarefreeDensity_one_ge_quarter` supplies δ(1) ≥ 1/4.
+
+For a prime p not dividing q, squarefree integers counted by A_q(x) either avoid p or are uniquely p times a squarefree integer coprime to pq. Hence, exactly,
+
+A_q(x) = A_{pq}(x) + A_{pq}(x/p).
+
+Divide by x and let x tend to infinity. This gives δ(pq) = pδ(q)/(p+1). The coprimality condition is unchanged by replacing q with the product of its distinct prime divisors. Iterating the prime recurrence gives
+
+δ(q)/δ(1) = ∏_{p|q} p/(p+1).
+
+The normalization δ(1) cancels from the Pearson correlation and from every normalized quantum expectation and purity limit in the three elected statements. Neither the absolute evaluation δ(1) = 6/π² nor an infinite Euler product is needed to prove those statements. The absolute evaluation remains a separate supporting normalization if desired; it is not being asserted as a newly formalized result.
+
+To identify the coefficient of the restricted totient sum S_q(x), write c_q = φ(q)/q. Inclusion-exclusion over the divisors of q gives the count of integers coprime to q up to y as c_q y + O_q(1), and their sum as c_q y²/2 + O_q(y) for y ≥ 1. Expanding the squarefree indicator as Σ_{d²|m} μ(d) therefore gives, by absolute convergence and the O(x^(−1/2)) tail of Σ 1/d²,
+
+A_q(x) = c_q x Σ_{gcd(d,q)=1} μ(d)/d² + O_q(√x),
+
+where d runs over positive integers. Uniqueness of the limiting coefficient identifies this convergent series times c_q with the existing δ(q); no second density constant is required.
+
+The divisor formula φ(m) = m Σ_{d|m} μ(d)/d gives the exact identity
+
+S_q(x) = Σ_{d≤x, gcd(d,q)=1} μ(d) Σ_{k≤x/d, gcd(k,q)=1} k.
+
+Apply the same coprimality sum estimate to the inner sum. The accumulated error is O_q(x Σ_{d≤x} 1/d) = O_q(x log(2x)); extending the absolutely convergent main-term series to infinity costs O_q(x). Thus
+
+S_q(x) = δ(q)x²/2 + O_q(x log(2x)),    x ≥ 1.
+
+This is the common-density lemma. In the formal development, prove the natural-cutoff forms first and obtain any real-argument forms using floors.
+
+#### 2.2.2. An elementary bound on the nonresonant covariance
+
+**Mathematical derivation; formal verification pending.** Use the exact existing `empiricalModularCovariance_gcd_general` in [VarianceResearch.lean](../VarianceResearch.lean). Fix n ≥ 1 and consider a in (B,B+H] and b in (nB,n(B+H)] with b ≠ na. Their greatest common divisor g divides the nonzero integer b−na and hence g ≤ nH. For every such pair,
+
+g² ≤ Σ_{1≤d≤nH, d|a, d|b} d²,
+
+since the term d=g is present. The number of multiples of d in an interval of H consecutive integers is at most H/d+1. Consequently the sum of g² over the nonresonant pairs is at most
+
+Σ_{1≤d≤nH} (H+d)(nH+d) ≤ 2n²(n+1)H³.
+
+This avoids Jordan-totient inversion in the local argument. The subtraction of 1 in the covariance kernel cannot increase its absolute value beyond g²/(12ab); the resonant correction from 1/a² is O_n(B^(−2)) after normalization. Dividing by the denominators and window normalization yields O_n(H²/B²) for the nonresonant contribution. Taking the difference of the two existing squarefree counts at B+H and B supplies the resonant count with error O_n(√B).
+
+The same argument for the diagonal windows gives limiting variance δ(1)/12, positive by the existing density bound. Thus the correlation limit uses only δ(n)/δ(1), with the factor μ(n)/n^(3/2). This recovers R(n) from §2.1.1 and removes any need for an absolute zeta-value calculation in M012.1. The proof obligations for the normalized finite covariance, the Möbius product identity, the eventual positive variances and quantitative division still have to be formalized.
+
+#### 2.2.3. Finite period-sector compression and the coherence identity
+
+**Mathematical derivation; formal verification pending.** Work in the period-sector basis of §2.1.1. Its identification with the actual cyclic Fourier projection and Chinese remainder tensor decomposition remains a formal obligation; it must not be replaced by an assumed state model.
+
+For a prime p, the sum of all p^k-th roots of unity minus the sum of all p^(k−1)-th roots is the sum of primitive p^k-th roots. The geometric-series identity therefore gives 1 for the period-one sector, −1 for k=1 and 0 for k≥2. Write t_p(k) for these three values, which equal μ(p^k). The expectation of U_p on the normalized sector vector |k⟩_p equals t_p(k)/φ(p^k); off-diagonal entries between distinct period sectors vanish. The diagonal compression of the local translation observable follows directly.
+
+In the cutoff state's expansion, the product observable O(n,B) selects local exponents k ≥ v_p(n) on every p dividing n. Its expectation is computed by multiplying the sector weights by the corresponding t_p(k)/φ(p^k). If n is not squarefree all terms vanish; otherwise precisely k=1 on the selected primes contributes. Multiplying the remaining weights yields the finite expression μ(n)S_n(B/n)/D(B).
+
+The transition K_{p,e} between sectors e and 0 has matrix element t_p(e)/φ(p^e). In the expectation of the product transition the two nonzero cutoff coefficients are indexed by m and nm with gcd(m,n)=1 and nm≤B. Their product is √φ(n)φ(m)/D(B). Multiplying by the transition factors and taking the real Hermitian part gives μ(n)S_n(B/n)/(√φ(n)D(B)). In particular, the two elected observables satisfy the exact relation
+
+⟨O(n,B)⟩_B = √φ(n) · ⟨C(n,B)⟩_B,    2 ≤ n ≤ B.
+
+This eliminates a second asymptotic argument for M012.3. The remaining distinct content is the construction and norm bound for the actual off-diagonal observable and the vanishing under complete product Fourier dephasing. The transition changes a positive period exponent to zero, so all diagonal Fourier matrix elements vanish. The exact relation does not by itself witness entanglement.
+
+#### 2.2.4. One-dimensional purity formula and a quantitative refinement
+
+**Mathematical derivation; formal verification pending.** The amplitudes of the p-register and its complement in the period-sector basis can be viewed as a rectangular real matrix with entries √(φ(p^k)φ(m)/D(B)) when gcd(m,p)=1 and p^k m≤B, and zero otherwise. The reduced matrix is the product of this matrix with its transpose (the amplitudes are real). This gives the reduced entries proposed in §2.1.3 without a general quantum information library, once the finite basis identification is proved.
+
+For j≥0 define w_p(0)=1 and w_p(j)=p^(2j)−p^(2j−2) for j≥1. Grouping the squared reduced entries by j=max(k,l), the elementary identity Σ_{k=0}^j φ(p^k)=p^j gives the exact finite purity formula
+
+Tr(ϱ_{p,B}²) = Σ_{0≤j≤E_p(B)} w_p(j) [S_p(B/p^j)/D(B)]².
+
+There is only one scalar summation. The common-density lemma and positivity of δ(1) imply D(B) ≥ c B² for some fixed c>0 and all sufficiently large B. Also S_p(x) ≤ x² for x≥1 and S_p(x)=0 for 0≤x<1. Hence S_p(B/p^j)/D(B) is at most c^(−1)p^(−2j) for every index, after extending with zero beyond E_p(B). The summand has a geometric majorant proportional to p^(−2j). Its fixed-index limit uses
+
+lim_{B→∞} S_p(B/p^j)/D(B) = [p/(p+1)] p^(−2j).
+
+The limit of the purity is consequently [p/(p+1)]² times Σ_{j≥0} w_p(j)p^(−4j) = [p/(p+1)]²(1+1/p²). This proves the claimed scalar purity reduction by an ordinary convergent geometric series.
+
+A further supporting quantitative estimate follows from the same argument. For j≤E_p(B), the common-density estimate gives
+
+S_p(B/p^j)/D(B) = [p/(p+1)]p^(−2j) + O_p(p^(−j) log(2B)/B),
+
+uniformly in j for sufficiently large B. Both the finite ratio and its limit are O_p(p^(−2j)), so after squaring, multiplying by w_p(j) and summing, the error is bounded by O_p(log(2B)/B) times a convergent geometric sum of p^(−j). The omitted geometric tail j>E_p(B) is O_p(B^(−2)). Thus the scalar calculation also yields the prospective verification target
+
+E(p,B) = 2p/(p+1)² + O_p(log(2B)/B).
+
+This refinement is a supporting estimate, not an additional elected principal theorem. The algebraic connection between the purity formula and the actual normalized cyclic-register state, and all finite and asymptotic estimates, still require Lean verification.
+
+#### 2.2.5. Assessment of the reductions
+
+The common-density argument, nonresonant divisor bound, exact relation between the two observables and one-dimensional purity formula give a short shared proof architecture. The main formalization risk is the faithful finite Fourier/Chinese remainder realization, not a general theory of quantum mechanics. A further mathematical simplification of that realization and its tensor/partial-trace bridge is recommended before implementing the three elected statements. No new formal declaration or verification run is claimed. The previously identified literature remains relevant; in particular Planat and Rosu's [2002 work on Ramanujan sums and low-frequency noise](https://doi.org/10.1103/PhysRevE.66.056128) makes comparison with classical correlation and noise literature necessary as well as comparison with quantum phase literature. The novelty of the specific three-theorem correspondence remains to be assessed.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
