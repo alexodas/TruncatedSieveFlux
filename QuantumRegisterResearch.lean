@@ -2276,7 +2276,7 @@ theorem globalSector_projectedBasis_tensor (N : ℕ) (hN : 0 < N)
       (globalKetWeight N k : ℂ) • globalProductKet N hN k a := by
   classical
   funext x
-  rw [Matrix.mulVec_single_one, globalSector_apply]
+  rw [Matrix.mulVec_single_one, Matrix.col_apply, globalSector_apply]
   change _ = (globalKetWeight N k : ℂ) *
     ∏ p : N.primeFactors, primeUnitKet (p : ℕ) (N.factorization p) (k p).val
       (primeCRTEquiv N hN a p) (primeCRTEquiv N hN x p)
@@ -2289,7 +2289,7 @@ theorem globalSector_projectedBasis_tensor (N : ℕ) (hN : 0 < N)
   apply Finset.prod_congr rfl
   intro p _
   rw [primeUnitKet_eq, Pi.smul_apply, smul_eq_mul, Matrix.mulVec_single_one,
-    Complex.ofReal_inv]
+    Matrix.col_apply, Complex.ofReal_inv]
   have hw : (primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℂ) ≠ 0 := by
     exact_mod_cast (primeKetWeight_pos _ _ _
       (Nat.prime_of_mem_primeFactors p.property)).ne'
