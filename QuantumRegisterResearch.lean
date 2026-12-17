@@ -3657,5 +3657,219 @@ theorem cutoffCorrelation_expectation_exact (B n : ℕ) (hB : 0 < B)
       · simp only [if_pos hc, mul_ite, mul_zero]
       · simp only [if_neg hc, mul_ite, mul_zero, zero_div]
 
+/-! ## Exact finite coherence expectation -/
+
+theorem cutoffSector_sum_period_complex (B : ℕ) (f : ℕ → ℂ) :
+    (∑ k ∈ cutoffSectorLabels B, f (sectorPeriod (cutoffDimension B) k)) =
+      ∑ d ∈ Finset.Icc 1 B, f d := by
+  classical
+  rw [← Finset.sum_coe_sort (cutoffSectorLabels B), ← Finset.sum_coe_sort (Finset.Icc 1 B)]
+  exact Fintype.sum_equiv (cutoffSectorEquiv B) _ _
+    (fun k => congrArg f (cutoffSectorEquiv_apply B k).symm)
+
+noncomputable def cutoffPeriodAmplitude (B d : ℕ) : ℝ :=
+  Real.sqrt ((Nat.totient d : ℝ)/(cutoffTotientWeight B : ℝ))
+
+theorem cutoffPeriodAmplitude_sq (B d : ℕ) :
+    (cutoffPeriodAmplitude B d : ℂ)^2 =
+      (Nat.totient d : ℂ)/(cutoffTotientWeight B : ℂ) := by
+  rw [← Complex.ofReal_pow]
+  unfold cutoffPeriodAmplitude
+  rw [Real.sq_sqrt (by positivity), Complex.ofReal_div]
+  simp
+
+theorem cutoffPeriodAmplitude_mul_coprime (B n m : ℕ) (hc : m.Coprime n) :
+    cutoffPeriodAmplitude B (n*m) =
+      Real.sqrt (Nat.totient n : ℝ) * cutoffPeriodAmplitude B m := by
+  unfold cutoffPeriodAmplitude
+  have he : (Nat.totient (n*m) : ℝ) =
+      (Nat.totient n : ℝ)*(Nat.totient m : ℝ) := by
+    exact_mod_cast Nat.totient_mul hc.symm
+  rw [he, mul_div_assoc, Real.sqrt_mul (by positivity : 0 ≤ (Nat.totient n : ℝ))]
+
+theorem sqrtTotient_cast_sq (n : ℕ) :
+    (Real.sqrt (Nat.totient n : ℝ) : ℂ)^2 = (Nat.totient n : ℂ) := by
+  rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]
+  simp
+
+theorem sqrtTotient_cast_ne_zero (n : ℕ) (hn : 0 < n) :
+    (Real.sqrt (Nat.totient n : ℝ) : ℂ) ≠ 0 := by
+  have hp : 0 < (Nat.totient n : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr hn
+  exact_mod_cast (Real.sqrt_pos.mpr hp).ne'
+
+/-- The two amplitudes linked by the transition have an exact ratio
+given by the square root of the totient of n. -/
+theorem cutoffCoherence_period_summand (B n m : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hc : m.Coprime n) :
+    ((cutoffPeriodAmplitude B m : ℂ)*(cutoffPeriodAmplitude B (n*m) : ℂ)) *
+      ((ArithmeticFunction.moebius n : ℂ)/(Nat.totient n : ℂ)) =
+    (ArithmeticFunction.moebius n : ℂ)*(Nat.totient m : ℂ) /
+      ((Real.sqrt (Nat.totient n : ℝ) : ℂ)*(cutoffTotientWeight B : ℂ)) := by
+  rw [cutoffPeriodAmplitude_mul_coprime B n m hc, Complex.ofReal_mul,
+    ← sqrtTotient_cast_sq n]
+  have hs := sqrtTotient_cast_ne_zero n hn
+  have hD : (cutoffTotientWeight B : ℂ) ≠ 0 := by
+    exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
+  calc
+    _ = (cutoffPeriodAmplitude B m : ℂ)^2 *
+        (ArithmeticFunction.moebius n : ℂ)/(Real.sqrt (Nat.totient n : ℝ) : ℂ) := by
+      field_simp [hs] <;> ring
+    _ = _ := by
+      rw [cutoffPeriodAmplitude_sq]
+      field_simp [hs,hD] <;> ring
+
+/-- Reindex the expectation of the actual transition matrix by the
+physical periods. No coherence amplitudes are assigned independently. -/
+theorem cutoffCoherenceTransition_expectation_double (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCoherenceTransition (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B) =
+      ∑ m ∈ Finset.Icc 1 B, ∑ d ∈ Finset.Icc 1 B,
+        if d = n*m ∧ m.Coprime n then
+          ((cutoffPeriodAmplitude B m : ℂ)*(cutoffPeriodAmplitude B d : ℂ)) *
+            ((ArithmeticFunction.moebius n : ℂ)/(Nat.totient n : ℂ)) else 0 := by
+  classical
+  let f (m d : ℕ) : ℂ := if d = n*m ∧ m.Coprime n then
+    ((cutoffPeriodAmplitude B m : ℂ)*(cutoffPeriodAmplitude B d : ℂ)) *
+      ((ArithmeticFunction.moebius n : ℂ)/(Nat.totient n : ℂ)) else 0
+  rw [cutoffState_expectation_expand B hB]
+  calc
+    _ = ∑ j ∈ cutoffSectorLabels B, ∑ k ∈ cutoffSectorLabels B,
+        f (sectorPeriod (cutoffDimension B) j) (sectorPeriod (cutoffDimension B) k) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [globalCoherenceTransition_period_support _ _ n hn (dvd_cutoffDimension B n hn hnB),
+        sectorTransitionWeight_eq _ _ _ (dvd_cutoffDimension B n hn hnB)]
+      unfold f cutoffPeriodAmplitude cutoffSectorAmplitude
+      by_cases he : sectorPeriod (cutoffDimension B) k =
+          n * sectorPeriod (cutoffDimension B) j ∧
+          (sectorPeriod (cutoffDimension B) j).Coprime n
+      · simp only [if_pos he]
+      · simp only [if_neg he, mul_zero]
+    _ = ∑ j ∈ cutoffSectorLabels B, ∑ d ∈ Finset.Icc 1 B,
+        f (sectorPeriod (cutoffDimension B) j) d := by
+      apply Finset.sum_congr rfl
+      intro j _
+      exact cutoffSector_sum_period_complex B (f (sectorPeriod (cutoffDimension B) j))
+    _ = _ := cutoffSector_sum_period_complex B (fun m => ∑ d ∈ Finset.Icc 1 B, f m d)
+
+theorem cutoffCoherence_inner_sum (B n m : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hm : 0 < m) :
+    (∑ d ∈ Finset.Icc 1 B,
+      if d = n*m ∧ m.Coprime n then
+        ((cutoffPeriodAmplitude B m : ℂ)*(cutoffPeriodAmplitude B d : ℂ)) *
+          ((ArithmeticFunction.moebius n : ℂ)/(Nat.totient n : ℂ)) else 0) =
+    if n*m ≤ B ∧ m.Coprime n then
+      (ArithmeticFunction.moebius n : ℂ)*(Nat.totient m : ℂ) /
+        ((Real.sqrt (Nat.totient n : ℝ) : ℂ)*(cutoffTotientWeight B : ℂ)) else 0 := by
+  classical
+  by_cases h : n*m ≤ B ∧ m.Coprime n
+  · rw [if_pos h]
+    rw [Finset.sum_eq_single_of_mem (n*m)
+      (Finset.mem_Icc.mpr ⟨Nat.mul_pos hn hm, h.1⟩)]
+    · rw [if_pos ⟨rfl,h.2⟩]
+      exact cutoffCoherence_period_summand B n m hB hn h.2
+    · intro d _ hd
+      exact if_neg (fun he => hd he.1)
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero
+    intro d hd
+    exact if_neg (fun he => h ⟨he.1 ▸ (Finset.mem_Icc.mp hd).2, he.2⟩)
+
+theorem cutoffCoherenceTransition_expectation_exact (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCoherenceTransition (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B) =
+      (ArithmeticFunction.moebius n : ℂ) *
+        (∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0) /
+        ((Real.sqrt (Nat.totient n : ℝ) : ℂ)*(cutoffTotientWeight B : ℂ)) := by
+  classical
+  rw [cutoffCoherenceTransition_expectation_double B n hB hn hnB]
+  let g (m : ℕ) : ℂ := if m.Coprime n then
+    (ArithmeticFunction.moebius n : ℂ)*(Nat.totient m : ℂ) /
+      ((Real.sqrt (Nat.totient n : ℝ) : ℂ)*(cutoffTotientWeight B : ℂ)) else 0
+  calc
+    _ = ∑ m ∈ Finset.Icc 1 B, if m ≤ B/n then g m else 0 := by
+      apply Finset.sum_congr rfl
+      intro m hm
+      rw [cutoffCoherence_inner_sum B n m hB hn (Finset.mem_Icc.mp hm).1]
+      unfold g
+      by_cases he : m ≤ B/n
+      · have hb : n*m ≤ B := by
+          simpa [Nat.mul_comm] using (Nat.le_div_iff_mul_le hn).mp he
+        by_cases hc : m.Coprime n
+        · rw [if_pos ⟨hb,hc⟩, if_pos he, if_pos hc]
+        · rw [if_neg (fun hh => hc hh.2), if_pos he, if_neg hc]
+      · have hb : ¬ n*m ≤ B := by
+          intro hh
+          exact he ((Nat.le_div_iff_mul_le hn).mpr (by simpa [Nat.mul_comm] using hh))
+        rw [if_neg (fun hh => hb hh.1), if_neg he]
+    _ = ∑ m ∈ Finset.Icc 1 (B/n), g m := by
+      rw [← Finset.sum_filter]
+      have he : (Finset.Icc 1 B).filter (fun m => m ≤ B/n) = Finset.Icc 1 (B/n) := by
+        ext m
+        simp only [Finset.mem_filter, Finset.mem_Icc]
+        have hle : B/n ≤ B := Nat.div_le_self _ _
+        omega
+      rw [he]
+    _ = _ := by
+      rw [Finset.mul_sum, Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro m _
+      unfold g
+      by_cases hc : m.Coprime n
+      · simp only [if_pos hc, mul_ite, mul_zero]
+      · simp only [if_neg hc, mul_ite, mul_zero, zero_div]
+
+/-- The transition expectation is real, so taking the Hermitian
+average leaves its value unchanged. -/
+theorem cutoffCoherenceObservable_expectation_exact (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B) =
+      (ArithmeticFunction.moebius n : ℂ) *
+        (∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0) /
+        ((Real.sqrt (Nat.totient n : ℝ) : ℂ)*(cutoffTotientWeight B : ℂ)) := by
+  classical
+  unfold globalCoherenceObservable
+  rw [Matrix.smul_mulVec, Matrix.add_mulVec, ketPair_smul_right, ketPair_add_right,
+    ketPair_adjoint, cutoffCoherenceTransition_expectation_exact B n hB hn hnB]
+  have hs : star (∑ m ∈ Finset.Icc 1 (B/n),
+      if m.Coprime n then (Nat.totient m : ℂ) else 0) =
+      ∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0 := by
+    rw [star_sum]
+    apply Finset.sum_congr rfl
+    intro m _
+    by_cases hc : m.Coprime n
+    · simp only [if_pos hc, star_natCast]
+    · simp only [if_neg hc, star_zero]
+  have hr : star (Real.sqrt (Nat.totient n : ℝ) : ℂ) =
+      (Real.sqrt (Nat.totient n : ℝ) : ℂ) := by simp
+  rw [star_div₀, star_mul, star_mul, star_intCast, hs, hr, star_natCast]
+  ring
+
+/-- Exact finite relation between the two distinct physical
+observables on the same state. -/
+theorem cutoffCorrelation_eq_scaled_coherence (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ cutoffState B) =
+      (Real.sqrt (Nat.totient n : ℝ) : ℂ) *
+        ketPair (cutoffDimension B) (cutoffState B)
+          (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+            ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B) := by
+  rw [cutoffCorrelation_expectation_exact B n hB hn hnB,
+    cutoffCoherenceObservable_expectation_exact B n hB hn hnB]
+  have hs := sqrtTotient_cast_ne_zero n hn
+  have hD : (cutoffTotientWeight B : ℂ) ≠ 0 := by
+    exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
+  field_simp [hs,hD] <;> ring
+
 end QuantumRegister
 end TruncatedSieveFlux
