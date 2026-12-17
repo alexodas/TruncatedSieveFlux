@@ -1568,5 +1568,274 @@ theorem normalizedLocalError_le_rate (B H n : ℕ)
           · exact mul_le_mul_of_nonneg_right (by linarith) h3
         _ = _ := by ring
 
+/-! ## Mesoscopic classical correlation limit -/
+
+open Filter
+open scoped Topology
+
+/-- Scaling both endpoints of the window cannot increase the rate majorant. -/
+theorem localRate_scaled_le (B H n : ℕ) (hB : 0 < B) (hH : 0 < H)
+    (hn : 0 < n) :
+    localRate (n*B) (n*H) ≤ localRate B H := by
+  have hb : (0 : ℝ) < B := by exact_mod_cast hB
+  have hh : (0 : ℝ) < H := by exact_mod_cast hH
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hs : Real.sqrt (n : ℝ) ≤ (n : ℝ) := by
+    have h := Real.sq_sqrt hn0.le
+    have h' := Real.sqrt_nonneg (n : ℝ)
+    nlinarith only [h, h', hn1]
+  unfold localRate
+  push_cast
+  have h₁ : 1/((n : ℝ)*(B : ℝ))^2 ≤ 1/(B : ℝ)^2 := by
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+    have hmul := mul_le_mul_of_nonneg_right hn1 hb.le
+    rw [one_mul] at hmul
+    nlinarith only [hmul, hb, sq_nonneg ((n : ℝ)*(B : ℝ)-(B : ℝ))]
+  have h₂ : ((n : ℝ)*(H : ℝ))^2/((n : ℝ)*(B : ℝ))^2 =
+      (H : ℝ)^2/(B : ℝ)^2 := by
+    field_simp
+    <;> ring
+  have h₃ : Real.sqrt ((n : ℝ)*(B : ℝ))/((n : ℝ)*(H : ℝ)) ≤
+      Real.sqrt (B : ℝ)/(H : ℝ) := by
+    rw [Real.sqrt_mul hn0.le]
+    calc
+      _ ≤ ((n : ℝ)*Real.sqrt (B : ℝ))/((n : ℝ)*(H : ℝ)) :=
+        div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg _)) (by positivity)
+      _ = _ := by field_simp
+  rw [h₂]
+  exact add_le_add (add_le_add_right h₁ _) h₃
+
+/-- Both normalized window variances obey the same rate bound, uniformly
+in the fixed positive scale n. -/
+theorem localVarianceError_le_rate (B H n : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hn : 0 < n) (hHB : H ≤ B) :
+    localVarianceError B H n ≤ 4*localRate B H := by
+  have h₁ := normalizedLocalError_le_rate B H 1 hB hH (by decide) hHB
+  have h₂ := normalizedLocalError_le_rate (n*B) (n*H) 1
+    (Nat.mul_pos hn hB) (Nat.mul_pos hn hH) (by decide)
+    (Nat.mul_le_mul_left n hHB)
+  have h₁' : normalizedLocalError B H 1 ≤ 4*localRate B H := by
+    simpa using h₁
+  have h₂' : normalizedLocalError (n*B) (n*H) 1 ≤
+      4*localRate (n*B) (n*H) := by simpa using h₂
+  unfold localVarianceError
+  exact max_le h₁' (h₂'.trans
+    (mul_le_mul_of_nonneg_left (localRate_scaled_le B H n hB hH hn) (by norm_num)))
+
+/-- An explicit finite modulus-dependent Pearson error constant. -/
+noncomputable def classicalRateConstant (n : ℕ) : ℝ :=
+  (2/localCovarianceCoefficient 1) *
+    ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1 +
+      4 * |localCovarianceCoefficient n| / localCovarianceCoefficient 1)
+
+theorem classicalRateConstant_nonneg (n : ℕ) : 0 ≤ classicalRateConstant n := by
+  have hs := localCovarianceCoefficient_one_pos
+  unfold classicalRateConstant
+  positivity
+
+/-- Quantitative classical correlation theorem at finite cutoffs.
+The small-rate condition guarantees genuine positive variances. -/
+theorem localCorrelation_sub_coefficient_le_rate (B H n T : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hn : 0 < n) (hHB : H ≤ B)
+    (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T)
+    (hsmall : 4*localRate B H ≤ localCovarianceCoefficient 1/2) :
+    0 < localVariance B H T ∧ 0 < localVariance (n*B) (n*H) T ∧
+      |localCorrelation B H n T - classicalCorrelationCoefficient n| ≤
+        classicalRateConstant n * localRate B H := by
+  have hv := localVarianceError_le_rate B H n hB hH hn hHB
+  have hc := normalizedLocalError_le_rate B H n hB hH hn hHB
+  have h := localCorrelation_sub_coefficient_le B H n T hB hH hn hT hA hD
+    (hv.trans hsmall)
+  have hs := localCovarianceCoefficient_one_pos
+  refine ⟨h.1, h.2.1, h.2.2.trans ?_⟩
+  unfold classicalRateConstant
+  calc
+    _ ≤ (2/localCovarianceCoefficient 1) *
+        (((n : ℝ)*((n : ℝ)+1)+(n.divisors.card : ℝ)+1)*localRate B H +
+          |localCovarianceCoefficient n| * (4*localRate B H) /
+            localCovarianceCoefficient 1) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply add_le_add hc
+      exact div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hv (abs_nonneg _)) hs.le
+    _ = _ := by ring
+
+/-- Any positive common period suffices; this factorial provides a
+canonical such period for every positive scale. -/
+def localCommonPeriod (B H n : ℕ) : ℕ := (n*(B+H)).factorial
+
+theorem localCommonPeriod_pos (B H n : ℕ) : 0 < localCommonPeriod B H n :=
+  Nat.factorial_pos _
+
+theorem localCommonPeriod_dvd_left (B H n a : ℕ) (hn : 0 < n)
+    (ha : a ∈ localWindow B H) : a ∣ localCommonPeriod B H n := by
+  have ha' := (mem_localWindow a B H).mp ha
+  have hle : B+H ≤ n*(B+H) := by
+    have hh := Nat.mul_le_mul_right (B+H) (show 1 ≤ n by omega)
+    simpa using hh
+  exact Nat.dvd_factorial (by omega) (ha'.2.trans hle)
+
+theorem localCommonPeriod_dvd_right (B H n b : ℕ)
+    (hb : b ∈ localWindow (n*B) (n*H)) : b ∣ localCommonPeriod B H n := by
+  have hb' := (mem_localWindow b (n*B) (n*H)).mp hb
+  exact Nat.dvd_factorial (by omega) (by simpa [Nat.mul_add] using hb'.2)
+
+/-- Convergence follows from the rate tending to zero. This statement
+allows any sequence of window lengths in the mesoscopic regime. -/
+theorem localCorrelation_tendsto_of_rate (H : ℕ → ℕ) (n : ℕ)
+    (hn : 0 < n)
+    (hH : ∀ᶠ B in atTop, 0 < H B ∧ H B ≤ B)
+    (hR : Tendsto (fun B : ℕ => localRate B (H B)) atTop (𝓝 0)) :
+    Tendsto (fun B : ℕ => localCorrelation B (H B) n
+      (localCommonPeriod B (H B) n)) atTop (𝓝 (classicalCorrelationCoefficient n)) := by
+  rw [Metric.tendsto_nhds] at hR ⊢
+  intro ε hε
+  have hs := localCovarianceCoefficient_one_pos
+  have hk := classicalRateConstant_nonneg n
+  let η : ℝ := min (localCovarianceCoefficient 1/8) (ε/(classicalRateConstant n+1))
+  have hη : 0 < η := by dsimp [η]; positivity
+  have hB : ∀ᶠ B : ℕ in atTop, 0 < B := eventually_gt_atTop 0
+  filter_upwards [hR η hη, hH, hB] with B hrate hwindow hb
+  have hr0 := localRate_nonneg B (H B)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hr0] at hrate
+  have hsmall : 4*localRate B (H B) ≤ localCovarianceCoefficient 1/2 := by
+    have hh := hrate.trans_le (min_le_left (localCovarianceCoefficient 1/8)
+      (ε/(classicalRateConstant n+1)))
+    linarith
+  have h := localCorrelation_sub_coefficient_le_rate B (H B) n
+    (localCommonPeriod B (H B) n) hb hwindow.1 hn hwindow.2
+    (localCommonPeriod_pos B (H B) n)
+    (fun a ha => localCommonPeriod_dvd_left B (H B) n a hn ha)
+    (fun b hb' => localCommonPeriod_dvd_right B (H B) n b hb') hsmall
+  rw [Real.dist_eq]
+  apply h.2.2.trans_lt
+  have hh := hrate.trans_le (min_le_right (localCovarianceCoefficient 1/8)
+    (ε/(classicalRateConstant n+1)))
+  have hh' := (lt_div_iff₀ (by linarith : 0 < classicalRateConstant n+1)).mp hh
+  nlinarith only [hh', hr0]
+
+/-- The selected window uses the natural floor of B^(5/6). -/
+noncomputable def optimalLocalWindow (B : ℕ) : ℕ :=
+  ⌊(B : ℝ) ^ (5/6 : ℝ)⌋₊
+
+/-- The natural floor does not change the rate, even at the smallest
+positive cutoff: B^(5/6)/2 ≤ H ≤ B^(5/6). -/
+theorem optimalLocalWindow_bounds (B : ℕ) (hB : 0 < B) :
+    0 < optimalLocalWindow B ∧ optimalLocalWindow B ≤ B ∧
+      (B : ℝ) ^ (5/6 : ℝ) / 2 ≤ (optimalLocalWindow B : ℝ) ∧
+      (optimalLocalWindow B : ℝ) ≤ (B : ℝ) ^ (5/6 : ℝ) := by
+  let x : ℝ := (B : ℝ) ^ (5/6 : ℝ)
+  have hb : (1 : ℝ) ≤ B := by exact_mod_cast (show 1 ≤ B by omega)
+  have hb0 : (0 : ℝ) < B := by linarith
+  have hx : 1 ≤ x := by
+    dsimp [x]
+    simpa using Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 1) hb
+      (by norm_num : (0 : ℝ) ≤ 5/6)
+  have hxB : x ≤ (B : ℝ) := by
+    dsimp [x]
+    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hb
+      (by norm_num : (5/6 : ℝ) ≤ 1)
+  have hfl : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hfu : x < (⌊x⌋₊ : ℝ)+1 := Nat.lt_floor_add_one x
+  have hfpos : 0 < ⌊x⌋₊ := by
+    by_contra h
+    have hz : ⌊x⌋₊ = 0 := by omega
+    rw [hz, Nat.cast_zero, zero_add] at hfu
+    linarith
+  have hf1 : (1 : ℝ) ≤ (⌊x⌋₊ : ℝ) := by
+    exact_mod_cast (show 1 ≤ ⌊x⌋₊ by omega)
+  have hfB : ⌊x⌋₊ ≤ B := by exact_mod_cast hfl.trans hxB
+  change 0 < ⌊x⌋₊ ∧ ⌊x⌋₊ ≤ B ∧ x/2 ≤ (⌊x⌋₊ : ℝ) ∧ (⌊x⌋₊ : ℝ) ≤ x
+  exact ⟨hfpos, hfB, by linarith, hfl⟩
+
+/-- The floor-window rate is bounded by 4 B^(-1/3). -/
+theorem optimalLocalWindow_rate (B : ℕ) (hB : 0 < B) :
+    localRate B (optimalLocalWindow B) ≤ 4*(B : ℝ)^(-1/3 : ℝ) := by
+  obtain ⟨hH, hHB, hlo, hhi⟩ := optimalLocalWindow_bounds B hB
+  have hb : (0 : ℝ) < B := by exact_mod_cast hB
+  have hb1 : (1 : ℝ) ≤ B := by exact_mod_cast (show 1 ≤ B by omega)
+  have hh : (0 : ℝ) < optimalLocalWindow B := by exact_mod_cast hH
+  have hp : 0 < (B : ℝ)^(5/6 : ℝ) := Real.rpow_pos_of_pos hb _
+  have h₁ : 1/(B : ℝ)^2 ≤ (B : ℝ)^(-1/3 : ℝ) := by
+    have hr := Real.rpow_le_rpow_of_exponent_le hb1 (by norm_num : (-2 : ℝ) ≤ -1/3)
+    rw [show (-2 : ℝ) = -(2 : ℝ) by norm_num, Real.rpow_neg hb.le] at hr
+    rw [show (2 : ℝ) = (2 : ℕ) by norm_num, Real.rpow_natCast] at hr
+    simpa only [one_div] using hr
+  have h₂ : (optimalLocalWindow B : ℝ)^2/(B : ℝ)^2 ≤
+      (B : ℝ)^(-1/3 : ℝ) := by
+    calc
+      _ ≤ ((B : ℝ)^(5/6 : ℝ))^2/(B : ℝ)^2 := by
+        apply div_le_div_of_nonneg_right _ (sq_nonneg _)
+        nlinarith only [hhi, hh, hp, sq_nonneg ((B : ℝ)^(5/6 : ℝ) -
+          (optimalLocalWindow B : ℝ))]
+      _ = (B : ℝ)^((5/6 : ℝ)*2)/(B : ℝ)^(2 : ℝ) := by
+        rw [Real.rpow_mul hb.le]
+        norm_num [Real.rpow_natCast]
+      _ = _ := by rw [← Real.rpow_sub hb]; congr 1 <;> norm_num
+  have h₃ : Real.sqrt (B : ℝ)/(optimalLocalWindow B : ℝ) ≤
+      2*(B : ℝ)^(-1/3 : ℝ) := by
+    calc
+      _ ≤ Real.sqrt (B : ℝ)/((B : ℝ)^(5/6 : ℝ)/2) :=
+        div_le_div_of_nonneg_left (Real.sqrt_nonneg _) (by positivity) hlo
+      _ = 2*((B : ℝ)^(1/2 : ℝ)/(B : ℝ)^(5/6 : ℝ)) := by
+        rw [Real.sqrt_eq_rpow]
+        ring
+      _ = _ := by rw [← Real.rpow_sub hb]; congr 1 <;> norm_num
+  unfold localRate
+  linarith only [h₁, h₂, h₃]
+
+/-- The selected window gives the quantitative B^(-1/3) bound whenever
+the explicit rate is small enough for Pearson normalization. -/
+theorem optimalLocalCorrelation_error_le (B n : ℕ)
+    (hB : 0 < B) (hn : 0 < n)
+    (hsmall : 16*(B : ℝ)^(-1/3 : ℝ) ≤ localCovarianceCoefficient 1/2) :
+    |localCorrelation B (optimalLocalWindow B) n
+        (localCommonPeriod B (optimalLocalWindow B) n) -
+      classicalCorrelationCoefficient n| ≤
+        4*classicalRateConstant n*(B : ℝ)^(-1/3 : ℝ) := by
+  obtain ⟨hH, hHB, _, _⟩ := optimalLocalWindow_bounds B hB
+  have hr := optimalLocalWindow_rate B hB
+  have hsmall' : 4*localRate B (optimalLocalWindow B) ≤ localCovarianceCoefficient 1/2 := by
+    linarith only [hr, hsmall]
+  have h := localCorrelation_sub_coefficient_le_rate B (optimalLocalWindow B) n
+    (localCommonPeriod B (optimalLocalWindow B) n) hB hH hn hHB
+    (localCommonPeriod_pos B _ n)
+    (fun a ha => localCommonPeriod_dvd_left B _ n a hn ha)
+    (fun b hb => localCommonPeriod_dvd_right B _ n b hb) hsmall'
+  calc
+    _ ≤ classicalRateConstant n*localRate B (optimalLocalWindow B) := h.2.2
+    _ ≤ classicalRateConstant n*(4*(B : ℝ)^(-1/3 : ℝ)) :=
+      mul_le_mul_of_nonneg_left hr (classicalRateConstant_nonneg n)
+    _ = _ := by ring
+
+/-- The explicit rate majorant for the chosen window tends to zero. -/
+theorem optimalLocalRate_tendsto :
+    Tendsto (fun B : ℕ => localRate B (optimalLocalWindow B)) atTop (𝓝 0) := by
+  have hp : Tendsto (fun B : ℕ => (B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) :=
+    (Real.tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/3)).comp
+      tendsto_natCast_atTop_atTop
+  have h4 : Tendsto (fun B : ℕ => 4*(B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) := by
+    simpa using (tendsto_const_nhds (x := (4 : ℝ))).mul hp
+  rw [Metric.tendsto_nhds] at h4 ⊢
+  intro ε hε
+  have hB : ∀ᶠ B : ℕ in atTop, 0 < B := eventually_gt_atTop 0
+  filter_upwards [h4 ε hε, hB] with B hεB hb
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (localRate_nonneg B _)]
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity : 0 ≤ 4*(B : ℝ)^(-1/3 : ℝ))] at hεB
+  exact (optimalLocalWindow_rate B hb).trans_lt hεB
+
+/-- The elected classical correlation limit for the explicit floor window. -/
+theorem optimalLocalCorrelation_tendsto (n : ℕ) (hn : 0 < n) :
+    Tendsto (fun B : ℕ => localCorrelation B (optimalLocalWindow B) n
+      (localCommonPeriod B (optimalLocalWindow B) n))
+      atTop (𝓝 (classicalCorrelationCoefficient n)) := by
+  apply localCorrelation_tendsto_of_rate optimalLocalWindow n hn _ optimalLocalRate_tendsto
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with B hb
+  exact ⟨(optimalLocalWindow_bounds B hb).1, (optimalLocalWindow_bounds B hb).2.1⟩
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
