@@ -198,4 +198,74 @@ This refinement is a supporting estimate, not an additional elected principal th
 
 The common-density argument, nonresonant divisor bound, exact relation between the two observables and one-dimensional purity formula give a short shared proof architecture. The main formalization risk is the faithful finite Fourier/Chinese remainder realization, not a general theory of quantum mechanics. A further mathematical simplification of that realization and its tensor/partial-trace bridge is recommended before implementing the three elected statements. No new formal declaration or verification run is claimed. The previously identified literature remains relevant; in particular Planat and Rosu's [2002 work on Ramanujan sums and low-frequency noise](https://doi.org/10.1103/PhysRevE.66.056128) makes comparison with classical correlation and noise literature necessary as well as comparison with quantum phase literature. The novelty of the specific three-theorem correspondence remains to be assessed.
 
+#### 2.2.6. A residue-basis realization of the primitive projections
+
+**Mathematical derivation; formal verification pending.** The finite Fourier realization required in §2.2.3 can be reduced to real matrices of congruence indicators. For an integer N≥1, use the cyclic register with residue indices x,y in {0,…,N−1}, the standard inner product, localized basis vectors |x⟩, and translation T_N|x⟩=|x+1 mod N⟩. For a positive divisor d of N, define
+
+E_{N,d}(x,y) = (d/N) · 1_{x≡y mod d}.
+
+Equivalently E_{N,d} = (d/N) Σ_{0≤j<N/d} T_N^(jd), since the multiples of d enumerate the subgroup of shifts preserving each residue class modulo d. Every such class has exactly N/d elements. The matrix is real symmetric and idempotent: in the product of two copies, the intermediate residue must be in the same class as both endpoints, giving either N/d equal summands or none. It averages a vector separately over each residue class, so its range is exactly the subspace fixed by T_N^d. For d dividing e dividing N, E_{N,d}E_{N,e}=E_{N,d}=E_{N,e}E_{N,d}; this follows by counting the members of a class modulo e inside a class modulo d. Each E_{N,d} commutes with T_N.
+
+For N=p^h with p prime, let F_{p,0}=E_{N,1}, and for 1≤k≤h let F_{p,k}=E_{N,p^k}−E_{N,p^(k−1)}. These are pairwise orthogonal self-adjoint idempotents with sum I, by the nested-projection identity and telescoping. They are exactly the elected primitive-period projections P_{p,k}: for an eigenvector of T_N of eigenvalue λ, the finite averaging formula acts by 1 if λ^d=1 and 0 otherwise (use λ^N=1 and a finite geometric sum). Thus the difference selects precisely eigenvalues of order p^k. One may prove this compatibility via an elementary eigenvector argument and the finite-dimensional spectral theorem, or the explicit orthonormal cyclic characters and their finite geometric orthogonality. The calculation of every matrix element below requires neither a general discrete Fourier transform library nor a Ramanujan-sum theorem; the equivalence to the specified spectral construction is still a required proof.
+
+Write u_{p,k}=F_{p,k}|0⟩ for the unnormalized projected localized residue-zero vector, and v_{p,k}=u_{p,k}/‖u_{p,k}‖. The residue-zero diagonal of E_{N,d} equals d/N. By self-adjointness and idempotence,
+
+‖u_{p,k}‖² = ⟨0|F_{p,k}|0⟩ = φ(p^k)/N.
+
+For the translation expectation, (T_NE_{N,d})(0,0) equals E_{N,d}(N−1,0) = (d/N)1_{d|1}; this holds also for N=1 with the unique residue. Commutation with T_N and idempotence give ⟨u_{p,k},T_Nu_{p,k}⟩=⟨0|T_NF_{p,k}|0⟩. Subtract the consecutive averaging matrices: the answer is 1/N for k=0, −1/N for k=1, and 0 for k≥2. In particular
+
+⟨v_{p,k},T_Nv_{p,k}⟩ = μ(p^k)/φ(p^k).
+
+It is real and is unchanged for U_p=(T_N+T_N†)/2. Different primitive-period sectors are orthogonal and preserved by T_N, hence all cross-sector matrix elements vanish. For k≥2 the projected normalized vector is orthogonal to its translate. This derives the required local Möbius factor from congruence averaging rather than prescribing it as a matrix entry. The quantum model is still the specified coherent state, not a physical-origin claim.
+
+#### 2.2.7. Chinese remainder factorization and finite coefficient arrays
+
+**Mathematical derivation; formal verification pending.** For L=L_B, the Chinese remainder bijection identifies residue indices modulo L with tuples of local residues modulo N_p=p^{E_p(B)}. Its permutation of the orthonormal residue basis is a unitary identification of the cyclic register with the product-index register. It sends T_L to the product of the local translations and the localized vector |0⟩ to the product of localized zero vectors. If d divides L, write d_p=p^{v_p(d)}. Under the same identification, the entry of E_{L,d} from §2.2.6 factors exactly as
+
+(d/L)1_{x≡y mod d} = ∏_{p≤B} [(d_p/N_p)1_{x_p≡y_p mod d_p}].
+
+Consequently the fixed-period projections factor. The product projection ⊗_{p≤B}F_{p,v_p(d)} is the primitive-period projection P_d from §2.1.1: on a product of local translation eigenvectors the order of the product eigenvalue is the product of the local orders, because they are powers of distinct primes. Alternatively, the factorization of E_{L,d}, followed by expansion of each local nested sum, gives E_{L,d}=Σ_{a|d} ⊗_p F_{p,v_p(a)}. The summands are orthogonal; uniqueness of the decomposition by exact periods follows by induction on divisors. This latter argument does not require the eigenvectors in the factorization calculation.
+
+It follows that P_d|0⟩ is the product of u_{p,v_p(d)} and has norm squared φ(d)/L. Distinct d give orthogonal vectors. Hence the squared norm of P_{≤B}|0⟩ is exactly D(B)/L, and its normalized expansion is precisely the elected coefficient array with entries √(φ(d)/D(B)) for d≤B. This also establishes the success probability D(B)/L of the specified coherent postselection on the localized initial state. No implementation efficiency is inferred from this probability.
+
+For a bipartition of the prime set, group the product-index basis into two indices. If V and W are the matrices whose columns are the orthonormal local sector vectors (or products of those vectors in each group), and A is the finite matrix of amplitudes in that sector basis, then the actual residue-basis amplitudes are VA W^T, where T denotes transpose. The reduced density matrix is obtained by summing the products of amplitudes with conjugated amplitudes over the complementary index. Orthogonality of the columns of W gives V(AA†)V†. Orthogonality of the columns of V then gives its purity as Tr((AA†)²), equivalently the sum of squared absolute values of the entries of AA†. Thus ordinary finite sums establish the partial-trace formula and its invariance under the isometric embedding. No general partial-trace or quantum-information library is necessary, and the sector matrix must not be used without the faithful embedding. The finite nonseparability argument in §2.1.3 is likewise the rank-one criterion for the actual pure state's bipartite coefficient matrix, applied to the nonzero minor in the orthonormal sector basis.
+
+The same coordinate realization supplies norm bounds for the elected observables: translations preserve norms, their Hermitian averages are contractions, orthogonal projections are contractions, and the norm of |v⟩⟨w| for normalized vectors is at most one by Cauchy–Schwarz. Local contractions acting on distinct product coordinates remain contractions by summing squared norms over the unchanged coordinates. The norm bounds for O, K and the Hermitian part C follow. All these statements have finite matrix proofs; complex coefficients are allowed for the quantum register even though the constructed projections and amplitudes are real.
+
+#### 2.2.8. A stronger dephasing statement using only period sectors
+
+**Mathematical derivation; formal verification pending.** The observable C(n,B), for 2≤n≤B, is already sensitive to dephasing in the coarser decomposition by exact global period, not only complete dephasing in the product Fourier basis.
+
+Write K=K(n,B) as in §2.1.4. The local sector preservation by U_p implies that its rank-one transition K_{p,e} vanishes on all sectors except e and has range in sector 0. Thus K sends a global period sector indexed by a=nm with gcd(m,n)=1 into the sector indexed by m, and is zero on sectors whose selected exponents are not the required exponents. Since n>1, the source and target periods differ. Therefore P_d K P_d=0 for every divisor d of L, and the same is true of its adjoint and their Hermitian average C.
+
+For any density matrix ϱ, define the exact-period dephasing map Δ(ϱ)=Σ_{d|L} P_dϱP_d. Finite trace cyclicity gives Tr(C Δ(ϱ))=0. Complete dephasing in any orthonormal basis adapted to the period sectors, in particular the product Fourier eigenbasis, also gives zero. By contrast O preserves each period sector and commutes with each P_d, so Tr(O Δ(ϱ))=Tr(Oϱ). The same holds for complete product Fourier dephasing because O is diagonal there. The exact-period dephasing may retain coherence within a sector and need not produce a separable state; the fully Fourier-dephased mixture in the elected model is separable. These are distinct operations.
+
+For the actual coherent cutoff state, the finite identity in §2.2.3 gives a nonzero C expectation for every squarefree n≥2 and B≥n (S_n(B/n)≥φ(1)=1). This separates that coherent preparation from its period-dephased counterpart already at finite cutoff. It does not assert an entanglement witness against arbitrary separable states. The elected complete-dephasing claim follows from the same zero-block calculation, without having to compute any Fourier eigenvectors.
+
+#### 2.2.9. Direct transfer of the existing density coefficient to the totient sum
+
+**Mathematical derivation; formal verification pending.** A shorter proof of the common-density lemma in §2.2.1 uses precisely the finite density coefficient and the tail bound already formalized in [VarianceResearch.lean](../VarianceResearch.lean). It avoids a second convergent series and the uniqueness comparison of asymptotic coefficients.
+
+For positive integers q,X, expand the totient formula and the coprimality indicator over divisors. With ℓ=lcm(d,e) and t=⌊X/ℓ⌋, the exact finite identity is
+
+S_q(X) = Σ_{1≤d≤X} Σ_{e|q} μ(d)μ(e) · (ℓ/d) · t(t+1)/2.
+
+Indeed, the totient summand for m divisible by d is μ(d)m/d, the indicator of gcd(m,q)=1 is Σ_{e|gcd(m,q)}μ(e), and the admissible m for fixed d,e are exactly ℓ,2ℓ,…,tℓ. For y=X/ℓ and t=⌊y⌋, the elementary inequality |t(t+1)−y²|≤2y holds also when y<1. Hence the inner summand without the Möbius factors differs from X²/(2dℓ) by at most X/d. Summing absolute errors costs at most X·τ(q) Σ_{d≤X}1/d, where τ(q) is the number of positive divisors of q.
+
+If μ(e)≠0, e is squarefree; therefore gcd(d²,e)=gcd(d,e), so lcm(d²,e)=d·lcm(d,e) for positive d. When μ(e)=0 both weighted expressions vanish. Thus the main coefficient is exactly
+
+Σ_{1≤d≤X} Σ_{e|q} μ(d)μ(e)/lcm(d²,e) = squarefreeDensityPartial X q.
+
+The existing `squarefreeDensity_sub_partial_abs_le` bounds its difference from `squarefreeDensity q` by τ(q)/X. Combining the estimates yields the explicit natural-cutoff inequality
+
+|S_q(X) − δ(q)X²/2| ≤ X τ(q) (1/2 + Σ_{1≤d≤X}1/d),    X≥1.
+
+The harmonic sum is at most 1+log X. For real arguments x≥1, replace x by its integer floor and use |x²−⌊x⌋²|≤2x to retain O_q(x log(2x)). This directly reuses the established density coefficient, its tail bound and the same divisor-expansion pattern as `coprimeSquarefreeCount_eq_double_floor`. The finite lcm identity for squarefree e, the totient divisor expansion, the finite sum of multiples and the stated elementary error inequality remain to be formalized. The prime recurrence and positive normalization in §2.2.1 are still used for the relative density.
+
+#### 2.2.10. Assessment before formal development
+
+The faithful quantum realization now has a route through congruence matrices, orthogonal projections and finite product-index arrays. The central local expectation is obtained by one diagonal entry and one translated entry of an averaging projection; the Chinese remainder factorization is an entrywise congruence identity. The stronger dephasing result follows from a zero-block identity. The totient estimate directly reuses the existing partial density and tail. These are mathematical proof reductions, not newly checked Lean declarations.
+
+Recommended next step: start a bounded formal-development phase with the arithmetic foundation (direct totient transfer, relative density and local covariance estimate), followed by the finite residue-projection lemmas and their faithful period-sector identification. Retain the three elected statements, including the actual quantum preparation, observable definitions and interpretation of the reduced purity; do not replace them with scalar surrogate identities without proving the equivalence. Use the already derived geometric purity sum and finite coherence relation after those foundations are in place. The absolute density evaluation δ(1)=6/π² is a supporting normalization specified in the original plan; it may be verified separately, but the principal three identities and their rates use only the relative density and its positivity. Formal complexity, exact library support and novelty are not yet verified. No new proof hole, axiom, verification run or external claim is introduced here.
+
 [↑ Back to table of contents](../README.md#table-of-contents)
