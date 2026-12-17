@@ -5060,14 +5060,14 @@ theorem cutoffPrimeReducedEntry_exact (B : ℕ) (hB : 0 < B)
         exact (back_parts m hm).2
       · intro j hj
         apply sectorPeriod_injective (cutoffDimension B)
-        rw [back_period, sectorPeriod_eq_prime_mul_complement _ p j,
-          (Finset.mem_filter.mp hj).2.1]
+        rw [back_period (sectorComplementPeriod (cutoffDimension B) p j) (hs j hj),
+          sectorPeriod_eq_prime_mul_complement _ p j, (Finset.mem_filter.mp hj).2.1]
       · intro m hm
         change g m = (cutoffPeriodAmplitude B
           (sectorPeriod (cutoffDimension B) (back m hm)) : ℂ) *
             (cutoffPeriodAmplitude B ((p : ℕ)^l.val *
               sectorComplementPeriod (cutoffDimension B) p (back m hm)) : ℂ)
-        rw [back_period, (back_parts m hm).2]
+        rw [back_period m hm, (back_parts m hm).2]
         exact (cutoffPrimeReducedEntry_amplitude B p i.val l.val m (ht m hm).2.1).symm
     _ = _ := by
       dsimp only [t, g]
