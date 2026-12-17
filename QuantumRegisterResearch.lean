@@ -1625,5 +1625,120 @@ theorem globalSector_projectedBasis_normSq (N : ℕ) (hN : 0 < N)
   rw [ketPair_apply, projectedBasis_normSq _ _ _ (globalSector_selfAdjoint N hN k)
     (globalSector_idempotent N hN k), globalSector_diagonal]
 
+/-! ## Arithmetic identification of the global period labels -/
+
+/-- The exponent at a prime of the physical register is exactly the
+corresponding sector label, including exponent zero. -/
+theorem sectorPeriod_factorization (N : ℕ) (k : SectorLabels N)
+    (p : N.primeFactors) :
+    (sectorPeriod N k).factorization p = (k p).val := by
+  classical
+  rw [sectorPeriod_eq]
+  rw [Nat.factorization_prod_apply (fun q _ =>
+    (pow_pos (Nat.prime_of_mem_primeFactors q.property).pos _).ne')]
+  rw [Finset.sum_eq_single p]
+  · exact Nat.factorization_pow_self (Nat.prime_of_mem_primeFactors p.property)
+  · intro q _ hqp
+    have hne : (q : ℕ) ≠ (p : ℕ) := fun h => hqp (Subtype.ext h)
+    rw [(Nat.prime_of_mem_primeFactors q.property).factorization_pow]
+    simp [Finsupp.single_apply, hne]
+  · simp
+
+theorem sectorPeriod_injective (N : ℕ) : Function.Injective (sectorPeriod N) := by
+  intro j k h
+  funext p
+  apply Fin.ext
+  calc
+    (j p).val = (sectorPeriod N j).factorization p :=
+      (sectorPeriod_factorization N j p).symm
+    _ = (sectorPeriod N k).factorization p := congrArg (fun d : ℕ => d.factorization p) h
+    _ = (k p).val := sectorPeriod_factorization N k p
+
+theorem sectorPeriod_exists_of_dvd (N : ℕ) (hN : 0 < N) (d : ℕ)
+    (hd : d ∣ N) : ∃ k : SectorLabels N, sectorPeriod N k = d := by
+  classical
+  have hd0 : d ≠ 0 := by
+    intro hz
+    subst d
+    exact hN.ne' (by simpa using hd)
+  have hle := (Nat.factorization_le_iff_dvd hd0 hN.ne').mpr hd
+  let k : SectorLabels N := fun p => ⟨d.factorization p,
+    Nat.lt_succ_of_le (hle p)⟩
+  refine ⟨k, Nat.eq_of_factorization_eq (sectorPeriod_pos N k).ne' hd0 ?_⟩
+  intro p
+  by_cases hp : p ∈ N.primeFactors
+  · have hh := sectorPeriod_factorization N k ⟨p, hp⟩
+    exact hh
+  · have hz : N.factorization p = 0 :=
+      Finsupp.notMem_support_iff.mp (by simpa only [Nat.support_factorization] using hp)
+    have hle' := (Nat.factorization_le_iff_dvd (sectorPeriod_pos N k).ne'
+      hN.ne').mpr (sectorPeriod_dvd N hN k)
+    have h₁ := hle' p
+    have h₂ := hle p
+    omega
+
+/-- Bounded local sector labels correspond to exactly the positive
+divisors of the physical dimension (also for the empty register family). -/
+noncomputable def sectorPeriodEquiv (N : ℕ) (hN : 0 < N) :
+    SectorLabels N ≃ N.divisors :=
+  Equiv.ofBijective
+    (fun k => ⟨sectorPeriod N k, Nat.mem_divisors.mpr
+      ⟨sectorPeriod_dvd N hN k, hN.ne'⟩⟩)
+    (by
+      constructor
+      · intro j k h
+        exact sectorPeriod_injective N (congrArg Subtype.val h)
+      · intro d
+        obtain ⟨k, hk⟩ := sectorPeriod_exists_of_dvd N hN d
+          (Nat.mem_divisors.mp d.property).1
+        exact ⟨k, Subtype.ext hk⟩)
+
+theorem sectorPeriodEquiv_apply (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    (sectorPeriodEquiv N hN k : ℕ) = sectorPeriod N k := by
+  unfold sectorPeriodEquiv
+  rfl
+
+/-- Distinct local period factors are coprime, regardless of the labels. -/
+theorem sectorPeriod_factors_pairwise (N : ℕ) (k : SectorLabels N) :
+    Pairwise (fun p q : N.primeFactors =>
+      ((p : ℕ)^(k p).val).Coprime ((q : ℕ)^(k q).val)) := by
+  intro p q hpq
+  refine Nat.Coprime.pow _ _ ?_
+  exact (Nat.coprime_primes (Nat.prime_of_mem_primeFactors p.property)
+    (Nat.prime_of_mem_primeFactors q.property)).mpr (Subtype.coe_ne_coe.mpr hpq)
+
+theorem sectorPeriod_totient (N : ℕ) (k : SectorLabels N) :
+    Nat.totient (sectorPeriod N k) =
+      ∏ p : N.primeFactors, Nat.totient ((p : ℕ)^(k p).val) := by
+  classical
+  have hh (s : Finset N.primeFactors) :
+      Nat.totient (∏ p ∈ s, (p : ℕ)^(k p).val) =
+        ∏ p ∈ s, Nat.totient ((p : ℕ)^(k p).val) := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert p s hp ih =>
+      have hc : ((p : ℕ)^(k p).val).Coprime (∏ q ∈ s, (q : ℕ)^(k q).val) :=
+        Nat.coprime_prod_right_iff.mpr (fun q hq =>
+          sectorPeriod_factors_pairwise N k (fun h => hp (h ▸ hq)))
+      simp only [Finset.prod_insert hp, Nat.totient_mul hc, ih]
+  rw [sectorPeriod_eq]
+  exact hh Finset.univ
+
+theorem globalSector_trace_period (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    Matrix.trace (globalSector N hN k) = (Nat.totient (sectorPeriod N k) : ℂ) := by
+  rw [globalSector_trace]
+  exact_mod_cast (sectorPeriod_totient N k).symm
+
+theorem globalSector_projectedBasis_normSq_period (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (x : Fin N) :
+    ketPair N (globalSector N hN k *ᵥ Pi.single x 1)
+      (globalSector N hN k *ᵥ Pi.single x 1) =
+      (Nat.totient (sectorPeriod N k) : ℂ)/(N : ℂ) := by
+  rw [globalSector_projectedBasis_normSq]
+  have h : (∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ)) =
+      (Nat.totient (sectorPeriod N k) : ℂ) := by
+    exact_mod_cast (sectorPeriod_totient N k).symm
+  rw [h]
+
 end QuantumRegister
 end TruncatedSieveFlux
