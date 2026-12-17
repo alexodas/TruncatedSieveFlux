@@ -454,5 +454,325 @@ theorem primeSector_translation_trace (p h k : ℕ) (hp : p.Prime) (hk : k ≤ h
         ArithmeticFunction.moebius_apply_prime_pow hp (by omega : k+1+1 ≠ 0)]
       simp
 
+/-! ## Fixed spaces of translation powers -/
+
+open scoped Matrix
+
+/-- Standard residue index of a natural number in a positive register. -/
+def residueIndex (N : ℕ) (hN : 0 < N) (m : ℕ) : Fin N :=
+  ⟨m % N, Nat.mod_lt m hN⟩
+
+theorem residueIndex_val (N : ℕ) (hN : 0 < N) (m : ℕ) :
+    (residueIndex N hN m).val = m % N := by
+  unfold residueIndex
+  rfl
+
+theorem residueIndex_self (N : ℕ) (hN : 0 < N) (x : Fin N) :
+    residueIndex N hN x.val = x := by
+  apply Fin.ext
+  rw [residueIndex_val, Nat.mod_eq_of_lt x.isLt]
+
+theorem finRotate_residueIndex (N : ℕ) (hN : 0 < N) (m : ℕ) :
+    finRotate N (residueIndex N hN m) = residueIndex N hN (m+1) := by
+  apply Fin.ext
+  rw [← Nat.mod_eq_of_lt (finRotate N (residueIndex N hN m)).isLt,
+    finRotate_mod_divisor N N (dvd_refl N), residueIndex_val, residueIndex_val]
+  exact (by simp [Nat.add_mod] : (m % N + 1) % N = (m+1) % N)
+
+/-- Translation acts on coordinate kets by the inverse permutation. -/
+theorem cyclicTranslation_mulVec_apply (N : ℕ) (v : Fin N → ℂ) (x : Fin N) :
+    (cyclicTranslation N *ᵥ v) x = v ((finRotate N).symm x) := by
+  unfold cyclicTranslation
+  rw [Matrix.permMatrix_mulVec]
+  rfl
+
+/-- A power of the physical shift moves an amplitude forward by k. -/
+theorem cyclicTranslation_pow_mulVec_residueIndex (N : ℕ) (hN : 0 < N)
+    (k m : ℕ) (v : Fin N → ℂ) :
+    ((cyclicTranslation N)^k *ᵥ v) (residueIndex N hN (m+k)) =
+      v (residueIndex N hN m) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', ← Matrix.mulVec_mulVec,
+      show m+(k+1) = m+k+1 by omega, ← finRotate_residueIndex N hN (m+k),
+      cyclicTranslation_mulVec_apply, Equiv.symm_apply_apply]
+    exact ih
+
+theorem residueIndex_mod_divisor (N d : ℕ) (hN : 0 < N)
+    (hdN : d ∣ N) (m : ℕ) :
+    (residueIndex N hN m).val % d = m % d := by
+  rw [residueIndex_val, Nat.mod_mod_of_dvd _ hdN]
+
+/-- Every vector in the range of the congruence projector is constant
+on each residue class, a property of the actual coordinate amplitudes. -/
+theorem congruenceProjector_mulVec_constant (N d : ℕ) (v : Fin N → ℂ)
+    (x y : Fin N) (hxy : x.val % d = y.val % d) :
+    (congruenceProjector N d *ᵥ v) x =
+      (congruenceProjector N d *ᵥ v) y := by
+  simp only [Matrix.mulVec, dotProduct, congruenceProjector_apply, hxy]
+
+/-- The averaging projector fixes any vector constant on its fibers. -/
+theorem congruenceProjector_mulVec_eq_self_of_constant (N d : ℕ)
+    (hN : 0 < N) (hd : 0 < d) (hdN : d ∣ N)
+    (v : Fin N → ℂ)
+    (hv : ∀ x y : Fin N, x.val % d = y.val % d → v x = v y) :
+    congruenceProjector N d *ᵥ v = v := by
+  have hnC : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  have hmul : (((N/d : ℕ) : ℂ))*(d : ℂ) = (N : ℂ) := by
+    exact_mod_cast Nat.div_mul_cancel hdN
+  funext x
+  simp only [Matrix.mulVec, dotProduct, congruenceProjector_apply]
+  calc
+    _ = ∑ z : Fin N, if z.val % d = x.val % d then (d : ℂ)/(N : ℂ)*v x else 0 := by
+      apply Finset.sum_congr rfl
+      intro z _
+      by_cases hz : z.val % d = x.val % d
+      · rw [if_pos hz.symm, if_pos hz, hv z x hz]
+      · rw [if_neg (Ne.symm hz), if_neg hz, zero_mul]
+    _ = _ := by
+      rw [residueFiber_sum N d (x.val % d) hd hdN (Nat.mod_lt _ hd)]
+      calc
+        _ = ((((N/d : ℕ) : ℂ)*(d : ℂ))/(N : ℂ))*v x := by ring
+        _ = _ := by rw [hmul, div_self hnC, one_mul]
+
+/-- The congruence projector is precisely the orthogonal projection
+onto the fixed space of the d-th power of the physical cyclic shift. -/
+theorem congruenceProjector_fixed_iff (N d : ℕ)
+    (hN : 0 < N) (hd : 0 < d) (hdN : d ∣ N) (v : Fin N → ℂ) :
+    congruenceProjector N d *ᵥ v = v ↔ (cyclicTranslation N)^d *ᵥ v = v := by
+  constructor
+  · intro hv
+    have hc (x y : Fin N) (hxy : x.val % d = y.val % d) : v x = v y := by
+      have hh := congruenceProjector_mulVec_constant N d v x y hxy
+      rw [hv] at hh
+      exact hh
+    funext x
+    let m := x.val + N - d
+    have hdle : d ≤ N := Nat.le_of_dvd hN hdN
+    have hm : m+d = x.val+N := by dsimp [m]; omega
+    have hx : residueIndex N hN (m+d) = x := by
+      apply Fin.ext
+      rw [residueIndex_val, hm]
+      simp [Nat.add_mod, Nat.mod_eq_of_lt x.isLt]
+    have hh := cyclicTranslation_pow_mulVec_residueIndex N hN d m v
+    rw [hx] at hh
+    rw [hh]
+    apply hc
+    rw [residueIndex_mod_divisor N d hN hdN]
+    have hmod : (m+d) % d = x.val % d := by
+      rw [hm, Nat.add_mod, Nat.mod_eq_zero_of_dvd hdN, add_zero, Nat.mod_mod]
+    simpa [Nat.add_mod] using hmod
+  · intro hv
+    have hperiod (m : ℕ) : v (residueIndex N hN (m+d)) = v (residueIndex N hN m) := by
+      have hh := cyclicTranslation_pow_mulVec_residueIndex N hN d m v
+      rw [hv] at hh
+      exact hh
+    have hblocks (q r : ℕ) :
+        v (residueIndex N hN (q*d+r)) = v (residueIndex N hN r) := by
+      induction q with
+      | zero => simp
+      | succ q ih =>
+        rw [show (q+1)*d+r = q*d+r+d by ring, hperiod, ih]
+    have hreduce (x : Fin N) : v x = v (residueIndex N hN (x.val % d)) := by
+      have hh := hblocks (x.val/d) (x.val%d)
+      have he : x.val/d*d+x.val%d = x.val := by
+        simpa [Nat.mul_comm, Nat.add_comm] using Nat.mod_add_div x.val d
+      rw [he, residueIndex_self] at hh
+      exact hh
+    apply congruenceProjector_mulVec_eq_self_of_constant N d hN hd hdN v
+    intro x y hxy
+    rw [hreduce x, hreduce y, hxy]
+
+/-- Powers of the physical shift act on a translation eigenvector
+by the corresponding scalar powers. -/
+theorem cyclicTranslation_pow_mulVec_of_eigen (N : ℕ) (k : ℕ)
+    (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    (cyclicTranslation N)^k *ᵥ v = lam^k • v := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hv,
+      smul_smul, pow_succ]
+    rw [mul_comm]
+
+/-- On any translation eigenvector the congruence projector is exactly
+the spectral indicator of the equation lam^d = 1. -/
+theorem congruenceProjector_mulVec_of_eigen (N d : ℕ)
+    (hN : 0 < N) (hd : 0 < d) (hdN : d ∣ N)
+    (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    congruenceProjector N d *ᵥ v = if lam^d = 1 then v else 0 := by
+  classical
+  by_cases hl : lam^d = 1
+  · rw [if_pos hl]
+    apply (congruenceProjector_fixed_iff N d hN hd hdN v).2
+    rw [cyclicTranslation_pow_mulVec_of_eigen N d v lam hv, hl, one_smul]
+  · rw [if_neg hl]
+    let w := congruenceProjector N d *ᵥ v
+    have hw : cyclicTranslation N *ᵥ w = lam • w := by
+      dsimp [w]
+      rw [Matrix.mulVec_mulVec, ← congruenceProjector_commutes_translation N d hdN,
+        ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
+    have hfix : congruenceProjector N d *ᵥ w = w := by
+      dsimp [w]
+      rw [Matrix.mulVec_mulVec, congruenceProjector_idempotent N d hN hd hdN]
+    have h := (congruenceProjector_fixed_iff N d hN hd hdN w).1 hfix
+    rw [cyclicTranslation_pow_mulVec_of_eigen N d w lam hw] at h
+    change w = 0
+    funext x
+    have hx : lam^d * w x = w x := congrFun h x
+    have hh : (lam^d-1)*w x = 0 := by rw [sub_mul, one_mul, hx, sub_self]
+    exact (mul_eq_zero.mp hh).resolve_left (sub_ne_zero.mpr hl)
+
+/-- Sector differences are spectral indicators on every physical
+translation eigenvector, including the trivial period-one sector. -/
+theorem primeSector_mulVec_of_eigen (p h k : ℕ)
+    (hp : 0 < p) (hk : k ≤ h) (v : Fin (p^h) → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation (p^h) *ᵥ v = lam • v) :
+    primeSector p h k *ᵥ v =
+      if lam^(p^k) = 1 ∧ (k = 0 ∨ lam^(p^(k-1)) ≠ 1) then v else 0 := by
+  classical
+  cases k with
+  | zero =>
+    rw [primeSector_zero,
+      congruenceProjector_mulVec_of_eigen _ _ (pow_pos hp _) (by decide)
+        (one_dvd _) v lam hv]
+    simp
+  | succ k =>
+    rw [primeSector_succ, Matrix.sub_mulVec,
+      congruenceProjector_mulVec_of_eigen _ _ (pow_pos hp _) (pow_pos hp _)
+        (Nat.pow_dvd_pow p hk) v lam hv,
+      congruenceProjector_mulVec_of_eigen _ _ (pow_pos hp _) (pow_pos hp _)
+        (Nat.pow_dvd_pow p (by omega)) v lam hv]
+    have himp (hh : lam^(p^k) = 1) : lam^(p^(k+1)) = 1 := by
+      rw [pow_succ p k, pow_mul, hh, one_pow]
+    by_cases h1 : lam^(p^k) = 1
+    · simp [h1, himp h1]
+    · by_cases h2 : lam^(p^(k+1)) = 1 <;> simp [h1, h2]
+
+/-! ## Physical matrix elements of projected residue kets -/
+
+/-- The Hermitian pairing of actual projected coordinate basis vectors
+is a sandwich matrix element, without assuming sector invariance. -/
+theorem projectedBasis_matrixElement (N : ℕ) (P A Q : RegisterMatrix N)
+    (x y : Fin N) :
+    (∑ i : Fin N, star ((P *ᵥ Pi.single x 1) i) *
+      ((A *ᵥ (Q *ᵥ Pi.single y 1)) i)) =
+      (P.conjTranspose * (A * Q)) x y := by
+  rw [Matrix.mulVec_mulVec, Matrix.mulVec_single_one, Matrix.mulVec_single_one,
+    Matrix.mul_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Matrix.conjTranspose_apply]
+  rfl
+
+/-- A self-adjoint idempotent's projected basis ket has squared norm
+equal to its diagonal entry. -/
+theorem projectedBasis_normSq (N : ℕ) (P : RegisterMatrix N) (x : Fin N)
+    (hP : P.conjTranspose = P) (hPP : P*P = P) :
+    (∑ i : Fin N, star ((P *ᵥ Pi.single x 1) i) *
+      ((P *ᵥ Pi.single x 1) i)) = P x x := by
+  have h := projectedBasis_matrixElement N P 1 P x x
+  rw [Matrix.one_mulVec, one_mul, hP, hPP] at h
+  exact h
+
+theorem primeSector_diagonal_constant (p h k : ℕ) (x y : Fin (p^h)) :
+    primeSector p h k x x = primeSector p h k y y := by
+  cases k with
+  | zero => simp [primeSector_zero, congruenceProjector_apply]
+  | succ k => simp [primeSector_succ, Matrix.sub_apply, congruenceProjector_apply]
+
+theorem primeSector_diagonal (p h k : ℕ) (hp : p.Prime) (x : Fin (p^h)) :
+    primeSector p h k x x = (Nat.totient (p^k) : ℂ)/(p^h : ℕ) := by
+  have hn : ((p^h : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.pos h).ne'
+  have hh := primeSector_trace p h k hp
+  unfold Matrix.trace at hh
+  simp only [Matrix.diag_apply] at hh
+  have he : (∑ i : Fin (p^h), primeSector p h k i i) =
+      ((p^h : ℕ) : ℂ)*primeSector p h k x x := by
+    calc
+      _ = ∑ _i : Fin (p^h), primeSector p h k x x := by
+        apply Finset.sum_congr rfl
+        intro i _
+        exact primeSector_diagonal_constant p h k i x
+      _ = _ := by simp [nsmul_eq_mul]
+  rw [he] at hh
+  apply (eq_div_iff hn).2
+  rw [mul_comm]
+  exact hh
+
+theorem primeSector_projectedBasis_normSq (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    (∑ i : Fin (p^h), star ((primeSector p h k *ᵥ Pi.single x 1) i) *
+      ((primeSector p h k *ᵥ Pi.single x 1) i)) =
+      (Nat.totient (p^k) : ℂ)/(p^h : ℕ) := by
+  rw [projectedBasis_normSq _ _ _ (primeSector_selfAdjoint p h k)
+    (primeSector_idempotent p h k hp.pos hk), primeSector_diagonal p h k hp]
+
+theorem primeSector_translation_diagonal_constant (p h k : ℕ)
+    (hk : k ≤ h) (x y : Fin (p^h)) :
+    (primeSector p h k * cyclicTranslation (p^h)) x x =
+      (primeSector p h k * cyclicTranslation (p^h)) y y := by
+  cases k with
+  | zero =>
+    rw [primeSector_zero,
+      congruenceProjector_translation_diagonal _ _ (one_dvd _),
+      congruenceProjector_translation_diagonal _ _ (one_dvd _)]
+  | succ k =>
+    rw [primeSector_succ, sub_mul]
+    simp only [Matrix.sub_apply,
+      congruenceProjector_translation_diagonal _ _ (Nat.pow_dvd_pow p hk),
+      congruenceProjector_translation_diagonal _ _ (Nat.pow_dvd_pow p (by omega : k ≤ h))]
+
+theorem primeSector_translation_diagonal (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    (primeSector p h k * cyclicTranslation (p^h)) x x =
+      (ArithmeticFunction.moebius (p^k) : ℂ)/(p^h : ℕ) := by
+  have hn : ((p^h : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.pos h).ne'
+  have hh := primeSector_translation_trace p h k hp hk
+  unfold Matrix.trace at hh
+  simp only [Matrix.diag_apply] at hh
+  have he : (∑ i : Fin (p^h), (primeSector p h k * cyclicTranslation (p^h)) i i) =
+      ((p^h : ℕ) : ℂ)*(primeSector p h k * cyclicTranslation (p^h)) x x := by
+    calc
+      _ = ∑ _i : Fin (p^h), (primeSector p h k * cyclicTranslation (p^h)) x x := by
+        apply Finset.sum_congr rfl
+        intro i _
+        exact primeSector_translation_diagonal_constant p h k hk i x
+      _ = _ := by simp [nsmul_eq_mul]
+  rw [he] at hh
+  apply (eq_div_iff hn).2
+  rw [mul_comm]
+  exact hh
+
+/-- The actual projected ket has the primitive translated matrix
+element mu(p^k)/N before normalization. -/
+theorem primeSector_projectedBasis_translation (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    (∑ i : Fin (p^h), star ((primeSector p h k *ᵥ Pi.single x 1) i) *
+      ((cyclicTranslation (p^h) *ᵥ (primeSector p h k *ᵥ Pi.single x 1)) i)) =
+      (ArithmeticFunction.moebius (p^k) : ℂ)/(p^h : ℕ) := by
+  rw [projectedBasis_matrixElement, primeSector_selfAdjoint,
+    ← primeSector_commutes_translation p h k hk, ← mul_assoc,
+    primeSector_idempotent p h k hp.pos hk, primeSector_translation_diagonal p h k hp hk]
+
+/-- The normalized translation expectation, expressed as the quotient
+of the matrix element by the squared norm of the actual projected ket. -/
+theorem primeSector_projectedBasis_expectation (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    (∑ i : Fin (p^h), star ((primeSector p h k *ᵥ Pi.single x 1) i) *
+      ((cyclicTranslation (p^h) *ᵥ (primeSector p h k *ᵥ Pi.single x 1)) i)) /
+    (∑ i : Fin (p^h), star ((primeSector p h k *ᵥ Pi.single x 1) i) *
+      ((primeSector p h k *ᵥ Pi.single x 1) i)) =
+      (ArithmeticFunction.moebius (p^k) : ℂ)/(Nat.totient (p^k) : ℂ) := by
+  rw [primeSector_projectedBasis_translation p h k hp hk,
+    primeSector_projectedBasis_normSq p h k hp hk]
+  have hn : ((p^h : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.pos h).ne'
+  have ht : (Nat.totient (p^k) : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (pow_pos hp.pos k)).ne'
+  field_simp [hn, ht]
+
 end QuantumRegister
 end TruncatedSieveFlux
