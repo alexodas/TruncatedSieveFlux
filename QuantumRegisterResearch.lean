@@ -3350,7 +3350,8 @@ theorem globalCoherenceTransition_period_support (N : ℕ) (hN : 0 < N)
     · simp [h0] at hp
       simp [h0,hp]
     · simp only [if_neg h0] at hp
-      simp [h0,hp.1,hp.2]
+      simp only [if_neg h0, if_pos hp]
+      rw [hp.2]
   · rw [if_neg (fun hh => h (hs.mpr hh))]
     have hex : ∃ p : N.primeFactors,
         ¬ (if n.factorization p = 0 then j p = k p
@@ -3363,7 +3364,7 @@ theorem globalCoherenceTransition_period_support (N : ℕ) (hN : 0 < N)
     · simp only [if_pos h0] at hp
       simp [h0,hp]
     · simp only [if_neg h0] at hp
-      simp [h0,hp]
+      simp only [if_neg h0, if_neg hp]
 
 /-! ## Expectation expansion of the genuine normalized state -/
 
