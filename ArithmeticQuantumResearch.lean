@@ -1371,5 +1371,193 @@ theorem pearson_error_of_covariance_bounds (c v w t s e f : ℝ)
       (by positivity) (by positivity) hgden
     _ = _ := by ring
 
+/-! ## Finite classical correlation and its arithmetic coefficient -/
+
+/-- The normalized variance of a single local window. -/
+noncomputable def localVariance (B H T : ℕ) : ℝ :=
+  normalizedLocalCovariance B H 1 T
+
+/-- Pearson correlation of the two centered normalized windows.
+The finite estimate below ensures that both variances are positive. -/
+noncomputable def localCorrelation (B H n T : ℕ) : ℝ :=
+  normalizedLocalCovariance B H n T /
+    (Real.sqrt (localVariance B H T) *
+      Real.sqrt (localVariance (n*B) (n*H) T))
+
+/-- The arithmetic coefficient of the classical limiting correlation. -/
+noncomputable def classicalCorrelationCoefficient (n : ℕ) : ℝ :=
+  moebiusReal n /
+    (Real.sqrt (n : ℝ) * ∏ p ∈ n.primeFactors, ((p : ℝ)+1))
+
+/-- The Möbius factor removes nonsquarefree moduli; on its remaining
+support, the product of the distinct prime divisors is exactly n. -/
+theorem localCovarianceCoefficient_ratio (n : ℕ) (hn : 0 < n) :
+    localCovarianceCoefficient n / localCovarianceCoefficient 1 =
+      classicalCorrelationCoefficient n := by
+  rw [localCovarianceCoefficient_one]
+  unfold localCovarianceCoefficient classicalCorrelationCoefficient
+  by_cases hsf : Squarefree n
+  · have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+    have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnR
+    have hp : (∏ p ∈ n.primeFactors, (p : ℝ)) = (n : ℝ) := by
+      exact_mod_cast Nat.prod_primeFactors_of_squarefree hsf
+    have hden : 0 < ∏ p ∈ n.primeFactors, ((p : ℝ)+1) := by
+      apply Finset.prod_pos
+      intro p _
+      positivity
+    have hδ := density_eq_prime_product n hn
+    rw [Finset.prod_div_distrib, hp] at hδ
+    rw [hδ]
+    field_simp [density_one_pos.ne', hnR.ne', hs.ne', hden.ne']
+    <;> ring
+  · have hm : moebiusReal n = 0 := by
+      rw [moebiusReal_eq_int_cast,
+        ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsf]
+      norm_num
+    simp [hm]
+
+/-- Each variance is the n=1 specialization of the verified covariance
+estimate, on its own actual window. -/
+theorem localVariance_sub_coefficient_le (B H T : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T) :
+    |localVariance B H T - localCovarianceCoefficient 1| ≤
+      normalizedLocalError B H 1 := by
+  unfold localVariance
+  apply normalizedLocalCovariance_sub_coefficient_le B H 1 T
+    hB hH (by decide) hT hA
+  simpa only [one_mul] using hA
+
+/-- A common error budget for the two normalized variances. -/
+noncomputable def localVarianceError (B H n : ℕ) : ℝ :=
+  max (normalizedLocalError B H 1) (normalizedLocalError (n*B) (n*H) 1)
+
+theorem localVarianceError_nonneg (B H n : ℕ) :
+    0 ≤ localVarianceError B H n :=
+  (normalizedLocalError_nonneg B H 1).trans (le_max_left _ _)
+
+/-- Finite classical correlation estimate, with positivity of both
+empirical variances as part of the conclusion. -/
+theorem localCorrelation_sub_coefficient_le (B H n T : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hn : 0 < n) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T)
+    (hsmall : localVarianceError B H n ≤ localCovarianceCoefficient 1/2) :
+    0 < localVariance B H T ∧ 0 < localVariance (n*B) (n*H) T ∧
+      |localCorrelation B H n T - classicalCorrelationCoefficient n| ≤
+        (2/localCovarianceCoefficient 1) *
+          (normalizedLocalError B H n +
+            |localCovarianceCoefficient n| * localVarianceError B H n /
+              localCovarianceCoefficient 1) := by
+  have hc := normalizedLocalCovariance_sub_coefficient_le B H n T hB hH hn hT hA hD
+  have hv := localVariance_sub_coefficient_le B H T hB hH hT hA
+  have hw := localVariance_sub_coefficient_le (n*B) (n*H) T
+    (Nat.mul_pos hn hB) (Nat.mul_pos hn hH) hT hD
+  have hv' : |localVariance B H T - localCovarianceCoefficient 1| ≤
+      localVarianceError B H n := hv.trans (le_max_left _ _)
+  have hw' : |localVariance (n*B) (n*H) T - localCovarianceCoefficient 1| ≤
+      localVarianceError B H n := hw.trans (le_max_right _ _)
+  have h := pearson_error_of_covariance_bounds _ _ _ _ _ _ _
+    localCovarianceCoefficient_one_pos (localVarianceError_nonneg B H n)
+    hsmall hc hv' hw'
+  rw [localCovarianceCoefficient_ratio n hn] at h
+  exact h
+
+/-- The natural square root is bounded by the real square root. -/
+theorem natSqrt_cast_le_realSqrt (B : ℕ) :
+    (Nat.sqrt B : ℝ) ≤ Real.sqrt (B : ℝ) := by
+  have h := Nat.sqrt_le' B
+  have hR : (Nat.sqrt B : ℝ)^2 ≤ (B : ℝ) := by
+    exact_mod_cast (show (Nat.sqrt B)^2 ≤ B by simpa [pow_two] using h)
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ (B : ℝ) by positivity)
+  have hn : 0 ≤ (Nat.sqrt B : ℝ) := by positivity
+  have hr := Real.sqrt_nonneg (B : ℝ)
+  nlinarith only [hR, hs, hn, hr]
+
+/-- A simple rate majorant for the mesoscopic regime. -/
+noncomputable def localRate (B H : ℕ) : ℝ :=
+  1/(B : ℝ)^2 + (H : ℝ)^2/(B : ℝ)^2 + Real.sqrt (B : ℝ)/(H : ℝ)
+
+theorem localRate_nonneg (B H : ℕ) : 0 ≤ localRate B H := by
+  unfold localRate
+  positivity
+
+/-- An explicit (nonoptimal) modulus-dependent constant for the
+normalized covariance error. The three terms of localRate are
+the modular correction, off-resonance mass and density error. -/
+theorem normalizedLocalError_le_rate (B H n : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hn : 0 < n) (hHB : H ≤ B) :
+    normalizedLocalError B H n ≤
+      ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1) * localRate B H := by
+  have hBR : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
+  have hHR : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH
+  have hnR : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hnr : (0 : ℝ) < (n : ℝ) := by linarith
+  have hs : 1 ≤ Real.sqrt (n : ℝ) := by
+    simpa using Real.sqrt_le_sqrt hnR
+  have hspos : 0 < Real.sqrt (n : ℝ) := by linarith
+  have hBHR : ((B+H : ℕ) : ℝ) ≤ 4*(B : ℝ) := by
+    have hh : (H : ℝ) ≤ (B : ℝ) := by exact_mod_cast hHB
+    push_cast
+    linarith
+  have hsq : (Nat.sqrt (B+H) : ℝ) ≤ 2*Real.sqrt (B : ℝ) := by
+    apply (natSqrt_cast_le_realSqrt (B+H)).trans
+    calc
+      _ ≤ Real.sqrt (4*(B : ℝ)) := Real.sqrt_le_sqrt hBHR
+      _ = _ := by rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+                  norm_num
+  have hsqsum : (Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ) ≤
+      3*Real.sqrt (B : ℝ) := by
+    linarith [natSqrt_cast_le_realSqrt B]
+  have hden : 1 ≤ 12*(n : ℝ)*Real.sqrt (n : ℝ) := by
+    have hh := mul_le_mul hnR hs (by norm_num) (by linarith)
+    nlinarith only [hh]
+  have hcubic : (2*(n : ℝ)^2*((n : ℝ)+1)) /
+      (12*(n : ℝ)*Real.sqrt (n : ℝ)) ≤ (n : ℝ)*((n : ℝ)+1) := by
+    apply (div_le_iff₀ (by positivity)).2
+    have ht : 0 ≤ (n : ℝ)^2*((n : ℝ)+1) := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hs ht
+    nlinarith only [hmul, ht]
+  have hlinear : 1/(12*(n : ℝ)*Real.sqrt (n : ℝ)) ≤ 1 := by
+    apply (div_le_iff₀ (by positivity)).2
+    simpa using hden
+  have hdensity : 4*((Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ)) /
+      (12*(n : ℝ)*Real.sqrt (n : ℝ)) ≤ Real.sqrt (B : ℝ) := by
+    apply (div_le_iff₀ (by positivity)).2
+    have hh := mul_le_mul hnR hs (by norm_num) (by linarith)
+    have hprod := mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg (B : ℝ))
+    nlinarith only [hprod, hsqsum]
+  unfold normalizedLocalError localDensityError localRate
+  calc
+    _ = (1/(12*(n : ℝ)*Real.sqrt (n : ℝ))) * (1/(B : ℝ)^2) +
+        ((2*(n : ℝ)^2*((n : ℝ)+1))/(12*(n : ℝ)*Real.sqrt (n : ℝ))) *
+          ((H : ℝ)^2/(B : ℝ)^2) +
+        (4*((Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ)) /
+          (12*(n : ℝ)*Real.sqrt (n : ℝ))) * ((n.divisors.card : ℝ)/(H : ℝ)) := by
+      field_simp
+      <;> ring
+    _ ≤ 1*(1/(B : ℝ)^2) +
+        ((n : ℝ)*((n : ℝ)+1))*((H : ℝ)^2/(B : ℝ)^2) +
+        Real.sqrt (B : ℝ)*((n.divisors.card : ℝ)/(H : ℝ)) := by
+      exact add_le_add (add_le_add (mul_le_mul_of_nonneg_right hlinear (by positivity))
+        (mul_le_mul_of_nonneg_right hcubic (by positivity)))
+        (mul_le_mul_of_nonneg_right hdensity (by positivity))
+    _ ≤ _ := by
+      have h1 : 0 ≤ 1/(B : ℝ)^2 := by positivity
+      have h2 : 0 ≤ (H : ℝ)^2/(B : ℝ)^2 := by positivity
+      have h3 : 0 ≤ Real.sqrt (B : ℝ)/(H : ℝ) := by positivity
+      have hc : 0 ≤ (n : ℝ)*((n : ℝ)+1) := by positivity
+      have ht : 0 ≤ (n.divisors.card : ℝ) := by positivity
+      calc
+        _ = 1*(1/(B : ℝ)^2) + ((n : ℝ)*((n : ℝ)+1))*((H : ℝ)^2/(B : ℝ)^2) +
+            (n.divisors.card : ℝ)*(Real.sqrt (B : ℝ)/(H : ℝ)) := by ring
+        _ ≤ _ := by
+          rw [mul_add, mul_add]
+          apply add_le_add
+          · apply add_le_add
+            · exact mul_le_mul_of_nonneg_right (by linarith) h1
+            · exact mul_le_mul_of_nonneg_right (by linarith) h2
+          · exact mul_le_mul_of_nonneg_right (by linarith) h3
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
