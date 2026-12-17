@@ -773,5 +773,238 @@ theorem primeSector_projectedBasis_expectation (p h k : ℕ) (hp : p.Prime)
     exact_mod_cast (Nat.totient_pos.mpr (pow_pos hp.pos k)).ne'
   field_simp [hn, ht]
 
+/-! ## Exact orders and explicit unit sector kets -/
+
+/-- The prime-power spectral indicator is precisely an order test. -/
+theorem primeSector_mulVec_of_order (p h k : ℕ)
+    (hp : p.Prime) (hk : k ≤ h) (v : Fin (p^h) → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation (p^h) *ᵥ v = lam • v) :
+    primeSector p h k *ᵥ v =
+      if orderOf lam = p^k then v else 0 := by
+  classical
+  rw [primeSector_mulVec_of_eigen p h k hp.pos hk v lam hv]
+  have he : (lam^(p^k) = 1 ∧ (k = 0 ∨ lam^(p^(k-1)) ≠ 1)) ↔
+      orderOf lam = p^k := by
+    cases k with
+    | zero => simp [orderOf_eq_one_iff]
+    | succ k =>
+      simp only [Nat.succ_ne_zero, false_or, Nat.add_sub_cancel]
+      constructor
+      · intro hh
+        letI : Fact p.Prime := ⟨hp⟩
+        exact orderOf_eq_prime_pow hh.2 hh.1
+      · intro hh
+        constructor
+        · exact orderOf_dvd_iff_pow_eq_one.mp (hh ▸ dvd_refl (p^(k+1)))
+        · intro hz
+          have hd := orderOf_dvd_iff_pow_eq_one.mpr hz
+          rw [hh] at hd
+          have hle := Nat.le_of_dvd (pow_pos hp.pos k) hd
+          have hlt : p^k < p^(k+1) := by
+            rw [pow_succ]
+            simpa using Nat.mul_lt_mul_of_pos_left hp.one_lt (pow_pos hp.pos k)
+          omega
+  by_cases hh : orderOf lam = p^k
+  · rw [if_pos (he.mpr hh), if_pos hh]
+  · rw [if_neg (fun ht => hh (he.mp ht)), if_neg hh]
+
+/-- Hermitian inner product in the actual finite coordinate register. -/
+def ketPair (N : ℕ) (u v : Fin N → ℂ) : ℂ :=
+  ∑ i : Fin N, star (u i) * v i
+
+theorem ketPair_apply (N : ℕ) (u v : Fin N → ℂ) :
+    ketPair N u v = ∑ i : Fin N, star (u i) * v i := by
+  unfold ketPair
+  rfl
+
+theorem ketPair_real_smul (N : ℕ) (a b : ℝ) (u v : Fin N → ℂ) :
+    ketPair N ((a : ℂ) • u) ((b : ℂ) • v) =
+      ((a : ℂ)*(b : ℂ))*ketPair N u v := by
+  rw [ketPair_apply, ketPair_apply, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Pi.smul_apply, smul_eq_mul, star_mul]
+  have ha : star (a : ℂ) = (a : ℂ) := by simp
+  rw [ha]
+  ring
+
+/-- Positive amplitude of the projection of a localized coordinate
+ket onto a prime-power sector. -/
+noncomputable def primeKetWeight (p h k : ℕ) : ℝ :=
+  Real.sqrt ((Nat.totient (p^k) : ℝ)/(p^h : ℕ))
+
+theorem primeKetWeight_pos (p h k : ℕ) (hp : p.Prime) :
+    0 < primeKetWeight p h k := by
+  unfold primeKetWeight
+  apply Real.sqrt_pos.2
+  have ht : 0 < Nat.totient (p^k) := Nat.totient_pos.mpr (pow_pos hp.pos k)
+  positivity
+
+theorem primeKetWeight_sq (p h k : ℕ) :
+    primeKetWeight p h k ^ 2 = (Nat.totient (p^k) : ℝ)/(p^h : ℕ) := by
+  unfold primeKetWeight
+  exact Real.sq_sqrt (by positivity)
+
+theorem primeKetWeight_sq_complex (p h k : ℕ) :
+    ((primeKetWeight p h k : ℝ) : ℂ)^2 =
+      (Nat.totient (p^k) : ℂ)/(p^h : ℕ) := by
+  exact_mod_cast primeKetWeight_sq p h k
+
+/-- The actual projected ket divided by its positive norm. The
+localized coordinate x is an input, not a sector coefficient. -/
+noncomputable def primeUnitKet (p h k : ℕ) (x : Fin (p^h)) : Fin (p^h) → ℂ :=
+  ((primeKetWeight p h k)⁻¹ : ℝ) • (primeSector p h k *ᵥ Pi.single x 1)
+
+theorem primeUnitKet_eq (p h k : ℕ) (x : Fin (p^h)) :
+    primeUnitKet p h k x =
+      (((primeKetWeight p h k)⁻¹ : ℝ) : ℂ) •
+        (primeSector p h k *ᵥ Pi.single x 1) := by
+  unfold primeUnitKet
+  rfl
+
+theorem primeUnitKet_normalized (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h k x) (primeUnitKet p h k x) = 1 := by
+  have hn : ((primeKetWeight p h k : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (primeKetWeight_pos p h k hp).ne'
+  rw [primeUnitKet_eq, ketPair_real_smul, ketPair_apply,
+    primeSector_projectedBasis_normSq p h k hp hk,
+    ← primeKetWeight_sq_complex, Complex.ofReal_inv]
+  field_simp [hn]
+
+theorem primeUnitKet_orthogonal (p h j k : ℕ) (hp : p.Prime)
+    (hj : j ≤ h) (hk : k ≤ h) (hne : j ≠ k) (x y : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x) (primeUnitKet p h k y) = 0 := by
+  rw [primeUnitKet_eq, primeUnitKet_eq, ketPair_real_smul, ketPair_apply]
+  have hh := projectedBasis_matrixElement (p^h) (primeSector p h j) 1
+    (primeSector p h k) x y
+  rw [Matrix.one_mulVec, one_mul, primeSector_selfAdjoint,
+    primeSector_mul_of_ne p h j k hp.pos hj hk hne] at hh
+  rw [hh]
+  simp
+
+/-- The physical sector projector fixes its normalized projected ket. -/
+theorem primeUnitKet_in_sector (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    primeSector p h k *ᵥ primeUnitKet p h k x = primeUnitKet p h k x := by
+  rw [primeUnitKet_eq, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    primeSector_idempotent p h k hp.pos hk]
+
+theorem primeUnitKet_translation (p h k : ℕ) (hp : p.Prime)
+    (hk : k ≤ h) (x : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h k x)
+      (cyclicTranslation (p^h) *ᵥ primeUnitKet p h k x) =
+      (ArithmeticFunction.moebius (p^k) : ℂ)/(Nat.totient (p^k) : ℂ) := by
+  have hn : ((p^h : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.pos h).ne'
+  have ht : (Nat.totient (p^k) : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (pow_pos hp.pos k)).ne'
+  have hw : ((primeKetWeight p h k : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (primeKetWeight_pos p h k hp).ne'
+  rw [primeUnitKet_eq, Matrix.mulVec_smul, ketPair_real_smul, ketPair_apply,
+    primeSector_projectedBasis_translation p h k hp hk, Complex.ofReal_inv]
+  have hsq := primeKetWeight_sq_complex p h k
+  calc
+    _ = (((primeKetWeight p h k : ℝ) : ℂ)^2)⁻¹ *
+        ((ArithmeticFunction.moebius (p^k) : ℂ)/(p^h : ℕ)) := by
+          field_simp [hw]
+    _ = _ := by rw [hsq]; field_simp [hn, ht]
+
+/-! ## Binary Chinese remainder coordinates -/
+
+/-- The CRT coordinate map on the actual finite residue basis. -/
+def crtCoordinates (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (x : Fin (N*M)) : Fin N × Fin M :=
+  (residueIndex N hN x.val, residueIndex M hM x.val)
+
+theorem crtCoordinates_apply (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (x : Fin (N*M)) :
+    crtCoordinates N M hN hM x =
+      (residueIndex N hN x.val, residueIndex M hM x.val) := by
+  unfold crtCoordinates
+  rfl
+
+theorem crtCoordinates_bijective (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) :
+    Function.Bijective (crtCoordinates N M hN hM) := by
+  constructor
+  · intro x y he
+    rw [crtCoordinates_apply, crtCoordinates_apply] at he
+    have ha := congrArg (fun z : Fin N × Fin M => z.1.val) he
+    have hb := congrArg (fun z : Fin N × Fin M => z.2.val) he
+    simp only [residueIndex_val] at ha hb
+    have h := (Nat.modEq_and_modEq_iff_modEq_mul hc).mp ⟨ha,hb⟩
+    change x.val % (N*M) = y.val % (N*M) at h
+    rw [Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] at h
+    exact Fin.ext h
+  · rintro ⟨a,b⟩
+    let m := Nat.chineseRemainder hc a.val b.val
+    let x : Fin (N*M) := ⟨m.val,
+      Nat.chineseRemainder_lt_mul hc a.val b.val hN.ne' hM.ne'⟩
+    refine ⟨x, ?_⟩
+    rw [crtCoordinates_apply]
+    apply Prod.ext
+    · apply Fin.ext
+      rw [residueIndex_val]
+      change m.val % N = a.val
+      have hh := m.property.1
+      change m.val % N = a.val % N at hh
+      simpa only [Nat.mod_eq_of_lt a.isLt] using hh
+    · apply Fin.ext
+      rw [residueIndex_val]
+      change m.val % M = b.val
+      have hh := m.property.2
+      change m.val % M = b.val % M at hh
+      simpa only [Nat.mod_eq_of_lt b.isLt] using hh
+
+/-- Actual basis permutation for the binary CRT identification. -/
+noncomputable def crtEquiv (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) : Fin (N*M) ≃ Fin N × Fin M :=
+  Equiv.ofBijective _ (crtCoordinates_bijective N M hN hM hc)
+
+theorem crtEquiv_apply (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) (x : Fin (N*M)) :
+    crtEquiv N M hN hM hc x = crtCoordinates N M hN hM x := by
+  unfold crtEquiv
+  rfl
+
+/-- The CRT basis permutation intertwines the actual cyclic rotation
+with simultaneous local cyclic rotations. -/
+theorem crtCoordinates_rotate (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (x : Fin (N*M)) :
+    crtCoordinates N M hN hM (finRotate (N*M) x) =
+      (finRotate N (crtCoordinates N M hN hM x).1,
+       finRotate M (crtCoordinates N M hN hM x).2) := by
+  simp only [crtCoordinates_apply, finRotate_residueIndex]
+  apply Prod.ext
+  · apply Fin.ext
+    simp only [residueIndex_val]
+    exact finRotate_mod_divisor (N*M) N (dvd_mul_right N M) x
+  · apply Fin.ext
+    simp only [residueIndex_val]
+    exact finRotate_mod_divisor (N*M) M (dvd_mul_left M N) x
+
+/-- Entrywise factorization of the physical congruence projector under
+the CRT basis permutation. This is the binary tensor identity. -/
+theorem congruenceProjector_crt (N M a b : ℕ)
+    (hN : 0 < N) (hM : 0 < M)
+    (ha : a ∣ N) (hb : b ∣ M) (hc : a.Coprime b)
+    (x y : Fin (N*M)) :
+    congruenceProjector (N*M) (a*b) x y =
+      congruenceProjector N a (crtCoordinates N M hN hM x).1
+        (crtCoordinates N M hN hM y).1 *
+      congruenceProjector M b (crtCoordinates N M hN hM x).2
+        (crtCoordinates N M hN hM y).2 := by
+  simp only [congruenceProjector_apply, crtCoordinates_apply,
+    residueIndex_mod_divisor N a hN ha, residueIndex_mod_divisor M b hM hb]
+  have he : x.val % a = y.val % a ∧ x.val % b = y.val % b ↔
+      x.val % (a*b) = y.val % (a*b) :=
+    Nat.modEq_and_modEq_iff_modEq_mul hc
+  by_cases h1 : x.val % a = y.val % a
+  · by_cases h2 : x.val % b = y.val % b
+    · rw [if_pos (he.mp ⟨h1,h2⟩), if_pos h1, if_pos h2, Nat.cast_mul, Nat.cast_mul]
+      ring
+    · rw [if_neg (fun h => h2 (he.mpr h).2), if_pos h1, if_neg h2, mul_zero]
+  · rw [if_neg (fun h => h1 (he.mpr h).1), if_neg h1, zero_mul]
+
 end QuantumRegister
 end TruncatedSieveFlux
