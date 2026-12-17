@@ -3877,5 +3877,242 @@ theorem cutoffCorrelation_eq_scaled_coherence (B n : ℕ) (hB : 0 < B)
     exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
   field_simp [hs,hD] <;> ring
 
+/-! ## Physical period dephasing and Fourier diagonal vanishing -/
+
+theorem registerMatrix_eq_zero_of_mulVec (N : ℕ) (A : RegisterMatrix N)
+    (h : ∀ v : Fin N → ℂ, A *ᵥ v = 0) : A = 0 := by
+  ext i j
+  have hh := congrFun (h (Pi.single j 1)) i
+  simpa only [Matrix.mulVec_single_one, Matrix.col_apply, Pi.zero_apply,
+    Matrix.zero_apply] using hh
+
+theorem primeSector_commutes_symmetricTranslation (p h k : ℕ) (hk : k ≤ h) :
+    primeSector p h k * symmetricTranslation (p^h) =
+      symmetricTranslation (p^h) * primeSector p h k := by
+  unfold symmetricTranslation
+  rw [Matrix.mul_smul, Matrix.smul_mul, mul_add, add_mul,
+    primeSector_commutes_translation p h k hk, primeSector_commutes_translationAdjoint p h k hk]
+
+theorem primeSector_commutes_sector (p h j k : ℕ) (hp : 0 < p)
+    (hj : j ≤ h) (hk : k ≤ h) :
+    primeSector p h j * primeSector p h k = primeSector p h k * primeSector p h j := by
+  by_cases he : j = k
+  · subst j
+    rfl
+  · rw [primeSector_mul_of_ne p h j k hp hj hk he,
+      primeSector_mul_of_ne p h k j hp hk hj (Ne.symm he)]
+
+theorem primeSector_commutes_threshold (p h k e : ℕ) (hp : 0 < p) (hk : k ≤ h) :
+    primeSector p h k * primeThreshold p h e =
+      primeThreshold p h e * primeSector p h k := by
+  classical
+  unfold primeThreshold
+  rw [Matrix.mul_sum, Matrix.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j hj
+  apply primeSector_commutes_sector p h k j hp hk
+  have hh := Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+  omega
+
+theorem primeSector_commutes_correlation (p h k e : ℕ) (hp : 0 < p) (hk : k ≤ h) :
+    primeSector p h k * primeCorrelationOperator p h e =
+      primeCorrelationOperator p h e * primeSector p h k := by
+  unfold primeCorrelationOperator
+  rw [← Matrix.mul_assoc, primeSector_commutes_threshold p h k e hp hk,
+    Matrix.mul_assoc, primeSector_commutes_symmetricTranslation p h k hk, ← Matrix.mul_assoc]
+
+/-- Every diagonal block vanishes as an operator on the full local
+register, not merely as a compression between distinguished kets. -/
+theorem primeCoherenceOperator_sector_sandwich_zero (p h e k : ℕ)
+    (hp : p.Prime) (he : 0 < e) (heh : e ≤ h) (hk : k ≤ h) (x : Fin (p^h)) :
+    primeSector p h k * primeCoherenceOperator p h e x * primeSector p h k = 0 := by
+  apply registerMatrix_eq_zero_of_mulVec
+  intro v
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  unfold primeCoherenceOperator
+  rw [← Matrix.mulVec_mulVec, ketOuter_mulVec, Matrix.mulVec_smul]
+  by_cases hk0 : k = 0
+  · subst k
+    have hc : symmetricTranslation (p^h) *ᵥ (primeSector p h 0 *ᵥ v) =
+        primeSector p h 0 *ᵥ (symmetricTranslation (p^h) *ᵥ v) := by
+      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+        primeSector_commutes_symmetricTranslation p h 0 (Nat.zero_le h)]
+    rw [hc, ketPair_move_selfAdjoint _ _ _ _ (primeSector_selfAdjoint p h 0),
+      primeSector_mulVec_unitKet p h 0 e hp (Nat.zero_le h) heh,
+      if_neg (by omega : 0 ≠ e)]
+    simp [ketPair_apply]
+  · rw [primeSector_mulVec_unitKet p h k 0 hp hk (Nat.zero_le h),
+      if_neg hk0, smul_zero]
+
+theorem globalSector_commutes_correlation (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (k : SectorLabels N) :
+    globalSector N hN k * globalCorrelationOperator N hN n =
+      globalCorrelationOperator N hN n * globalSector N hN k := by
+  change physicalTensorOperator N hN (fun p => primeSector (p : ℕ)
+    (N.factorization p) (k p).val) * physicalTensorOperator N hN (correlationLocalFactor N n) =
+    physicalTensorOperator N hN (correlationLocalFactor N n) *
+      physicalTensorOperator N hN (fun p => primeSector (p : ℕ) (N.factorization p) (k p).val)
+  rw [physicalTensorOperator_mul, physicalTensorOperator_mul]
+  congr 1
+  funext p
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hk : (k p).val ≤ N.factorization p := by have := (k p).isLt; omega
+  unfold correlationLocalFactor
+  by_cases he : n.factorization p = 0
+  · simp [he]
+  · rw [if_neg he]
+    exact primeSector_commutes_correlation _ _ _ _ hp.pos hk
+
+theorem globalCoherenceTransition_sector_sandwich_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (k : SectorLabels N) (a : Fin N) :
+    globalSector N hN k * globalCoherenceTransition N hN n a * globalSector N hN k = 0 := by
+  classical
+  have hn0 : 0 < n := by omega
+  have hex : ∃ p : N.primeFactors, n.factorization p ≠ 0 := by
+    by_contra! hh
+    have he : n = 1 := by
+      apply Nat.eq_of_factorization_eq hn0.ne' (by decide)
+      intro p
+      simp only [Nat.factorization_one, Finsupp.zero_apply]
+      by_cases hp : p ∈ N.primeFactors
+      · exact hh ⟨p,hp⟩
+      · exact factorization_zero_outside_register N n p hN hn0 hd hp
+    omega
+  obtain ⟨p,hp⟩ := hex
+  have he : n.factorization p ≤ N.factorization p :=
+    ((Nat.factorization_le_iff_dvd hn0.ne' hN.ne').mpr hd) p
+  have hk : (k p).val ≤ N.factorization p := by have := (k p).isLt; omega
+  let P (q : N.primeFactors) : RegisterMatrix (primeRegisterDim N q) :=
+    primeSector (q : ℕ) (N.factorization q) (k q).val
+  change physicalTensorOperator N hN P *
+    physicalTensorOperator N hN (coherenceLocalFactor N hN n a) *
+      physicalTensorOperator N hN P = 0
+  rw [physicalTensorOperator_mul, physicalTensorOperator_mul]
+  have hz : P p * coherenceLocalFactor N hN n a p * P p = 0 := by
+    unfold P coherenceLocalFactor
+    rw [if_neg hp]
+    exact primeCoherenceOperator_sector_sandwich_zero _ _ _ _
+      (Nat.prime_of_mem_primeFactors p.property) (Nat.pos_of_ne_zero hp) he hk _
+  unfold physicalTensorOperator
+  rw [tensorMatrix_eq_zero_of_factor (primeRegisterDim N) _ p hz] <;> rfl
+
+theorem globalCoherenceObservable_sector_sandwich_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (k : SectorLabels N) (a : Fin N) :
+    globalSector N hN k * globalCoherenceObservable N hN n a * globalSector N hN k = 0 := by
+  have hz := globalCoherenceTransition_sector_sandwich_zero N hN n hn hd k a
+  have hz' : globalSector N hN k * (globalCoherenceTransition N hN n a).conjTranspose *
+      globalSector N hN k = 0 := by
+    have hh := congrArg (fun A : RegisterMatrix N => A.conjTranspose) hz
+    simpa only [Matrix.conjTranspose_mul, globalSector_selfAdjoint,
+      Matrix.conjTranspose_zero, ← Matrix.mul_assoc] using hh
+  unfold globalCoherenceObservable
+  rw [Matrix.mul_smul, Matrix.smul_mul, mul_add, add_mul, hz, hz', add_zero, smul_zero]
+
+/-- The nonselective projective measurement of the actual exact
+period, defined on arbitrary physical density matrices. -/
+noncomputable def periodDephase (N : ℕ) (hN : 0 < N) (rho : RegisterMatrix N) :
+    RegisterMatrix N :=
+  ∑ k : SectorLabels N, globalSector N hN k * rho * globalSector N hN k
+
+theorem trace_mul_periodDephase (N : ℕ) (hN : 0 < N)
+    (A rho : RegisterMatrix N) :
+    Matrix.trace (A * periodDephase N hN rho) =
+      ∑ k : SectorLabels N,
+        Matrix.trace ((globalSector N hN k * A * globalSector N hN k) * rho) := by
+  classical
+  unfold periodDephase
+  rw [Matrix.mul_sum, Matrix.trace_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    Matrix.trace_mul_comm ((A * globalSector N hN k) * rho) (globalSector N hN k)]
+  simp only [Matrix.mul_assoc]
+
+theorem periodDephase_coherence_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N) (rho : RegisterMatrix N) :
+    Matrix.trace (globalCoherenceObservable N hN n a * periodDephase N hN rho) = 0 := by
+  rw [trace_mul_periodDephase]
+  simp only [globalCoherenceObservable_sector_sandwich_zero N hN n hn hd,
+    zero_mul, Matrix.trace_zero, Finset.sum_const_zero]
+
+theorem periodDephase_correlation_preserved (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (rho : RegisterMatrix N) :
+    Matrix.trace (globalCorrelationOperator N hN n * periodDephase N hN rho) =
+      Matrix.trace (globalCorrelationOperator N hN n * rho) := by
+  classical
+  rw [trace_mul_periodDephase]
+  have he (k : SectorLabels N) :
+      globalSector N hN k * globalCorrelationOperator N hN n * globalSector N hN k =
+        globalCorrelationOperator N hN n * globalSector N hN k := by
+    rw [globalSector_commutes_correlation N hN n k, Matrix.mul_assoc, globalSector_idempotent]
+  simp_rw [he]
+  rw [← Matrix.trace_sum, ← Matrix.sum_mul, ← Matrix.mul_sum, globalSector_resolution, mul_one]
+
+/-- The diagonal of C vanishes on any vector fixed by an exact
+period projection, including every cyclic Fourier eigenvector. -/
+theorem coherence_diagonal_zero_of_sector (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N)
+    (k : SectorLabels N) (v : Fin N → ℂ)
+    (hv : globalSector N hN k *ᵥ v = v) :
+    ketPair N v (globalCoherenceObservable N hN n a *ᵥ v) = 0 := by
+  calc
+    _ = ketPair N (globalSector N hN k *ᵥ v)
+        (globalCoherenceObservable N hN n a *ᵥ (globalSector N hN k *ᵥ v)) := by
+      rw [hv]
+    _ = ketPair N v ((globalSector N hN k * globalCoherenceObservable N hN n a *
+        globalSector N hN k) *ᵥ v) := by
+      rw [ketPair_mulVec_left, globalSector_selfAdjoint,
+        Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      simp only [Matrix.mul_assoc]
+    _ = 0 := by
+      rw [globalCoherenceObservable_sector_sandwich_zero N hN n hn hd, Matrix.zero_mulVec]
+      simp [ketPair_apply]
+
+theorem coherence_diagonal_zero_of_eigen (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N)
+    (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    ketPair N v (globalCoherenceObservable N hN n a *ᵥ v) = 0 := by
+  classical
+  by_cases hv0 : v = 0
+  · subst v
+    simp [ketPair_apply]
+  obtain ⟨k,hk⟩ := sectorPeriod_exists_of_dvd N hN (orderOf lam)
+    (cyclicTranslation_eigen_order_dvd N hN v lam hv0 hv)
+  apply coherence_diagonal_zero_of_sector N hN n hn hd a k v
+  rw [globalSector_mulVec_of_order N hN k v lam hv, if_pos hk.symm]
+
+theorem trace_mul_ketOuter_self (N : ℕ) (A : RegisterMatrix N) (v : Fin N → ℂ) :
+    Matrix.trace (A * ketOuter N v v) = ketPair N v (A *ᵥ v) := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ketOuter, Matrix.of_apply,
+    ketPair_apply, Matrix.mulVec, dotProduct, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Rank-one dephasing of a pure state in a specified orthonormal
+basis b; the expression is defined for any finite family. -/
+noncomputable def pureBasisDephase (N : ℕ) {ι : Type*} [Fintype ι]
+    (b : ι → Fin N → ℂ) (v : Fin N → ℂ) : RegisterMatrix N :=
+  ∑ i, (star (ketPair N (b i) v) * ketPair N (b i) v) • ketOuter N (b i) (b i)
+
+/-- Complete dephasing in any orthonormal cyclic eigenbasis kills
+the coherence expectation. The stronger formula does not need
+orthonormality or completeness to establish the zero trace. -/
+theorem basisDephase_coherence_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N)
+    {ι : Type*} [Fintype ι] (b : ι → Fin N → ℂ) (lam : ι → ℂ)
+    (hb : ∀ i, cyclicTranslation N *ᵥ b i = lam i • b i) (v : Fin N → ℂ) :
+    Matrix.trace (globalCoherenceObservable N hN n a * pureBasisDephase N b v) = 0 := by
+  classical
+  unfold pureBasisDephase
+  rw [Matrix.mul_sum, Matrix.trace_sum]
+  apply Finset.sum_eq_zero
+  intro i _
+  rw [Matrix.mul_smul, Matrix.trace_smul, trace_mul_ketOuter_self,
+    coherence_diagonal_zero_of_eigen N hN n hn hd a (b i) (lam i) (hb i), smul_zero]
+
 end QuantumRegister
 end TruncatedSieveFlux
