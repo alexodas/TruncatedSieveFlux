@@ -2962,5 +2962,224 @@ theorem globalCoherenceTransition_compression (N : ℕ) (hN : 0 < N)
       simp [h, hne]
   · rw [if_neg h0, if_neg h0, primeCoherenceOperator_compression _ _ _ _ _ hp he hj hk]
 
+/-! ## Tensor contractions on arbitrary physical register vectors -/
+
+section TensorContractions
+
+open scoped ComplexOrder MatrixOrder
+
+theorem ketPair_sub_right (N : ℕ) (u v w : Fin N → ℂ) :
+    ketPair N u (v - w) = ketPair N u v - ketPair N u w := by
+  simp only [ketPair_apply, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+/-- The positive defect criterion is equivalent to contraction in the
+physical Euclidean norm, on every vector. -/
+theorem registerContraction_iff_posSemidef (N : ℕ) (A : RegisterMatrix N) :
+    registerContraction N A ↔ (1 - A.conjTranspose * A).PosSemidef := by
+  have he (v : Fin N → ℂ) :
+      ketPair N v ((1 - A.conjTranspose * A) *ᵥ v) =
+        ((registerNorm N v ^ 2 - registerNorm N (A *ᵥ v) ^ 2 : ℝ) : ℂ) := by
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec, ketPair_sub_right,
+      ← Matrix.mulVec_mulVec, ← ketPair_mulVec_left, ketPair_self_norm, ketPair_self_norm]
+    push_cast <;> rfl
+  have hh : (1 - A.conjTranspose * A : RegisterMatrix N).IsHermitian := by
+    change (1 - A.conjTranspose * A : RegisterMatrix N).conjTranspose =
+      1 - A.conjTranspose * A
+    simp [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul]
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  constructor
+  · intro h
+    refine ⟨hh, ?_⟩
+    intro v
+    change 0 ≤ ketPair N v ((1 - A.conjTranspose * A) *ᵥ v)
+    rw [he, Complex.nonneg_iff]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, and_true]
+    have hv := h v
+    nlinarith [registerNorm_nonneg N v, registerNorm_nonneg N (A *ᵥ v),
+      mul_nonneg (sub_nonneg.mpr hv)
+        (add_nonneg (registerNorm_nonneg N v) (registerNorm_nonneg N (A *ᵥ v)))]
+  · rintro ⟨_, h⟩ v
+    have hv := h v
+    change 0 ≤ ketPair N v ((1 - A.conjTranspose * A) *ᵥ v) at hv
+    rw [he, Complex.nonneg_iff] at hv
+    have hr : 0 ≤ registerNorm N v ^ 2 - registerNorm N (A *ᵥ v) ^ 2 := by
+      simpa only [Complex.ofReal_re] using hv.1
+    nlinarith [registerNorm_nonneg N v, registerNorm_nonneg N (A *ᵥ v)]
+
+theorem registerContraction_adjoint (N : ℕ) (A : RegisterMatrix N)
+    (hA : registerContraction N A) : registerContraction N A.conjTranspose := by
+  intro v
+  let w := A.conjTranspose *ᵥ v
+  have hh : ketPair N w w = ketPair N (A *ᵥ w) v := by
+    rw [ketPair_mulVec_left]
+  have hc := ketPair_norm_le N (A *ᵥ w) v
+  rw [← hh, ketPair_self_norm, norm_pow, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (registerNorm_nonneg N w)] at hc
+  have hd := mul_le_mul_of_nonneg_right (hA w) (registerNorm_nonneg N v)
+  have he := hc.trans hd
+  change registerNorm N w ≤ registerNorm N v
+  by_contra! h
+  have hp := (registerNorm_nonneg N v).trans_lt h
+  nlinarith [mul_pos hp (sub_pos.mpr h)]
+
+theorem physicalTensorOperator_mul (N : ℕ) (hN : 0 < N)
+    (A B : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p)) :
+    physicalTensorOperator N hN A * physicalTensorOperator N hN B =
+      physicalTensorOperator N hN (fun p => A p * B p) := by
+  unfold physicalTensorOperator
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul (primeRegisterDim N)]
+
+theorem physicalTensorOperator_adjoint (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p)) :
+    (physicalTensorOperator N hN A).conjTranspose =
+      physicalTensorOperator N hN (fun p => (A p).conjTranspose) := by
+  ext x y
+  simp only [physicalTensorOperator, Matrix.conjTranspose_apply, Matrix.submatrix_apply,
+    tensorMatrix_apply, star_prod]
+
+/-- A tensor of positive semidefinite local matrices is positive
+semidefinite on the entire physical register, by Gram factorization. -/
+theorem physicalTensorOperator_posSemidef (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (hA : ∀ p, (A p).PosSemidef) :
+    (physicalTensorOperator N hN A).PosSemidef := by
+  classical
+  have hex (p : N.primeFactors) :
+      ∃ C : RegisterMatrix (primeRegisterDim N p), A p = C.conjTranspose * C := by
+    obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (hA p).nonneg
+    exact ⟨C, hC⟩
+  choose C hC using hex
+  have hh : (physicalTensorOperator N hN C).conjTranspose *
+      physicalTensorOperator N hN C = physicalTensorOperator N hN A := by
+    rw [physicalTensorOperator_adjoint, physicalTensorOperator_mul]
+    congr 1
+    funext p
+    exact (hC p).symm
+  rw [← hh]
+  exact Matrix.posSemidef_conjTranspose_mul_self _
+
+/-- Difference of two product operators that differ at one local
+factor. The other physical factors are unchanged. -/
+theorem physicalTensorOperator_sub_single (N : ℕ) (hN : 0 < N)
+    (A B : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (q : N.primeFactors) (he : ∀ p, p ≠ q → A p = B p) :
+    physicalTensorOperator N hN A - physicalTensorOperator N hN B =
+      physicalTensorOperator N hN (fun p => if p = q then A p - B p else A p) := by
+  classical
+  ext x y
+  simp only [Matrix.sub_apply, physicalTensorOperator, Matrix.submatrix_apply, tensorMatrix_apply]
+  let f : N.primeFactors → ℂ := fun p => A p (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)
+  let g : N.primeFactors → ℂ := fun p => B p (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)
+  let d : N.primeFactors → ℂ := fun p => (if p = q then A p - B p else A p)
+    (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)
+  change (∏ p, f p) - (∏ p, g p) = ∏ p, d p
+  have hg : (∏ p ∈ Finset.univ.erase q, g p) = ∏ p ∈ Finset.univ.erase q, f p := by
+    apply Finset.prod_congr rfl
+    intro p hp
+    dsimp [f,g]
+    rw [he p (Finset.mem_erase.mp hp).1]
+  have hd : (∏ p ∈ Finset.univ.erase q, d p) = ∏ p ∈ Finset.univ.erase q, f p := by
+    apply Finset.prod_congr rfl
+    intro p hp
+    simp [d, f, (Finset.mem_erase.mp hp).1]
+  rw [← Finset.mul_prod_erase Finset.univ f (Finset.mem_univ q),
+    ← Finset.mul_prod_erase Finset.univ g (Finset.mem_univ q),
+    ← Finset.mul_prod_erase Finset.univ d (Finset.mem_univ q), hg, hd]
+  have hq : d q = f q - g q := by simp [d,f,g,Matrix.sub_apply]
+  rw [hq]
+  ring
+
+/-- If each local positive matrix is bounded above by identity, their
+physical tensor product is also bounded above by identity. -/
+theorem physicalTensorOperator_defect_posSemidef (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (hA : ∀ p, (A p).PosSemidef) (hD : ∀ p, (1 - A p).PosSemidef) :
+    (1 - physicalTensorOperator N hN A).PosSemidef := by
+  classical
+  let F (s : Finset N.primeFactors) (p : N.primeFactors) :
+      RegisterMatrix (primeRegisterDim N p) := if p ∈ s then A p else 1
+  have hF (s : Finset N.primeFactors) :
+      (1 - physicalTensorOperator N hN (F s)).PosSemidef := by
+    induction s using Finset.induction_on with
+    | empty =>
+      have he : F ∅ = (fun p : N.primeFactors => (1 : RegisterMatrix (primeRegisterDim N p))) := by
+        funext p
+        simp [F]
+      rw [he, physicalTensorOperator_one, sub_self]
+      exact Matrix.PosSemidef.zero
+    | @insert q s hq ih =>
+      have he : ∀ p, p ≠ q → F s p = F (insert q s) p := by
+        intro p hp
+        simp [F, hp]
+      have hp : (physicalTensorOperator N hN (F s) -
+          physicalTensorOperator N hN (F (insert q s))).PosSemidef := by
+        rw [physicalTensorOperator_sub_single N hN _ _ q he]
+        apply physicalTensorOperator_posSemidef
+        intro p
+        by_cases hp : p = q
+        · subst p
+          simp only [if_pos rfl]
+          simpa [F, hq] using hD q
+        · rw [if_neg hp]
+          unfold F
+          split
+          · exact hA p
+          · exact Matrix.PosSemidef.one
+      have hh := ih.add hp
+      rwa [sub_add_sub_cancel] at hh
+  have he : F Finset.univ = A := by
+    funext p
+    simp [F]
+  rw [← he]
+  exact hF Finset.univ
+
+/-- Full tensor contraction, including entangled input vectors. -/
+theorem physicalTensorOperator_contraction (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (hA : ∀ p, registerContraction (primeRegisterDim N p) (A p)) :
+    registerContraction N (physicalTensorOperator N hN A) := by
+  apply (registerContraction_iff_posSemidef _ _).mpr
+  rw [physicalTensorOperator_adjoint, physicalTensorOperator_mul]
+  apply physicalTensorOperator_defect_posSemidef
+  · intro p
+    exact Matrix.posSemidef_conjTranspose_mul_self _
+  · intro p
+    exact (registerContraction_iff_posSemidef _ _).mp (hA p)
+
+theorem globalCorrelationOperator_contraction (N : ℕ) (hN : 0 < N) (n : ℕ) :
+    registerContraction N (globalCorrelationOperator N hN n) := by
+  unfold globalCorrelationOperator
+  apply physicalTensorOperator_contraction
+  intro p
+  unfold correlationLocalFactor
+  split
+  · exact registerContraction_one _
+  · exact primeCorrelationOperator_contraction _ _ _
+      (Nat.prime_of_mem_primeFactors p.property).pos
+
+theorem globalCoherenceTransition_contraction (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (a : Fin N) :
+    registerContraction N (globalCoherenceTransition N hN n a) := by
+  unfold globalCoherenceTransition
+  apply physicalTensorOperator_contraction
+  intro p
+  unfold coherenceLocalFactor
+  split
+  · exact registerContraction_one _
+  · exact primeCoherenceOperator_contraction _ _ _
+      (Nat.prime_of_mem_primeFactors p.property)
+      (((Nat.factorization_le_iff_dvd hn.ne' hN.ne').mpr hd) p) _
+
+theorem globalCoherenceObservable_contraction (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (a : Fin N) :
+    registerContraction N (globalCoherenceObservable N hN n a) := by
+  unfold globalCoherenceObservable
+  apply registerContraction_average
+  · exact globalCoherenceTransition_contraction N hN n hn hd a
+  · exact registerContraction_adjoint _ _
+      (globalCoherenceTransition_contraction N hN n hn hd a)
+
+end TensorContractions
+
 end QuantumRegister
 end TruncatedSieveFlux
