@@ -1048,7 +1048,7 @@ theorem cyclicEnd_isSemisimple (N : ℕ) (hN : 0 < N) :
     (cyclicEnd N).IsSemisimple := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   apply Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-    (p := (Polynomial.X^N-1 : ℂ[X]))
+    (p := (Polynomial.X^N-1 : Polynomial ℂ))
     (Polynomial.X_pow_sub_one_separable_iff.mpr hn).squarefree
   simp [cyclicEnd_pow_dimension N hN]
 
@@ -1176,8 +1176,8 @@ theorem primeSector_projectedBasis_sum (p h : ℕ) (hp : p.Prime)
   have hh := primeSector_resolution p h hp.pos
   funext i
   have he := congrArg (fun A : RegisterMatrix (p^h) => A i x) hh
-  simpa only [Finset.sum_apply, Matrix.mulVec_single_one, Matrix.col_apply,
-    Matrix.one_apply, Pi.single_apply, eq_comm] using he
+  simpa only [Finset.sum_apply, Matrix.sum_apply, Matrix.mulVec_single_one,
+    Matrix.col_apply, Matrix.one_apply, Pi.single_apply, eq_comm] using he
 
 end QuantumRegister
 end TruncatedSieveFlux
