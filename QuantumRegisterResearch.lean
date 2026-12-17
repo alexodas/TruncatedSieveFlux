@@ -277,7 +277,9 @@ theorem congruenceProjector_commutes_translation (N d : ℕ) (hdN : d ∣ N) :
     congruenceProjector_apply, congruenceProjector_apply]
   have h := finRotate_congruence_iff N d hdN ((finRotate N).symm x) y
   rw [Equiv.apply_symm_apply] at h
-  rw [h]
+  by_cases hh : ((finRotate N).symm x).val % d = y.val % d
+  · rw [if_pos (h.mpr hh), if_pos hh]
+  · rw [if_neg (fun h' => hh (h.mp h')), if_neg hh]
 
 /-- The diagonal of the translated projector is constant. A shift by
 one preserves the congruence class exactly when the modulus is one. -/
@@ -290,7 +292,9 @@ theorem congruenceProjector_translation_diagonal (N d : ℕ) (hdN : d ∣ N)
   have h : x.val % d = (x.val+1) % d ↔ d = 1 := by
     change x.val ≡ x.val+1 [MOD d] ↔ d = 1
     rw [Nat.left_modEq_add_iff, Nat.dvd_one]
-  rw [h]
+  by_cases hh : d = 1
+  · rw [if_pos (h.mpr hh), if_pos hh]
+  · rw [if_neg (fun h' => hh (h.mp h')), if_neg hh]
 
 theorem congruenceProjector_translation_trace (N d : ℕ)
     (hN : 0 < N) (hdN : d ∣ N) :
@@ -298,7 +302,7 @@ theorem congruenceProjector_translation_trace (N d : ℕ)
       if d = 1 then 1 else 0 := by
   have hnC : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   unfold Matrix.trace
-  simp_rw [congruenceProjector_translation_diagonal N d hdN]
+  simp only [Matrix.diag_apply, congruenceProjector_translation_diagonal N d hdN]
   by_cases hd : d = 1
   · subst d
     simp [nsmul_eq_mul, hnC]
