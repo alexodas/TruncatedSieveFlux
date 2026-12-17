@@ -3451,5 +3451,207 @@ theorem cutoffCorrelation_expectation_sum (B n : ℕ) (hB : 0 < B)
       · rw [if_pos ⟨rfl, hd⟩, if_pos hd, ← pow_two, cutoffSectorAmplitude_sq]
       · rw [if_neg (fun h => hd h.2), if_neg hd, mul_zero]
 
+/-! ## Multiplicative evaluation of the physical correlation weights -/
+
+theorem sectorPeriod_moebius (N : ℕ) (k : SectorLabels N) :
+    ArithmeticFunction.moebius (sectorPeriod N k) =
+      ∏ p : N.primeFactors, ArithmeticFunction.moebius ((p : ℕ)^(k p).val) := by
+  classical
+  have hh (s : Finset N.primeFactors) :
+      ArithmeticFunction.moebius (∏ p ∈ s, (p : ℕ)^(k p).val) =
+        ∏ p ∈ s, ArithmeticFunction.moebius ((p : ℕ)^(k p).val) := by
+    induction s using Finset.induction_on with
+    | empty => simp [ArithmeticFunction.moebius_apply_one]
+    | @insert p s hp ih =>
+      have hc : ((p : ℕ)^(k p).val).Coprime (∏ q ∈ s, (q : ℕ)^(k q).val) :=
+        Nat.coprime_prod_right_iff.mpr (fun q hq =>
+          sectorPeriod_factors_pairwise N k (fun h => hp (h ▸ hq)))
+      simp only [Finset.prod_insert hp,
+        ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hc, ih]
+  rw [sectorPeriod_eq]
+  exact hh Finset.univ
+
+theorem divisorTotient_primeProduct (N d : ℕ) (hN : 0 < N) (hd : d ∣ N) :
+    (Nat.totient d : ℂ) =
+      ∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^d.factorization p) : ℂ) := by
+  obtain ⟨k,hk⟩ := sectorPeriod_exists_of_dvd N hN d hd
+  rw [← hk]
+  simp_rw [sectorPeriod_factorization]
+  exact_mod_cast sectorPeriod_totient N k
+
+theorem divisorMoebius_primeProduct (N d : ℕ) (hN : 0 < N) (hd : d ∣ N) :
+    (ArithmeticFunction.moebius d : ℂ) =
+      ∏ p : N.primeFactors, (ArithmeticFunction.moebius ((p : ℕ)^d.factorization p) : ℂ) := by
+  obtain ⟨k,hk⟩ := sectorPeriod_exists_of_dvd N hN d hd
+  rw [← hk]
+  simp_rw [sectorPeriod_factorization]
+  exact_mod_cast sectorPeriod_moebius N k
+
+theorem primeTotient_cast_ne_zero (p e : ℕ) (hp : p.Prime) :
+    (Nat.totient (p^e) : ℂ) ≠ 0 := by
+  exact_mod_cast (Nat.totient_pos.mpr (pow_pos hp.pos e)).ne'
+
+/-- The selected transition's multiplier is the Möbius/totient ratio
+of the actual integer n, not of its complementary period. -/
+theorem sectorTransitionWeight_eq (N n : ℕ) (hN : 0 < N) (hd : n ∣ N) :
+    sectorTransitionWeight N n =
+      (ArithmeticFunction.moebius n : ℂ)/(Nat.totient n : ℂ) := by
+  classical
+  rw [divisorMoebius_primeProduct N n hN hd, divisorTotient_primeProduct N n hN hd,
+    ← Finset.prod_div_distrib]
+  unfold sectorTransitionWeight
+  apply Finset.prod_congr rfl
+  intro p _
+  by_cases he : n.factorization p = 0
+  · simp [he, ArithmeticFunction.moebius_apply_one]
+  · rw [if_neg he]
+
+/-- At each retained period d=n*m, the totient multiplicity cancels
+the selected translation denominators. A shared prime of n and m
+forces a vanishing local Möbius factor. -/
+theorem sectorCorrelationWeight_mul_totient (N n m : ℕ) (hN : 0 < N)
+    (hn : 0 < n) (hm : 0 < m) (k : SectorLabels N)
+    (he : sectorPeriod N k = n*m) :
+    (Nat.totient (sectorPeriod N k) : ℂ) * sectorCorrelationWeight N n k =
+      if m.Coprime n then (ArithmeticFunction.moebius n : ℂ)*(Nat.totient m : ℂ) else 0 := by
+  classical
+  have hd : n*m ∣ N := he ▸ sectorPeriod_dvd N hN k
+  have hnd : n ∣ N := (dvd_mul_right n m).trans hd
+  have hmd : m ∣ N := (dvd_mul_left m n).trans hd
+  have hsum (p : N.primeFactors) :
+      (k p).val = n.factorization p + m.factorization p := by
+    rw [← sectorPeriod_factorization N k p, he,
+      Nat.factorization_mul hn.ne' hm.ne', Finsupp.add_apply]
+  have ht : (Nat.totient (sectorPeriod N k) : ℂ) =
+      ∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ) := by
+    exact_mod_cast sectorPeriod_totient N k
+  rw [ht]
+  unfold sectorCorrelationWeight
+  rw [← Finset.prod_mul_distrib]
+  by_cases hc : m.Coprime n
+  · rw [if_pos hc, divisorMoebius_primeProduct N n hN hnd,
+      divisorTotient_primeProduct N m hN hmd, ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro p _
+    have hp := Nat.prime_of_mem_primeFactors p.property
+    by_cases h0 : n.factorization p = 0
+    · rw [if_pos h0, hsum, h0, zero_add, pow_zero,
+        ArithmeticFunction.moebius_apply_one]
+      simp
+    · have hm0 : m.factorization p = 0 := by
+        by_contra hmne
+        exact (Nat.Prime.not_coprime_iff_dvd.mpr
+          ⟨p, hp, Nat.dvd_of_factorization_pos hmne, Nat.dvd_of_factorization_pos h0⟩) hc
+      rw [if_neg h0, hsum, hm0, add_zero, pow_zero]
+      simp only [Nat.totient_one, Nat.cast_one, mul_one]
+      have ht0 := primeTotient_cast_ne_zero (p : ℕ) (n.factorization p) hp
+      field_simp [ht0]
+  · rw [if_neg hc]
+    obtain ⟨p,hp,hpm,hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
+    let q : N.primeFactors := ⟨p, hp.mem_primeFactors (hpn.trans hnd) hN.ne'⟩
+    have hne (d : ℕ) (hd : 0 < d) (hpd : p ∣ d) : d.factorization p ≠ 0 := by
+      intro hz
+      rcases (Nat.factorization_eq_zero_iff d p).mp hz with hh | hh | hh
+      · exact hh hp
+      · exact hh hpd
+      · exact hd.ne' hh
+    have hn0 : n.factorization q ≠ 0 := hne n hn hpn
+    have hm0 : m.factorization q ≠ 0 := hne m hm hpm
+    have hk2 : 2 ≤ (k q).val := by
+      have hh := hsum q
+      omega
+    apply Finset.prod_eq_zero (Finset.mem_univ q)
+    rw [if_neg hn0, ArithmeticFunction.moebius_apply_prime_pow hp (by omega : (k q).val ≠ 0),
+      if_neg (by omega : (k q).val ≠ 1)]
+    simp
+
+/-- The diagonal correlation summand, expressed directly in terms of
+the arithmetic period and its quotient by n. -/
+theorem cutoffCorrelation_summand (B n : ℕ) (hB : 0 < B) (hn : 0 < n)
+    (k : SectorLabels (cutoffDimension B))
+    (hd : n ∣ sectorPeriod (cutoffDimension B) k) :
+    ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ)/(cutoffTotientWeight B : ℂ)) *
+      sectorCorrelationWeight (cutoffDimension B) n k =
+      if (sectorPeriod (cutoffDimension B) k / n).Coprime n then
+        (ArithmeticFunction.moebius n : ℂ) *
+          (Nat.totient (sectorPeriod (cutoffDimension B) k / n) : ℂ) /
+          (cutoffTotientWeight B : ℂ) else 0 := by
+  let m := sectorPeriod (cutoffDimension B) k / n
+  have he : sectorPeriod (cutoffDimension B) k = n*m := (Nat.mul_div_cancel' hd).symm
+  have hm : 0 < m := by
+    by_contra! hh
+    have hz : m = 0 := by omega
+    rw [hz, mul_zero] at he
+    exact (sectorPeriod_pos _ k).ne' he
+  have hw := sectorCorrelationWeight_mul_totient (cutoffDimension B) n m
+    (cutoffDimension_pos B) hn hm k he
+  change _ = if m.Coprime n then _ else 0
+  calc
+    _ = ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ) *
+        sectorCorrelationWeight (cutoffDimension B) n k) / (cutoffTotientWeight B : ℂ) := by ring
+    _ = _ := by
+      rw [hw]
+      by_cases hc : m.Coprime n <;> simp [hc]
+
+/-- Finite correlation identity for the physical cutoff state.
+The restricted totient sum is written out to keep the register module
+independent of the classical arithmetic research module. -/
+theorem cutoffCorrelation_expectation_exact (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ cutoffState B) =
+      (ArithmeticFunction.moebius n : ℂ) *
+        (∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0) /
+        (cutoffTotientWeight B : ℂ) := by
+  classical
+  let f (d : ℕ) : ℂ := if n ∣ d then
+    (if (d/n).Coprime n then (ArithmeticFunction.moebius n : ℂ) *
+      (Nat.totient (d/n) : ℂ)/(cutoffTotientWeight B : ℂ) else 0) else 0
+  rw [cutoffCorrelation_expectation_sum B n hB hn hnB]
+  calc
+    _ = ∑ k ∈ cutoffSectorLabels B, f (sectorPeriod (cutoffDimension B) k) := by
+      apply Finset.sum_congr rfl
+      intro k _
+      unfold f
+      by_cases hd : n ∣ sectorPeriod (cutoffDimension B) k
+      · simp only [if_pos hd]
+        exact cutoffCorrelation_summand B n hB hn k hd
+      · simp only [if_neg hd]
+    _ = ∑ d ∈ Finset.Icc 1 B, f d := by
+      rw [← Finset.sum_coe_sort (cutoffSectorLabels B), ← Finset.sum_coe_sort (Finset.Icc 1 B)]
+      exact Fintype.sum_equiv (cutoffSectorEquiv B) _ _
+        (fun k => congrArg f (cutoffSectorEquiv_apply B k).symm)
+    _ = ∑ d ∈ (Finset.Icc 1 B).filter (fun d => n ∣ d),
+          if (d/n).Coprime n then (ArithmeticFunction.moebius n : ℂ) *
+            (Nat.totient (d/n) : ℂ)/(cutoffTotientWeight B : ℂ) else 0 := by
+      rw [Finset.sum_filter]
+    _ = ∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then
+          (ArithmeticFunction.moebius n : ℂ)*(Nat.totient m : ℂ)/
+            (cutoffTotientWeight B : ℂ) else 0 := by
+      symm
+      refine Finset.sum_bij' (fun m _ => n*m) (fun d _ => d/n) ?_ ?_ ?_ ?_ ?_
+      · intro m hm
+        have hm' := Finset.mem_Icc.mp hm
+        apply Finset.mem_filter.mpr
+        refine ⟨Finset.mem_Icc.mpr ⟨?_, ?_⟩, ⟨m,rfl⟩⟩
+        · exact Nat.mul_pos hn (by omega)
+        · simpa [Nat.mul_comm] using (Nat.le_div_iff_mul_le hn).mp hm'.2
+      · intro d hd
+        obtain ⟨hd', hdvd⟩ := Finset.mem_filter.mp hd
+        have hd'' := Finset.mem_Icc.mp hd'
+        exact Finset.mem_Icc.mpr ⟨Nat.div_pos (Nat.le_of_dvd (by omega) hdvd) hn,
+          Nat.div_le_div_right hd''.2⟩
+      · intro m _
+        exact Nat.mul_div_cancel_left m hn
+      · intro d hd
+        exact Nat.mul_div_cancel' (Finset.mem_filter.mp hd).2
+      · intro m _
+        rw [Nat.mul_div_cancel_left m hn]
+    _ = _ := by
+      rw [Finset.mul_sum, Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro m _
+      by_cases hc : m.Coprime n <;> simp [hc]
+
 end QuantumRegister
 end TruncatedSieveFlux
