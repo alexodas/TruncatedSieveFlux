@@ -1371,5 +1371,230 @@ theorem primeCRTEquiv_apply (N : ℕ) (hN : 0 < N) (x : Fin N)
   rw [Equiv.trans_apply, finiteCRTEquiv_apply, finiteCRTCoordinates_apply]
   rfl
 
+/-! ## Tensor products in finite physical coordinates -/
+
+section TensorAlgebra
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Matrix of a finite tensor product in its actual product coordinate basis. -/
+noncomputable def tensorMatrix (n : ι → ℕ) (A : (i : ι) → RegisterMatrix (n i)) :
+    Matrix ((i : ι) → Fin (n i)) ((i : ι) → Fin (n i)) ℂ :=
+  fun x y => ∏ i, A i (x i) (y i)
+
+theorem tensorMatrix_apply (n : ι → ℕ) (A : (i : ι) → RegisterMatrix (n i))
+    (x y : (i : ι) → Fin (n i)) :
+    tensorMatrix n A x y = ∏ i, A i (x i) (y i) := by
+  unfold tensorMatrix
+  rfl
+
+theorem tensorMatrix_mul (n : ι → ℕ)
+    (A B : (i : ι) → RegisterMatrix (n i)) :
+    tensorMatrix n A * tensorMatrix n B = tensorMatrix n (fun i => A i * B i) := by
+  ext x y
+  simp only [Matrix.mul_apply, tensorMatrix_apply, ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum (fun i j => A i (x i) j * B i j (y i))).symm
+
+theorem tensorMatrix_conjTranspose (n : ι → ℕ)
+    (A : (i : ι) → RegisterMatrix (n i)) :
+    (tensorMatrix n A).conjTranspose = tensorMatrix n (fun i => (A i).conjTranspose) := by
+  ext x y
+  simp [Matrix.conjTranspose_apply, tensorMatrix_apply, star_prod]
+
+theorem tensorMatrix_one (n : ι → ℕ) :
+    tensorMatrix n (fun i => (1 : RegisterMatrix (n i))) = 1 := by
+  classical
+  ext x y
+  simp only [tensorMatrix_apply, Matrix.one_apply, Finset.prod_ite_zero,
+    Finset.prod_const_one, Finset.mem_univ, true_implies]
+  by_cases h : x = y
+  · subst y
+    simp
+  · have hh : ¬ ∀ i, x i = y i := fun h' => h (funext h')
+    rw [if_neg hh, if_neg h]
+
+theorem tensorMatrix_eq_zero_of_factor (n : ι → ℕ)
+    (A : (i : ι) → RegisterMatrix (n i)) (j : ι) (hj : A j = 0) :
+    tensorMatrix n A = 0 := by
+  ext x y
+  rw [tensorMatrix_apply, Matrix.zero_apply]
+  apply Finset.prod_eq_zero (Finset.mem_univ j)
+  rw [hj, Matrix.zero_apply]
+
+theorem tensorMatrix_trace (n : ι → ℕ) (A : (i : ι) → RegisterMatrix (n i)) :
+    Matrix.trace (tensorMatrix n A) = ∏ i, Matrix.trace (A i) := by
+  simp only [Matrix.trace, Matrix.diag_apply, tensorMatrix_apply]
+  exact (Fintype.prod_sum (fun i j => A i j j)).symm
+
+/-- Product kets and their physical inner products are genuine finite
+coordinate tensors. -/
+theorem tensorKet_pair (n : ι → ℕ)
+    (u v : (i : ι) → Fin (n i) → ℂ) :
+    (∑ x : ((i : ι) → Fin (n i)), star (∏ i, u i (x i)) * ∏ i, v i (x i)) =
+      ∏ i, ketPair (n i) (u i) (v i) := by
+  simp only [star_prod, ← Finset.prod_mul_distrib, ketPair_apply]
+  exact (Fintype.prod_sum (fun i j => star (u i j) * v i j)).symm
+
+theorem tensorMatrix_mulVec_product (n : ι → ℕ)
+    (A : (i : ι) → RegisterMatrix (n i)) (v : (i : ι) → Fin (n i) → ℂ)
+    (x : (i : ι) → Fin (n i)) :
+    (tensorMatrix n A *ᵥ (fun y => ∏ i, v i (y i))) x =
+      ∏ i, (A i *ᵥ v i) (x i) := by
+  simp only [Matrix.mulVec, dotProduct, tensorMatrix_apply, ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum (fun i j => A i (x i) j * v i j)).symm
+
+end TensorAlgebra
+
+/-! ## Global period sectors in the physical residue register -/
+
+/-- Bounded local period exponents in the actual prime-factor registers. -/
+abbrev SectorLabels (N : ℕ) :=
+  (p : N.primeFactors) → Fin (N.factorization p+1)
+
+/-- The arithmetic period corresponding to a tuple of sector labels. -/
+def sectorPeriod (N : ℕ) (k : SectorLabels N) : ℕ :=
+  ∏ p : N.primeFactors, (p : ℕ)^(k p).val
+
+theorem sectorPeriod_eq (N : ℕ) (k : SectorLabels N) :
+    sectorPeriod N k = ∏ p : N.primeFactors, (p : ℕ)^(k p).val := by
+  unfold sectorPeriod
+  rfl
+
+theorem sectorPeriod_pos (N : ℕ) (k : SectorLabels N) : 0 < sectorPeriod N k := by
+  rw [sectorPeriod_eq]
+  exact finiteRegisterDimension_pos _ (fun p =>
+    pow_pos (Nat.prime_of_mem_primeFactors p.property).pos _)
+
+theorem sectorPeriod_dvd (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    sectorPeriod N k ∣ N := by
+  rw [sectorPeriod_eq, primeRegisterDim_product N hN]
+  apply Finset.prod_dvd_prod_of_dvd
+  intro p _
+  rw [primeRegisterDim_eq]
+  exact Nat.pow_dvd_pow _ (by have := (k p).isLt; omega)
+
+/-- Tensor of all exact local sectors, transported into the original
+physical residue register by the actual CRT permutation. -/
+noncomputable def globalSector (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    RegisterMatrix N :=
+  (tensorMatrix (primeRegisterDim N)
+    (fun p => primeSector (p : ℕ) (N.factorization p) (k p).val)).submatrix
+      (primeCRTEquiv N hN) (primeCRTEquiv N hN)
+
+theorem globalSector_apply (N : ℕ) (hN : 0 < N) (k : SectorLabels N)
+    (x y : Fin N) :
+    globalSector N hN k x y =
+      ∏ p : N.primeFactors, primeSector (p : ℕ) (N.factorization p) (k p).val
+        (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p) := by
+  unfold globalSector
+  rw [Matrix.submatrix_apply, tensorMatrix_apply]
+
+theorem globalSector_selfAdjoint (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    (globalSector N hN k).conjTranspose = globalSector N hN k := by
+  ext x y
+  rw [Matrix.conjTranspose_apply, globalSector_apply, globalSector_apply, star_prod]
+  apply Finset.prod_congr rfl
+  intro p _
+  have hh := congrArg (fun A : RegisterMatrix (primeRegisterDim N p) =>
+    A (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p))
+    (primeSector_selfAdjoint (p : ℕ) (N.factorization p) (k p).val)
+  simpa only [Matrix.conjTranspose_apply] using hh
+
+theorem globalSector_idempotent (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    globalSector N hN k * globalSector N hN k = globalSector N hN k := by
+  unfold globalSector
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul]
+  congr 2
+  funext p
+  exact primeSector_idempotent _ _ _ (Nat.prime_of_mem_primeFactors p.property).pos
+    (by have := (k p).isLt; omega)
+
+theorem globalSector_mul_of_ne (N : ℕ) (hN : 0 < N)
+    (j k : SectorLabels N) (hne : j ≠ k) :
+    globalSector N hN j * globalSector N hN k = 0 := by
+  classical
+  have he : ∃ p, j p ≠ k p := by
+    by_contra! hh
+    exact hne (funext hh)
+  obtain ⟨p,hp⟩ := he
+  have hv : (j p).val ≠ (k p).val := fun h => hp (Fin.ext h)
+  have hz : primeSector (p : ℕ) (N.factorization p) (j p).val *
+      primeSector (p : ℕ) (N.factorization p) (k p).val = 0 :=
+    primeSector_mul_of_ne _ _ _ _ (Nat.prime_of_mem_primeFactors p.property).pos
+      (by have := (j p).isLt; omega) (by have := (k p).isLt; omega) hv
+  unfold globalSector
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul]
+  rw [tensorMatrix_eq_zero_of_factor _ _ p hz]
+  rfl
+
+theorem primeSector_sum_fin (p h : ℕ) (hp : 0 < p) :
+    (∑ k : Fin (h+1), primeSector p h k.val) = 1 := by
+  rw [Fin.sum_univ_eq_sum_range]
+  exact primeSector_resolution p h hp
+
+/-- The mutually orthogonal global period sectors resolve the physical
+identity. This uses all bounded exponent tuples, not just the cutoff. -/
+theorem globalSector_resolution (N : ℕ) (hN : 0 < N) :
+    (∑ k : SectorLabels N, globalSector N hN k) = 1 := by
+  classical
+  ext x y
+  simp only [Matrix.sum_apply, globalSector_apply]
+  rw [← Fintype.prod_sum]
+  have hh (p : N.primeFactors) :
+      (∑ k : Fin (N.factorization p+1), primeSector (p : ℕ) (N.factorization p) k.val
+        (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p)) =
+        (1 : RegisterMatrix (primeRegisterDim N p))
+          (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p) := by
+    have hh := congrArg (fun A : RegisterMatrix (primeRegisterDim N p) =>
+      A (primeCRTEquiv N hN x p) (primeCRTEquiv N hN y p))
+      (primeSector_sum_fin (p : ℕ) (N.factorization p)
+        (Nat.prime_of_mem_primeFactors p.property).pos)
+    simpa only [Matrix.sum_apply] using hh
+  simp_rw [hh]
+  rw [← tensorMatrix_apply, tensorMatrix_one]
+  simp only [Matrix.one_apply]
+  by_cases he : x = y
+  · rw [he]
+  · have he' : primeCRTEquiv N hN x ≠ primeCRTEquiv N hN y :=
+      fun h => he ((primeCRTEquiv N hN).injective h)
+    rw [if_neg he', if_neg he]
+
+theorem globalSector_trace (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    Matrix.trace (globalSector N hN k) =
+      ∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ) := by
+  classical
+  unfold Matrix.trace
+  simp only [Matrix.diag_apply, globalSector_apply]
+  calc
+    _ = ∑ z : ((p : N.primeFactors) → Fin (primeRegisterDim N p)),
+          ∏ p : N.primeFactors, primeSector (p : ℕ) (N.factorization p) (k p).val
+            (z p) (z p) := by
+      exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = _ := by
+      rw [← Fintype.prod_sum]
+      apply Finset.prod_congr rfl
+      intro p _
+      exact primeSector_trace _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+
+theorem globalSector_diagonal (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (x : Fin N) :
+    globalSector N hN k x x =
+      (∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ))/(N : ℂ) := by
+  rw [globalSector_apply]
+  simp_rw [primeSector_diagonal _ _ _ (Nat.prime_of_mem_primeFactors (Subtype.property _))]
+  rw [Finset.prod_div_distrib]
+  congr 1
+  have hh := primeRegisterDim_product N hN
+  exact_mod_cast (by simpa only [primeRegisterDim_eq] using hh.symm :
+    (∏ p : N.primeFactors, (p : ℕ)^N.factorization p) = N)
+
+theorem globalSector_projectedBasis_normSq (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (x : Fin N) :
+    ketPair N (globalSector N hN k *ᵥ Pi.single x 1)
+      (globalSector N hN k *ᵥ Pi.single x 1) =
+      (∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ))/(N : ℂ) := by
+  rw [ketPair_apply, projectedBasis_normSq _ _ _ (globalSector_selfAdjoint N hN k)
+    (globalSector_idempotent N hN k), globalSector_diagonal]
+
 end QuantumRegister
 end TruncatedSieveFlux
