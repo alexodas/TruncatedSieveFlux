@@ -1843,5 +1843,133 @@ theorem optimalLocalCorrelation_tendsto (n : ℕ) (hn : 0 < n) :
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with B hb
   exact ⟨(optimalLocalWindow_bounds B hb).1, (optimalLocalWindow_bounds B hb).2.1⟩
 
+/-! ## Classical corollaries and absolute variance normalization -/
+
+/-- The general mesoscopic hypotheses imply that the explicit rate
+tends to zero. No special power-law window is necessary. -/
+theorem localRate_tendsto_of_scale_ratios (H : ℕ → ℕ)
+    (hsmall : Tendsto (fun B : ℕ => (H B : ℝ)/(B : ℝ)) atTop (𝓝 0))
+    (hlarge : Tendsto (fun B : ℕ => Real.sqrt (B : ℝ)/(H B : ℝ)) atTop (𝓝 0)) :
+    Tendsto (fun B : ℕ => localRate B (H B)) atTop (𝓝 0) := by
+  have hinv : Tendsto (fun B : ℕ => (B : ℝ)⁻¹) atTop (𝓝 0) :=
+    tendsto_natCast_atTop_atTop.inv_tendsto_atTop
+  have h₁ : Tendsto (fun B : ℕ => 1/(B : ℝ)^2) atTop (𝓝 0) := by
+    simpa [one_div, inv_pow] using hinv.pow 2
+  have h₂ : Tendsto (fun B : ℕ => (H B : ℝ)^2/(B : ℝ)^2) atTop (𝓝 0) := by
+    simpa [div_pow] using hsmall.pow 2
+  unfold localRate
+  simpa using (h₁.add h₂).add hlarge
+
+/-- Full classical mesoscopic limit under the two separate scale ratios. -/
+theorem localCorrelation_tendsto_mesoscopic (H : ℕ → ℕ) (n : ℕ)
+    (hn : 0 < n)
+    (hH : ∀ᶠ B in atTop, 0 < H B)
+    (hsmall : Tendsto (fun B : ℕ => (H B : ℝ)/(B : ℝ)) atTop (𝓝 0))
+    (hlarge : Tendsto (fun B : ℕ => Real.sqrt (B : ℝ)/(H B : ℝ)) atTop (𝓝 0)) :
+    Tendsto (fun B : ℕ => localCorrelation B (H B) n
+      (localCommonPeriod B (H B) n)) atTop (𝓝 (classicalCorrelationCoefficient n)) := by
+  apply localCorrelation_tendsto_of_rate H n hn _
+    (localRate_tendsto_of_scale_ratios H hsmall hlarge)
+  have hsmall' := Metric.tendsto_nhds.mp hsmall 1 (by norm_num)
+  filter_upwards [hH, hsmall', eventually_gt_atTop (0 : ℕ)] with B hh he hb
+  have hbR : (0 : ℝ) < B := by exact_mod_cast hb
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at he
+  have hle := (div_lt_iff₀ hbR).mp he
+  have hhB : H B < B := by exact_mod_cast (show (H B : ℝ) < (B : ℝ) by linarith)
+  exact ⟨hh, hhB.le⟩
+
+/-- Each normalized variance converges to the same positive coefficient
+under the mesoscopic rate, including the scaled window. -/
+theorem localVariances_tendsto_of_rate (H : ℕ → ℕ) (n : ℕ)
+    (hn : 0 < n)
+    (hH : ∀ᶠ B in atTop, 0 < H B ∧ H B ≤ B)
+    (hR : Tendsto (fun B : ℕ => localRate B (H B)) atTop (𝓝 0)) :
+    Tendsto (fun B : ℕ => localVariance B (H B) (localCommonPeriod B (H B) n))
+      atTop (𝓝 (localCovarianceCoefficient 1)) ∧
+    Tendsto (fun B : ℕ => localVariance (n*B) (n*H B) (localCommonPeriod B (H B) n))
+      atTop (𝓝 (localCovarianceCoefficient 1)) := by
+  have h4 : Tendsto (fun B : ℕ => 4*localRate B (H B)) atTop (𝓝 0) := by
+    simpa using (tendsto_const_nhds (x := (4 : ℝ))).mul hR
+  have hbound (ε : ℝ) (hε : 0 < ε) :
+      ∀ᶠ B : ℕ in atTop, localVarianceError B (H B) n < ε := by
+    filter_upwards [Metric.tendsto_nhds.mp h4 ε hε, hH,
+      eventually_gt_atTop (0 : ℕ)] with B hr hw hb
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg
+      (by have := localRate_nonneg B (H B); positivity)] at hr
+    exact (localVarianceError_le_rate B (H B) n hb hw.1 hn hw.2).trans_lt hr
+  constructor
+  · rw [Metric.tendsto_nhds]
+    intro ε hε
+    filter_upwards [hbound ε hε, hH, eventually_gt_atTop (0 : ℕ)] with B he hw hb
+    rw [Real.dist_eq]
+    have hv := localVariance_sub_coefficient_le B (H B) (localCommonPeriod B (H B) n)
+      hb hw.1 (localCommonPeriod_pos B (H B) n)
+      (fun a ha => localCommonPeriod_dvd_left B (H B) n a hn ha)
+    exact hv.trans_lt ((le_max_left _ _ : normalizedLocalError B (H B) 1 ≤
+      localVarianceError B (H B) n).trans_lt he)
+  · rw [Metric.tendsto_nhds]
+    intro ε hε
+    filter_upwards [hbound ε hε, hH, eventually_gt_atTop (0 : ℕ)] with B he hw hb
+    rw [Real.dist_eq]
+    have hv := localVariance_sub_coefficient_le (n*B) (n*H B)
+      (localCommonPeriod B (H B) n) (Nat.mul_pos hn hb) (Nat.mul_pos hn hw.1)
+      (localCommonPeriod_pos B (H B) n)
+      (fun b hb' => localCommonPeriod_dvd_right B (H B) n b hb')
+    exact hv.trans_lt ((le_max_right _ _ : normalizedLocalError (n*B) (n*H B) 1 ≤
+      localVarianceError B (H B) n).trans_lt he)
+
+/-- Absolute value of the common limiting normalized variance. -/
+theorem localCovarianceCoefficient_one_eq_inv_pi :
+    localCovarianceCoefficient 1 = 1/(2*Real.pi^2) := by
+  rw [localCovarianceCoefficient_one, squarefreeDensity_one_eq_six_div_pi_sq]
+  ring
+
+/-- The selected window has an eventual error bound without any
+additional finite-cutoff positivity premise. -/
+theorem optimalLocalCorrelation_eventually_error_le (n : ℕ) (hn : 0 < n) :
+    ∀ᶠ B : ℕ in atTop,
+      |localCorrelation B (optimalLocalWindow B) n
+          (localCommonPeriod B (optimalLocalWindow B) n) -
+        classicalCorrelationCoefficient n| ≤
+          4*classicalRateConstant n*(B : ℝ)^(-1/3 : ℝ) := by
+  have hp : Tendsto (fun B : ℕ => (B : ℝ)^(-(1/3 : ℝ))) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/3)).comp
+      tendsto_natCast_atTop_atTop
+  have h16 : Tendsto (fun B : ℕ => 16*(B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) := by
+    rw [show (-1/3 : ℝ) = -(1/3 : ℝ) by ring]
+    simpa using (tendsto_const_nhds (x := (16 : ℝ))).mul hp
+  have hs := localCovarianceCoefficient_one_pos
+  filter_upwards [Metric.tendsto_nhds.mp h16 (localCovarianceCoefficient 1/2)
+    (by positivity), eventually_gt_atTop (0 : ℕ)] with B he hb
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at he
+  exact optimalLocalCorrelation_error_le B n hb hn he.le
+
+/-- The finite covariance is independent of the chosen complete period,
+so the factorial used in the convergence theorem is not a restriction. -/
+theorem localCrossMoment_period_independent (B H C K T U : ℕ)
+    (hT : 0 < T) (hU : 0 < U)
+    (hAT : ∀ a ∈ localWindow B H, a ∣ T)
+    (hDT : ∀ b ∈ localWindow C K, b ∣ T)
+    (hAU : ∀ a ∈ localWindow B H, a ∣ U)
+    (hDU : ∀ b ∈ localWindow C K, b ∣ U) :
+    localCrossMoment B H C K T = localCrossMoment B H C K U := by
+  rw [localCrossMoment_eq_kernel_sum B H C K T hT hAT hDT,
+    localCrossMoment_eq_kernel_sum B H C K U hU hAU hDU]
+
+/-- Pearson correlation likewise is independent of the complete period. -/
+theorem localCorrelation_period_independent (B H n T U : ℕ)
+    (hT : 0 < T) (hU : 0 < U)
+    (hAT : ∀ a ∈ localWindow B H, a ∣ T)
+    (hDT : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T)
+    (hAU : ∀ a ∈ localWindow B H, a ∣ U)
+    (hDU : ∀ b ∈ localWindow (n*B) (n*H), b ∣ U) :
+    localCorrelation B H n T = localCorrelation B H n U := by
+  unfold localCorrelation localVariance normalizedLocalCovariance
+  simp only [one_mul]
+  rw [localCrossMoment_period_independent B H (n*B) (n*H) T U hT hU hAT hDT hAU hDU,
+    localCrossMoment_period_independent B H B H T U hT hU hAT hAT hAU hAU,
+    localCrossMoment_period_independent (n*B) (n*H) (n*B) (n*H) T U
+      hT hU hDT hDT hDU hDU]
+
 end ArithmeticQuantum
 end TruncatedSieveFlux

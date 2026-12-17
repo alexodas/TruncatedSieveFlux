@@ -2860,6 +2860,33 @@ theorem squarefreeDensityTerm_summable_abs (q : ℕ) :
 noncomputable def squarefreeDensity (q : ℕ) : ℝ :=
   ∑' n : ℕ, squarefreeDensityTerm q (n+1)
 
+/-- The absolute normalization is a separate corollary of the existing
+density series and the reciprocal zeta identity at 2. -/
+theorem squarefreeDensity_one_eq_six_div_pi_sq :
+    squarefreeDensity 1 = 6 / Real.pi^2 := by
+  let f : ℕ → ℂ := fun k => (ArithmeticFunction.moebius k : ℂ)
+  have hs : 1 < (2 : ℂ).re := by norm_num
+  have hsum : Summable (fun k : ℕ => LSeries.term f (2 : ℂ) k) :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs
+  have hbridge : (squarefreeDensity 1 : ℂ) = LSeries f 2 := by
+    unfold squarefreeDensity LSeries
+    rw [Complex.ofReal_tsum, hsum.tsum_eq_zero_add, LSeries.term_zero, zero_add]
+    apply tsum_congr
+    intro k
+    rw [LSeries.term_of_ne_zero (Nat.succ_ne_zero k), Complex.cpow_two]
+    have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+    simp [squarefreeDensityTerm, hm, moebiusReal_eq_int_cast, f,
+      Complex.ofReal_div, Complex.ofReal_pow]
+  have hi : LSeries 1 (2 : ℂ) * LSeries f 2 = 1 :=
+    LSeries_one_mul_Lseries_moebius hs
+  rw [LSeries_one_eq_riemannZeta hs, riemannZeta_two, ← hbridge] at hi
+  have hreal : (Real.pi^2/6) * squarefreeDensity 1 = 1 := by
+    exact_mod_cast hi
+  have hp := Real.pi_pos
+  apply (eq_div_iff (by positivity : Real.pi^2 ≠ 0)).2
+  nlinarith only [hreal]
+
+
 /-- The finite density is the ordinary partial sum of the same series. -/
 theorem squarefreeDensityPartial_eq_range (D q : ℕ) :
     squarefreeDensityPartial D q =
