@@ -654,5 +654,204 @@ theorem density_ratio_eq_prime_product (q : ℕ) (hq : 0 < q) :
   rw [density_eq_prime_product q hq]
   field_simp [density_one_pos.ne']
 
+/-! ## Local covariance: exact finite reduction and resonance -/
+
+/-- The window of denominators B < a ≤ B+H. -/
+def localWindow (B H : ℕ) : Finset ℕ := Finset.Ioc B (B+H)
+
+theorem mem_localWindow (a B H : ℕ) :
+    a ∈ localWindow B H ↔ B < a ∧ a ≤ B+H := by
+  simp [localWindow]
+
+theorem localWindow_card (B H : ℕ) : (localWindow B H).card = H := by
+  simp [localWindow]
+
+/-- The window signal centered with respect to the actual sampling period.
+No asymptotic or arithmetic covariance formula is built into this signal. -/
+noncomputable def localCenteredSignal (B H T m : ℕ) : ℝ :=
+  ∑ a ∈ localWindow B H, moebiusReal a * centeredModularFraction m a T
+
+/-- The empirical cross moment of two centered window signals, before
+the normalization by the lengths of the two windows. -/
+noncomputable def localCrossMoment (B H C K T : ℕ) : ℝ :=
+  (∑ m ∈ Finset.range T,
+    localCenteredSignal B H T m * localCenteredSignal C K T m) / (T : ℝ)
+
+/-- The finite modular kernel used in the existing variance theorem. -/
+noncomputable def localKernel (a b : ℕ) : ℝ :=
+  ((Nat.gcd a b : ℝ)^2 - 1) / (12 * (a : ℝ) * (b : ℝ))
+
+/-- The local cross moment has the same exact GCD kernel as the global
+variance, for any common complete period of the two windows. -/
+theorem localCrossMoment_eq_kernel_sum (B H C K T : ℕ)
+    (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow C K, b ∣ T) :
+    localCrossMoment B H C K T =
+      ∑ a ∈ localWindow B H, ∑ b ∈ localWindow C K,
+        (moebiusReal a * moebiusReal b) * localKernel a b := by
+  classical
+  unfold localCrossMoment localCenteredSignal
+  calc
+    _ = (∑ m ∈ Finset.range T, ∑ a ∈ localWindow B H,
+        ∑ b ∈ localWindow C K,
+          (moebiusReal a * centeredModularFraction m a T) *
+          (moebiusReal b * centeredModularFraction m b T)) / (T : ℝ) := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro m _
+      rw [Finset.sum_mul_sum]
+    _ = (∑ a ∈ localWindow B H, ∑ b ∈ localWindow C K,
+        ∑ m ∈ Finset.range T,
+          (moebiusReal a * centeredModularFraction m a T) *
+          (moebiusReal b * centeredModularFraction m b T)) / (T : ℝ) := by
+      apply congrArg (fun z : ℝ => z / (T : ℝ))
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro a _
+      exact Finset.sum_comm
+    _ = _ := by
+      rw [Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro a ha
+      rw [Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro b hb
+      have ha' := (mem_localWindow a B H).mp ha
+      have hb' := (mem_localWindow b C K).mp hb
+      have hapos : 0 < a := by omega
+      have hbpos : 0 < b := by omega
+      have hcov := empiricalModularCovariance_gcd_general a b T hapos hbpos
+        hT (hA a ha) (hD b hb)
+      unfold localKernel
+      rw [← hcov]
+      unfold empiricalModularCovariance
+      calc
+        _ = ((moebiusReal a * moebiusReal b) *
+            ∑ m ∈ Finset.range T,
+              centeredModularFraction m a T * centeredModularFraction m b T) /
+                (T : ℝ) := by
+          congr 1
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro m _
+          ring
+        _ = _ := by ring
+
+/-- The resonance product is exactly the already established common
+factor identity, specialized to the reduced pair (1,n). -/
+theorem resonant_moebius_product (a n : ℕ) :
+    moebiusReal a * moebiusReal (n*a) =
+      moebiusReal n * coprimeSquarefreeWeight a 1 n := by
+  have h := moebius_common_factor_product a 1 n
+  have h1 : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+  rw [Nat.mul_one, h1, one_mul, Nat.mul_comm a n] at h
+  exact h
+
+/-- At an exact resonance the kernel is the constant 1/(12n)
+up to the explicit modular correction of size 1/a². -/
+theorem localKernel_resonance (a n : ℕ) (ha : 0 < a) (hn : 0 < n) :
+    localKernel a (n*a) =
+      (1 - 1/(a : ℝ)^2) / (12*(n : ℝ)) := by
+  have hd : a ∣ n*a := ⟨n, Nat.mul_comm _ _⟩
+  have hg : Nat.gcd a (n*a) = a := Nat.gcd_eq_left hd
+  have haR : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  unfold localKernel
+  rw [hg, Nat.cast_mul]
+  field_simp
+  <;> ring
+
+/-- The nonresonant GCD is bounded by the scaled window length.
+The GCD divides a nonzero difference between two integers in the same
+scaled window. -/
+theorem nonresonant_gcd_le (B H n a b : ℕ) (hn : 0 < n)
+    (ha : a ∈ localWindow B H) (hb : b ∈ localWindow (n*B) (n*H))
+    (hne : b ≠ n*a) :
+    Nat.gcd a b ≤ n*H := by
+  have ha' := (mem_localWindow a B H).mp ha
+  have hb' := (mem_localWindow b (n*B) (n*H)).mp hb
+  have hlow : n*B < n*a := Nat.mul_lt_mul_of_pos_left ha'.1 hn
+  have hupp : n*a ≤ n*B + n*H := by
+    simpa [Nat.mul_add] using Nat.mul_le_mul_left n ha'.2
+  have hda : Nat.gcd a b ∣ n*a := by
+    exact (Nat.gcd_dvd_left a b).trans ⟨n, Nat.mul_comm _ _⟩
+  have hdb : Nat.gcd a b ∣ b := Nat.gcd_dvd_right a b
+  by_cases hlt : b < n*a
+  · have hpos : 0 < n*a-b := by omega
+    have hd : Nat.gcd a b ∣ n*a-b := Nat.dvd_sub hda hdb
+    exact (Nat.le_of_dvd hpos hd).trans (by omega)
+  · have hpos : 0 < b-n*a := by omega
+    have hd : Nat.gcd a b ∣ b-n*a := Nat.dvd_sub hdb hda
+    exact (Nat.le_of_dvd hpos hd).trans (by omega)
+
+/-- Positive multiples in a local window correspond bijectively to the
+quotients in the interval between the two integer endpoint quotients. -/
+theorem localWindow_multiples_card (B H d : ℕ) (hd : 0 < d) :
+    ((localWindow B H).filter (fun a => d ∣ a)).card =
+      (B+H)/d - B/d := by
+  classical
+  rw [← Nat.card_Ioc]
+  refine Finset.card_bij' (fun a _ => a/d) (fun k _ => d*k) ?_ ?_ ?_ ?_ ?_
+  · intro a ha
+    obtain ⟨ha', had⟩ := Finset.mem_filter.mp ha
+    have ha'' := (mem_localWindow a B H).mp ha'
+    refine Finset.mem_Ioc.mpr ⟨?_, Nat.div_le_div_right ha''.2⟩
+    apply (Nat.div_lt_iff_lt_mul hd).2
+    simpa [Nat.div_mul_cancel had] using ha''.1
+  · intro k hk
+    have hk' := Finset.mem_Ioc.mp hk
+    refine Finset.mem_filter.mpr ⟨(mem_localWindow (d*k) B H).mpr ⟨?_, ?_⟩,
+      ⟨k, rfl⟩⟩
+    · simpa [Nat.mul_comm] using (Nat.div_lt_iff_lt_mul hd).mp hk'.1
+    · simpa [Nat.mul_comm] using (Nat.le_div_iff_mul_le hd).mp hk'.2
+  · intro a ha
+    exact Nat.mul_div_cancel' (Finset.mem_filter.mp ha).2
+  · intro k _
+    exact Nat.mul_div_cancel_left k hd
+
+/-- A window contains at most H/d+1 multiples of d, with no restriction
+on its starting point. The real form is convenient for weighted sums. -/
+theorem localWindow_multiples_card_le (B H d : ℕ) (hd : 0 < d) :
+    (((localWindow B H).filter (fun a => d ∣ a)).card : ℝ) ≤
+      (H : ℝ)/(d : ℝ) + 1 := by
+  rw [localWindow_multiples_card B H d hd,
+    Nat.cast_sub (Nat.div_le_div_right (by omega : B ≤ B+H))]
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+  have hlo := (abs_le.mp (integer_quotient_error_le_one B d hd)).1
+  have hhi : (((B+H)/d : ℕ) : ℝ) ≤ ((B+H : ℕ) : ℝ)/(d : ℝ) := by
+    apply (le_div_iff₀ hdR).2
+    exact_mod_cast Nat.div_mul_le_self (B+H) d
+  rw [Nat.cast_add, add_div] at hhi
+  linarith
+
+/-- Pointwise absolute bound for the signed kernel; no cancellation
+assumption is needed for the off-resonant terms. -/
+theorem abs_signed_localKernel_le (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
+    |(moebiusReal a * moebiusReal b) * localKernel a b| ≤
+      (Nat.gcd a b : ℝ)^2 / (12*(a : ℝ)*(b : ℝ)) := by
+  have hg : 0 < Nat.gcd a b := Nat.gcd_pos_of_pos_left b ha
+  have hgR : (1 : ℝ) ≤ (Nat.gcd a b : ℝ) := by exact_mod_cast (show 1 ≤ Nat.gcd a b by omega)
+  have haR : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha
+  have hbR : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb
+  have hnum : 0 ≤ (Nat.gcd a b : ℝ)^2 - 1 := by nlinarith
+  have hden : 0 < 12*(a : ℝ)*(b : ℝ) := by positivity
+  have hw : |moebiusReal a * moebiusReal b| ≤ 1 := by
+    rw [abs_mul]
+    calc
+      _ ≤ 1*1 := mul_le_mul (moebiusReal_abs_le_one a)
+        (moebiusReal_abs_le_one b) (abs_nonneg _) (by norm_num)
+      _ = _ := by norm_num
+  have hk : 0 ≤ localKernel a b := by
+    unfold localKernel
+    exact div_nonneg hnum hden.le
+  rw [abs_mul, abs_of_nonneg hk]
+  calc
+    _ ≤ 1 * localKernel a b := mul_le_mul_of_nonneg_right hw hk
+    _ = localKernel a b := one_mul _
+    _ ≤ _ := by
+      unfold localKernel
+      exact div_le_div_of_nonneg_right (by linarith) hden.le
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
