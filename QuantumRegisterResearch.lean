@@ -4690,5 +4690,389 @@ theorem trace_ketOuter_mul_ketOuter (N : ℕ) (u v w z : Fin N → ℂ) :
       intro i _
       rw [Finset.mul_sum]
 
+/-! ## Arithmetic entries of the physical prime reduced state -/
+
+/-- The genuinely retained period with the chosen prime factor removed. -/
+noncomputable def sectorComplementPeriod (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) : ℕ :=
+  ∏ q ∈ Finset.univ.erase p, (q : ℕ)^(j q).val
+
+theorem sectorComplementPeriod_pos (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) : 0 < sectorComplementPeriod N p j := by
+  unfold sectorComplementPeriod
+  exact Finset.prod_pos (fun q _ => pow_pos (Nat.prime_of_mem_primeFactors q.property).pos _)
+
+theorem sectorPeriod_eq_prime_mul_complement (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) :
+    sectorPeriod N j = (p : ℕ)^(j p).val * sectorComplementPeriod N p j := by
+  classical
+  unfold sectorPeriod sectorComplementPeriod
+  exact (Finset.mul_prod_erase Finset.univ (fun q : N.primeFactors =>
+    (q : ℕ)^(j q).val) (Finset.mem_univ p)).symm
+
+theorem sectorComplementPeriod_coprime (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) : (sectorComplementPeriod N p j).Coprime (p : ℕ) := by
+  classical
+  apply Nat.Coprime.symm
+  unfold sectorComplementPeriod
+  apply Nat.coprime_prod_right_iff.mpr
+  intro q hq
+  have hc : (p : ℕ).Coprime (q : ℕ) :=
+    (Nat.coprime_primes (Nat.prime_of_mem_primeFactors p.property)
+      (Nat.prime_of_mem_primeFactors q.property)).mpr
+      (Subtype.coe_ne_coe.mpr (Ne.symm (Finset.mem_erase.mp hq).1))
+  simpa only [pow_one] using Nat.Coprime.pow 1 (j q).val hc
+
+theorem sectorComplementPeriod_factorization (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) (q : ComplementIndex p) :
+    (sectorComplementPeriod N p j).factorization q.val = (j q.val).val := by
+  classical
+  unfold sectorComplementPeriod
+  rw [Nat.factorization_prod_apply (fun r _ =>
+    (pow_pos (Nat.prime_of_mem_primeFactors r.property).pos _).ne')]
+  rw [Finset.sum_eq_single_of_mem q.val q.property]
+  · exact Nat.factorization_pow_self (Nat.prime_of_mem_primeFactors q.val.property)
+  · intro r _ hrq
+    have hne : (r : ℕ) ≠ (q.val : ℕ) := fun h => hrq (Subtype.ext h)
+    rw [(Nat.prime_of_mem_primeFactors r.property).factorization_pow]
+    simp [Finsupp.single_apply, hne]
+
+theorem sectorComplementPeriod_eq_iff (N : ℕ) (p : N.primeFactors)
+    (j k : SectorLabels N) :
+    sectorComplementPeriod N p j = sectorComplementPeriod N p k ↔
+      ∀ q : ComplementIndex p, j q.val = k q.val := by
+  classical
+  constructor
+  · intro h q
+    apply Fin.ext
+    rw [← sectorComplementPeriod_factorization N p j q,
+      ← sectorComplementPeriod_factorization N p k q, h]
+  · intro h
+    unfold sectorComplementPeriod
+    apply Finset.prod_congr rfl
+    intro q hq
+    have he : j q = k q := h ⟨q,hq⟩
+    rw [he]
+
+/-- Splitting a physical period into its bounded chosen-prime exponent
+and a coprime complementary period is unique. -/
+theorem sectorPeriod_eq_prime_mul_iff (N : ℕ) (p : N.primeFactors)
+    (j : SectorLabels N) (i : Fin (N.factorization p+1)) (m : ℕ)
+    (hm : 0 < m) (hc : m.Coprime (p : ℕ)) :
+    sectorPeriod N j = (p : ℕ)^i.val * m ↔
+      j p = i ∧ sectorComplementPeriod N p j = m := by
+  classical
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hpow : 0 < (p : ℕ)^i.val := pow_pos hp.pos _
+  constructor
+  · intro he
+    have hz : m.factorization p = 0 := by
+      by_contra hn
+      exact (Nat.Prime.not_coprime_iff_dvd.mpr
+        ⟨p, hp, Nat.dvd_of_factorization_pos hn, dvd_rfl⟩) hc
+    have hf := sectorPeriod_factorization N j p
+    rw [he, Nat.factorization_mul hpow.ne' hm.ne', Finsupp.add_apply,
+      Nat.factorization_pow_self hp, hz, add_zero] at hf
+    have hj : j p = i := Fin.ext hf.symm
+    refine ⟨hj, ?_⟩
+    rw [sectorPeriod_eq_prime_mul_complement N p j, hj] at he
+    have hh := congrArg (fun d : ℕ => d / (p : ℕ)^i.val) he
+    simpa only [Nat.mul_div_cancel_left _ hpow] using hh
+  · rintro ⟨hj,hc'⟩
+    rw [sectorPeriod_eq_prime_mul_complement N p j, hj, hc']
+
+/-- Both prime powers fit with the same complementary period exactly
+when the larger exponent fits. -/
+theorem primePower_cutoff_iff (B p i l m : ℕ) (hp : 0 < p) :
+    p^i*m ≤ B ∧ p^l*m ≤ B ↔ m ≤ B/(p^(max i l)) := by
+  have mono (a b : ℕ) (hab : a ≤ b) : p^a ≤ p^b := by
+    have he : b = a + (b-a) := by omega
+    rw [he, pow_add]
+    have hpos : 0 < p^(b-a) := pow_pos hp _
+    have hle : 1 ≤ p^(b-a) := by omega
+    calc
+      p^a = p^a * 1 := by simp
+      _ ≤ _ := Nat.mul_le_mul_left _ hle
+  constructor
+  · rintro ⟨hi,hl⟩
+    apply (Nat.le_div_iff_mul_le (pow_pos hp (max i l))).mpr
+    rcases le_total i l with hh | hh
+    · rw [max_eq_right hh]
+      simpa only [Nat.mul_comm] using hl
+    · rw [max_eq_left hh]
+      simpa only [Nat.mul_comm] using hi
+  · intro h
+    have hh : p^(max i l)*m ≤ B := by
+      simpa only [Nat.mul_comm] using
+        (Nat.le_div_iff_mul_le (pow_pos hp (max i l))).mp h
+    exact ⟨(Nat.mul_le_mul_right m (mono i (max i l) (le_max_left _ _))).trans hh,
+      (Nat.mul_le_mul_right m (mono l (max i l) (le_max_right _ _))).trans hh⟩
+
+/-- The selected local sector vector indexed directly by the exponent. -/
+noncomputable def primeSectorVector (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors) (i : Fin (N.factorization p+1)) (a : Fin N) :
+    Fin (primeRegisterDim N p) → ℂ :=
+  primeUnitKet (p : ℕ) (N.factorization p) i.val (primeCRTEquiv N hN a p)
+
+theorem primeSectorVector_pair (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors) (i l : Fin (N.factorization p+1)) (a : Fin N) :
+    ketPair (primeRegisterDim N p) (primeSectorVector N hN p i a)
+      (primeSectorVector N hN p l a) = if i = l then 1 else 0 := by
+  classical
+  unfold primeSectorVector
+  rw [primeUnitKet_pair _ _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+    (by have := i.isLt; omega) (by have := l.isLt; omega)]
+  by_cases h : i = l
+  · rw [if_pos h, if_pos (congrArg Fin.val h)]
+  · rw [if_neg h, if_neg (fun he => h (Fin.ext he))]
+
+/-- Matrix coefficient of the actual reduced physical density operator.
+The arithmetic expression below is not its definition. -/
+noncomputable def cutoffPrimeReducedEntry (B : ℕ) (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) : ℂ :=
+  ketPair (primeRegisterDim (cutoffDimension B) p)
+    (primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p i
+      ⟨0, cutoffDimension_pos B⟩)
+    (cutoffPrimeReducedState B p *ᵥ
+      primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p l
+        ⟨0, cutoffDimension_pos B⟩)
+
+theorem cutoffPrimeReducedEntry_double (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i l =
+      ∑ j ∈ cutoffSectorLabels B, ∑ k ∈ cutoffSectorLabels B,
+        if j p = i ∧ k p = l ∧
+          sectorComplementPeriod (cutoffDimension B) p j =
+            sectorComplementPeriod (cutoffDimension B) p k then
+          (cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B k : ℂ)
+        else 0 := by
+  classical
+  unfold cutoffPrimeReducedEntry
+  rw [cutoffPrimeReducedState_expansion B hB p, Matrix.sum_mulVec, ketPair_sum_right]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Matrix.sum_mulVec, ketPair_sum_right]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [Matrix.smul_mulVec, ketPair_smul_right]
+  by_cases h : sectorComplementPeriod (cutoffDimension B) p j =
+      sectorComplementPeriod (cutoffDimension B) p k
+  · have hc := (sectorComplementPeriod_eq_iff _ p j k).mp h
+    rw [if_pos hc, ketOuter_mulVec, ketPair_smul_right]
+    have hj : ketPair (primeRegisterDim (cutoffDimension B) p)
+        (primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p i
+          ⟨0, cutoffDimension_pos B⟩)
+        (localSectorKet (cutoffDimension B) (cutoffDimension_pos B) p j
+          ⟨0, cutoffDimension_pos B⟩) = if i = j p then 1 else 0 :=
+      primeSectorVector_pair _ _ p i (j p) _
+    have hk : ketPair (primeRegisterDim (cutoffDimension B) p)
+        (localSectorKet (cutoffDimension B) (cutoffDimension_pos B) p k
+          ⟨0, cutoffDimension_pos B⟩)
+        (primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p l
+          ⟨0, cutoffDimension_pos B⟩) = if k p = l then 1 else 0 :=
+      primeSectorVector_pair _ _ p (k p) l _
+    rw [hj,hk]
+    by_cases hji : j p = i
+    · by_cases hkl : k p = l
+      · rw [if_pos hji.symm, if_pos hkl, if_pos ⟨hji,hkl,h⟩, one_mul, mul_one]
+      · have hnot : ¬ (j p = i ∧ k p = l ∧
+            sectorComplementPeriod (cutoffDimension B) p j =
+              sectorComplementPeriod (cutoffDimension B) p k) := fun hh => hkl hh.2.1
+        rw [if_pos hji.symm, if_neg hkl, if_neg hnot]
+        simp
+    · have hnot : ¬ (j p = i ∧ k p = l ∧
+          sectorComplementPeriod (cutoffDimension B) p j =
+            sectorComplementPeriod (cutoffDimension B) p k) := fun hh => hji hh.1
+      rw [if_neg (Ne.symm hji), if_neg hnot]
+      simp
+  · have hc : ¬ ∀ q : ComplementIndex p, j q.val = k q.val :=
+      fun hh => h ((sectorComplementPeriod_eq_iff _ p j k).mpr hh)
+    rw [if_neg hc, Matrix.zero_mulVec]
+    simp [ketPair_apply, h]
+
+/-- The retained label of any given positive period at most B. -/
+noncomputable def selectedLabelOfPeriod (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B) :
+    SectorLabels (cutoffDimension B) :=
+  ((cutoffSectorEquiv B).symm ⟨d, Finset.mem_Icc.mpr ⟨hd,hdB⟩⟩).val
+
+theorem selectedLabelOfPeriod_mem (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B) :
+    selectedLabelOfPeriod B d hd hdB ∈ cutoffSectorLabels B :=
+  ((cutoffSectorEquiv B).symm ⟨d, Finset.mem_Icc.mpr ⟨hd,hdB⟩⟩).property
+
+theorem selectedLabelOfPeriod_period (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B) :
+    sectorPeriod (cutoffDimension B) (selectedLabelOfPeriod B d hd hdB) = d := by
+  have he := cutoffSectorEquiv_apply B
+    ((cutoffSectorEquiv B).symm ⟨d, Finset.mem_Icc.mpr ⟨hd,hdB⟩⟩)
+  rw [Equiv.apply_symm_apply] at he
+  exact he.symm
+
+/-- For a fixed row label the inner sum has at most one surviving
+column: the label with the same complementary period and exponent l. -/
+theorem cutoffPrimeReducedEntry_inner (B : ℕ)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1))
+    (j : SectorLabels (cutoffDimension B)) :
+    (∑ k ∈ cutoffSectorLabels B,
+        if j p = i ∧ k p = l ∧
+          sectorComplementPeriod (cutoffDimension B) p j =
+            sectorComplementPeriod (cutoffDimension B) p k then
+          (cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B k : ℂ) else 0) =
+      if j p = i ∧ (p : ℕ)^l.val * sectorComplementPeriod (cutoffDimension B) p j ≤ B then
+        (cutoffSectorAmplitude B j : ℂ) *
+          (cutoffPeriodAmplitude B ((p : ℕ)^l.val * sectorComplementPeriod (cutoffDimension B) p j) : ℂ)
+      else 0 := by
+  classical
+  let m := sectorComplementPeriod (cutoffDimension B) p j
+  have hm : 0 < m := sectorComplementPeriod_pos _ p j
+  have hc : m.Coprime (p : ℕ) := sectorComplementPeriod_coprime _ p j
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hpos : 0 < (p : ℕ)^l.val * m := Nat.mul_pos (pow_pos hp.pos _) hm
+  change (∑ k ∈ cutoffSectorLabels B,
+    if j p = i ∧ k p = l ∧ m = sectorComplementPeriod (cutoffDimension B) p k then
+      (cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B k : ℂ) else 0) =
+    if j p = i ∧ (p : ℕ)^l.val * m ≤ B then
+      (cutoffSectorAmplitude B j : ℂ)*(cutoffPeriodAmplitude B ((p : ℕ)^l.val*m) : ℂ) else 0
+  by_cases h : j p = i ∧ (p : ℕ)^l.val*m ≤ B
+  · let k := selectedLabelOfPeriod B ((p : ℕ)^l.val*m) hpos h.2
+    have hmem : k ∈ cutoffSectorLabels B := selectedLabelOfPeriod_mem _ _ _ _
+    have he : sectorPeriod (cutoffDimension B) k = (p : ℕ)^l.val*m :=
+      selectedLabelOfPeriod_period _ _ _ _
+    have hk := (sectorPeriod_eq_prime_mul_iff _ p k l m hm hc).mp he
+    rw [if_pos h, Finset.sum_eq_single_of_mem k hmem]
+    · rw [if_pos ⟨h.1,hk.1,hk.2.symm⟩]
+      unfold cutoffSectorAmplitude cutoffPeriodAmplitude
+      rw [he]
+    · intro k' _ hk'
+      apply if_neg
+      intro hh
+      have he' := (sectorPeriod_eq_prime_mul_iff _ p k' l m hm hc).mpr ⟨hh.2.1,hh.2.2.symm⟩
+      exact hk' (sectorPeriod_injective _ (he'.trans he.symm))
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero
+    intro k hk
+    apply if_neg
+    intro hh
+    have he := (sectorPeriod_eq_prime_mul_iff _ p k l m hm hc).mpr ⟨hh.2.1,hh.2.2.symm⟩
+    have hb := (mem_cutoffSectorLabels B k).mp hk
+    rw [he] at hb
+    exact h ⟨hh.1,hb⟩
+
+theorem cutoffPrimeReducedEntry_single (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i l =
+      ∑ j ∈ cutoffSectorLabels B,
+        if j p = i ∧ (p : ℕ)^l.val * sectorComplementPeriod (cutoffDimension B) p j ≤ B then
+          (cutoffSectorAmplitude B j : ℂ) *
+            (cutoffPeriodAmplitude B ((p : ℕ)^l.val *
+              sectorComplementPeriod (cutoffDimension B) p j) : ℂ) else 0 := by
+  rw [cutoffPrimeReducedEntry_double B hB p i l]
+  apply Finset.sum_congr rfl
+  intro j _
+  exact cutoffPrimeReducedEntry_inner B p i l j
+
+/-- Multiplicativity of the two physical amplitudes on a shared
+coprime complementary period. -/
+theorem cutoffPrimeReducedEntry_amplitude (B p i l m : ℕ) (hc : m.Coprime p) :
+    (cutoffPeriodAmplitude B (p^i*m) : ℂ)*(cutoffPeriodAmplitude B (p^l*m) : ℂ) =
+      ((Real.sqrt (Nat.totient (p^i) : ℝ) : ℂ) *
+        (Real.sqrt (Nat.totient (p^l) : ℝ) : ℂ)) *
+        (Nat.totient m : ℂ)/(cutoffTotientWeight B : ℂ) := by
+  have hi : m.Coprime (p^i) := by
+    simpa only [pow_one] using Nat.Coprime.pow 1 i hc
+  have hl : m.Coprime (p^l) := by
+    simpa only [pow_one] using Nat.Coprime.pow 1 l hc
+  rw [cutoffPeriodAmplitude_mul_coprime _ _ _ hi, cutoffPeriodAmplitude_mul_coprime _ _ _ hl,
+    Complex.ofReal_mul, Complex.ofReal_mul]
+  calc
+    _ = ((Real.sqrt (Nat.totient (p^i) : ℝ) : ℂ) *
+      (Real.sqrt (Nat.totient (p^l) : ℝ) : ℂ)) * (cutoffPeriodAmplitude B m : ℂ)^2 := by ring
+    _ = _ := by rw [cutoffPeriodAmplitude_sq]; ring
+
+/-- Exact arithmetic entries of the independently constructed reduced
+density matrix. The cutoff on the common complementary period is
+determined by the larger of the two local period exponents. -/
+theorem cutoffPrimeReducedEntry_exact (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i l =
+      ((Real.sqrt (Nat.totient ((p : ℕ)^i.val) : ℝ) : ℂ) *
+        (Real.sqrt (Nat.totient ((p : ℕ)^l.val) : ℝ) : ℂ)) *
+      (∑ m ∈ Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val))),
+        if m.Coprime (p : ℕ) then (Nat.totient m : ℂ) else 0) /
+        (cutoffTotientWeight B : ℂ) := by
+  classical
+  let s := (cutoffSectorLabels B).filter (fun j => j p = i ∧
+    (p : ℕ)^l.val * sectorComplementPeriod (cutoffDimension B) p j ≤ B)
+  let t := (Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val)))).filter
+    (fun m => m.Coprime (p : ℕ))
+  let f (j : SectorLabels (cutoffDimension B)) : ℂ :=
+    (cutoffSectorAmplitude B j : ℂ) *
+      (cutoffPeriodAmplitude B ((p : ℕ)^l.val * sectorComplementPeriod (cutoffDimension B) p j) : ℂ)
+  let g (m : ℕ) : ℂ :=
+    ((Real.sqrt (Nat.totient ((p : ℕ)^i.val) : ℝ) : ℂ) *
+      (Real.sqrt (Nat.totient ((p : ℕ)^l.val) : ℝ) : ℂ)) *
+        (Nat.totient m : ℂ)/(cutoffTotientWeight B : ℂ)
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hs (j : SectorLabels (cutoffDimension B)) (hj : j ∈ s) :
+      sectorComplementPeriod (cutoffDimension B) p j ∈ t := by
+    have hh := Finset.mem_filter.mp hj
+    have hb := (mem_cutoffSectorLabels B j).mp hh.1
+    rw [sectorPeriod_eq_prime_mul_complement _ p j, hh.2.1] at hb
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_Icc.mpr ⟨sectorComplementPeriod_pos _ p j, ?_⟩,
+      sectorComplementPeriod_coprime _ p j⟩
+    exact (primePower_cutoff_iff B p i.val l.val
+      (sectorComplementPeriod (cutoffDimension B) p j) hp.pos).mp ⟨hb,hh.2.2⟩
+  have ht (m : ℕ) (hm : m ∈ t) : 0 < m ∧ m.Coprime (p : ℕ) ∧
+      (p : ℕ)^i.val*m ≤ B ∧ (p : ℕ)^l.val*m ≤ B := by
+    have hh := Finset.mem_filter.mp hm
+    have hh' := Finset.mem_Icc.mp hh.1
+    exact ⟨hh'.1, hh.2, (primePower_cutoff_iff B p i.val l.val m hp.pos).mpr hh'.2⟩
+  let back (m : ℕ) (hm : m ∈ t) : SectorLabels (cutoffDimension B) :=
+    selectedLabelOfPeriod B ((p : ℕ)^i.val*m)
+      (Nat.mul_pos (pow_pos hp.pos _) (ht m hm).1) (ht m hm).2.2.1
+  have back_period (m : ℕ) (hm : m ∈ t) :
+      sectorPeriod (cutoffDimension B) (back m hm) = (p : ℕ)^i.val*m :=
+    selectedLabelOfPeriod_period _ _ _ _
+  have back_parts (m : ℕ) (hm : m ∈ t) :
+      back m hm p = i ∧ sectorComplementPeriod (cutoffDimension B) p (back m hm) = m :=
+    (sectorPeriod_eq_prime_mul_iff _ p (back m hm) i m
+      (ht m hm).1 (ht m hm).2.1).mp (back_period m hm)
+  calc
+    _ = ∑ j ∈ s, f j := by
+      rw [cutoffPrimeReducedEntry_single B hB p i l]
+      dsimp only [s, f]
+      rw [Finset.sum_filter]
+    _ = ∑ m ∈ t, g m := by
+      symm
+      refine Finset.sum_bij' back
+        (fun j _ => sectorComplementPeriod (cutoffDimension B) p j) ?_ ?_ ?_ ?_ ?_
+      · intro m hm
+        apply Finset.mem_filter.mpr
+        refine ⟨selectedLabelOfPeriod_mem _ _ _ _, (back_parts m hm).1, ?_⟩
+        rw [(back_parts m hm).2]
+        exact (ht m hm).2.2.2
+      · intro j hj
+        exact hs j hj
+      · intro m hm
+        exact (back_parts m hm).2
+      · intro j hj
+        apply sectorPeriod_injective (cutoffDimension B)
+        rw [back_period, sectorPeriod_eq_prime_mul_complement _ p j,
+          (Finset.mem_filter.mp hj).2.1]
+      · intro m hm
+        change g m = (cutoffPeriodAmplitude B
+          (sectorPeriod (cutoffDimension B) (back m hm)) : ℂ) *
+            (cutoffPeriodAmplitude B ((p : ℕ)^l.val *
+              sectorComplementPeriod (cutoffDimension B) p (back m hm)) : ℂ)
+        rw [back_period, (back_parts m hm).2]
+        exact (cutoffPrimeReducedEntry_amplitude B p i.val l.val m (ht m hm).2.1).symm
+    _ = _ := by
+      dsimp only [t, g]
+      rw [← Finset.sum_filter, Finset.mul_sum, Finset.sum_div]
+
+
 end QuantumRegister
 end TruncatedSieveFlux
