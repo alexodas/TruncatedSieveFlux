@@ -1939,7 +1939,8 @@ theorem cutoffDimension_pos (B : ℕ) : 0 < cutoffDimension B := by
   unfold cutoffDimension
   apply Finset.lcm_ne_zero_iff.mpr
   intro d hd
-  exact (Finset.mem_Icc.mp hd).1.ne'
+  have h := (Finset.mem_Icc.mp hd).1
+  omega
 
 theorem dvd_cutoffDimension (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B) :
     d ∣ cutoffDimension B := by
@@ -1979,9 +1980,12 @@ theorem cutoffDimension_factorization (B p : ℕ) (hB : 0 < B) (hp : p.Prime) :
   · unfold cutoffDimension
     apply finiteLCM_factorization_le
     · intro a ha
-      exact (Finset.mem_Icc.mp ha).1.ne'
+      have h := (Finset.mem_Icc.mp ha).1
+      omega
     · intro a ha
-      have ha0 : a ≠ 0 := (Finset.mem_Icc.mp ha).1.ne'
+      have ha0 : a ≠ 0 := by
+        have h := (Finset.mem_Icc.mp ha).1
+        omega
       apply (Nat.le_log_iff_pow_le hp.one_lt hB.ne').mpr
       exact (Nat.le_of_dvd (Nat.pos_of_ne_zero ha0)
         ((hp.pow_dvd_iff_le_factorization ha0).mpr le_rfl)).trans
@@ -2029,9 +2033,9 @@ integers up to B, not all divisors of the much larger register. -/
 noncomputable def cutoffSectorEquiv (B : ℕ) :
     cutoffSectorLabels B ≃ Finset.Icc 1 B :=
   Equiv.ofBijective
-    (fun k => ⟨sectorPeriod (cutoffDimension B) k,
-      Finset.mem_Icc.mpr ⟨sectorPeriod_pos _ k,
-        (mem_cutoffSectorLabels B k).mp k.property⟩⟩)
+    (fun k : cutoffSectorLabels B => ⟨sectorPeriod (cutoffDimension B) k.val,
+      Finset.mem_Icc.mpr ⟨Nat.succ_le_of_lt (sectorPeriod_pos (cutoffDimension B) k.val),
+        (mem_cutoffSectorLabels B k.val).mp k.property⟩⟩)
     (by
       constructor
       · intro j k h
@@ -2055,11 +2059,12 @@ theorem cutoffSector_sum_totient (B : ℕ) :
   classical
   calc
     _ = ∑ k : cutoffSectorLabels B, Nat.totient (sectorPeriod (cutoffDimension B) k) :=
-      (Finset.sum_coe_sort _).symm
+      (Finset.sum_coe_sort (cutoffSectorLabels B)
+        (fun k => Nat.totient (sectorPeriod (cutoffDimension B) k))).symm
     _ = ∑ d : Finset.Icc 1 B, Nat.totient (d : ℕ) := by
       exact Fintype.sum_equiv (cutoffSectorEquiv B) _ _
         (fun k => congrArg Nat.totient (cutoffSectorEquiv_apply B k).symm)
-    _ = _ := Finset.sum_coe_sort _
+    _ = _ := Finset.sum_coe_sort (Finset.Icc 1 B) Nat.totient
 
 end QuantumRegister
 end TruncatedSieveFlux
