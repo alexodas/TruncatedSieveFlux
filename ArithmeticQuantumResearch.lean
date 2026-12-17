@@ -426,5 +426,223 @@ theorem restrictedTotientSum_sub_density_le (X q : ℕ)
               (X : ℝ) * (q.divisors.card : ℝ) / 2 := add_le_add ha hb
         _ = _ := by ring
 
+/-! ## Relative squarefree densities -/
+
+/-- The set counted by the existing density, with no change of normalization. -/
+noncomputable def squarefreeSet (X q : ℕ) : Finset ℕ := by
+  classical
+  exact (Finset.Icc 1 X).filter (fun m => m.Coprime q ∧ Squarefree m)
+
+theorem count_eq_squarefreeSet_card (X q : ℕ) :
+    coprimeSquarefreeCount X 1 q = ((squarefreeSet X q).card : ℝ) :=
+  coprimeSquarefreeCount_one_eq_card X q
+
+theorem mem_squarefreeSet (m X q : ℕ) :
+    m ∈ squarefreeSet X q ↔ 0 < m ∧ m ≤ X ∧ m.Coprime q ∧ Squarefree m := by
+  classical
+  simp only [squarefreeSet, Finset.mem_filter, Finset.mem_Icc]
+  omega
+
+/-- Split the squarefree count into integers avoiding p and those equal
+to p times a squarefree integer avoiding both p and q. -/
+theorem squarefreeSet_card_prime_split (X q p : ℕ)
+    (hp : p.Prime) (hpq : ¬ p ∣ q) :
+    (squarefreeSet X q).card =
+      (squarefreeSet X (p*q)).card + (squarefreeSet (X/p) (p*q)).card := by
+  classical
+  let S := squarefreeSet X q
+  have hcop : p.Coprime q := hp.coprime_iff_not_dvd.mpr hpq
+  have havoid : S.filter (fun m => ¬ p ∣ m) = squarefreeSet X (p*q) := by
+    ext m
+    simp only [S, Finset.mem_filter, mem_squarefreeSet, Nat.coprime_mul_iff_right]
+    have hc : m.Coprime p ↔ ¬ p ∣ m := by
+      rw [Nat.coprime_comm]
+      exact hp.coprime_iff_not_dvd
+    rw [hc]
+    tauto
+  have hdiv : (squarefreeSet (X/p) (p*q)).card =
+      (S.filter (fun m => p ∣ m)).card := by
+    refine Finset.card_bij' (fun m _ => p*m) (fun m _ => m/p) ?_ ?_ ?_ ?_
+    · intro m hm
+      obtain ⟨hmpos, hmX, hmc, hms⟩ := (mem_squarefreeSet m (X/p) (p*q)).mp hm
+      obtain ⟨hmp, hmq⟩ := Nat.coprime_mul_iff_right.mp hmc
+      apply Finset.mem_filter.mpr
+      refine ⟨(mem_squarefreeSet (p*m) X q).mpr ⟨Nat.mul_pos hp.pos hmpos, ?_, ?_, ?_⟩,
+        ⟨m, rfl⟩⟩
+      · simpa [Nat.mul_comm] using (Nat.le_div_iff_mul_le hp.pos).mp hmX
+      · exact Nat.coprime_mul_iff_left.mpr ⟨hcop, hmq⟩
+      · exact Nat.squarefree_mul_iff.mpr ⟨hmp.symm, hp.squarefree, hms⟩
+    · intro m hm
+      obtain ⟨hm', hd⟩ := Finset.mem_filter.mp hm
+      obtain ⟨hmpos, hmX, hmq, hms⟩ := (mem_squarefreeSet m X q).mp hm'
+      have hmul : p*(m/p) = m := Nat.mul_div_cancel' hd
+      have hsf : Squarefree (p*(m/p)) := by rwa [hmul]
+      obtain ⟨hpc, _, hms'⟩ := Nat.squarefree_mul_iff.mp hsf
+      have hcq : (m/p).Coprime q := by
+        apply hmq.of_dvd_left
+        exact ⟨p, by rw [Nat.mul_comm, hmul]⟩
+      refine (mem_squarefreeSet (m/p) (X/p) (p*q)).mpr
+        ⟨Nat.div_pos (Nat.le_of_dvd hmpos hd) hp.pos,
+          Nat.div_le_div_right hmX, Nat.coprime_mul_iff_right.mpr ⟨hpc.symm, hcq⟩, hms'⟩
+    · intro m _
+      exact Nat.mul_div_cancel_left m hp.pos
+    · intro m hm
+      exact Nat.mul_div_cancel' (Finset.mem_filter.mp hm).2
+  have hsplit := Finset.card_filter_add_card_filter_not (s := S) (fun m => p ∣ m)
+  rw [← hdiv, havoid] at hsplit
+  omega
+
+theorem squarefreeCount_prime_split (X q p : ℕ)
+    (hp : p.Prime) (hpq : ¬ p ∣ q) :
+    coprimeSquarefreeCount X 1 q =
+      coprimeSquarefreeCount X 1 (p*q) + coprimeSquarefreeCount (X/p) 1 (p*q) := by
+  simp only [count_eq_squarefreeSet_card]
+  exact_mod_cast squarefreeSet_card_prime_split X q p hp hpq
+
+/-- A coefficient with quadratic growth cannot be bounded by a fixed
+linear error on every positive integer. -/
+theorem coefficient_eq_zero_of_quadratic_bound (a C : ℝ)
+    (hC : 0 ≤ C)
+    (h : ∀ k : ℕ, 0 < k → |(k : ℝ)^2 * a| ≤ (k : ℝ) * C) :
+    a = 0 := by
+  by_contra ha
+  have ha' : 0 < |a| := abs_pos.mpr ha
+  obtain ⟨k, hk⟩ := exists_nat_gt (C / |a|)
+  have hkposR : 0 < (k : ℝ) := lt_of_le_of_lt (div_nonneg hC ha'.le) hk
+  have hkpos : 0 < k := by exact_mod_cast hkposR
+  have hlarge := (div_lt_iff₀ ha').mp hk
+  have hbound := h k hkpos
+  rw [abs_mul, abs_of_nonneg (sq_nonneg (k : ℝ))] at hbound
+  have hcontra := mul_lt_mul_of_pos_left hlarge hkposR
+  nlinarith only [hbound, hcontra]
+
+/-- Passing the exact count split to the existing square-root estimates
+gives the prime density factor, without an infinite Euler product. -/
+theorem density_prime_recurrence (p q : ℕ)
+    (hp : p.Prime) (hq : 0 < q) (hpq : ¬ p ∣ q) :
+    (p : ℝ) * squarefreeDensity q =
+      ((p : ℝ) + 1) * squarefreeDensity (p*q) := by
+  let C : ℝ := 4 * (p : ℝ) * (q.divisors.card : ℝ) +
+    4 * ((p : ℝ) + 1) * ((p*q).divisors.card : ℝ)
+  have hc : 0 ≤ C := by dsimp [C]; positivity
+  have hz : (p : ℝ) * squarefreeDensity q -
+      ((p : ℝ) + 1) * squarefreeDensity (p*q) = 0 := by
+    apply coefficient_eq_zero_of_quadratic_bound _ C hc
+    intro k hk
+    have hk2 : 0 < k^2 := by positivity
+    have hpqpos : 0 < p*q := Nat.mul_pos hp.pos hq
+    have hX : 0 < p*k^2 := Nat.mul_pos hp.pos hk2
+    have hsplit := squarefreeCount_prime_split (p*k^2) q p hp hpq
+    rw [Nat.mul_div_cancel_left _ hp.pos] at hsplit
+    have h₁ := coprimeSquarefreeCount_sub_density_le (p*k^2) 1 q hX
+      (by decide) hq
+    have h₂ := coprimeSquarefreeCount_sub_density_le (p*k^2) 1 (p*q) hX
+      (by decide) hpqpos
+    have h₃ := coprimeSquarefreeCount_sub_density_le (k^2) 1 (p*q) hk2
+      (by decide) hpqpos
+    simp only [one_mul, Nat.sqrt_eq', Nat.cast_mul, Nat.cast_pow] at h₁ h₂ h₃
+    have hs : Nat.sqrt (p*k^2) ≤ p*k := by
+      have hpp : p ≤ p*p := by nlinarith [hp.pos]
+      have hle : p*k^2 ≤ (p*k)^2 := by
+        calc
+          _ ≤ (p*p)*k^2 := Nat.mul_le_mul_right _ hpp
+          _ = _ := by ring
+      simpa only [Nat.sqrt_eq'] using Nat.sqrt_le_sqrt hle
+    have hsR : (Nat.sqrt (p*k^2) : ℝ) ≤ (p : ℝ)*(k : ℝ) := by exact_mod_cast hs
+    have hb₁ : |coprimeSquarefreeCount (p*k^2) 1 q -
+        (p : ℝ)*(k : ℝ)^2*squarefreeDensity q| ≤
+          4*((p : ℝ)*(k : ℝ))*(q.divisors.card : ℝ) :=
+      h₁.trans (by gcongr)
+    have hb₂ : |coprimeSquarefreeCount (p*k^2) 1 (p*q) -
+        (p : ℝ)*(k : ℝ)^2*squarefreeDensity (p*q)| ≤
+          4*((p : ℝ)*(k : ℝ))*((p*q).divisors.card : ℝ) :=
+      h₂.trans (by gcongr)
+    have he₁ := abs_le.mp hb₁
+    have he₂ := abs_le.mp hb₂
+    have he₃ := abs_le.mp h₃
+    dsimp [C]
+    exact abs_le.mpr ⟨by nlinarith only [he₁.2, he₂.1, he₃.1, hsplit],
+      by nlinarith only [he₁.1, he₂.2, he₃.2, hsplit]⟩
+  linarith
+
+/-- Adding a prime already dividing q changes neither the count nor the
+density; the proof uses the same quadratic-error uniqueness argument. -/
+theorem density_mul_prime_of_dvd (p q : ℕ) (hp : p.Prime)
+    (hq : 0 < q) (hpq : p ∣ q) :
+    squarefreeDensity (p*q) = squarefreeDensity q := by
+  have hcount (X : ℕ) : coprimeSquarefreeCount X 1 (p*q) =
+      coprimeSquarefreeCount X 1 q := by
+    have hs : squarefreeSet X (p*q) = squarefreeSet X q := by
+      ext m
+      simp only [mem_squarefreeSet, Nat.coprime_mul_iff_right]
+      constructor
+      · rintro ⟨hm, hx, ⟨_, hc⟩, hsf⟩
+        exact ⟨hm, hx, hc, hsf⟩
+      · rintro ⟨hm, hx, hc, hsf⟩
+        exact ⟨hm, hx, ⟨hc.of_dvd_right hpq, hc⟩, hsf⟩
+    simp only [count_eq_squarefreeSet_card, hs]
+  let C : ℝ := 4 * (((p*q).divisors.card : ℝ) + (q.divisors.card : ℝ))
+  have hz : squarefreeDensity (p*q) - squarefreeDensity q = 0 := by
+    apply coefficient_eq_zero_of_quadratic_bound _ C (by dsimp [C]; positivity)
+    intro k hk
+    have hk2 : 0 < k^2 := by positivity
+    have ha := coprimeSquarefreeCount_sub_density_le (k^2) 1 (p*q) hk2
+      (by decide) (Nat.mul_pos hp.pos hq)
+    have hb := coprimeSquarefreeCount_sub_density_le (k^2) 1 q hk2
+      (by decide) hq
+    simp only [one_mul, Nat.sqrt_eq', Nat.cast_pow, hcount] at ha hb
+    have ha' := abs_le.mp ha
+    have hb' := abs_le.mp hb
+    dsimp [C]
+    exact abs_le.mpr ⟨by nlinarith only [ha'.2, hb'.1],
+      by nlinarith only [ha'.1, hb'.2]⟩
+  linarith
+
+/-- The relative density is the finite product over the distinct prime
+divisors. Repeated prime factors do not affect it. -/
+theorem density_eq_prime_product (q : ℕ) (hq : 0 < q) :
+    squarefreeDensity q = squarefreeDensity 1 *
+      ∏ p ∈ q.primeFactors, ((p : ℝ) / ((p : ℝ)+1)) := by
+  induction q using Nat.strong_induction_on with
+  | h q ih =>
+    by_cases hq1 : q = 1
+    · subst q
+      simp
+    · have hqgt : 1 < q := by omega
+      let p := q.minFac
+      have hp : p.Prime := Nat.minFac_prime hq1
+      have hd : p ∣ q := Nat.minFac_dvd q
+      let m := q/p
+      have hmpos : 0 < m := Nat.div_pos (Nat.le_of_dvd hq hd) hp.pos
+      have hmlt : m < q := Nat.div_lt_self hq hp.one_lt
+      have hmul : p*m = q := Nat.mul_div_cancel' hd
+      have hi := ih m hmlt hmpos
+      have hpf : (p*m).primeFactors = insert p m.primeFactors := by
+        rw [Nat.primeFactors_mul hp.ne_zero hmpos.ne']
+        simp [hp]
+      rw [← hmul, hpf]
+      by_cases hpd : p ∣ m
+      · rw [density_mul_prime_of_dvd p m hp hmpos hpd,
+          Finset.insert_eq_of_mem (hp.mem_primeFactors hpd hmpos.ne')]
+        exact hi
+      · have hnmem : p ∉ m.primeFactors :=
+          fun h => hpd (Nat.dvd_of_mem_primeFactors h)
+        rw [Finset.prod_insert hnmem]
+        have hr := density_prime_recurrence p m hp hmpos hpd
+        have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+        calc
+          squarefreeDensity (p*m) = ((p : ℝ) / ((p : ℝ)+1)) * squarefreeDensity m := by
+            have hden : (p : ℝ)+1 ≠ 0 := by positivity
+            field_simp [hden]
+            <;> nlinarith only [hr]
+          _ = _ := by rw [hi]; ring
+
+/-- The ratio required by the three elected statements. -/
+theorem density_ratio_eq_prime_product (q : ℕ) (hq : 0 < q) :
+    squarefreeDensity q / squarefreeDensity 1 =
+      ∏ p ∈ q.primeFactors, ((p : ℝ) / ((p : ℝ)+1)) := by
+  rw [density_eq_prime_product q hq]
+  field_simp [density_one_pos.ne']
+
 end ArithmeticQuantum
 end TruncatedSieveFlux

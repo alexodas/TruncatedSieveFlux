@@ -2453,6 +2453,17 @@ The indicator identity above identifies this real sum with a count. -/
 noncomputable def coprimeSquarefreeCount (X r s : ℕ) : ℝ :=
   ∑ g ∈ Finset.Icc 1 X, coprimeSquarefreeWeight g r s
 
+/-- The existing squarefree count at parameters 1 and q is an actual
+cardinality. Expose the identity for use in local counting arguments. -/
+theorem coprimeSquarefreeCount_one_eq_card (X q : ℕ) :
+    coprimeSquarefreeCount X 1 q =
+      (((Finset.Icc 1 X).filter (fun m => m.Coprime q ∧ Squarefree m)).card : ℝ) := by
+  classical
+  unfold coprimeSquarefreeCount
+  simp only [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_one_right, true_and]
+  rw [← Finset.sum_filter]
+  simp
+
 /-- The finite cutoffs g*r ≤ B and g*s ≤ B are equivalent to
 g ≤ floor(B / max(r,s)) for positive reduced moduli. -/
 theorem gcdEnergy_cutoff_filter (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
