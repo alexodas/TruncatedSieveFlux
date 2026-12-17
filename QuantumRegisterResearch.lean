@@ -1740,5 +1740,192 @@ theorem globalSector_projectedBasis_normSq_period (N : ℕ) (hN : 0 < N)
     exact_mod_cast (sectorPeriod_totient N k).symm
   rw [h]
 
+/-! ## Exact spectral meaning of the physical global sectors -/
+
+theorem sectorPeriod_dvd_iff_labels (N : ℕ) (j k : SectorLabels N) :
+    sectorPeriod N j ∣ sectorPeriod N k ↔ ∀ p, (j p).val ≤ (k p).val := by
+  constructor
+  · intro h p
+    have hh := (Nat.factorization_le_iff_dvd (sectorPeriod_pos N j).ne'
+      (sectorPeriod_pos N k).ne').mpr h
+    have hp := hh (p : ℕ)
+    rw [sectorPeriod_factorization N j p, sectorPeriod_factorization N k p] at hp
+    exact hp
+  · intro h
+    rw [sectorPeriod_eq, sectorPeriod_eq]
+    exact Finset.prod_dvd_prod_of_dvd _ _ (fun p _ => Nat.pow_dvd_pow _ (h p))
+
+/-- The physical averaging projector at the arithmetic period factors
+in the actual prime CRT coordinates. -/
+theorem congruenceProjector_sectorPeriod_tensor (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) :
+    congruenceProjector N (sectorPeriod N k) =
+      (tensorMatrix (primeRegisterDim N)
+        (fun p => congruenceProjector (primeRegisterDim N p) ((p : ℕ)^(k p).val))).submatrix
+          (primeCRTEquiv N hN) (primeCRTEquiv N hN) := by
+  classical
+  have hd (p : N.primeFactors) : (p : ℕ)^(k p).val ∣ primeRegisterDim N p :=
+    Nat.pow_dvd_pow _ (by have := (k p).isLt; omega)
+  have hdim : (∏ p : N.primeFactors, (primeRegisterDim N p : ℂ)) = (N : ℂ) := by
+    exact_mod_cast (primeRegisterDim_product N hN).symm
+  ext x y
+  rw [Matrix.submatrix_apply, tensorMatrix_apply, sectorPeriod_eq]
+  simp only [congruenceProjector_apply, primeCRTEquiv_apply,
+    residueIndex_mod_divisor _ _ _ (hd _), Finset.prod_ite_zero,
+    Finset.mem_univ, true_implies, Nat.cast_prod, Finset.prod_div_distrib]
+  rw [hdim]
+  have he : x.val % (∏ p : N.primeFactors, (p : ℕ)^(k p).val) =
+      y.val % (∏ p : N.primeFactors, (p : ℕ)^(k p).val) ↔
+      ∀ p : N.primeFactors, x.val % (p : ℕ)^(k p).val =
+        y.val % (p : ℕ)^(k p).val := by
+    simpa only [Nat.ModEq, Finset.mem_univ, true_implies] using
+      modEq_finset_prod Finset.univ (fun p : N.primeFactors => (p : ℕ)^(k p).val)
+        (sectorPeriod_factors_pairwise N k) x.val y.val
+  by_cases hh : x.val % (∏ p : N.primeFactors, (p : ℕ)^(k p).val) =
+      y.val % (∏ p : N.primeFactors, (p : ℕ)^(k p).val)
+  · rw [if_pos hh, if_pos (he.mp hh)]
+  · rw [if_neg hh, if_neg (fun ht => hh (he.mpr ht))]
+
+theorem primeSector_mul_congruence_of_le (p h j k : ℕ)
+    (hp : 0 < p) (hjk : j ≤ k) (hkh : k ≤ h) :
+    primeSector p h j * congruenceProjector (p^h) (p^k) = primeSector p h j := by
+  cases j with
+  | zero =>
+    rw [primeSector_zero]
+    exact congruenceProjector_mul_of_dvd _ _ _ (pow_pos hp _) (by decide)
+      (pow_pos hp _) (one_dvd _) (Nat.pow_dvd_pow p hkh)
+  | succ j =>
+    rw [primeSector_succ, sub_mul,
+      congruenceProjector_mul_of_dvd _ _ _ (pow_pos hp _) (pow_pos hp _)
+        (pow_pos hp _) (Nat.pow_dvd_pow p hjk) (Nat.pow_dvd_pow p hkh),
+      congruenceProjector_mul_of_dvd _ _ _ (pow_pos hp _) (pow_pos hp _)
+        (pow_pos hp _) (Nat.pow_dvd_pow p (by omega)) (Nat.pow_dvd_pow p hkh)]
+
+theorem primeSector_mul_congruence_of_lt (p h j k : ℕ)
+    (hp : 0 < p) (hkj : k < j) (hjh : j ≤ h) :
+    primeSector p h j * congruenceProjector (p^h) (p^k) = 0 := by
+  cases j with
+  | zero => omega
+  | succ j => exact primeSector_mul_coarse p h j k hp hjh (by omega)
+
+/-- A global sector is contained in the averaging projector exactly
+when its arithmetic period divides the averaging modulus. -/
+theorem globalSector_mul_congruence_of_dvd (N : ℕ) (hN : 0 < N)
+    (j k : SectorLabels N) (h : sectorPeriod N j ∣ sectorPeriod N k) :
+    globalSector N hN j * congruenceProjector N (sectorPeriod N k) =
+      globalSector N hN j := by
+  have hh := (sectorPeriod_dvd_iff_labels N j k).mp h
+  rw [congruenceProjector_sectorPeriod_tensor N hN k]
+  unfold globalSector
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul (primeRegisterDim N)]
+  have he : (fun p : N.primeFactors =>
+      primeSector (p : ℕ) (N.factorization p) (j p).val *
+        congruenceProjector (primeRegisterDim N p) ((p : ℕ)^(k p).val)) =
+      (fun p : N.primeFactors => primeSector (p : ℕ) (N.factorization p) (j p).val) := by
+    funext p
+    exact primeSector_mul_congruence_of_le _ _ _ _
+      (Nat.prime_of_mem_primeFactors p.property).pos (hh p)
+      (by have := (k p).isLt; omega)
+  rw [he]
+
+theorem globalSector_mul_congruence_of_not_dvd (N : ℕ) (hN : 0 < N)
+    (j k : SectorLabels N) (h : ¬ sectorPeriod N j ∣ sectorPeriod N k) :
+    globalSector N hN j * congruenceProjector N (sectorPeriod N k) = 0 := by
+  classical
+  have hn : ¬ ∀ p, (j p).val ≤ (k p).val :=
+    fun hh => h ((sectorPeriod_dvd_iff_labels N j k).mpr hh)
+  push_neg at hn
+  obtain ⟨p, hp⟩ := hn
+  have hz : primeSector (p : ℕ) (N.factorization p) (j p).val *
+      congruenceProjector (primeRegisterDim N p) ((p : ℕ)^(k p).val) = 0 :=
+    primeSector_mul_congruence_of_lt _ _ _ _
+      (Nat.prime_of_mem_primeFactors p.property).pos hp
+      (by have := (j p).isLt; omega)
+  rw [congruenceProjector_sectorPeriod_tensor N hN k]
+  unfold globalSector
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul (primeRegisterDim N)]
+  rw [tensorMatrix_eq_zero_of_factor (primeRegisterDim N) _ p hz] <;> rfl
+
+/-- All global sector components of an eigenvector vanish except the
+one whose arithmetic period is the exact multiplicative eigenvalue order. -/
+theorem globalSector_mulVec_of_order (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    globalSector N hN k *ᵥ v =
+      if orderOf lam = sectorPeriod N k then v else 0 := by
+  classical
+  by_cases hv0 : v = 0
+  · subst v
+    simp
+  obtain ⟨l, hl⟩ := sectorPeriod_exists_of_dvd N hN (orderOf lam)
+    (cyclicTranslation_eigen_order_dvd N hN v lam hv0 hv)
+  have hfix : congruenceProjector N (sectorPeriod N l) *ᵥ v = v := by
+    rw [congruenceProjector_mulVec_of_eigen N _ hN (sectorPeriod_pos N l)
+      (sectorPeriod_dvd N hN l) v lam hv]
+    have hh : lam^(sectorPeriod N l) = 1 :=
+      orderOf_dvd_iff_pow_eq_one.mp (by rw [hl])
+    rw [if_pos hh]
+  have hzero (j : SectorLabels N) (hj : j ≠ l) :
+      globalSector N hN j *ᵥ v = 0 := by
+    by_cases hd : sectorPeriod N j ∣ sectorPeriod N l
+    · have hnd : ¬ orderOf lam ∣ sectorPeriod N j := by
+        intro he
+        rw [← hl] at he
+        apply hj
+        apply sectorPeriod_injective N
+        exact le_antisymm (Nat.le_of_dvd (sectorPeriod_pos N l) hd)
+          (Nat.le_of_dvd (sectorPeriod_pos N j) he)
+      have hz : congruenceProjector N (sectorPeriod N j) *ᵥ v = 0 := by
+        rw [congruenceProjector_mulVec_of_eigen N _ hN (sectorPeriod_pos N j)
+          (sectorPeriod_dvd N hN j) v lam hv,
+          if_neg (fun hh => hnd (orderOf_dvd_iff_pow_eq_one.mpr hh))]
+      calc
+        _ = (globalSector N hN j * congruenceProjector N (sectorPeriod N j)) *ᵥ v := by
+          rw [globalSector_mul_congruence_of_dvd N hN j j (dvd_refl _)]
+        _ = 0 := by rw [← Matrix.mulVec_mulVec, hz, Matrix.mulVec_zero]
+    · calc
+        _ = globalSector N hN j *ᵥ
+            (congruenceProjector N (sectorPeriod N l) *ᵥ v) := by rw [hfix]
+        _ = 0 := by
+          rw [Matrix.mulVec_mulVec, globalSector_mul_congruence_of_not_dvd N hN j l hd,
+            Matrix.zero_mulVec]
+  by_cases hk : k = l
+  · subst k
+    rw [if_pos hl.symm]
+    have hsum : (∑ j : SectorLabels N, globalSector N hN j *ᵥ v) = v := by
+      calc
+        _ = (∑ j : SectorLabels N, globalSector N hN j) *ᵥ v := by
+          funext x
+          simp only [Finset.sum_apply, Matrix.mulVec, dotProduct, Matrix.sum_apply,
+            Finset.sum_mul]
+          exact Finset.sum_comm
+        _ = v := by rw [globalSector_resolution, Matrix.one_mulVec]
+    have hs : (∑ j : SectorLabels N, globalSector N hN j *ᵥ v) =
+        globalSector N hN l *ᵥ v := by
+      apply Finset.sum_eq_single l
+      · intro j _ hj
+        exact hzero j hj
+      · simp
+    exact hs.symm.trans hsum
+  · rw [if_neg (fun he => hk (sectorPeriod_injective N (he.symm.trans hl.symm)))]
+    exact hzero k hk
+
+/-- The projection indexed by a divisor of N is the genuine exact-order
+spectral projection, as certified by its action and spectral spanning. -/
+noncomputable def exactPeriodProjector (N : ℕ) (hN : 0 < N) (d : N.divisors) :
+    RegisterMatrix N :=
+  globalSector N hN ((sectorPeriodEquiv N hN).symm d)
+
+theorem exactPeriodProjector_mulVec_of_order (N : ℕ) (hN : 0 < N)
+    (d : N.divisors) (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    exactPeriodProjector N hN d *ᵥ v =
+      if orderOf lam = (d : ℕ) then v else 0 := by
+  unfold exactPeriodProjector
+  rw [globalSector_mulVec_of_order N hN _ v lam hv]
+  have hh := sectorPeriodEquiv_apply N hN ((sectorPeriodEquiv N hN).symm d)
+  rw [Equiv.apply_symm_apply] at hh
+  rw [← hh]
+
 end QuantumRegister
 end TruncatedSieveFlux
