@@ -3743,7 +3743,8 @@ theorem cutoffCoherenceTransition_expectation_double (B n : ℕ) (hB : 0 < B)
       apply Finset.sum_congr rfl
       intro k _
       rw [globalCoherenceTransition_period_support _ _ n hn (dvd_cutoffDimension B n hn hnB),
-        sectorTransitionWeight_eq _ _ _ (dvd_cutoffDimension B n hn hnB)]
+        sectorTransitionWeight_eq (cutoffDimension B) n (cutoffDimension_pos B)
+          (dvd_cutoffDimension B n hn hnB)]
       unfold f cutoffPeriodAmplitude cutoffSectorAmplitude
       by_cases he : sectorPeriod (cutoffDimension B) k =
           n * sectorPeriod (cutoffDimension B) j ∧
@@ -3778,7 +3779,12 @@ theorem cutoffCoherence_inner_sum (B n m : ℕ) (hB : 0 < B)
   · rw [if_neg h]
     apply Finset.sum_eq_zero
     intro d hd
-    exact if_neg (fun he => h ⟨he.1 ▸ (Finset.mem_Icc.mp hd).2, he.2⟩)
+    have hnot : ¬ (d = n*m ∧ m.Coprime n) := by
+      intro he
+      have hb : d ≤ B := (Finset.mem_Icc.mp hd).2
+      rw [he.1] at hb
+      exact h ⟨hb, he.2⟩
+    rw [if_neg hnot]
 
 theorem cutoffCoherenceTransition_expectation_exact (B n : ℕ) (hB : 0 < B)
     (hn : 0 < n) (hnB : n ≤ B) :
