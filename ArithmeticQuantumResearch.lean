@@ -860,5 +860,283 @@ theorem abs_signed_localKernel_le (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
       unfold localKernel
       exact div_le_div_of_nonneg_right (by linarith) hden.le
 
+/-! ## Aggregation of the local resonance and nonresonance errors -/
+
+/-- The squarefree window count is the sum of the actual arithmetic weights
+on the local interval, not merely an asymptotic approximation. -/
+theorem windowCount_eq_weight_sum (B H q : ℕ) :
+    windowCount B H q =
+      ∑ a ∈ localWindow B H, coprimeSquarefreeWeight a 1 q := by
+  classical
+  have hsub : squarefreeSet B q ⊆ squarefreeSet (B+H) q := by
+    intro a ha
+    obtain ⟨hp, hb, hc, hs⟩ := (mem_squarefreeSet a B q).mp ha
+    exact (mem_squarefreeSet a (B+H) q).mpr ⟨hp, by omega, hc, hs⟩
+  have hset : squarefreeSet (B+H) q \ squarefreeSet B q =
+      (localWindow B H).filter (fun a => a.Coprime q ∧ Squarefree a) := by
+    ext a
+    by_cases hc : a.Coprime q <;> by_cases hs : Squarefree a <;>
+      simp [Finset.mem_sdiff, mem_squarefreeSet, mem_localWindow, hc, hs] <;> omega
+  unfold windowCount
+  rw [count_eq_squarefreeSet_card, count_eq_squarefreeSet_card,
+    ← Nat.cast_sub (Finset.card_le_card hsub), ← Finset.card_sdiff_of_subset hsub, hset]
+  simp only [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_one_right, true_and]
+  rw [← Finset.sum_filter]
+  simp
+
+/-- The nonresonant squared-GCD mass, with a zero contribution on the
+exact resonance. -/
+noncomputable def offResonanceGcdMass (B H n : ℕ) : ℝ :=
+  ∑ a ∈ localWindow B H, ∑ b ∈ localWindow (n*B) (n*H),
+    if b = n*a then 0 else (Nat.gcd a b : ℝ)^2
+
+/-- A common divisor contributes d² for each pair of its multiples. -/
+theorem sum_common_multiple_weight (B H C K d : ℕ) :
+    (∑ a ∈ localWindow B H, ∑ b ∈ localWindow C K,
+      if d ∣ a ∧ d ∣ b then (d : ℝ)^2 else 0) =
+      (((localWindow B H).filter (fun a => d ∣ a)).card : ℝ) *
+      (((localWindow C K).filter (fun b => d ∣ b)).card : ℝ) * (d : ℝ)^2 := by
+  classical
+  calc
+    _ = ∑ a ∈ localWindow B H, if d ∣ a then
+        (((localWindow C K).filter (fun b => d ∣ b)).card : ℝ) * (d : ℝ)^2
+        else 0 := by
+      apply Finset.sum_congr rfl
+      intro a _
+      by_cases ha : d ∣ a
+      · simp only [ha, true_and, if_true]
+        rw [← Finset.sum_filter]
+        simp [nsmul_eq_mul]
+      · simp [ha]
+    _ = _ := by
+      rw [← Finset.sum_filter]
+      simp [nsmul_eq_mul, mul_assoc]
+
+/-- Every nonresonant GCD is among the common divisors up to nH.
+Summing their squares is bounded by the corresponding sum over all
+pairs of multiples of each such divisor. -/
+theorem offResonanceGcdMass_le_divisor_sum (B H n : ℕ) (hn : 0 < n) :
+    offResonanceGcdMass B H n ≤
+      ∑ d ∈ Finset.Icc 1 (n*H),
+        (((localWindow B H).filter (fun a => d ∣ a)).card : ℝ) *
+        (((localWindow (n*B) (n*H)).filter (fun b => d ∣ b)).card : ℝ) * (d : ℝ)^2 := by
+  classical
+  unfold offResonanceGcdMass
+  calc
+    _ ≤ ∑ a ∈ localWindow B H, ∑ b ∈ localWindow (n*B) (n*H),
+        ∑ d ∈ Finset.Icc 1 (n*H), if d ∣ a ∧ d ∣ b then (d : ℝ)^2 else 0 := by
+      apply Finset.sum_le_sum
+      intro a ha
+      apply Finset.sum_le_sum
+      intro b hb
+      by_cases he : b = n*a
+      · rw [if_pos he]
+        apply Finset.sum_nonneg
+        intro d _
+        split <;> positivity
+      · rw [if_neg he]
+        have hap : 0 < a := by
+          have := (mem_localWindow a B H).mp ha
+          omega
+        have hg := Nat.gcd_pos_of_pos_left b hap
+        have hgmem : Nat.gcd a b ∈ Finset.Icc 1 (n*H) :=
+          Finset.mem_Icc.mpr ⟨by omega, nonresonant_gcd_le B H n a b hn ha hb he⟩
+        have hsingle := Finset.single_le_sum
+          (f := fun d : ℕ => if d ∣ a ∧ d ∣ b then (d : ℝ)^2 else 0)
+          (fun d _ => by split <;> positivity) hgmem
+        simpa only [Nat.gcd_dvd_left, Nat.gcd_dvd_right, and_self, if_true] using hsingle
+    _ = ∑ a ∈ localWindow B H, ∑ d ∈ Finset.Icc 1 (n*H),
+        ∑ b ∈ localWindow (n*B) (n*H), if d ∣ a ∧ d ∣ b then (d : ℝ)^2 else 0 := by
+      apply Finset.sum_congr rfl
+      intro a _
+      exact Finset.sum_comm
+    _ = ∑ d ∈ Finset.Icc 1 (n*H), ∑ a ∈ localWindow B H,
+        ∑ b ∈ localWindow (n*B) (n*H), if d ∣ a ∧ d ∣ b then (d : ℝ)^2 else 0 := by
+      exact Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro d _
+      exact sum_common_multiple_weight B H (n*B) (n*H) d
+
+/-- The product of two multiple counts, after multiplication by d²,
+is bounded by the product of the two expanded window lengths. -/
+theorem common_multiple_weight_le (B H C K d : ℕ) (hd : 0 < d) :
+    (((localWindow B H).filter (fun a => d ∣ a)).card : ℝ) *
+      (((localWindow C K).filter (fun b => d ∣ b)).card : ℝ) * (d : ℝ)^2 ≤
+      ((H : ℝ) + (d : ℝ)) * ((K : ℝ) + (d : ℝ)) := by
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+  calc
+    _ ≤ ((H : ℝ)/(d : ℝ)+1) * ((K : ℝ)/(d : ℝ)+1) * (d : ℝ)^2 := by
+      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+      exact mul_le_mul (localWindow_multiples_card_le B H d hd)
+        (localWindow_multiples_card_le C K d hd) (by positivity) (by positivity)
+    _ = _ := by field_simp <;> ring
+
+/-- Uniform cubic bound. No sign cancellation of the Möbius function is
+needed away from resonance. -/
+theorem offResonanceGcdMass_le (B H n : ℕ) (hn : 0 < n) :
+    offResonanceGcdMass B H n ≤
+      2 * (n : ℝ)^2 * ((n : ℝ)+1) * (H : ℝ)^3 := by
+  have h := offResonanceGcdMass_le_divisor_sum B H n hn
+  apply h.trans
+  calc
+    _ ≤ ∑ d ∈ Finset.Icc 1 (n*H),
+        (((n : ℝ)+1)*(H : ℝ)) * (2*(n : ℝ)*(H : ℝ)) := by
+      apply Finset.sum_le_sum
+      intro d hd
+      obtain ⟨hd1, hd2⟩ := Finset.mem_Icc.mp hd
+      have hdpos : 0 < d := by omega
+      have hdR : (d : ℝ) ≤ (n : ℝ)*(H : ℝ) := by exact_mod_cast hd2
+      apply (common_multiple_weight_le B H (n*B) (n*H) d hdpos).trans
+      rw [Nat.cast_mul]
+      apply mul_le_mul
+      · nlinarith only [hdR]
+      · linarith
+      · positivity
+      · positivity
+    _ = _ := by
+      simp [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, Nat.cast_mul]
+      <;> ring
+
+/-- The actual nonresonant signed contribution of the covariance kernel. -/
+noncomputable def offResonanceMoment (B H n : ℕ) : ℝ :=
+  ∑ a ∈ localWindow B H, ∑ b ∈ localWindow (n*B) (n*H),
+    if b = n*a then 0 else (moebiusReal a * moebiusReal b) * localKernel a b
+
+/-- Transfer the cubic GCD bound to the covariance, with the exact
+denominator supplied by the lower endpoints of the two windows. -/
+theorem abs_offResonanceMoment_le (B H n : ℕ) (hB : 0 < B) (hn : 0 < n) :
+    |offResonanceMoment B H n| ≤
+      (2 * (n : ℝ)^2 * ((n : ℝ)+1) * (H : ℝ)^3) /
+        (12*(n : ℝ)*(B : ℝ)^2) := by
+  let D : ℝ := 12*(n : ℝ)*(B : ℝ)^2
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hpoint : |offResonanceMoment B H n| ≤ offResonanceGcdMass B H n / D := by
+    unfold offResonanceMoment offResonanceGcdMass
+    rw [Finset.sum_div]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro a ha
+    rw [Finset.sum_div]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro b hb
+    by_cases he : b = n*a
+    · simp [he]
+    · rw [if_neg he, if_neg he]
+      have hap := (mem_localWindow a B H).mp ha
+      have hbp := (mem_localWindow b (n*B) (n*H)).mp hb
+      have ha0 : 0 < a := by omega
+      have hb0 : 0 < b := by omega
+      have haR : (B : ℝ) ≤ (a : ℝ) := by exact_mod_cast hap.1.le
+      have hbR : (n : ℝ)*(B : ℝ) ≤ (b : ℝ) := by exact_mod_cast hbp.1.le
+      apply (abs_signed_localKernel_le a b ha0 hb0).trans
+      apply div_le_div_of_nonneg_left (sq_nonneg _) hD
+      dsimp [D]
+      calc
+        _ = (12*(B : ℝ))*((n : ℝ)*(B : ℝ)) := by ring
+        _ ≤ (12*(a : ℝ))*(b : ℝ) := by
+          apply mul_le_mul (by linarith) hbR <;> positivity
+  exact hpoint.trans (div_le_div_of_nonneg_right (offResonanceGcdMass_le B H n hn) hD.le)
+
+/-- The exact resonant contribution, indexed only by the first window. -/
+noncomputable def resonanceMoment (B H n : ℕ) : ℝ :=
+  ∑ a ∈ localWindow B H, (moebiusReal a * moebiusReal (n*a)) * localKernel a (n*a)
+
+/-- The exact splitting of the empirical covariance into resonant and
+nonresonant contributions. -/
+theorem localCrossMoment_eq_resonance_add_off (B H n T : ℕ)
+    (hn : 0 < n) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T) :
+    localCrossMoment B H (n*B) (n*H) T =
+      resonanceMoment B H n + offResonanceMoment B H n := by
+  classical
+  rw [localCrossMoment_eq_kernel_sum B H (n*B) (n*H) T hT hA hD]
+  unfold resonanceMoment offResonanceMoment
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro a ha
+  have ha' := (mem_localWindow a B H).mp ha
+  have hm : n*a ∈ localWindow (n*B) (n*H) := by
+    apply (mem_localWindow _ _ _).mpr
+    exact ⟨Nat.mul_lt_mul_of_pos_left ha'.1 hn,
+      by simpa [Nat.mul_add] using Nat.mul_le_mul_left n ha'.2⟩
+  let f : ℕ → ℝ := fun b => (moebiusReal a * moebiusReal b) * localKernel a b
+  change (∑ b ∈ localWindow (n*B) (n*H), f b) =
+    f (n*a) + ∑ b ∈ localWindow (n*B) (n*H), if b = n*a then 0 else f b
+  have hs : (∑ b ∈ localWindow (n*B) (n*H),
+      if b = n*a then f b else 0) = f (n*a) := by
+    rw [Finset.sum_eq_single (n*a)]
+    · simp
+    · intro b _ hne
+      simp [hne]
+    · intro h
+      exact (h hm).elim
+  rw [← hs, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro b _
+  by_cases he : b = n*a <;> simp [he]
+
+/-- The resonance correction is bounded uniformly by H/(12n B²). -/
+theorem resonanceMoment_sub_count_le (B H n : ℕ) (hB : 0 < B) (hn : 0 < n) :
+    |resonanceMoment B H n -
+      moebiusReal n / (12*(n : ℝ)) * windowCount B H n| ≤
+      (H : ℝ)/(12*(n : ℝ)*(B : ℝ)^2) := by
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hBR : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
+  unfold resonanceMoment
+  rw [windowCount_eq_weight_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  calc
+    _ ≤ ∑ a ∈ localWindow B H, 1/(12*(n : ℝ)*(B : ℝ)^2) := by
+      apply Finset.sum_le_sum
+      intro a ha
+      have ha' := (mem_localWindow a B H).mp ha
+      have ha0 : 0 < a := by omega
+      have haR : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha0
+      have habR : (B : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha'.1.le
+      rw [resonant_moebius_product, localKernel_resonance a n ha0 hn]
+      have he :
+          moebiusReal n * coprimeSquarefreeWeight a 1 n *
+              ((1-1/(a : ℝ)^2)/(12*(n : ℝ))) -
+            moebiusReal n/(12*(n : ℝ)) * coprimeSquarefreeWeight a 1 n =
+          -(moebiusReal n * coprimeSquarefreeWeight a 1 n *
+              (1/(12*(n : ℝ)*(a : ℝ)^2))) := by
+        field_simp <;> ring
+      rw [he, abs_neg, abs_mul, abs_mul]
+      have hw : |coprimeSquarefreeWeight a 1 n| ≤ 1 := by
+        rw [coprimeSquarefreeWeight_eq_indicator]
+        split <;> norm_num
+      rw [abs_of_nonneg (by positivity : 0 ≤ 1/(12*(n : ℝ)*(a : ℝ)^2))]
+      calc
+        _ ≤ (1*1) * (1/(12*(n : ℝ)*(a : ℝ)^2)) := by
+          apply mul_le_mul_of_nonneg_right _ (by positivity)
+          exact mul_le_mul (moebiusReal_abs_le_one n) hw (abs_nonneg _) (by norm_num)
+        _ ≤ _ := by
+          rw [one_mul, one_mul]
+          apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+          gcongr
+    _ = _ := by simp [nsmul_eq_mul, localWindow_card, div_eq_mul_inv]
+
+/-- Explicit covariance error against the exact squarefree window count.
+This is the finite quantitative estimate underlying the local limit. -/
+theorem localCrossMoment_sub_count_le (B H n T : ℕ)
+    (hB : 0 < B) (hn : 0 < n) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T) :
+    |localCrossMoment B H (n*B) (n*H) T -
+        moebiusReal n/(12*(n : ℝ)) * windowCount B H n| ≤
+      (H : ℝ)/(12*(n : ℝ)*(B : ℝ)^2) +
+      (2*(n : ℝ)^2*((n : ℝ)+1)*(H : ℝ)^3)/(12*(n : ℝ)*(B : ℝ)^2) := by
+  rw [localCrossMoment_eq_resonance_add_off B H n T hn hT hA hD]
+  calc
+    _ = |(resonanceMoment B H n -
+        moebiusReal n/(12*(n : ℝ)) * windowCount B H n) +
+        offResonanceMoment B H n| := by congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := add_le_add (resonanceMoment_sub_count_le B H n hB hn)
+      (abs_offResonanceMoment_le B H n hB hn)
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
