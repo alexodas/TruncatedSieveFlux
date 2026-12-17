@@ -4399,5 +4399,295 @@ theorem cutoffCoherence_expectation_ne_zero_iff_squarefree (B n : ℕ)
       exact_mod_cast ArithmeticFunction.moebius_ne_zero_iff_squarefree.mpr hnSF
     exact div_ne_zero (mul_ne_zero hm hs) (mul_ne_zero ht hD)
 
+/-! ## Physical prime bipartitions and reduced density matrices -/
+
+section PrimeBipartition
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The actual complementary coordinate indices of a chosen tensor factor. -/
+abbrev ComplementIndex (p : ι) : Type _ := ↥(Finset.univ.erase p)
+
+/-- Splitting a dependent tuple into one coordinate and all the remaining
+coordinates. No arithmetic state or probability enters this equivalence. -/
+noncomputable def coordinateBipartition (d : ι → ℕ) (p : ι) :
+    ((q : ι) → Fin (d q)) ≃
+      Fin (d p) × ((q : ComplementIndex p) → Fin (d q.val)) where
+  toFun z := (z p, fun q => z q.val)
+  invFun w q := if h : q = p then h.symm ▸ w.1
+    else w.2 ⟨q, Finset.mem_erase.mpr ⟨h, Finset.mem_univ _⟩⟩
+  left_inv z := by
+    funext q
+    by_cases h : q = p
+    · subst q
+      simp
+    · simp [h]
+  right_inv w := by
+    apply Prod.ext
+    · simp
+    · funext q
+      have h := (Finset.mem_erase.mp q.property).1
+      simp [h]
+
+end PrimeBipartition
+
+/-- CRT coordinates of the prime subsystem and its physical complement. -/
+abbrev PrimeComplement (N : ℕ) (p : N.primeFactors) :=
+  (q : ComplementIndex p) → Fin (primeRegisterDim N q.val)
+
+noncomputable def primeBipartitionEquiv (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors) :
+    Fin N ≃ Fin (primeRegisterDim N p) × PrimeComplement N p :=
+  (primeCRTEquiv N hN).trans (coordinateBipartition (primeRegisterDim N) p)
+
+section ReducedDensity
+
+open scoped ComplexOrder MatrixOrder
+
+variable {β : Type*} [Fintype β]
+
+/-- The partial trace of the physical rank-one matrix |u><v|, with
+respect to a specified physical bipartition. The sum is over the
+coordinate basis of the complementary register, not period labels. -/
+noncomputable def partialTraceKetOuter (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    (u v : Fin N → ℂ) : RegisterMatrix M :=
+  fun x y => ∑ z : β, u (e.symm (x,z)) * star (v (e.symm (y,z)))
+
+theorem partialTraceKetOuter_trace (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    (u v : Fin N → ℂ) :
+    Matrix.trace (partialTraceKetOuter N M e u v) = ketPair N v u := by
+  classical
+  calc
+    _ = ∑ x : Fin M, ∑ z : β, star (v (e.symm (x,z))) * u (e.symm (x,z)) := by
+      simp only [Matrix.trace, Matrix.diag_apply, partialTraceKetOuter, mul_comm]
+    _ = ∑ w : Fin M × β, star (v (e.symm w)) * u (e.symm w) := by
+      rw [Fintype.sum_prod_type]
+    _ = _ := by
+      rw [ketPair_apply]
+      exact Fintype.sum_equiv e.symm _ _ (fun _ => rfl)
+
+theorem partialTraceKetOuter_adjoint (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    (u v : Fin N → ℂ) :
+    (partialTraceKetOuter N M e u v).conjTranspose =
+      partialTraceKetOuter N M e v u := by
+  classical
+  ext x y
+  simp only [Matrix.conjTranspose_apply, partialTraceKetOuter, star_sum, star_mul, star_star]
+  <;> (apply Finset.sum_congr rfl; intro z _; ring)
+
+theorem partialTraceKetOuter_posSemidef (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    (v : Fin N → ℂ) :
+    (partialTraceKetOuter N M e v v).PosSemidef := by
+  classical
+  let C : Matrix β (Fin M) ℂ := fun z x => star (v (e.symm (x,z)))
+  have he : C.conjTranspose * C = partialTraceKetOuter N M e v v := by
+    ext x y
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, C,
+      star_star, partialTraceKetOuter]
+  rw [← he]
+  exact Matrix.posSemidef_conjTranspose_mul_self C
+
+theorem partialTraceKetOuter_sum_left (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    {α : Type*} (s : Finset α) (u : α → Fin N → ℂ) (v : Fin N → ℂ) :
+    partialTraceKetOuter N M e (∑ i ∈ s, u i) v =
+      ∑ i ∈ s, partialTraceKetOuter N M e (u i) v := by
+  classical
+  ext x y
+  simp only [partialTraceKetOuter, Finset.sum_apply, Matrix.sum_apply, Finset.sum_mul]
+  exact Finset.sum_comm
+
+theorem partialTraceKetOuter_sum_right (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    {α : Type*} (s : Finset α) (u : Fin N → ℂ) (v : α → Fin N → ℂ) :
+    partialTraceKetOuter N M e u (∑ i ∈ s, v i) =
+      ∑ i ∈ s, partialTraceKetOuter N M e u (v i) := by
+  classical
+  ext x y
+  simp only [partialTraceKetOuter, Finset.sum_apply, Matrix.sum_apply, star_sum, Finset.mul_sum]
+  exact Finset.sum_comm
+
+theorem partialTraceKetOuter_real_smul (N M : ℕ) (e : Fin N ≃ Fin M × β)
+    (u v : Fin N → ℂ) (a b : ℝ) :
+    partialTraceKetOuter N M e ((a : ℂ) • u) ((b : ℂ) • v) =
+      ((a : ℂ)*(b : ℂ)) • partialTraceKetOuter N M e u v := by
+  classical
+  ext x y
+  simp only [partialTraceKetOuter, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
+    star_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro z _
+  have hb : star (b : ℂ) = (b : ℂ) := by simp
+  rw [hb]
+  ring
+
+end ReducedDensity
+
+/-- Evaluation of a physical product ket after the actual CRT split. -/
+theorem productRegisterKet_bipartition_apply (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors)
+    (v : (q : N.primeFactors) → Fin (primeRegisterDim N q) → ℂ)
+    (x : Fin (primeRegisterDim N p)) (z : PrimeComplement N p) :
+    productRegisterKet N hN v ((primeBipartitionEquiv N hN p).symm (x,z)) =
+      v p x * ∏ q : ComplementIndex p, v q.val (z q) := by
+  classical
+  let a := (primeBipartitionEquiv N hN p).symm (x,z)
+  have he : primeBipartitionEquiv N hN p a = (x,z) :=
+    (primeBipartitionEquiv N hN p).apply_symm_apply _
+  have hx := congrArg Prod.fst he
+  have hz := congrArg Prod.snd he
+  change primeCRTEquiv N hN a p = x at hx
+  change (fun q : ComplementIndex p => primeCRTEquiv N hN a q.val) = z at hz
+  change (∏ q : N.primeFactors, v q (primeCRTEquiv N hN a q)) = _
+  rw [← Finset.mul_prod_erase Finset.univ
+    (fun q => v q (primeCRTEquiv N hN a q)) (Finset.mem_univ p), hx,
+    ← Finset.prod_coe_sort (Finset.univ.erase p)]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro q _
+  rw [congrFun hz q]
+
+/-- The partial trace of a product transition is the local transition
+times the inner product of all complementary local factors. -/
+theorem partialTraceKetOuter_productRegisterKet (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors)
+    (u v : (q : N.primeFactors) → Fin (primeRegisterDim N q) → ℂ) :
+    partialTraceKetOuter N (primeRegisterDim N p) (primeBipartitionEquiv N hN p)
+      (productRegisterKet N hN u) (productRegisterKet N hN v) =
+      (∏ q : ComplementIndex p, ketPair (primeRegisterDim N q.val)
+        (v q.val) (u q.val)) • ketOuter (primeRegisterDim N p) (u p) (v p) := by
+  classical
+  ext x y
+  simp only [partialTraceKetOuter, productRegisterKet_bipartition_apply,
+    Matrix.smul_apply, ketOuter, Matrix.of_apply, smul_eq_mul]
+  rw [← tensorKet_pair (fun q : ComplementIndex p => primeRegisterDim N q.val)
+    (fun q => v q.val) (fun q => u q.val), Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro z _
+  rw [star_mul]
+  ring
+
+/-- The normalized product period ket restricted to one prime factor. -/
+noncomputable def localSectorKet (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors) (k : SectorLabels N) (a : Fin N) :
+    Fin (primeRegisterDim N p) → ℂ :=
+  primeUnitKet (p : ℕ) (N.factorization p) (k p).val (primeCRTEquiv N hN a p)
+
+theorem localSectorKet_pair (N : ℕ) (hN : 0 < N) (p : N.primeFactors)
+    (j k : SectorLabels N) (a : Fin N) :
+    ketPair (primeRegisterDim N p) (localSectorKet N hN p j a)
+      (localSectorKet N hN p k a) = if j p = k p then 1 else 0 := by
+  classical
+  unfold localSectorKet
+  rw [primeUnitKet_pair _ _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+    (by have := (j p).isLt; omega) (by have := (k p).isLt; omega)]
+  by_cases h : j p = k p
+  · rw [if_pos h, if_pos (congrArg Fin.val h)]
+  · rw [if_neg h, if_neg (fun he => h (Fin.ext he))]
+
+/-- The complementary orthogonality selection rule is obtained from
+the tensor inner product; it is not imposed on the density matrix. -/
+theorem partialTraceKetOuter_globalProductKet (N : ℕ) (hN : 0 < N)
+    (p : N.primeFactors) (j k : SectorLabels N) (a : Fin N) :
+    partialTraceKetOuter N (primeRegisterDim N p) (primeBipartitionEquiv N hN p)
+      (globalProductKet N hN j a) (globalProductKet N hN k a) =
+      if ∀ q : ComplementIndex p, j q.val = k q.val then
+        ketOuter (primeRegisterDim N p) (localSectorKet N hN p j a)
+          (localSectorKet N hN p k a) else 0 := by
+  classical
+  change partialTraceKetOuter N (primeRegisterDim N p) (primeBipartitionEquiv N hN p)
+      (productRegisterKet N hN (fun q => localSectorKet N hN q j a))
+      (productRegisterKet N hN (fun q => localSectorKet N hN q k a)) = _
+  rw [partialTraceKetOuter_productRegisterKet]
+  by_cases h : ∀ q : ComplementIndex p, j q.val = k q.val
+  · rw [if_pos h]
+    have he : (∏ q : ComplementIndex p, ketPair (primeRegisterDim N q.val)
+        (localSectorKet N hN q.val k a) (localSectorKet N hN q.val j a)) = 1 := by
+      apply Finset.prod_eq_one
+      intro q _
+      rw [localSectorKet_pair, if_pos (h q).symm]
+    rw [he, one_smul]
+  · rw [if_neg h]
+    push_neg at h
+    obtain ⟨q,hq⟩ := h
+    have he : (∏ r : ComplementIndex p, ketPair (primeRegisterDim N r.val)
+        (localSectorKet N hN r.val k a) (localSectorKet N hN r.val j a)) = 0 := by
+      apply Finset.prod_eq_zero (Finset.mem_univ q)
+      rw [localSectorKet_pair, if_neg (Ne.symm hq)]
+    rw [he, zero_smul]
+
+/-- The reduced state of a prime subsystem of the original coherent
+cutoff register: trace out the complementary physical coordinates. -/
+noncomputable def cutoffPrimeReducedState (B : ℕ) (p : (cutoffDimension B).primeFactors) :
+    RegisterMatrix (primeRegisterDim (cutoffDimension B) p) :=
+  partialTraceKetOuter (cutoffDimension B) (primeRegisterDim (cutoffDimension B) p)
+    (primeBipartitionEquiv (cutoffDimension B) (cutoffDimension_pos B) p)
+    (cutoffState B) (cutoffState B)
+
+theorem cutoffPrimeReducedState_trace (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    Matrix.trace (cutoffPrimeReducedState B p) = 1 := by
+  unfold cutoffPrimeReducedState
+  rw [partialTraceKetOuter_trace, cutoffState_normalized B hB]
+
+theorem cutoffPrimeReducedState_selfAdjoint (B : ℕ)
+    (p : (cutoffDimension B).primeFactors) :
+    (cutoffPrimeReducedState B p).conjTranspose = cutoffPrimeReducedState B p := by
+  unfold cutoffPrimeReducedState
+  rw [partialTraceKetOuter_adjoint]
+
+open scoped ComplexOrder MatrixOrder in
+theorem cutoffPrimeReducedState_posSemidef (B : ℕ)
+    (p : (cutoffDimension B).primeFactors) :
+    (cutoffPrimeReducedState B p).PosSemidef :=
+  partialTraceKetOuter_posSemidef _ _ _ _
+
+/-- Exact reduced-state expansion in the normalized local period kets.
+Only pairs having identical complementary period exponents survive. -/
+theorem cutoffPrimeReducedState_expansion (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    cutoffPrimeReducedState B p =
+      ∑ j ∈ cutoffSectorLabels B, ∑ k ∈ cutoffSectorLabels B,
+        ((cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B k : ℂ)) •
+          (if ∀ q : ComplementIndex p, j q.val = k q.val then
+            ketOuter (primeRegisterDim (cutoffDimension B) p)
+              (localSectorKet (cutoffDimension B) (cutoffDimension_pos B) p j
+                ⟨0, cutoffDimension_pos B⟩)
+              (localSectorKet (cutoffDimension B) (cutoffDimension_pos B) p k
+                ⟨0, cutoffDimension_pos B⟩) else 0) := by
+  classical
+  have hs : cutoffState B = ∑ k ∈ cutoffSectorLabels B,
+      (cutoffSectorAmplitude B k : ℂ) •
+        globalProductKet (cutoffDimension B) (cutoffDimension_pos B) k
+          ⟨0, cutoffDimension_pos B⟩ := cutoffState_tensor_expansion B hB
+  unfold cutoffPrimeReducedState
+  rw [hs, partialTraceKetOuter_sum_left]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [partialTraceKetOuter_sum_right]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [partialTraceKetOuter_real_smul, partialTraceKetOuter_globalProductKet]
+
+/-- Trace of the product of two rank-one operators, useful for the
+purity of the reduced state in its orthonormal sector family. -/
+theorem trace_ketOuter_mul_ketOuter (N : ℕ) (u v w z : Fin N → ℂ) :
+    Matrix.trace (ketOuter N u v * ketOuter N w z) =
+      ketPair N v w * ketPair N z u := by
+  classical
+  calc
+    _ = ∑ i : Fin N, ∑ j : Fin N, (star (z i) * u i) * (star (v j) * w j) := by
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ketOuter, Matrix.of_apply]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    _ = _ := by
+      rw [ketPair_apply, ketPair_apply,
+        mul_comm (∑ j : Fin N, star (v j) * w j) (∑ i : Fin N, star (z i) * u i),
+        Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.mul_sum]
+
 end QuantumRegister
 end TruncatedSieveFlux
