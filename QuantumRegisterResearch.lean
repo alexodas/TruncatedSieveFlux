@@ -838,7 +838,7 @@ theorem primeKetWeight_pos (p h k : ℕ) (hp : p.Prime) :
   unfold primeKetWeight
   apply Real.sqrt_pos.2
   have ht : 0 < Nat.totient (p^k) := Nat.totient_pos.mpr (pow_pos hp.pos k)
-  positivity
+  exact div_pos (by exact_mod_cast ht) (by exact_mod_cast (pow_pos hp.pos h))
 
 theorem primeKetWeight_sq (p h k : ℕ) :
     primeKetWeight p h k ^ 2 = (Nat.totient (p^k) : ℝ)/(p^h : ℕ) := by
@@ -848,7 +848,8 @@ theorem primeKetWeight_sq (p h k : ℕ) :
 theorem primeKetWeight_sq_complex (p h k : ℕ) :
     ((primeKetWeight p h k : ℝ) : ℂ)^2 =
       (Nat.totient (p^k) : ℂ)/(p^h : ℕ) := by
-  exact_mod_cast primeKetWeight_sq p h k
+  rw [← Complex.ofReal_pow, primeKetWeight_sq, Complex.ofReal_div]
+  simp
 
 /-- The actual projected ket divided by its positive norm. The
 localized coordinate x is an input, not a sector coefficient. -/
