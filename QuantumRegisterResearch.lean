@@ -2769,5 +2769,198 @@ theorem globalCoherenceObservable_selfAdjoint (N : ℕ) (hN : 0 < N)
   norm_num
   ring
 
+/-! ## Physical Euclidean norm and local contraction bounds -/
+
+/-- The Hilbert-space norm of a physical coordinate vector, not the
+supremum norm on the underlying function type. -/
+noncomputable def registerNorm (N : ℕ) (v : Fin N → ℂ) : ℝ :=
+  ‖(WithLp.toLp 2 v : EuclideanSpace ℂ (Fin N))‖
+
+theorem registerNorm_nonneg (N : ℕ) (v : Fin N → ℂ) :
+    0 ≤ registerNorm N v := norm_nonneg _
+
+theorem registerNorm_add_le (N : ℕ) (u v : Fin N → ℂ) :
+    registerNorm N (u + v) ≤ registerNorm N u + registerNorm N v := by
+  unfold registerNorm
+  rw [WithLp.toLp_add]
+  exact norm_add_le _ _
+
+theorem registerNorm_smul (N : ℕ) (c : ℂ) (v : Fin N → ℂ) :
+    registerNorm N (c • v) = ‖c‖ * registerNorm N v := by
+  unfold registerNorm
+  rw [WithLp.toLp_smul, norm_smul]
+
+theorem ketPair_eq_inner (N : ℕ) (u v : Fin N → ℂ) :
+    ketPair N u v = inner ℂ
+      (WithLp.toLp 2 u : EuclideanSpace ℂ (Fin N)) (WithLp.toLp 2 v) := by
+  rw [ketPair_apply, EuclideanSpace.inner_toLp_toLp]
+  unfold dotProduct
+  apply Finset.sum_congr rfl
+  intro i _
+  exact mul_comm _ _
+
+theorem ketPair_self_norm (N : ℕ) (v : Fin N → ℂ) :
+    ketPair N v v = (registerNorm N v : ℂ)^2 := by
+  rw [ketPair_eq_inner]
+  exact inner_self_eq_norm_sq_to_K _
+
+theorem ketPair_norm_le (N : ℕ) (u v : Fin N → ℂ) :
+    ‖ketPair N u v‖ ≤ registerNorm N u * registerNorm N v := by
+  rw [ketPair_eq_inner]
+  exact norm_inner_le_norm _ _
+
+theorem ketPair_mulVec_left (N : ℕ) (A : RegisterMatrix N)
+    (u v : Fin N → ℂ) :
+    ketPair N (A *ᵥ u) v = ketPair N u (A.conjTranspose *ᵥ v) := by
+  rw [ketPair_adjoint]
+  simp only [ketPair_apply, star_sum, star_mul, star_star, mul_comm]
+
+theorem registerNorm_eq_one_of_ketPair (N : ℕ) (v : Fin N → ℂ)
+    (hv : ketPair N v v = 1) : registerNorm N v = 1 := by
+  have hh : (registerNorm N v : ℂ)^2 = 1 := (ketPair_self_norm N v).symm.trans hv
+  have hr : registerNorm N v ^ 2 = 1 := by exact_mod_cast hh
+  nlinarith [registerNorm_nonneg N v]
+
+/-- A contraction on all physical vectors in their Euclidean norm. -/
+def registerContraction (N : ℕ) (A : RegisterMatrix N) : Prop :=
+  ∀ v, registerNorm N (A *ᵥ v) ≤ registerNorm N v
+
+theorem registerContraction_one (N : ℕ) : registerContraction N 1 := by
+  intro v
+  rw [Matrix.one_mulVec]
+
+theorem registerContraction_mul (N : ℕ) (A B : RegisterMatrix N)
+    (hA : registerContraction N A) (hB : registerContraction N B) :
+    registerContraction N (A * B) := by
+  intro v
+  rw [← Matrix.mulVec_mulVec]
+  exact (hA (B *ᵥ v)).trans (hB v)
+
+theorem registerContraction_of_unitary (N : ℕ) (A : RegisterMatrix N)
+    (hA : A.conjTranspose * A = 1) : registerContraction N A := by
+  intro v
+  have hh : ketPair N (A *ᵥ v) (A *ᵥ v) = ketPair N v v := by
+    rw [ketPair_mulVec_left, Matrix.mulVec_mulVec, hA, Matrix.one_mulVec]
+  rw [ketPair_self_norm, ketPair_self_norm] at hh
+  have hr : registerNorm N (A *ᵥ v)^2 = registerNorm N v^2 := by exact_mod_cast hh
+  nlinarith [registerNorm_nonneg N (A *ᵥ v), registerNorm_nonneg N v]
+
+theorem registerContraction_of_projection (N : ℕ) (P : RegisterMatrix N)
+    (hP : P.conjTranspose = P) (hPP : P * P = P) : registerContraction N P := by
+  intro v
+  have hh : ketPair N (P *ᵥ v) (P *ᵥ v) = ketPair N v (P *ᵥ v) := by
+    rw [ketPair_mulVec_left, hP, Matrix.mulVec_mulVec, hPP]
+  have hc := ketPair_norm_le N v (P *ᵥ v)
+  rw [← hh, ketPair_self_norm, norm_pow, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (registerNorm_nonneg N (P *ᵥ v))] at hc
+  by_contra! h
+  have hp : 0 < registerNorm N (P *ᵥ v) :=
+    (registerNorm_nonneg N v).trans_lt h
+  nlinarith [mul_pos hp (sub_pos.mpr h)]
+
+theorem registerContraction_average (N : ℕ) (A B : RegisterMatrix N)
+    (hA : registerContraction N A) (hB : registerContraction N B) :
+    registerContraction N ((1/2 : ℂ) • (A+B)) := by
+  intro v
+  rw [Matrix.smul_mulVec, Matrix.add_mulVec, registerNorm_smul]
+  have hc : ‖(1/2 : ℂ)‖ = (1/2 : ℝ) := by norm_num [norm_div]
+  rw [hc]
+  linarith [registerNorm_add_le N (A *ᵥ v) (B *ᵥ v), hA v, hB v]
+
+theorem symmetricTranslation_contraction (N : ℕ) :
+    registerContraction N (symmetricTranslation N) := by
+  unfold symmetricTranslation
+  apply registerContraction_average
+  · exact registerContraction_of_unitary N _ (cyclicTranslation_conjTranspose_mul N)
+  · apply registerContraction_of_unitary
+    rw [Matrix.conjTranspose_conjTranspose, cyclicTranslation_mul_conjTranspose]
+
+theorem primeCorrelationOperator_contraction (p h e : ℕ) (hp : 0 < p) :
+    registerContraction (p^h) (primeCorrelationOperator p h e) := by
+  unfold primeCorrelationOperator
+  apply registerContraction_mul
+  · exact registerContraction_of_projection _ _ (primeThreshold_selfAdjoint p h e)
+      (primeThreshold_idempotent p h e hp)
+  · exact symmetricTranslation_contraction _
+
+theorem ketOuter_contraction (N : ℕ) (u v : Fin N → ℂ)
+    (hu : ketPair N u u = 1) (hv : ketPair N v v = 1) :
+    registerContraction N (ketOuter N u v) := by
+  intro w
+  rw [ketOuter_mulVec, registerNorm_smul, registerNorm_eq_one_of_ketPair N u hu, mul_one]
+  have hh := ketPair_norm_le N v w
+  rw [registerNorm_eq_one_of_ketPair N v hv, one_mul] at hh
+  exact hh
+
+theorem primeCoherenceOperator_contraction (p h e : ℕ) (hp : p.Prime)
+    (he : e ≤ h) (x : Fin (p^h)) :
+    registerContraction (p^h) (primeCoherenceOperator p h e x) := by
+  unfold primeCoherenceOperator
+  apply registerContraction_mul
+  · exact ketOuter_contraction _ _ _
+      (primeUnitKet_normalized p h 0 hp (Nat.zero_le h) x)
+      (primeUnitKet_normalized p h e hp he x)
+  · exact symmetricTranslation_contraction _
+
+/-! ## Exact global product-sector matrix elements -/
+
+theorem globalCorrelationOperator_compression (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a)
+      (globalCorrelationOperator N hN n *ᵥ globalProductKet N hN k a) =
+      ∏ p : N.primeFactors,
+        if n.factorization p = 0 then (if j p = k p then 1 else 0)
+        else (if j p = k p ∧ n.factorization p ≤ (k p).val then
+          (ArithmeticFunction.moebius ((p : ℕ)^(k p).val) : ℂ) /
+            (Nat.totient ((p : ℕ)^(k p).val) : ℂ) else 0) := by
+  classical
+  unfold globalCorrelationOperator
+  rw [physicalTensorOperator_compression]
+  apply Finset.prod_congr rfl
+  intro p _
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hj : (j p).val ≤ N.factorization p := by have := (j p).isLt; omega
+  have hk : (k p).val ≤ N.factorization p := by have := (k p).isLt; omega
+  unfold correlationLocalFactor
+  by_cases he : n.factorization p = 0
+  · rw [if_pos he, if_pos he, Matrix.one_mulVec, primeUnitKet_pair _ _ _ _ hp hj hk]
+    by_cases h : j p = k p
+    · simp [h]
+    · have hne : (j p).val ≠ (k p).val := fun hh => h (Fin.ext hh)
+      simp [h, hne]
+  · rw [if_neg he, if_neg he, primeCorrelationOperator_compression _ _ _ _ _ hp hj hk]
+    by_cases h : j p = k p
+    · simp [h]
+    · have hne : (j p).val ≠ (k p).val := fun hh => h (Fin.ext hh)
+      simp [h, hne]
+
+theorem globalCoherenceTransition_compression (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a)
+      (globalCoherenceTransition N hN n a *ᵥ globalProductKet N hN k a) =
+      ∏ p : N.primeFactors,
+        if n.factorization p = 0 then (if j p = k p then 1 else 0)
+        else (if (j p).val = 0 ∧ n.factorization p = (k p).val then
+          (ArithmeticFunction.moebius ((p : ℕ)^(k p).val) : ℂ) /
+            (Nat.totient ((p : ℕ)^(k p).val) : ℂ) else 0) := by
+  classical
+  unfold globalCoherenceTransition
+  rw [physicalTensorOperator_compression]
+  apply Finset.prod_congr rfl
+  intro p _
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  have hj : (j p).val ≤ N.factorization p := by have := (j p).isLt; omega
+  have hk : (k p).val ≤ N.factorization p := by have := (k p).isLt; omega
+  have he : n.factorization p ≤ N.factorization p :=
+    ((Nat.factorization_le_iff_dvd hn.ne' hN.ne').mpr hd) p
+  unfold coherenceLocalFactor
+  by_cases h0 : n.factorization p = 0
+  · rw [if_pos h0, if_pos h0, Matrix.one_mulVec, primeUnitKet_pair _ _ _ _ hp hj hk]
+    by_cases h : j p = k p
+    · simp [h]
+    · have hne : (j p).val ≠ (k p).val := fun hh => h (Fin.ext hh)
+      simp [h, hne]
+  · rw [if_neg h0, if_neg h0, primeCoherenceOperator_compression _ _ _ _ _ hp he hj hk]
+
 end QuantumRegister
 end TruncatedSieveFlux
