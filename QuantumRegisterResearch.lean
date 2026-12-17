@@ -1927,5 +1927,139 @@ theorem exactPeriodProjector_mulVec_of_order (N : ℕ) (hN : 0 < N)
   rw [Equiv.apply_symm_apply] at hh
   rw [← hh]
 
+/-! ## The minimal physical cutoff register -/
+
+/-- The least common multiple of the positive denominators through B.
+In particular the empty cutoff has dimension one. -/
+def cutoffDimension (B : ℕ) : ℕ :=
+  (Finset.Icc 1 B).lcm id
+
+theorem cutoffDimension_pos (B : ℕ) : 0 < cutoffDimension B := by
+  apply Nat.pos_of_ne_zero
+  unfold cutoffDimension
+  apply Finset.lcm_ne_zero_iff.mpr
+  intro d hd
+  exact (Finset.mem_Icc.mp hd).1.ne'
+
+theorem dvd_cutoffDimension (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B) :
+    d ∣ cutoffDimension B := by
+  unfold cutoffDimension
+  exact Finset.dvd_lcm (Finset.mem_Icc.mpr ⟨hd, hdB⟩)
+
+theorem cutoffDimension_dvd_iff (B M : ℕ) :
+    cutoffDimension B ∣ M ↔ ∀ d ∈ Finset.Icc 1 B, d ∣ M := by
+  unfold cutoffDimension
+  exact Finset.lcm_dvd_iff
+
+/-- A finite lcm of positive numbers cannot increase any prime exponent
+beyond a common bound for all its factors. -/
+theorem finiteLCM_factorization_le (s : Finset ℕ) (p e : ℕ)
+    (hs : ∀ a ∈ s, a ≠ 0) (he : ∀ a ∈ s, a.factorization p ≤ e) :
+    (s.lcm id).factorization p ≤ e := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    have ha0 := hs a (Finset.mem_insert_self _ _)
+    have hs0 : ∀ b ∈ s, b ≠ 0 := fun b hb => hs b (Finset.mem_insert_of_mem hb)
+    have hL0 : s.lcm id ≠ 0 := Finset.lcm_ne_zero_iff.mpr hs0
+    have h₁ := he a (Finset.mem_insert_self _ _)
+    have h₂ := ih hs0 (fun b hb => he b (Finset.mem_insert_of_mem hb))
+    rw [Finset.lcm_insert]
+    change (Nat.lcm a (s.lcm id)).factorization p ≤ e
+    rw [Nat.factorization_lcm ha0 hL0]
+    change max (a.factorization p) ((s.lcm id).factorization p) ≤ e
+    exact max_le h₁ h₂
+
+/-- The actual prime-register exponent is the integer floor logarithm
+of the cutoff, not an independently assigned dimension. -/
+theorem cutoffDimension_factorization (B p : ℕ) (hB : 0 < B) (hp : p.Prime) :
+    (cutoffDimension B).factorization p = Nat.log p B := by
+  apply le_antisymm
+  · unfold cutoffDimension
+    apply finiteLCM_factorization_le
+    · intro a ha
+      exact (Finset.mem_Icc.mp ha).1.ne'
+    · intro a ha
+      have ha0 : a ≠ 0 := (Finset.mem_Icc.mp ha).1.ne'
+      apply (Nat.le_log_iff_pow_le hp.one_lt hB.ne').mpr
+      exact (Nat.le_of_dvd (Nat.pos_of_ne_zero ha0)
+        ((hp.pow_dvd_iff_le_factorization ha0).mpr le_rfl)).trans
+          (Finset.mem_Icc.mp ha).2
+  · apply (hp.pow_dvd_iff_le_factorization (cutoffDimension_pos B).ne').mp
+    exact dvd_cutoffDimension B _ (pow_pos hp.pos _)
+      (Nat.pow_log_le_self p hB.ne')
+
+theorem mem_cutoffDimension_primeFactors (B p : ℕ) (hB : 0 < B) :
+    p ∈ (cutoffDimension B).primeFactors ↔ p.Prime ∧ p ≤ B := by
+  constructor
+  · intro hm
+    have hp := Nat.prime_of_mem_primeFactors hm
+    have hd := Nat.dvd_of_mem_primeFactors hm
+    have he := (hp.dvd_iff_one_le_factorization (cutoffDimension_pos B).ne').mp hd
+    rw [cutoffDimension_factorization B p hB hp] at he
+    have hh := (Nat.le_log_iff_pow_le hp.one_lt hB.ne').mp he
+    exact ⟨hp, by simpa using hh⟩
+  · rintro ⟨hp, hpB⟩
+    exact hp.mem_primeFactors (dvd_cutoffDimension B p hp.pos hpB)
+      (cutoffDimension_pos B).ne'
+
+/-- The physical local dimension at a prime of the cutoff register. -/
+theorem cutoffPrimeRegisterDim (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    primeRegisterDim (cutoffDimension B) p = (p : ℕ)^Nat.log p B := by
+  rw [primeRegisterDim_eq, cutoffDimension_factorization B p hB
+    (Nat.prime_of_mem_primeFactors p.property)]
+
+/-- Precisely those physical sector labels with period at most B are
+retained by the spectral cutoff. -/
+noncomputable def cutoffSectorLabels (B : ℕ) :
+    Finset (SectorLabels (cutoffDimension B)) := by
+  classical
+  exact Finset.univ.filter (fun k => sectorPeriod (cutoffDimension B) k ≤ B)
+
+theorem mem_cutoffSectorLabels (B : ℕ) (k : SectorLabels (cutoffDimension B)) :
+    k ∈ cutoffSectorLabels B ↔ sectorPeriod (cutoffDimension B) k ≤ B := by
+  classical
+  unfold cutoffSectorLabels
+  simp
+
+/-- The selected physical labels enumerate exactly the positive
+integers up to B, not all divisors of the much larger register. -/
+noncomputable def cutoffSectorEquiv (B : ℕ) :
+    cutoffSectorLabels B ≃ Finset.Icc 1 B :=
+  Equiv.ofBijective
+    (fun k => ⟨sectorPeriod (cutoffDimension B) k,
+      Finset.mem_Icc.mpr ⟨sectorPeriod_pos _ k,
+        (mem_cutoffSectorLabels B k).mp k.property⟩⟩)
+    (by
+      constructor
+      · intro j k h
+        apply Subtype.ext
+        exact sectorPeriod_injective _ (congrArg Subtype.val h)
+      · intro d
+        have hd := Finset.mem_Icc.mp d.property
+        obtain ⟨k, hk⟩ := sectorPeriod_exists_of_dvd (cutoffDimension B)
+          (cutoffDimension_pos B) d (dvd_cutoffDimension B d hd.1 hd.2)
+        refine ⟨⟨k, (mem_cutoffSectorLabels B k).mpr (hk.trans_le hd.2)⟩, ?_⟩
+        exact Subtype.ext hk)
+
+theorem cutoffSectorEquiv_apply (B : ℕ) (k : cutoffSectorLabels B) :
+    (cutoffSectorEquiv B k : ℕ) = sectorPeriod (cutoffDimension B) k := by
+  unfold cutoffSectorEquiv
+  rfl
+
+theorem cutoffSector_sum_totient (B : ℕ) :
+    (∑ k ∈ cutoffSectorLabels B, Nat.totient (sectorPeriod (cutoffDimension B) k)) =
+      ∑ d ∈ Finset.Icc 1 B, Nat.totient d := by
+  classical
+  calc
+    _ = ∑ k : cutoffSectorLabels B, Nat.totient (sectorPeriod (cutoffDimension B) k) :=
+      (Finset.sum_coe_sort _).symm
+    _ = ∑ d : Finset.Icc 1 B, Nat.totient (d : ℕ) := by
+      exact Fintype.sum_equiv (cutoffSectorEquiv B) _ _
+        (fun k => congrArg Nat.totient (cutoffSectorEquiv_apply B k).symm)
+    _ = _ := Finset.sum_coe_sort _
+
 end QuantumRegister
 end TruncatedSieveFlux
