@@ -1605,7 +1605,7 @@ theorem localRate_scaled_le (B H n : ℕ) (hB : 0 < B) (hH : 0 < H)
           (mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg _)) (by positivity)
       _ = _ := by field_simp
   rw [h₂]
-  exact add_le_add (add_le_add_right h₁ _) h₃
+  exact add_le_add (add_le_add h₁ le_rfl) h₃
 
 /-- Both normalized window variances obey the same rate bound, uniformly
 in the fixed positive scale n. -/
@@ -1617,9 +1617,12 @@ theorem localVarianceError_le_rate (B H n : ℕ)
     (Nat.mul_pos hn hB) (Nat.mul_pos hn hH) (by decide)
     (Nat.mul_le_mul_left n hHB)
   have h₁' : normalizedLocalError B H 1 ≤ 4*localRate B H := by
-    simpa using h₁
+    norm_num at h₁ ⊢
+    exact h₁
   have h₂' : normalizedLocalError (n*B) (n*H) 1 ≤
-      4*localRate (n*B) (n*H) := by simpa using h₂
+      4*localRate (n*B) (n*H) := by
+    norm_num at h₂ ⊢
+    exact h₂
   unfold localVarianceError
   exact max_le h₁' (h₂'.trans
     (mul_le_mul_of_nonneg_left (localRate_scaled_le B H n hB hH hn) (by norm_num)))
@@ -1815,9 +1818,12 @@ theorem optimalLocalCorrelation_error_le (B n : ℕ)
 /-- The explicit rate majorant for the chosen window tends to zero. -/
 theorem optimalLocalRate_tendsto :
     Tendsto (fun B : ℕ => localRate B (optimalLocalWindow B)) atTop (𝓝 0) := by
-  have hp : Tendsto (fun B : ℕ => (B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) :=
-    (Real.tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/3)).comp
+  have hp' : Tendsto (fun B : ℕ => (B : ℝ)^(-(1/3 : ℝ))) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/3)).comp
       tendsto_natCast_atTop_atTop
+  have hp : Tendsto (fun B : ℕ => (B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) := by
+    rw [show (-1/3 : ℝ) = -(1/3 : ℝ) by ring]
+    exact hp'
   have h4 : Tendsto (fun B : ℕ => 4*(B : ℝ)^(-1/3 : ℝ)) atTop (𝓝 0) := by
     simpa using (tendsto_const_nhds (x := (4 : ℝ))).mul hp
   rw [Metric.tendsto_nhds] at h4 ⊢
