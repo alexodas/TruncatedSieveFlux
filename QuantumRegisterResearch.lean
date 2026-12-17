@@ -2067,5 +2067,167 @@ theorem cutoffSector_sum_totient (B : ℕ) :
         (fun k => congrArg Nat.totient (cutoffSectorEquiv_apply B k).symm)
     _ = _ := Finset.sum_coe_sort (Finset.Icc 1 B) Nat.totient
 
+/-! ## Physical spectral cutoff and normalized global state -/
+
+/-- The total arithmetic multiplicity retained by the cutoff. -/
+def cutoffTotientWeight (B : ℕ) : ℕ :=
+  ∑ d ∈ Finset.Icc 1 B, Nat.totient d
+
+theorem cutoffTotientWeight_pos (B : ℕ) (hB : 0 < B) :
+    0 < cutoffTotientWeight B := by
+  have hm : 1 ∈ Finset.Icc 1 B := Finset.mem_Icc.mpr ⟨le_rfl, hB⟩
+  have hh : Nat.totient 1 ≤ ∑ d ∈ Finset.Icc 1 B, Nat.totient d :=
+    Finset.single_le_sum (fun d _ => Nat.zero_le (Nat.totient d)) hm
+  have h₁ : 1 ≤ cutoffTotientWeight B := by simpa [cutoffTotientWeight] using hh
+  omega
+
+/-- The actual spectral projector, retaining only eigenvalues whose
+multiplicative order is at most B. No state amplitudes are prescribed. -/
+noncomputable def cutoffProjector (B : ℕ) : RegisterMatrix (cutoffDimension B) :=
+  ∑ k ∈ cutoffSectorLabels B, globalSector (cutoffDimension B) (cutoffDimension_pos B) k
+
+theorem cutoffProjector_selfAdjoint (B : ℕ) :
+    (cutoffProjector B).conjTranspose = cutoffProjector B := by
+  classical
+  unfold cutoffProjector
+  ext x y
+  simp only [Matrix.conjTranspose_apply, Matrix.sum_apply, star_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  have hh := congrArg (fun A : RegisterMatrix (cutoffDimension B) => A x y)
+    (globalSector_selfAdjoint (cutoffDimension B) (cutoffDimension_pos B) k)
+  simpa only [Matrix.conjTranspose_apply] using hh
+
+theorem cutoffProjector_idempotent (B : ℕ) :
+    cutoffProjector B * cutoffProjector B = cutoffProjector B := by
+  classical
+  unfold cutoffProjector
+  rw [Matrix.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [Matrix.mul_sum]
+  calc
+    _ = globalSector (cutoffDimension B) (cutoffDimension_pos B) j *
+        globalSector (cutoffDimension B) (cutoffDimension_pos B) j := by
+      apply Finset.sum_eq_single_of_mem j hj
+      intro k _ hkj
+      exact globalSector_mul_of_ne _ _ _ _ (Ne.symm hkj)
+    _ = _ := globalSector_idempotent _ _ _
+
+/-- The cutoff acts as the actual order indicator on every eigenvector
+of the physical cyclic translation. -/
+theorem cutoffProjector_mulVec_of_order (B : ℕ) (v : Fin (cutoffDimension B) → ℂ)
+    (lam : ℂ) (hv : cyclicTranslation (cutoffDimension B) *ᵥ v = lam • v) :
+    cutoffProjector B *ᵥ v = if orderOf lam ≤ B then v else 0 := by
+  classical
+  by_cases hv0 : v = 0
+  · subst v
+    simp
+  unfold cutoffProjector
+  rw [Matrix.sum_mulVec]
+  by_cases h : orderOf lam ≤ B
+  · rw [if_pos h]
+    obtain ⟨l, hl⟩ := sectorPeriod_exists_of_dvd (cutoffDimension B)
+      (cutoffDimension_pos B) (orderOf lam)
+      (cyclicTranslation_eigen_order_dvd _ (cutoffDimension_pos B) v lam hv0 hv)
+    have hm : l ∈ cutoffSectorLabels B :=
+      (mem_cutoffSectorLabels B l).mpr (hl.trans_le h)
+    calc
+      _ = globalSector (cutoffDimension B) (cutoffDimension_pos B) l *ᵥ v := by
+        apply Finset.sum_eq_single_of_mem l hm
+        intro j _ hj
+        rw [globalSector_mulVec_of_order _ _ _ _ _ hv]
+        apply if_neg
+        intro he
+        exact hj (sectorPeriod_injective _ (he.symm.trans hl.symm))
+      _ = v := by rw [globalSector_mulVec_of_order _ _ _ _ _ hv, if_pos hl.symm]
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero
+    intro k hk
+    rw [globalSector_mulVec_of_order _ _ _ _ _ hv]
+    apply if_neg
+    intro he
+    exact h (he.trans_le ((mem_cutoffSectorLabels B k).mp hk))
+
+theorem cutoffProjector_trace (B : ℕ) :
+    Matrix.trace (cutoffProjector B) = (cutoffTotientWeight B : ℂ) := by
+  classical
+  unfold cutoffProjector
+  rw [Matrix.trace_sum]
+  simp only [globalSector_trace_period]
+  exact_mod_cast (show (∑ k ∈ cutoffSectorLabels B,
+    Nat.totient (sectorPeriod (cutoffDimension B) k)) = cutoffTotientWeight B from
+      cutoffSector_sum_totient B)
+
+theorem globalSector_diagonal_period (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (x : Fin N) :
+    globalSector N hN k x x = (Nat.totient (sectorPeriod N k) : ℂ)/(N : ℂ) := by
+  rw [globalSector_diagonal]
+  have h : (∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℂ)) =
+      (Nat.totient (sectorPeriod N k) : ℂ) := by
+    exact_mod_cast (sectorPeriod_totient N k).symm
+  rw [h]
+
+theorem cutoffProjector_diagonal (B : ℕ) (x : Fin (cutoffDimension B)) :
+    cutoffProjector B x x = (cutoffTotientWeight B : ℂ)/(cutoffDimension B : ℂ) := by
+  classical
+  unfold cutoffProjector
+  simp only [Matrix.sum_apply, globalSector_diagonal_period]
+  rw [← Finset.sum_div]
+  have hh : (∑ k ∈ cutoffSectorLabels B,
+      (Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ)) =
+        (cutoffTotientWeight B : ℂ) := by
+    exact_mod_cast (show (∑ k ∈ cutoffSectorLabels B,
+      Nat.totient (sectorPeriod (cutoffDimension B) k)) = cutoffTotientWeight B from
+        cutoffSector_sum_totient B)
+  rw [hh]
+
+/-- Success probability of projecting a physical localized coordinate
+ket, derived from the genuine spectral cutoff. -/
+theorem cutoffProjector_projectedBasis_normSq (B : ℕ) (x : Fin (cutoffDimension B)) :
+    ketPair (cutoffDimension B) (cutoffProjector B *ᵥ Pi.single x 1)
+      (cutoffProjector B *ᵥ Pi.single x 1) =
+        (cutoffTotientWeight B : ℂ)/(cutoffDimension B : ℂ) := by
+  rw [ketPair_apply, projectedBasis_normSq _ _ _ (cutoffProjector_selfAdjoint B)
+    (cutoffProjector_idempotent B), cutoffProjector_diagonal]
+
+noncomputable def cutoffKetWeight (B : ℕ) : ℝ :=
+  Real.sqrt ((cutoffTotientWeight B : ℝ)/(cutoffDimension B : ℝ))
+
+theorem cutoffKetWeight_pos (B : ℕ) (hB : 0 < B) : 0 < cutoffKetWeight B := by
+  unfold cutoffKetWeight
+  exact Real.sqrt_pos.2 (div_pos (by exact_mod_cast cutoffTotientWeight_pos B hB)
+    (by exact_mod_cast cutoffDimension_pos B))
+
+theorem cutoffKetWeight_sq_complex (B : ℕ) :
+    ((cutoffKetWeight B : ℝ) : ℂ)^2 =
+      (cutoffTotientWeight B : ℂ)/(cutoffDimension B : ℂ) := by
+  have hh : cutoffKetWeight B ^ 2 =
+      (cutoffTotientWeight B : ℝ)/(cutoffDimension B : ℝ) := by
+    unfold cutoffKetWeight
+    exact Real.sq_sqrt (by positivity)
+  rw [← Complex.ofReal_pow, hh, Complex.ofReal_div]
+  simp
+
+/-- Normalize the actual projection of the localized origin ket.
+The inverse norm is well-defined and positive for every B ≥ 1. -/
+noncomputable def cutoffState (B : ℕ) : Fin (cutoffDimension B) → ℂ :=
+  (((cutoffKetWeight B)⁻¹ : ℝ) : ℂ) •
+    (cutoffProjector B *ᵥ Pi.single (⟨0, cutoffDimension_pos B⟩ : Fin (cutoffDimension B)) 1)
+
+theorem cutoffState_normalized (B : ℕ) (hB : 0 < B) :
+    ketPair (cutoffDimension B) (cutoffState B) (cutoffState B) = 1 := by
+  have hn : ((cutoffKetWeight B : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (cutoffKetWeight_pos B hB).ne'
+  unfold cutoffState
+  rw [ketPair_real_smul, cutoffProjector_projectedBasis_normSq,
+    ← cutoffKetWeight_sq_complex, Complex.ofReal_inv]
+  field_simp [hn]
+
+theorem cutoffState_in_range (B : ℕ) :
+    cutoffProjector B *ᵥ cutoffState B = cutoffState B := by
+  unfold cutoffState
+  rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, cutoffProjector_idempotent]
+
 end QuantumRegister
 end TruncatedSieveFlux
