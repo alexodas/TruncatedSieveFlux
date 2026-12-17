@@ -4482,8 +4482,9 @@ theorem partialTraceKetOuter_posSemidef (N M : ℕ) (e : Fin N ≃ Fin M × β)
   let C : Matrix β (Fin M) ℂ := fun z x => star (v (e.symm (x,z)))
   have he : C.conjTranspose * C = partialTraceKetOuter N M e v v := by
     ext x y
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, C,
-      star_star, partialTraceKetOuter]
+    change (∑ z : β, star (star (v (e.symm (x,z)))) * star (v (e.symm (y,z)))) =
+      ∑ z : β, v (e.symm (x,z)) * star (v (e.symm (y,z)))
+    simp only [star_star]
   rw [← he]
   exact Matrix.posSemidef_conjTranspose_mul_self C
 
