@@ -2711,6 +2711,15 @@ noncomputable def squarefreeDensityPartial (D q : ℕ) : ℝ :=
   ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
     moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
 
+/-- Public finite-sum expansion of the density coefficient. This permits
+other research modules to reuse the existing coefficient without relying
+on access to the implementation of this definition. -/
+theorem squarefreeDensityPartial_eq_double_sum (D q : ℕ) :
+    squarefreeDensityPartial D q =
+      ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
+        moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ) := by
+  rfl
+
 /-- Uniform finite rounding estimate, with the explicit divisor-count
 factor and the integer square-root cutoff. Only the finite density
 coefficient is used; its infinite tail remains to be bounded. -/

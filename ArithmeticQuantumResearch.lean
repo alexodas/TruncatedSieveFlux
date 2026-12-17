@@ -327,14 +327,19 @@ theorem restrictedTotientSum_eq_double (X q : ℕ) (hq : 0 < q) :
       have hdpos : 0 < d := (Finset.mem_Icc.mp hd).1
       have hepos : 0 < e := Nat.pos_of_mem_divisors he
       rw [← Finset.sum_filter, common_multiple_filter]
-      simp only [div_eq_mul_inv, mul_assoc]
-      rw [← Finset.mul_sum]
-      have hsum : (∑ m ∈ N.filter (fun m => Nat.lcm d e ∣ m),
-          (m : ℝ) * (d : ℝ)⁻¹) =
-          (∑ m ∈ N.filter (fun m => Nat.lcm d e ∣ m), (m : ℝ)) * (d : ℝ)⁻¹ :=
-        (Finset.sum_mul _ _ _).symm
-      rw [hsum, sum_positive_multiples_eq X _ (Nat.lcm_pos hdpos hepos)]
-      ring
+      calc
+        _ = ((moebiusReal d * moebiusReal e) / (d : ℝ)) *
+            (∑ m ∈ (Finset.Icc 1 X).filter (fun m => Nat.lcm d e ∣ m),
+              (m : ℝ)) := by
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro m _
+          ring
+        _ = _ := by
+          rw [sum_positive_multiples_eq X _ (Nat.lcm_pos hdpos hepos)]
+          have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hdpos
+          field_simp
+          <;> ring
 
 /-- Sum of the termwise triangular errors, before the existing density
 tail is applied. -/
@@ -344,7 +349,7 @@ theorem restrictedTotientSum_sub_partial_le (X q : ℕ) (hq : 0 < q) :
       (X : ℝ) * (q.divisors.card : ℝ) *
         ∑ d ∈ Finset.Icc 1 X, 1 / (d : ℝ) := by
   classical
-  rw [restrictedTotientSum_eq_double X q hq, squarefreeDensityPartial,
+  rw [restrictedTotientSum_eq_double X q hq, squarefreeDensityPartial_eq_double_sum,
     Finset.mul_sum, ← Finset.sum_sub_distrib]
   calc
     _ ≤ ∑ d ∈ Finset.Icc 1 X, (q.divisors.card : ℝ) * ((X : ℝ) / (d : ℝ)) := by
@@ -381,7 +386,11 @@ theorem restrictedTotientSum_sub_partial_le (X q : ℕ) (hq : 0 < q) :
                   ((X / Nat.lcm d e : ℕ) : ℝ) *
                   (((X / Nat.lcm d e : ℕ) : ℝ) + 1) -
                     (X : ℝ)^2 / (2 * (d : ℝ) * (Nat.lcm d e : ℝ))) := by
-            ring
+            have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hdpos
+            have hlR : (0 : ℝ) < (Nat.lcm d e : ℝ) := by
+              exact_mod_cast Nat.lcm_pos hdpos hepos
+            field_simp
+            <;> ring
           rw [hh, abs_mul]
           calc
             _ ≤ 1 * ((X : ℝ) / (d : ℝ)) :=
