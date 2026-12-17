@@ -228,6 +228,13 @@ theorem centered_roundingError_eq_modular_sum (M B H : ℕ) :
   ring
 
 
+/-- Public centered-signal expansion in terms of the modular summands.
+This form avoids unfolding the centered fraction in other modules. -/
+theorem centered_roundingError_eq_centeredModular_sum (M B T : ℕ) :
+    roundingError M B - empiricalErrorMean B T =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d * centeredModularFraction M d T := by
+  simpa only [centeredModularFraction] using centered_roundingError_eq_modular_sum M B T
+
 /-! ## Fourth-order expansion of a finite weighted sum -/
 
 /-- A purely algebraic expansion of a fourth power as an ordered

@@ -1138,5 +1138,238 @@ theorem localCrossMoment_sub_count_le (B H n T : ℕ)
     _ ≤ _ := add_le_add (resonanceMoment_sub_count_le B H n hB hn)
       (abs_offResonanceMoment_le B H n hB hn)
 
+/-! ## Density substitution and normalization of the local covariance -/
+
+/-- The window signal is precisely the difference of the centered cutoff
+rounding errors, on any sampling period. -/
+theorem localCenteredSignal_eq_cutoff_difference (B H T m : ℕ) :
+    localCenteredSignal B H T m =
+      (roundingError m (B+H) - empiricalErrorMean (B+H) T) -
+      (roundingError m B - empiricalErrorMean B T) := by
+  classical
+  rw [centered_roundingError_eq_centeredModular_sum,
+    centered_roundingError_eq_centeredModular_sum]
+  let I := Finset.Icc 1 (B+H)
+  let J := Finset.Icc 1 B
+  let f := fun a : ℕ => moebiusReal a * centeredModularFraction m a T
+  have hsub : J ⊆ I := by
+    intro a ha
+    obtain ⟨ha1, ha2⟩ := Finset.mem_Icc.mp ha
+    exact Finset.mem_Icc.mpr ⟨ha1, by omega⟩
+  have hset : I \ J = localWindow B H := by
+    ext a
+    simp only [I, J, Finset.mem_sdiff, Finset.mem_Icc, mem_localWindow]
+    omega
+  have hsplit : (∑ a ∈ I \ J, f a) + (∑ a ∈ J, f a) = ∑ a ∈ I, f a :=
+    Finset.sum_sdiff hsub
+  rw [hset] at hsplit
+  change (∑ a ∈ localWindow B H, f a) =
+    (∑ a ∈ I, f a) - (∑ a ∈ J, f a)
+  linarith
+
+/-- On a common complete period the window signal is the increment of
+the elected arithmetically centered fractional-part signal. -/
+theorem localCenteredSignal_eq_explicit_increment (B H T m : ℕ)
+    (hT : 0 < T) (hA : ∀ a ∈ localWindow B H, a ∣ T) :
+    localCenteredSignal B H T m =
+      ∑ a ∈ localWindow B H, moebiusReal a *
+        ((((m % a : ℕ) : ℝ) / (a : ℝ)) -
+          (((a-1 : ℕ) : ℝ) / (2*(a : ℝ)))) := by
+  unfold localCenteredSignal
+  apply Finset.sum_congr rfl
+  intro a ha
+  have ha0 : 0 < a := by
+    have := (mem_localWindow a B H).mp ha
+    omega
+  rw [centeredModularFraction_common_period m a T ha0 hT (hA a ha)]
+
+/-- Explicit unnormalized covariance error after replacing the exact
+squarefree count by the already established density. -/
+noncomputable def localDensityError (B H n : ℕ) : ℝ :=
+  (H : ℝ)/(12*(n : ℝ)*(B : ℝ)^2) +
+  (2*(n : ℝ)^2*((n : ℝ)+1)*(H : ℝ)^3)/(12*(n : ℝ)*(B : ℝ)^2) +
+  (4*((Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ))*(n.divisors.card : ℝ)) /
+    (12*(n : ℝ))
+
+theorem localDensityError_nonneg (B H n : ℕ) :
+    0 ≤ localDensityError B H n := by
+  unfold localDensityError
+  positivity
+
+theorem localCrossMoment_sub_density_le (B H n T : ℕ)
+    (hB : 0 < B) (hn : 0 < n) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T) :
+    |localCrossMoment B H (n*B) (n*H) T -
+      moebiusReal n/(12*(n : ℝ)) * ((H : ℝ)*squarefreeDensity n)| ≤
+        localDensityError B H n := by
+  have hcount := windowCount_sub_density_le B H n hB hn
+  have hlocal := localCrossMoment_sub_count_le B H n T hB hn hT hA hD
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hDpos : 0 < 12*(n : ℝ) := by positivity
+  have hw : |moebiusReal n/(12*(n : ℝ))| ≤ 1/(12*(n : ℝ)) := by
+    rw [abs_div, abs_of_nonneg hDpos.le]
+    exact div_le_div_of_nonneg_right (moebiusReal_abs_le_one n) hDpos.le
+  have hterm :
+      |(moebiusReal n/(12*(n : ℝ))) *
+        (windowCount B H n - (H : ℝ)*squarefreeDensity n)| ≤
+      (4*((Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ))*(n.divisors.card : ℝ)) /
+        (12*(n : ℝ)) := by
+    rw [abs_mul]
+    calc
+      _ ≤ (1/(12*(n : ℝ))) *
+          (4*((Nat.sqrt (B+H) : ℝ)+(Nat.sqrt B : ℝ))*(n.divisors.card : ℝ)) :=
+        mul_le_mul hw hcount (abs_nonneg _) (by positivity)
+      _ = _ := by ring
+  unfold localDensityError
+  calc
+    _ = |(localCrossMoment B H (n*B) (n*H) T -
+        moebiusReal n/(12*(n : ℝ))*windowCount B H n) +
+        (moebiusReal n/(12*(n : ℝ))) *
+          (windowCount B H n - (H : ℝ)*squarefreeDensity n)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := add_le_add hlocal hterm
+
+/-- The covariance of the two centered windows divided by the product of
+their square-root lengths. Both window lengths are positive when used. -/
+noncomputable def normalizedLocalCovariance (B H n T : ℕ) : ℝ :=
+  localCrossMoment B H (n*B) (n*H) T /
+    ((H : ℝ)*Real.sqrt (n : ℝ))
+
+/-- The proposed limiting covariance coefficient, before Pearson division. -/
+noncomputable def localCovarianceCoefficient (n : ℕ) : ℝ :=
+  moebiusReal n * squarefreeDensity n /
+    (12*(n : ℝ)*Real.sqrt (n : ℝ))
+
+noncomputable def normalizedLocalError (B H n : ℕ) : ℝ :=
+  localDensityError B H n / ((H : ℝ)*Real.sqrt (n : ℝ))
+
+theorem normalizedLocalError_nonneg (B H n : ℕ) :
+    0 ≤ normalizedLocalError B H n := by
+  unfold normalizedLocalError
+  exact div_nonneg (localDensityError_nonneg B H n) (by positivity)
+
+/-- The normalized cross moment is the empirical moment of signals
+normalized individually by the square roots of their window lengths. -/
+theorem normalizedLocalCovariance_eq_empirical (B H n T : ℕ)
+    (hH : 0 < H) (hn : 0 < n) :
+    normalizedLocalCovariance B H n T =
+      (∑ m ∈ Finset.range T,
+        (localCenteredSignal B H T m / Real.sqrt (H : ℝ)) *
+        (localCenteredSignal (n*B) (n*H) T m /
+          Real.sqrt ((n*H : ℕ) : ℝ))) / (T : ℝ) := by
+  have hHR : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hsH := Real.sqrt_pos.2 hHR
+  have hsn := Real.sqrt_pos.2 hnR
+  have hsquare := Real.sq_sqrt hHR.le
+  have hprod : Real.sqrt (H : ℝ) * Real.sqrt ((n*H : ℕ) : ℝ) =
+      (H : ℝ)*Real.sqrt (n : ℝ) := by
+    rw [Nat.cast_mul, Real.sqrt_mul hnR.le]
+    calc
+      _ = (Real.sqrt (H : ℝ))^2 * Real.sqrt (n : ℝ) := by ring
+      _ = _ := by rw [hsquare]
+  unfold normalizedLocalCovariance localCrossMoment
+  rw [← hprod]
+  calc
+    _ = (∑ m ∈ Finset.range T,
+        (localCenteredSignal B H T m *
+          localCenteredSignal (n*B) (n*H) T m) /
+        (Real.sqrt (H : ℝ)*Real.sqrt ((n*H : ℕ) : ℝ))) / (T : ℝ) := by
+      rw [← Finset.sum_div]
+      ring
+    _ = _ := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro m _
+      ring
+
+/-- Finite normalized covariance estimate with no limiting or positivity
+assumption on the empirical variances. -/
+theorem normalizedLocalCovariance_sub_coefficient_le (B H n T : ℕ)
+    (hB : 0 < B) (hH : 0 < H) (hn : 0 < n) (hT : 0 < T)
+    (hA : ∀ a ∈ localWindow B H, a ∣ T)
+    (hD : ∀ b ∈ localWindow (n*B) (n*H), b ∣ T) :
+    |normalizedLocalCovariance B H n T - localCovarianceCoefficient n| ≤
+      normalizedLocalError B H n := by
+  have hHR : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnR
+  have hden : 0 < (H : ℝ)*Real.sqrt (n : ℝ) := mul_pos hHR hs
+  unfold normalizedLocalCovariance localCovarianceCoefficient normalizedLocalError
+  calc
+    _ = |(localCrossMoment B H (n*B) (n*H) T -
+          moebiusReal n/(12*(n : ℝ))*((H : ℝ)*squarefreeDensity n)) /
+            ((H : ℝ)*Real.sqrt (n : ℝ))| := by
+      congr 1
+      field_simp
+      <;> ring
+    _ = _ / ((H : ℝ)*Real.sqrt (n : ℝ)) := by
+      rw [abs_div, abs_of_nonneg hden.le]
+    _ ≤ _ := div_le_div_of_nonneg_right
+      (localCrossMoment_sub_density_le B H n T hB hn hT hA hD) hden.le
+
+/-- The common limiting variance is positive, as needed for Pearson
+normalization. Its absolute zeta evaluation is not required here. -/
+theorem localCovarianceCoefficient_one :
+    localCovarianceCoefficient 1 = squarefreeDensity 1/12 := by
+  have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+  norm_num [localCovarianceCoefficient, hm]
+
+theorem localCovarianceCoefficient_one_pos : 0 < localCovarianceCoefficient 1 := by
+  rw [localCovarianceCoefficient_one]
+  exact div_pos density_one_pos (by norm_num)
+
+/-- A finite Pearson normalization lemma. If both variances lie within
+f of the same positive s and f ≤ s/2, their geometric mean is within
+f of s and is bounded below by s/2. -/
+theorem pearson_error_of_covariance_bounds (c v w t s e f : ℝ)
+    (hs : 0 < s) (hf : 0 ≤ f) (hfs : f ≤ s/2)
+    (hc : |c-t| ≤ e) (hv : |v-s| ≤ f) (hw : |w-s| ≤ f) :
+    0 < v ∧ 0 < w ∧
+      |c/(Real.sqrt v*Real.sqrt w) - t/s| ≤
+        (2/s)*(e + |t|*f/s) := by
+  have hvb := abs_le.mp hv
+  have hwb := abs_le.mp hw
+  have hl : 0 < s-f := by linarith
+  have hu : 0 ≤ s+f := by linarith
+  have hv0 : 0 < v := by linarith
+  have hw0 : 0 < w := by linarith
+  let g := Real.sqrt v*Real.sqrt w
+  have hgl : s-f ≤ g := by
+    calc
+      _ = (Real.sqrt (s-f))^2 := (Real.sq_sqrt hl.le).symm
+      _ = Real.sqrt (s-f)*Real.sqrt (s-f) := by ring
+      _ ≤ g := mul_le_mul (Real.sqrt_le_sqrt (by linarith))
+        (Real.sqrt_le_sqrt (by linarith)) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have hgu : g ≤ s+f := by
+    calc
+      _ ≤ Real.sqrt (s+f)*Real.sqrt (s+f) :=
+        mul_le_mul (Real.sqrt_le_sqrt (by linarith))
+          (Real.sqrt_le_sqrt (by linarith)) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      _ = _ := by rw [← pow_two, Real.sq_sqrt hu]
+  have hg0 : 0 < g := hl.trans_le hgl
+  have hgsmall : |s-g| ≤ f := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hgden : s/2 ≤ g := by linarith
+  have he : 0 ≤ e := (abs_nonneg _).trans hc
+  have hnum : |(c-t) + t*(s-g)/s| ≤ e+|t|*f/s := by
+    apply (abs_add_le _ _).trans
+    rw [abs_div, abs_mul, abs_of_nonneg hs.le]
+    exact add_le_add hc (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hgsmall (abs_nonneg _)) hs.le)
+  refine ⟨hv0, hw0, ?_⟩
+  change |c/g-t/s| ≤ _
+  calc
+    _ = |((c-t)+t*(s-g)/s)/g| := by
+      congr 1
+      field_simp
+      <;> ring
+    _ = |(c-t)+t*(s-g)/s|/g := by rw [abs_div, abs_of_nonneg hg0.le]
+    _ ≤ (e+|t|*f/s)/g := div_le_div_of_nonneg_right hnum hg0.le
+    _ ≤ (e+|t|*f/s)/(s/2) := div_le_div_of_nonneg_left
+      (by positivity) (by positivity) hgden
+    _ = _ := by ring
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
