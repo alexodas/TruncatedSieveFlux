@@ -2229,5 +2229,172 @@ theorem cutoffState_in_range (B : ℕ) :
   unfold cutoffState
   rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, cutoffProjector_idempotent]
 
+/-! ## Tensor expansion of the actual normalized cutoff state -/
+
+/-- The tensor of the normalized local projected coordinate kets,
+transported to the original physical register by the prime CRT. -/
+noncomputable def globalProductKet (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (a : Fin N) : Fin N → ℂ :=
+  fun x => ∏ p : N.primeFactors,
+    primeUnitKet (p : ℕ) (N.factorization p) (k p).val
+      (primeCRTEquiv N hN a p) (primeCRTEquiv N hN x p)
+
+noncomputable def globalKetWeight (N : ℕ) (k : SectorLabels N) : ℝ :=
+  ∏ p : N.primeFactors, primeKetWeight (p : ℕ) (N.factorization p) (k p).val
+
+theorem globalKetWeight_pos (N : ℕ) (k : SectorLabels N) :
+    0 < globalKetWeight N k := by
+  unfold globalKetWeight
+  exact Finset.prod_pos (fun p _ =>
+    primeKetWeight_pos _ _ _ (Nat.prime_of_mem_primeFactors p.property))
+
+theorem globalKetWeight_sq (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    globalKetWeight N k ^ 2 = (Nat.totient (sectorPeriod N k) : ℝ)/(N : ℝ) := by
+  classical
+  have ht : (∏ p : N.primeFactors, (Nat.totient ((p : ℕ)^(k p).val) : ℝ)) =
+      (Nat.totient (sectorPeriod N k) : ℝ) := by
+    exact_mod_cast (sectorPeriod_totient N k).symm
+  have hn : (∏ p : N.primeFactors, (primeRegisterDim N p : ℝ)) = (N : ℝ) := by
+    exact_mod_cast (primeRegisterDim_product N hN).symm
+  unfold globalKetWeight
+  rw [pow_two, ← Finset.prod_mul_distrib]
+  simp_rw [← pow_two, primeKetWeight_sq]
+  rw [Finset.prod_div_distrib, ht]
+  exact congrArg (fun z : ℝ => (Nat.totient (sectorPeriod N k) : ℝ)/z) hn
+
+theorem globalKetWeight_eq_sqrt (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
+    globalKetWeight N k = Real.sqrt ((Nat.totient (sectorPeriod N k) : ℝ)/(N : ℝ)) := by
+  symm
+  exact (Real.sqrt_eq_iff_eq_sq (by positivity) (globalKetWeight_pos N k).le).mpr
+    (globalKetWeight_sq N hN k).symm
+
+/-- Each physical projected coordinate column is the corresponding
+tensor of normalized local columns times its positive weight. -/
+theorem globalSector_projectedBasis_tensor (N : ℕ) (hN : 0 < N)
+    (k : SectorLabels N) (a : Fin N) :
+    globalSector N hN k *ᵥ Pi.single a 1 =
+      (globalKetWeight N k : ℂ) • globalProductKet N hN k a := by
+  classical
+  funext x
+  rw [Matrix.mulVec_single_one, globalSector_apply]
+  change _ = (globalKetWeight N k : ℂ) *
+    ∏ p : N.primeFactors, primeUnitKet (p : ℕ) (N.factorization p) (k p).val
+      (primeCRTEquiv N hN a p) (primeCRTEquiv N hN x p)
+  unfold globalKetWeight
+  have hc : ((∏ p : N.primeFactors,
+      primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℝ) : ℂ) =
+      ∏ p : N.primeFactors, (primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℂ) := by
+    push_cast
+  rw [hc, ← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro p _
+  rw [primeUnitKet_eq, Pi.smul_apply, smul_eq_mul, Matrix.mulVec_single_one,
+    Complex.ofReal_inv]
+  have hw : (primeKetWeight (p : ℕ) (N.factorization p) (k p).val : ℂ) ≠ 0 := by
+    exact_mod_cast (primeKetWeight_pos _ _ _
+      (Nat.prime_of_mem_primeFactors p.property)).ne'
+  field_simp [hw]
+
+/-- The selected normalized local tensors form an orthonormal family
+in the physical register; they need not span the full register. -/
+theorem globalProductKet_pair (N : ℕ) (hN : 0 < N)
+    (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a) (globalProductKet N hN k a) =
+      if j = k then 1 else 0 := by
+  classical
+  rw [ketPair_apply]
+  unfold globalProductKet
+  calc
+    _ = ∑ z : ((p : N.primeFactors) → Fin (primeRegisterDim N p)),
+        star (∏ p : N.primeFactors, primeUnitKet (p : ℕ) (N.factorization p) (j p).val
+          (primeCRTEquiv N hN a p) (z p)) *
+        ∏ p : N.primeFactors, primeUnitKet (p : ℕ) (N.factorization p) (k p).val
+          (primeCRTEquiv N hN a p) (z p) := by
+      exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = ∏ p : N.primeFactors, ketPair (primeRegisterDim N p)
+          (primeUnitKet (p : ℕ) (N.factorization p) (j p).val (primeCRTEquiv N hN a p))
+          (primeUnitKet (p : ℕ) (N.factorization p) (k p).val (primeCRTEquiv N hN a p)) := by
+      exact tensorKet_pair (primeRegisterDim N) _ _
+    _ = _ := by
+      by_cases he : j = k
+      · subst k
+        rw [if_pos rfl]
+        apply Finset.prod_eq_one
+        intro p _
+        exact primeUnitKet_normalized _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+          (by have := (j p).isLt; omega) _
+      · rw [if_neg he]
+        have hex : ∃ p, j p ≠ k p := by
+          by_contra! hh
+          exact he (funext hh)
+        obtain ⟨p,hp⟩ := hex
+        apply Finset.prod_eq_zero (Finset.mem_univ p)
+        exact primeUnitKet_orthogonal _ _ _ _ (Nat.prime_of_mem_primeFactors p.property)
+          (by have := (j p).isLt; omega) (by have := (k p).isLt; omega)
+          (fun h => hp (Fin.ext h)) _ _
+
+theorem cutoffKetWeight_sq (B : ℕ) :
+    cutoffKetWeight B ^ 2 = (cutoffTotientWeight B : ℝ)/(cutoffDimension B : ℝ) := by
+  unfold cutoffKetWeight
+  exact Real.sq_sqrt (by positivity)
+
+theorem cutoffProductCoefficient (B : ℕ) (hB : 0 < B)
+    (k : SectorLabels (cutoffDimension B)) :
+    (cutoffKetWeight B)⁻¹ * globalKetWeight (cutoffDimension B) k =
+      Real.sqrt ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℝ)/
+        (cutoffTotientWeight B : ℝ)) := by
+  have hD : (cutoffTotientWeight B : ℝ) ≠ 0 := by
+    exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
+  have hL : (cutoffDimension B : ℝ) ≠ 0 := by
+    exact_mod_cast (cutoffDimension_pos B).ne'
+  symm
+  apply (Real.sqrt_eq_iff_eq_sq (by positivity)
+    (mul_nonneg (inv_nonneg.mpr (cutoffKetWeight_pos B hB).le)
+      (globalKetWeight_pos _ k).le)).mpr
+  rw [mul_pow, inv_pow, cutoffKetWeight_sq, globalKetWeight_sq _ (cutoffDimension_pos B)]
+  field_simp [hD, hL]
+
+/-- Derived tensor expansion, not a definition of the quantum state. -/
+theorem cutoffState_tensor_expansion (B : ℕ) (hB : 0 < B) :
+    cutoffState B =
+      ∑ k ∈ cutoffSectorLabels B,
+        (Real.sqrt ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℝ)/
+          (cutoffTotientWeight B : ℝ)) : ℂ) •
+          globalProductKet (cutoffDimension B) (cutoffDimension_pos B) k
+            ⟨0, cutoffDimension_pos B⟩ := by
+  classical
+  unfold cutoffState cutoffProjector
+  rw [Matrix.sum_mulVec, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [globalSector_projectedBasis_tensor, smul_smul,
+    ← Complex.ofReal_mul, cutoffProductCoefficient B hB k]
+
+/-- The label of a selected period d, expressed using its actual
+prime factorization in the cutoff dimension. -/
+theorem cutoffSectorEquiv_symm_factorization (B : ℕ) (d : Finset.Icc 1 B)
+    (p : (cutoffDimension B).primeFactors) :
+    (((cutoffSectorEquiv B).symm d).val p).val = (d : ℕ).factorization p := by
+  have hh := cutoffSectorEquiv_apply B ((cutoffSectorEquiv B).symm d)
+  rw [Equiv.apply_symm_apply] at hh
+  calc
+    _ = (sectorPeriod (cutoffDimension B) ((cutoffSectorEquiv B).symm d).val).factorization p :=
+      (sectorPeriod_factorization _ _ p).symm
+    _ = _ := congrArg (fun n : ℕ => n.factorization p) hh.symm
+
+/-- The same expansion indexed by the integers 1 through B. -/
+theorem cutoffState_tensor_expansion_period (B : ℕ) (hB : 0 < B) :
+    cutoffState B =
+      ∑ d : Finset.Icc 1 B,
+        (Real.sqrt ((Nat.totient (d : ℕ) : ℝ)/(cutoffTotientWeight B : ℝ)) : ℂ) •
+          globalProductKet (cutoffDimension B) (cutoffDimension_pos B)
+            ((cutoffSectorEquiv B).symm d).val ⟨0, cutoffDimension_pos B⟩ := by
+  classical
+  rw [cutoffState_tensor_expansion B hB]
+  rw [← Finset.sum_coe_sort (cutoffSectorLabels B)]
+  apply Fintype.sum_equiv (cutoffSectorEquiv B)
+  intro k
+  rw [Equiv.symm_apply_apply, cutoffSectorEquiv_apply]
+
 end QuantumRegister
 end TruncatedSieveFlux
