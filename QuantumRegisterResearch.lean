@@ -1007,5 +1007,177 @@ theorem congruenceProjector_crt (N M a b : ℕ)
     · rw [if_neg (fun h => h2 (he.mpr h).2), if_pos h1, if_neg h2, mul_zero]
   · rw [if_neg (fun h => h1 (he.mpr h).1), if_neg h1, zero_mul]
 
+/-! ## Spectral completeness of the physical cyclic shift -/
+
+/-- The N-th power of the physical cyclic shift fixes every coordinate ket. -/
+theorem cyclicTranslation_pow_dimension_mulVec (N : ℕ) (hN : 0 < N)
+    (v : Fin N → ℂ) : (cyclicTranslation N)^N *ᵥ v = v := by
+  funext x
+  have hh := cyclicTranslation_pow_mulVec_residueIndex N hN N x.val v
+  have hx : residueIndex N hN (x.val+N) = x := by
+    apply Fin.ext
+    rw [residueIndex_val]
+    simp [Nat.add_mod, Nat.mod_eq_of_lt x.isLt]
+  rw [hx, residueIndex_self] at hh
+  exact hh
+
+theorem cyclicTranslation_pow_dimension (N : ℕ) (hN : 0 < N) :
+    (cyclicTranslation N)^N = 1 := by
+  apply Matrix.ext_of_mulVec_single
+  intro j
+  rw [cyclicTranslation_pow_dimension_mulVec N hN, Matrix.one_mulVec]
+
+/-- The linear endomorphism of the physical coordinate register. -/
+noncomputable def cyclicEnd (N : ℕ) : Module.End ℂ (Fin N → ℂ) :=
+  (cyclicTranslation N).toLin'
+
+theorem cyclicEnd_apply (N : ℕ) (v : Fin N → ℂ) :
+    cyclicEnd N v = cyclicTranslation N *ᵥ v := by
+  unfold cyclicEnd
+  rw [Matrix.toLin'_apply]
+
+theorem cyclicEnd_pow_dimension (N : ℕ) (hN : 0 < N) :
+    (cyclicEnd N)^N = 1 := by
+  unfold cyclicEnd
+  rw [← Matrix.toLin'_pow, cyclicTranslation_pow_dimension N hN, Matrix.toLin'_one]
+  rfl
+
+/-- The physical cyclic shift is semisimple: it is annihilated by the
+squarefree polynomial X^N-1 in characteristic zero. -/
+theorem cyclicEnd_isSemisimple (N : ℕ) (hN : 0 < N) :
+    (cyclicEnd N).IsSemisimple := by
+  have hn : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  apply Module.End.isSemisimple_of_squarefree_aeval_eq_zero
+    (p := (Polynomial.X^N-1 : ℂ[X]))
+    (Polynomial.X_pow_sub_one_separable_iff.mpr hn).squarefree
+  simp [cyclicEnd_pow_dimension N hN]
+
+/-- All translation eigenspaces span the actual physical register.
+Together with the order-indicator theorem this proves the spectral
+identification of the prime-power sectors, not just their action on
+a possibly incomplete family of eigenvectors. -/
+theorem cyclicEnd_eigenspaces_span (N : ℕ) (hN : 0 < N) :
+    (⨆ lam : ℂ, (cyclicEnd N).eigenspace lam) = ⊤ :=
+  (cyclicEnd_isSemisimple N hN).iSup_eigenspace_eq_top
+
+/-- Every nonzero eigenvector of the physical shift has an eigenvalue
+whose multiplicative order divides the register dimension. -/
+theorem cyclicTranslation_eigen_order_dvd (N : ℕ) (hN : 0 < N)
+    (v : Fin N → ℂ) (lam : ℂ) (hv0 : v ≠ 0)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) : orderOf lam ∣ N := by
+  have hh := cyclicTranslation_pow_mulVec_of_eigen N N v lam hv
+  rw [cyclicTranslation_pow_dimension_mulVec N hN] at hh
+  apply orderOf_dvd_iff_pow_eq_one.mpr
+  by_contra hn
+  apply hv0
+  funext x
+  have hx : v x = lam^N * v x := congrFun hh x
+  have hz : (lam^N-1)*v x = 0 := by rw [sub_mul, one_mul, ← hx, sub_self]
+  exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hn)
+
+/-! ## Binary CRT factorization of the physical translation -/
+
+/-- The physical translation has a single nonzero entry per column,
+at the forward cyclic rotation of the input basis index. -/
+theorem cyclicTranslation_entry (N : ℕ) (x y : Fin N) :
+    cyclicTranslation N x y = if x = finRotate N y then 1 else 0 := by
+  have hh := mul_cyclicTranslation_apply N (1 : RegisterMatrix N) x y
+  rw [one_mul, Matrix.one_apply] at hh
+  exact hh
+
+/-- Under CRT, the physical shift is the simultaneous local shift,
+entry by entry in the actual residue basis. -/
+theorem cyclicTranslation_crt (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) (x y : Fin (N*M)) :
+    cyclicTranslation (N*M) x y =
+      cyclicTranslation N (crtCoordinates N M hN hM x).1
+        (crtCoordinates N M hN hM y).1 *
+      cyclicTranslation M (crtCoordinates N M hN hM x).2
+        (crtCoordinates N M hN hM y).2 := by
+  simp only [cyclicTranslation_entry]
+  have he : x = finRotate (N*M) y ↔
+      (crtCoordinates N M hN hM x).1 = finRotate N (crtCoordinates N M hN hM y).1 ∧
+      (crtCoordinates N M hN hM x).2 = finRotate M (crtCoordinates N M hN hM y).2 := by
+    constructor
+    · intro hh
+      subst x
+      rw [crtCoordinates_rotate N M hN hM]
+      exact ⟨rfl,rfl⟩
+    · intro hh
+      apply (crtCoordinates_bijective N M hN hM hc).1
+      rw [crtCoordinates_rotate N M hN hM]
+      exact Prod.ext hh.1 hh.2
+  by_cases ha : (crtCoordinates N M hN hM x).1 =
+      finRotate N (crtCoordinates N M hN hM y).1
+  · by_cases hb : (crtCoordinates N M hN hM x).2 =
+        finRotate M (crtCoordinates N M hN hM y).2
+    · rw [if_pos (he.mpr ⟨ha,hb⟩), if_pos ha, if_pos hb, mul_one]
+    · rw [if_neg (fun h => hb (he.mp h).2), if_pos ha, if_neg hb, mul_zero]
+  · rw [if_neg (fun h => ha (he.mp h).1), if_neg ha, zero_mul]
+
+/-- The CRT basis permutation is an isometry for the physical
+coordinate Hermitian inner product. -/
+theorem ketPair_crt (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) (u v : Fin N × Fin M → ℂ) :
+    ketPair (N*M) (u ∘ crtEquiv N M hN hM hc) (v ∘ crtEquiv N M hN hM hc) =
+      ∑ i : Fin N × Fin M, star (u i) * v i := by
+  rw [ketPair_apply]
+  exact Fintype.sum_equiv (crtEquiv N M hN hM hc) _ _ (fun i => rfl)
+
+open scoped Kronecker
+
+/-- The physical CRT basis reindexing realizes the tensor product of
+local translations as an equality of matrices, not merely of traces. -/
+theorem cyclicTranslation_crt_kronecker (N M : ℕ) (hN : 0 < N) (hM : 0 < M)
+    (hc : N.Coprime M) :
+    cyclicTranslation (N*M) =
+      (cyclicTranslation N ⊗ₖ cyclicTranslation M).submatrix
+        (crtEquiv N M hN hM hc) (crtEquiv N M hN hM hc) := by
+  ext x y
+  change _ = (cyclicTranslation N ⊗ₖ cyclicTranslation M)
+    (crtEquiv N M hN hM hc x) (crtEquiv N M hN hM hc y)
+  rw [crtEquiv_apply, crtEquiv_apply]
+  exact cyclicTranslation_crt N M hN hM hc x y
+
+theorem congruenceProjector_crt_kronecker (N M a b : ℕ)
+    (hN : 0 < N) (hM : 0 < M) (hc : N.Coprime M)
+    (ha : a ∣ N) (hb : b ∣ M) (hab : a.Coprime b) :
+    congruenceProjector (N*M) (a*b) =
+      (congruenceProjector N a ⊗ₖ congruenceProjector M b).submatrix
+        (crtEquiv N M hN hM hc) (crtEquiv N M hN hM hc) := by
+  ext x y
+  change _ = (congruenceProjector N a ⊗ₖ congruenceProjector M b)
+    (crtEquiv N M hN hM hc x) (crtEquiv N M hN hM hc y)
+  rw [crtEquiv_apply, crtEquiv_apply]
+  exact congruenceProjector_crt N M a b hN hM ha hb hab x y
+
+/-! ## Off-diagonal translation matrix elements of local unit kets -/
+
+/-- Distinct local sector vectors have zero translation matrix element.
+This follows from commutation and orthogonality of the full projections,
+not invariance of the individual one-dimensional ket lines. -/
+theorem primeUnitKet_translation_offDiagonal (p h j k : ℕ)
+    (hp : p.Prime) (hj : j ≤ h) (hk : k ≤ h) (hne : j ≠ k)
+    (x y : Fin (p^h)) :
+    ketPair (p^h) (primeUnitKet p h j x)
+      (cyclicTranslation (p^h) *ᵥ primeUnitKet p h k y) = 0 := by
+  rw [primeUnitKet_eq, primeUnitKet_eq, Matrix.mulVec_smul,
+    ketPair_real_smul, ketPair_apply, projectedBasis_matrixElement,
+    primeSector_selfAdjoint, ← primeSector_commutes_translation p h k hk,
+    ← mul_assoc, primeSector_mul_of_ne p h j k hp.pos hj hk hne]
+  simp
+
+/-- Projected components reconstruct the localized coordinate ket.
+This is the local precursor of the global cutoff-state expansion. -/
+theorem primeSector_projectedBasis_sum (p h : ℕ) (hp : p.Prime)
+    (x : Fin (p^h)) :
+    (∑ k ∈ Finset.range (h+1), primeSector p h k *ᵥ Pi.single x 1) =
+      Pi.single x 1 := by
+  have hh := primeSector_resolution p h hp.pos
+  funext i
+  have he := congrArg (fun A : RegisterMatrix (p^h) => A i x) hh
+  simpa only [Finset.sum_apply, Matrix.mulVec_single_one, Matrix.col_apply,
+    Matrix.one_apply, Pi.single_apply, eq_comm] using he
+
 end QuantumRegister
 end TruncatedSieveFlux
