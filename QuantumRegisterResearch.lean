@@ -4113,5 +4113,291 @@ theorem basisDephase_coherence_zero (N : ℕ) (hN : 0 < N)
   rw [Matrix.mul_smul, Matrix.trace_smul, trace_mul_ketOuter_self,
     coherence_diagonal_zero_of_eigen N hN n hn hd a (b i) (lam i) (hb i), smul_zero]
 
+/-! ## Product Fourier dephasing and squarefree nonvanishing -/
+
+theorem primeCRTEquiv_rotate (N : ℕ) (hN : 0 < N) (x : Fin N)
+    (p : N.primeFactors) :
+    primeCRTEquiv N hN (finRotate N x) p =
+      finRotate (primeRegisterDim N p) (primeCRTEquiv N hN x p) := by
+  have hd : primeRegisterDim N p ∣ N := calc
+    _ ∣ ∏ q : N.primeFactors, primeRegisterDim N q :=
+      Finset.dvd_prod_of_mem (primeRegisterDim N) (Finset.mem_univ p)
+    _ = N := (primeRegisterDim_product N hN).symm
+  rw [primeCRTEquiv_apply, primeCRTEquiv_apply, finRotate_residueIndex]
+  apply Fin.ext
+  rw [residueIndex_val, residueIndex_val]
+  exact finRotate_mod_divisor N (primeRegisterDim N p) hd x
+
+theorem primeCRTEquiv_rotate_symm (N : ℕ) (hN : 0 < N) (x : Fin N)
+    (p : N.primeFactors) :
+    primeCRTEquiv N hN ((finRotate N).symm x) p =
+      (finRotate (primeRegisterDim N p)).symm (primeCRTEquiv N hN x p) := by
+  apply (finRotate (primeRegisterDim N p)).injective
+  rw [← primeCRTEquiv_rotate N hN ((finRotate N).symm x) p,
+    Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+
+/-- Pull a product of arbitrary local kets back to the physical
+register. This construction is not limited to the period kets. -/
+noncomputable def productRegisterKet (N : ℕ) (hN : 0 < N)
+    (v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ) : Fin N → ℂ :=
+  fun x => ∏ p : N.primeFactors, v p (primeCRTEquiv N hN x p)
+
+theorem productRegisterKet_translation_eigen (N : ℕ) (hN : 0 < N)
+    (v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ)
+    (lam : N.primeFactors → ℂ)
+    (hv : ∀ p, cyclicTranslation (primeRegisterDim N p) *ᵥ v p = lam p • v p) :
+    cyclicTranslation N *ᵥ productRegisterKet N hN v =
+      (∏ p, lam p) • productRegisterKet N hN v := by
+  funext x
+  rw [cyclicTranslation_mulVec_apply]
+  unfold productRegisterKet
+  simp only [Pi.smul_apply, smul_eq_mul, primeCRTEquiv_rotate_symm]
+  calc
+    _ = ∏ p : N.primeFactors, (cyclicTranslation (primeRegisterDim N p) *ᵥ v p)
+        (primeCRTEquiv N hN x p) := by
+      apply Finset.prod_congr rfl
+      intro p _
+      rw [cyclicTranslation_mulVec_apply]
+    _ = _ := by
+      simp only [hv, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
+
+theorem productRegisterKet_pair (N : ℕ) (hN : 0 < N)
+    (u v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ) :
+    ketPair N (productRegisterKet N hN u) (productRegisterKet N hN v) =
+      ∏ p : N.primeFactors, ketPair (primeRegisterDim N p) (u p) (v p) := by
+  rw [ketPair_apply]
+  unfold productRegisterKet
+  calc
+    _ = ∑ z : ((p : N.primeFactors) → Fin (primeRegisterDim N p)),
+        star (∏ p, u p (z p)) * ∏ p, v p (z p) :=
+      Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = _ := tensorKet_pair (primeRegisterDim N) u v
+
+theorem physicalTensorOperator_mulVec_productRegisterKet (N : ℕ) (hN : 0 < N)
+    (A : (p : N.primeFactors) → RegisterMatrix (primeRegisterDim N p))
+    (v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ) :
+    physicalTensorOperator N hN A *ᵥ productRegisterKet N hN v =
+      productRegisterKet N hN (fun p => A p *ᵥ v p) := by
+  funext x
+  calc
+    _ = (tensorMatrix (primeRegisterDim N) A *ᵥ
+        (fun y => ∏ p : N.primeFactors, v p (y p))) (primeCRTEquiv N hN x) := by
+      simp only [Matrix.mulVec, dotProduct, physicalTensorOperator,
+        Matrix.submatrix_apply, productRegisterKet]
+      exact Fintype.sum_equiv (primeCRTEquiv N hN) _ _ (fun _ => rfl)
+    _ = _ := tensorMatrix_mulVec_product (primeRegisterDim N) A v (primeCRTEquiv N hN x)
+
+theorem cyclicTranslation_adjoint_eigen (N : ℕ) (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    (cyclicTranslation N).conjTranspose *ᵥ v = lam⁻¹ • v := by
+  have hh := congrArg (fun w : Fin N → ℂ => (cyclicTranslation N).conjTranspose *ᵥ w) hv
+  change (cyclicTranslation N).conjTranspose *ᵥ (cyclicTranslation N *ᵥ v) =
+    (cyclicTranslation N).conjTranspose *ᵥ (lam • v) at hh
+  rw [Matrix.mulVec_mulVec, cyclicTranslation_conjTranspose_mul, Matrix.one_mulVec,
+    Matrix.mulVec_smul] at hh
+  by_cases hl : lam = 0
+  · have hv0 : v = 0 := by simpa [hl] using hh
+    simp [hv0]
+  · calc
+      _ = lam⁻¹ • (lam • ((cyclicTranslation N).conjTranspose *ᵥ v)) := by
+        rw [smul_smul, inv_mul_cancel₀ hl, one_smul]
+      _ = _ := congrArg (fun w : Fin N → ℂ => lam⁻¹ • w) hh.symm
+
+theorem symmetricTranslation_eigen (N : ℕ) (v : Fin N → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation N *ᵥ v = lam • v) :
+    symmetricTranslation N *ᵥ v = ((1/2 : ℂ)*(lam + lam⁻¹)) • v := by
+  unfold symmetricTranslation
+  rw [Matrix.smul_mulVec, Matrix.add_mulVec, hv, cyclicTranslation_adjoint_eigen N v lam hv,
+    ← add_smul, smul_smul]
+
+theorem primeCorrelationOperator_eigen (p h e : ℕ) (hp : 0 < p)
+    (v : Fin (p^h) → ℂ) (lam : ℂ)
+    (hv : cyclicTranslation (p^h) *ᵥ v = lam • v) :
+    ∃ c : ℂ, primeCorrelationOperator p h e *ᵥ v = c • v := by
+  classical
+  let c (k : ℕ) : ℂ :=
+    if lam^(p^k) = 1 ∧ (k = 0 ∨ lam^(p^(k-1)) ≠ 1) then 1 else 0
+  have hs : primeThreshold p h e *ᵥ v =
+      (∑ k ∈ (Finset.range (h+1)).filter (fun k => e ≤ k), c k) • v := by
+    unfold primeThreshold
+    rw [Matrix.sum_mulVec, Finset.sum_smul]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkh : k ≤ h := by
+      have hh := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
+      omega
+    rw [primeSector_mulVec_of_eigen p h k hp hkh v lam hv]
+    unfold c
+    split <;> simp
+  unfold primeCorrelationOperator
+  rw [← Matrix.mulVec_mulVec, symmetricTranslation_eigen _ v lam hv, Matrix.mulVec_smul,
+    hs, smul_smul]
+  exact ⟨_, rfl⟩
+
+theorem globalCorrelationOperator_product_eigen (N : ℕ) (hN : 0 < N) (n : ℕ)
+    (v : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ)
+    (lam : N.primeFactors → ℂ)
+    (hv : ∀ p, cyclicTranslation (primeRegisterDim N p) *ᵥ v p = lam p • v p) :
+    ∃ c : ℂ, globalCorrelationOperator N hN n *ᵥ productRegisterKet N hN v =
+      c • productRegisterKet N hN v := by
+  classical
+  have he (p : N.primeFactors) : ∃ c : ℂ,
+      correlationLocalFactor N n p *ᵥ v p = c • v p := by
+    unfold correlationLocalFactor
+    by_cases hz : n.factorization p = 0
+    · rw [if_pos hz]
+      exact ⟨1, by simp⟩
+    · rw [if_neg hz]
+      exact primeCorrelationOperator_eigen _ _ _
+        (Nat.prime_of_mem_primeFactors p.property).pos (v p) (lam p) (hv p)
+  choose c hc using he
+  refine ⟨∏ p, c p, ?_⟩
+  unfold globalCorrelationOperator
+  rw [physicalTensorOperator_mulVec_productRegisterKet]
+  funext x
+  simp only [productRegisterKet, hc, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
+
+/-- A product of local Fourier eigenbases, expressed in the
+original physical coordinates. -/
+noncomputable def productFourierKet (N : ℕ) (hN : 0 < N)
+    (b : (p : N.primeFactors) → Fin (primeRegisterDim N p) → Fin (primeRegisterDim N p) → ℂ)
+    (i : (p : N.primeFactors) → Fin (primeRegisterDim N p)) : Fin N → ℂ :=
+  productRegisterKet N hN (fun p => b p (i p))
+
+theorem productFourierKet_normalized (N : ℕ) (hN : 0 < N)
+    (b : (p : N.primeFactors) → Fin (primeRegisterDim N p) → Fin (primeRegisterDim N p) → ℂ)
+    (hb : ∀ p i, ketPair (primeRegisterDim N p) (b p i) (b p i) = 1)
+    (i : (p : N.primeFactors) → Fin (primeRegisterDim N p)) :
+    ketPair N (productFourierKet N hN b i) (productFourierKet N hN b i) = 1 := by
+  unfold productFourierKet
+  rw [productRegisterKet_pair]
+  simp [hb]
+
+theorem productFourierKet_resolution (N : ℕ) (hN : 0 < N)
+    (b : (p : N.primeFactors) → Fin (primeRegisterDim N p) → Fin (primeRegisterDim N p) → ℂ)
+    (hb : ∀ p, (∑ i, ketOuter (primeRegisterDim N p) (b p i) (b p i)) = 1) :
+    (∑ i, ketOuter N (productFourierKet N hN b i) (productFourierKet N hN b i)) = 1 := by
+  classical
+  have he : (∑ i, ketOuter N (productFourierKet N hN b i) (productFourierKet N hN b i)) =
+      physicalTensorOperator N hN
+        (fun p => ∑ i, ketOuter (primeRegisterDim N p) (b p i) (b p i)) := by
+    ext x y
+    simp only [Matrix.sum_apply, ketOuter, Matrix.of_apply, productFourierKet,
+      productRegisterKet, star_prod, ← Finset.prod_mul_distrib, physicalTensorOperator,
+      Matrix.submatrix_apply, tensorMatrix_apply]
+    exact (Fintype.prod_sum (fun p i =>
+      b p i (primeCRTEquiv N hN x p) * star (b p i (primeCRTEquiv N hN y p)))).symm
+  rw [he]
+  simp_rw [hb]
+  exact physicalTensorOperator_one N hN
+
+theorem productFourierDephase_coherence_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N)
+    (b : (p : N.primeFactors) → Fin (primeRegisterDim N p) → Fin (primeRegisterDim N p) → ℂ)
+    (lam : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ)
+    (hb : ∀ p i, cyclicTranslation (primeRegisterDim N p) *ᵥ b p i = lam p i • b p i)
+    (v : Fin N → ℂ) :
+    Matrix.trace (globalCoherenceObservable N hN n a *
+      pureBasisDephase N (productFourierKet N hN b) v) = 0 := by
+  apply basisDephase_coherence_zero N hN n hn hd a _ (fun i => ∏ p, lam p (i p))
+  intro i
+  exact productRegisterKet_translation_eigen N hN (fun p => b p (i p))
+    (fun p => lam p (i p)) (fun p => hb p (i p))
+
+/-- Diagonal expectation preservation for a normalized eigenbasis
+with resolution of identity. -/
+theorem basisDephase_preserves_eigenObservable (N : ℕ) {ι : Type*} [Fintype ι]
+    (b : ι → Fin N → ℂ) (v : Fin N → ℂ) (A : RegisterMatrix N)
+    (c : ι → ℂ) (hb : ∀ i, ketPair N (b i) (b i) = 1)
+    (hres : (∑ i, ketOuter N (b i) (b i)) = 1)
+    (ha : ∀ i, A *ᵥ b i = c i • b i) :
+    Matrix.trace (A * pureBasisDephase N b v) = ketPair N v (A *ᵥ v) := by
+  classical
+  have hs : (∑ i, ketPair N (b i) v • b i) = v := by
+    have hh := congrArg (fun M : RegisterMatrix N => M *ᵥ v) hres
+    change (∑ i, ketOuter N (b i) (b i)) *ᵥ v = (1 : RegisterMatrix N) *ᵥ v at hh
+    rw [Matrix.sum_mulVec, Matrix.one_mulVec] at hh
+    simpa only [ketOuter_mulVec] using hh
+  unfold pureBasisDephase
+  rw [Matrix.mul_sum, Matrix.trace_sum]
+  calc
+    _ = ∑ i, ketPair N v (A *ᵥ (ketPair N (b i) v • b i)) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      have hstar : ketPair N v (b i) = star (ketPair N (b i) v) := by
+        simp only [ketPair_apply, star_sum, star_mul, star_star, mul_comm]
+      rw [Matrix.mul_smul, Matrix.trace_smul, trace_mul_ketOuter_self,
+        Matrix.mulVec_smul, ha i]
+      simp only [ketPair_smul_right, hb i, mul_one, smul_eq_mul, hstar]
+      ring
+    _ = ketPair N v (A *ᵥ (∑ i, ketPair N (b i) v • b i)) := by
+      rw [Matrix.mulVec_sum, ketPair_sum_right]
+    _ = _ := by rw [hs]
+
+theorem productFourierDephase_correlation_preserved (N : ℕ) (hN : 0 < N) (n : ℕ)
+    (b : (p : N.primeFactors) → Fin (primeRegisterDim N p) → Fin (primeRegisterDim N p) → ℂ)
+    (lam : (p : N.primeFactors) → Fin (primeRegisterDim N p) → ℂ)
+    (hb : ∀ p i, cyclicTranslation (primeRegisterDim N p) *ᵥ b p i = lam p i • b p i)
+    (hunit : ∀ p i, ketPair (primeRegisterDim N p) (b p i) (b p i) = 1)
+    (hres : ∀ p, (∑ i, ketOuter (primeRegisterDim N p) (b p i) (b p i)) = 1)
+    (v : Fin N → ℂ) :
+    Matrix.trace (globalCorrelationOperator N hN n *
+      pureBasisDephase N (productFourierKet N hN b) v) =
+      ketPair N v (globalCorrelationOperator N hN n *ᵥ v) := by
+  classical
+  have he (i : (p : N.primeFactors) → Fin (primeRegisterDim N p)) :
+      ∃ c : ℂ, globalCorrelationOperator N hN n *ᵥ productFourierKet N hN b i =
+        c • productFourierKet N hN b i :=
+    globalCorrelationOperator_product_eigen N hN n (fun p => b p (i p))
+      (fun p => lam p (i p)) (fun p => hb p (i p))
+  choose c hc using he
+  exact basisDephase_preserves_eigenObservable N _ v _ c
+    (productFourierKet_normalized N hN b hunit)
+    (productFourierKet_resolution N hN b hres) hc
+
+theorem restrictedTotient_complex_ne_zero (B n : ℕ) (hn : 0 < n) (hnB : n ≤ B) :
+    (∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0) ≠ 0 := by
+  classical
+  have hmem : 1 ∈ Finset.Icc 1 (B/n) :=
+    Finset.mem_Icc.mpr ⟨le_rfl, (Nat.le_div_iff_mul_le hn).mpr (by simpa using hnB)⟩
+  have hpos : 0 < ∑ m ∈ Finset.Icc 1 (B/n),
+      if m.Coprime n then Nat.totient m else 0 := by
+    have hh := Finset.single_le_sum
+      (f := fun m => if m.Coprime n then Nat.totient m else 0)
+      (fun m _ => Nat.zero_le _) hmem
+    have h1 : 1 ≤ ∑ m ∈ Finset.Icc 1 (B/n),
+        if m.Coprime n then Nat.totient m else 0 := by simpa using hh
+    omega
+  have hc : ((∑ m ∈ Finset.Icc 1 (B/n),
+      if m.Coprime n then Nat.totient m else 0 : ℕ) : ℂ) =
+      ∑ m ∈ Finset.Icc 1 (B/n), if m.Coprime n then (Nat.totient m : ℂ) else 0 := by
+    push_cast
+    apply Finset.sum_congr rfl
+    intro m _
+    by_cases hm : m.Coprime n <;> simp [hm]
+  rw [← hc]
+  exact_mod_cast hpos.ne'
+
+/-- The nontrivial coherent expectation is nonzero precisely for
+squarefree n, before any asymptotic limit. -/
+theorem cutoffCoherence_expectation_ne_zero_iff_squarefree (B n : ℕ)
+    (hB : 0 < B) (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B) ≠ 0 ↔ Squarefree n := by
+  rw [cutoffCoherenceObservable_expectation_exact B n hB hn hnB]
+  have hs := restrictedTotient_complex_ne_zero B n hn hnB
+  have ht := sqrtTotient_cast_ne_zero n hn
+  have hD : (cutoffTotientWeight B : ℂ) ≠ 0 := by
+    exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
+  constructor
+  · intro h
+    by_contra hnSF
+    exact h (by rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hnSF]; simp)
+  · intro hnSF
+    have hm : (ArithmeticFunction.moebius n : ℂ) ≠ 0 := by
+      exact_mod_cast ArithmeticFunction.moebius_ne_zero_iff_squarefree.mpr hnSF
+    exact div_ne_zero (mul_ne_zero hm hs) (mul_ne_zero ht hD)
+
 end QuantumRegister
 end TruncatedSieveFlux
