@@ -595,7 +595,6 @@ theorem cyclicTranslation_pow_mulVec_of_eigen (N : ℕ) (k : ℕ)
   | succ k ih =>
     rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hv,
       smul_smul, pow_succ]
-    rw [mul_comm]
 
 /-- On any translation eigenvector the congruence projector is exactly
 the spectral indicator of the equation lam^d = 1. -/
