@@ -1332,13 +1332,11 @@ end FiniteCRT
 /-! ## Specialization to the actual prime factors of a register -/
 
 /-- The dimension of the local register indexed by a prime factor of N. -/
-def primeRegisterDim (N : ℕ) (p : N.primeFactors) : ℕ :=
+abbrev primeRegisterDim (N : ℕ) (p : N.primeFactors) : ℕ :=
   (p : ℕ)^N.factorization p
 
 theorem primeRegisterDim_eq (N : ℕ) (p : N.primeFactors) :
-    primeRegisterDim N p = (p : ℕ)^N.factorization p := by
-  unfold primeRegisterDim
-  rfl
+    primeRegisterDim N p = (p : ℕ)^N.factorization p := rfl
 
 theorem primeRegisterDim_pos (N : ℕ) (p : N.primeFactors) :
     0 < primeRegisterDim N p := by
@@ -1467,11 +1465,13 @@ theorem sectorPeriod_pos (N : ℕ) (k : SectorLabels N) : 0 < sectorPeriod N k :
 
 theorem sectorPeriod_dvd (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
     sectorPeriod N k ∣ N := by
-  rw [sectorPeriod_eq, primeRegisterDim_product N hN]
-  apply Finset.prod_dvd_prod_of_dvd
-  intro p _
-  rw [primeRegisterDim_eq]
-  exact Nat.pow_dvd_pow _ (by have := (k p).isLt; omega)
+  calc
+    sectorPeriod N k ∣ ∏ p : N.primeFactors, primeRegisterDim N p := by
+      rw [sectorPeriod_eq]
+      apply Finset.prod_dvd_prod_of_dvd
+      intro p _
+      exact Nat.pow_dvd_pow _ (by have := (k p).isLt; omega)
+    _ ∣ N := dvd_of_eq (primeRegisterDim_product N hN).symm
 
 /-- Tensor of all exact local sectors, transported into the original
 physical residue register by the actual CRT permutation. -/
@@ -1503,11 +1503,15 @@ theorem globalSector_selfAdjoint (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
 theorem globalSector_idempotent (N : ℕ) (hN : 0 < N) (k : SectorLabels N) :
     globalSector N hN k * globalSector N hN k = globalSector N hN k := by
   unfold globalSector
-  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul]
-  congr 2
-  funext p
-  exact primeSector_idempotent _ _ _ (Nat.prime_of_mem_primeFactors p.property).pos
-    (by have := (k p).isLt; omega)
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul (primeRegisterDim N)]
+  have he : (fun p : N.primeFactors =>
+      primeSector (p : ℕ) (N.factorization p) (k p).val *
+        primeSector (p : ℕ) (N.factorization p) (k p).val) =
+      (fun p : N.primeFactors => primeSector (p : ℕ) (N.factorization p) (k p).val) := by
+    funext p
+    exact primeSector_idempotent _ _ _ (Nat.prime_of_mem_primeFactors p.property).pos
+      (by have := (k p).isLt; omega)
+  rw [he]
 
 theorem globalSector_mul_of_ne (N : ℕ) (hN : 0 < N)
     (j k : SectorLabels N) (hne : j ≠ k) :
@@ -1523,9 +1527,8 @@ theorem globalSector_mul_of_ne (N : ℕ) (hN : 0 < N)
     primeSector_mul_of_ne _ _ _ _ (Nat.prime_of_mem_primeFactors p.property).pos
       (by have := (j p).isLt; omega) (by have := (k p).isLt; omega) hv
   unfold globalSector
-  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul]
-  rw [tensorMatrix_eq_zero_of_factor _ _ p hz]
-  rfl
+  rw [Matrix.submatrix_mul_equiv, tensorMatrix_mul (primeRegisterDim N)]
+  rw [tensorMatrix_eq_zero_of_factor (primeRegisterDim N) _ p hz] <;> rfl
 
 theorem primeSector_sum_fin (p h : ℕ) (hp : 0 < p) :
     (∑ k : Fin (h+1), primeSector p h k.val) = 1 := by
