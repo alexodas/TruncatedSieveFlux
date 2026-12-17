@@ -3182,5 +3182,273 @@ theorem globalCoherenceObservable_contraction (N : ℕ) (hN : 0 < N)
 
 end TensorContractions
 
+/-! ## Arithmetic support of the physical global matrix elements -/
+
+theorem factorization_zero_outside_register (N d p : ℕ) (hN : 0 < N)
+    (hd : 0 < d) (hdN : d ∣ N) (hp : p ∉ N.primeFactors) :
+    d.factorization p = 0 := by
+  have hzero : N.factorization p = 0 := by
+    by_contra hn
+    have hm : p ∈ N.factorization.support := Finsupp.mem_support_iff.mpr hn
+    rw [Nat.support_factorization] at hm
+    exact hp hm
+  have hle := ((Nat.factorization_le_iff_dvd hd.ne' hN.ne').mpr hdN) p
+  omega
+
+theorem sectorPeriod_dvd_iff_exponents (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (k : SectorLabels N) :
+    n ∣ sectorPeriod N k ↔ ∀ p : N.primeFactors, n.factorization p ≤ (k p).val := by
+  obtain ⟨l, hl⟩ := sectorPeriod_exists_of_dvd N hN n hd
+  rw [← hl, sectorPeriod_dvd_iff_labels]
+  simp only [sectorPeriod_factorization]
+
+/-- Diagonal correlation multiplier before the arithmetic sum over
+the retained physical periods. -/
+noncomputable def sectorCorrelationWeight (N n : ℕ) (k : SectorLabels N) : ℂ :=
+  ∏ p : N.primeFactors,
+    if n.factorization p = 0 then 1
+    else (ArithmeticFunction.moebius ((p : ℕ)^(k p).val) : ℂ) /
+      (Nat.totient ((p : ℕ)^(k p).val) : ℂ)
+
+theorem globalCorrelationOperator_period_support (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a)
+      (globalCorrelationOperator N hN n *ᵥ globalProductKet N hN k a) =
+      if j = k ∧ n ∣ sectorPeriod N k then sectorCorrelationWeight N n k else 0 := by
+  classical
+  rw [globalCorrelationOperator_compression]
+  by_cases hj : j = k
+  · subst j
+    by_cases h : n ∣ sectorPeriod N k
+    · rw [if_pos ⟨rfl, h⟩]
+      unfold sectorCorrelationWeight
+      apply Finset.prod_congr rfl
+      intro p _
+      have hp := (sectorPeriod_dvd_iff_exponents N hN n hn hd k).mp h p
+      by_cases h0 : n.factorization p = 0 <;> simp [h0, hp]
+    · rw [if_neg (fun hh => h hh.2)]
+      have hex : ∃ p : N.primeFactors, ¬ n.factorization p ≤ (k p).val := by
+        by_contra! hh
+        exact h ((sectorPeriod_dvd_iff_exponents N hN n hn hd k).mpr hh)
+      obtain ⟨p,hp⟩ := hex
+      have h0 : n.factorization p ≠ 0 := by omega
+      apply Finset.prod_eq_zero (Finset.mem_univ p)
+      simp [h0,hp]
+  · rw [if_neg (fun h => hj h.1)]
+    have hex : ∃ p, j p ≠ k p := by
+      by_contra! hh
+      exact hj (funext hh)
+    obtain ⟨p,hp⟩ := hex
+    apply Finset.prod_eq_zero (Finset.mem_univ p)
+    by_cases h0 : n.factorization p = 0 <;> simp [h0,hp]
+
+/-- The nonzero transition can only remove the selected prime powers
+from a period whose complementary factor is coprime to n. -/
+def sectorTransitionCompatible (N n : ℕ) (j k : SectorLabels N) : Prop :=
+  ∀ p : N.primeFactors,
+    if n.factorization p = 0 then j p = k p
+    else (j p).val = 0 ∧ n.factorization p = (k p).val
+
+theorem sectorTransitionCompatible_iff (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (j k : SectorLabels N) :
+    sectorTransitionCompatible N n j k ↔
+      sectorPeriod N k = n * sectorPeriod N j ∧ (sectorPeriod N j).Coprime n := by
+  classical
+  constructor
+  · intro h
+    have hcop : (sectorPeriod N j).Coprime n := by
+      by_contra hc
+      obtain ⟨p,hp,hpj,hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
+      let q : N.primeFactors := ⟨p, hp.mem_primeFactors (hpn.trans hd) hN.ne'⟩
+      have hne : n.factorization p ≠ 0 := by
+        intro hz
+        rcases (Nat.factorization_eq_zero_iff n p).mp hz with hh | hh | hh
+        · exact hh hp
+        · exact hh hpn
+        · exact hn.ne' hh
+      have hq := h q
+      change (if n.factorization p = 0 then j q = k q
+        else (j q).val = 0 ∧ n.factorization p = (k q).val) at hq
+      rw [if_neg hne] at hq
+      have hj0 : (sectorPeriod N j).factorization p = 0 :=
+        (sectorPeriod_factorization N j q).trans hq.1
+      rcases (Nat.factorization_eq_zero_iff (sectorPeriod N j) p).mp hj0 with hh | hh | hh
+      · exact hh hp
+      · exact hh hpj
+      · exact (sectorPeriod_pos N j).ne' hh
+    refine ⟨?_, hcop⟩
+    apply Nat.eq_of_factorization_eq (sectorPeriod_pos N k).ne'
+      (mul_ne_zero hn.ne' (sectorPeriod_pos N j).ne')
+    intro p
+    rw [Nat.factorization_mul hn.ne' (sectorPeriod_pos N j).ne', Finsupp.add_apply]
+    by_cases hp : p ∈ N.primeFactors
+    · let q : N.primeFactors := ⟨p,hp⟩
+      have hj := sectorPeriod_factorization N j q
+      have hk := sectorPeriod_factorization N k q
+      change (sectorPeriod N j).factorization p = (j q).val at hj
+      change (sectorPeriod N k).factorization p = (k q).val at hk
+      rw [hj,hk]
+      have hq := h q
+      change (if n.factorization p = 0 then j q = k q
+        else (j q).val = 0 ∧ n.factorization p = (k q).val) at hq
+      by_cases h0 : n.factorization p = 0
+      · rw [if_pos h0] at hq
+        rw [h0, hq, zero_add]
+      · rw [if_neg h0] at hq
+        omega
+    · rw [factorization_zero_outside_register N _ p hN (sectorPeriod_pos N k)
+          (sectorPeriod_dvd N hN k) hp,
+        factorization_zero_outside_register N _ p hN hn hd hp,
+        factorization_zero_outside_register N _ p hN (sectorPeriod_pos N j)
+          (sectorPeriod_dvd N hN j) hp, zero_add]
+  · rintro ⟨he,hc⟩ p
+    have hj := sectorPeriod_factorization N j p
+    have hk := sectorPeriod_factorization N k p
+    have hsum : (k p).val = n.factorization p + (j p).val := by
+      rw [he, Nat.factorization_mul hn.ne' (sectorPeriod_pos N j).ne',
+        Finsupp.add_apply, hj] at hk
+      exact hk.symm
+    by_cases h0 : n.factorization p = 0
+    · rw [if_pos h0]
+      apply Fin.ext
+      omega
+    · rw [if_neg h0]
+      have hpn := Nat.dvd_of_factorization_pos h0
+      have hj0 : (j p).val = 0 := by
+        by_contra hjne
+        have hne : (sectorPeriod N j).factorization p ≠ 0 := by
+          rw [hj]
+          exact hjne
+        exact (Nat.Prime.not_coprime_iff_dvd.mpr
+          ⟨p, Nat.prime_of_mem_primeFactors p.property,
+            Nat.dvd_of_factorization_pos hne, hpn⟩) hc
+      exact ⟨hj0, by omega⟩
+
+/-- The transition weight does not depend on the complementary period. -/
+noncomputable def sectorTransitionWeight (N n : ℕ) : ℂ :=
+  ∏ p : N.primeFactors,
+    if n.factorization p = 0 then 1
+    else (ArithmeticFunction.moebius ((p : ℕ)^n.factorization p) : ℂ) /
+      (Nat.totient ((p : ℕ)^n.factorization p) : ℂ)
+
+theorem globalCoherenceTransition_period_support (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 0 < n) (hd : n ∣ N) (j k : SectorLabels N) (a : Fin N) :
+    ketPair N (globalProductKet N hN j a)
+      (globalCoherenceTransition N hN n a *ᵥ globalProductKet N hN k a) =
+      if sectorPeriod N k = n * sectorPeriod N j ∧ (sectorPeriod N j).Coprime n
+      then sectorTransitionWeight N n else 0 := by
+  classical
+  rw [globalCoherenceTransition_compression N hN n hn hd,
+    ← sectorTransitionCompatible_iff N hN n hn hd j k]
+  by_cases h : sectorTransitionCompatible N n j k
+  · rw [if_pos h]
+    unfold sectorTransitionWeight
+    apply Finset.prod_congr rfl
+    intro p _
+    have hp := h p
+    by_cases h0 : n.factorization p = 0
+    · simp [h0] at hp
+      simp [h0,hp]
+    · simp only [if_neg h0] at hp
+      simp [h0,hp.1,hp.2]
+  · rw [if_neg h]
+    have hex : ∃ p : N.primeFactors,
+        ¬ (if n.factorization p = 0 then j p = k p
+          else (j p).val = 0 ∧ n.factorization p = (k p).val) := by
+      by_contra! hh
+      exact h hh
+    obtain ⟨p,hp⟩ := hex
+    apply Finset.prod_eq_zero (Finset.mem_univ p)
+    by_cases h0 : n.factorization p = 0
+    · simp only [if_pos h0] at hp
+      simp [h0,hp]
+    · simp only [if_neg h0] at hp
+      simp [h0,hp]
+
+/-! ## Expectation expansion of the genuine normalized state -/
+
+theorem ketPair_sum_left (N : ℕ) {ι : Type*} (s : Finset ι)
+    (u : ι → Fin N → ℂ) (v : Fin N → ℂ) :
+    ketPair N (∑ i ∈ s, u i) v = ∑ i ∈ s, ketPair N (u i) v := by
+  classical
+  simp only [ketPair_apply, Finset.sum_apply, star_sum, Finset.sum_mul]
+  exact Finset.sum_comm
+
+theorem ketPair_sum_right (N : ℕ) {ι : Type*} (s : Finset ι)
+    (u : Fin N → ℂ) (v : ι → Fin N → ℂ) :
+    ketPair N u (∑ i ∈ s, v i) = ∑ i ∈ s, ketPair N u (v i) := by
+  classical
+  simp only [ketPair_apply, Finset.sum_apply, Finset.mul_sum]
+  exact Finset.sum_comm
+
+noncomputable def cutoffSectorAmplitude (B : ℕ) (k : SectorLabels (cutoffDimension B)) : ℝ :=
+  Real.sqrt ((Nat.totient (sectorPeriod (cutoffDimension B) k) : ℝ)/
+    (cutoffTotientWeight B : ℝ))
+
+theorem cutoffSectorAmplitude_sq (B : ℕ) (k : SectorLabels (cutoffDimension B)) :
+    (cutoffSectorAmplitude B k : ℂ)^2 =
+      (Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ)/
+        (cutoffTotientWeight B : ℂ) := by
+  rw [← Complex.ofReal_pow]
+  unfold cutoffSectorAmplitude
+  rw [Real.sq_sqrt (by positivity), Complex.ofReal_div]
+  simp
+
+/-- Expansion of the expectation of an arbitrary physical operator,
+obtained from the verified state rather than a newly assigned state. -/
+theorem cutoffState_expectation_expand (B : ℕ) (hB : 0 < B)
+    (A : RegisterMatrix (cutoffDimension B)) :
+    ketPair (cutoffDimension B) (cutoffState B) (A *ᵥ cutoffState B) =
+      ∑ j ∈ cutoffSectorLabels B, ∑ k ∈ cutoffSectorLabels B,
+        ((cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B k : ℂ)) *
+          ketPair (cutoffDimension B)
+            (globalProductKet (cutoffDimension B) (cutoffDimension_pos B) j
+              ⟨0, cutoffDimension_pos B⟩)
+            (A *ᵥ globalProductKet (cutoffDimension B) (cutoffDimension_pos B) k
+              ⟨0, cutoffDimension_pos B⟩) := by
+  classical
+  have hs : cutoffState B = ∑ k ∈ cutoffSectorLabels B,
+      (cutoffSectorAmplitude B k : ℂ) •
+        globalProductKet (cutoffDimension B) (cutoffDimension_pos B) k
+          ⟨0, cutoffDimension_pos B⟩ := cutoffState_tensor_expansion B hB
+  rw [hs, Matrix.mulVec_sum, ketPair_sum_left]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [ketPair_sum_right]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [Matrix.mulVec_smul, ketPair_real_smul]
+
+/-- The diagonal correlation expectation reduces to a single weighted
+sum over the actual retained sectors. -/
+theorem cutoffCorrelation_expectation_sum (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ cutoffState B) =
+      ∑ j ∈ cutoffSectorLabels B,
+        if n ∣ sectorPeriod (cutoffDimension B) j then
+          ((Nat.totient (sectorPeriod (cutoffDimension B) j) : ℂ)/
+            (cutoffTotientWeight B : ℂ)) * sectorCorrelationWeight (cutoffDimension B) n j
+        else 0 := by
+  classical
+  rw [cutoffState_expectation_expand B hB]
+  apply Finset.sum_congr rfl
+  intro j hj
+  calc
+    _ = ((cutoffSectorAmplitude B j : ℂ)*(cutoffSectorAmplitude B j : ℂ)) *
+        ketPair (cutoffDimension B)
+          (globalProductKet (cutoffDimension B) (cutoffDimension_pos B) j ⟨0, cutoffDimension_pos B⟩)
+          (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ
+            globalProductKet (cutoffDimension B) (cutoffDimension_pos B) j ⟨0, cutoffDimension_pos B⟩) := by
+      apply Finset.sum_eq_single_of_mem j hj
+      intro k _ hkj
+      rw [globalCorrelationOperator_period_support _ _ n hn (dvd_cutoffDimension B n hn hnB)]
+      rw [if_neg (fun h => hkj h.1.symm), mul_zero]
+    _ = _ := by
+      rw [globalCorrelationOperator_period_support _ _ n hn (dvd_cutoffDimension B n hn hnB)]
+      by_cases hd : n ∣ sectorPeriod (cutoffDimension B) j
+      · rw [if_pos ⟨rfl, hd⟩, if_pos hd, ← pow_two, cutoffSectorAmplitude_sq]
+      · rw [if_neg (fun h => hd h.2), if_neg hd, mul_zero]
+
 end QuantumRegister
 end TruncatedSieveFlux
