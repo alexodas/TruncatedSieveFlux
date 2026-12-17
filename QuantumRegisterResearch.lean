@@ -43,7 +43,9 @@ noncomputable def congruenceProjector (N d : ℕ) : RegisterMatrix N :=
 
 theorem congruenceProjector_apply (N d : ℕ) (x y : Fin N) :
     congruenceProjector N d x y =
-      if x.val % d = y.val % d then (d : ℂ)/(N : ℂ) else 0 := rfl
+      if x.val % d = y.val % d then (d : ℂ)/(N : ℂ) else 0 := by
+  unfold congruenceProjector
+  rfl
 
 /-- The averaging matrix is self-adjoint in the physical residue basis. -/
 theorem congruenceProjector_selfAdjoint (N d : ℕ) :
@@ -52,9 +54,9 @@ theorem congruenceProjector_selfAdjoint (N d : ℕ) :
   rw [Matrix.conjTranspose_apply, congruenceProjector_apply,
     congruenceProjector_apply]
   by_cases h : x.val % d = y.val % d
-  · simp [h, h.symm]
+  · rw [if_pos h, if_pos h.symm, star_div₀, star_natCast, star_natCast]
   · have h' : y.val % d ≠ x.val % d := Ne.symm h
-    simp [h, h']
+    rw [if_neg h, if_neg h', star_zero]
 
 /-- Finite block decomposition for complex-valued functions. -/
 private theorem sum_range_mul_blocks (q d : ℕ) (f : ℕ → ℂ) :
@@ -185,7 +187,8 @@ theorem congruenceProjector_trace (N d : ℕ) (hN : 0 < N) :
     Matrix.trace (congruenceProjector N d) = (d : ℂ) := by
   have hnC : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   unfold Matrix.trace
-  simp [congruenceProjector_apply, nsmul_eq_mul, hnC]
+  simp [congruenceProjector_apply, nsmul_eq_mul]
+  field_simp [hnC]
 
 /-- Difference of nested orthogonal projectors. For consecutive prime
 powers these are the candidate exact-period sectors. -/
