@@ -5733,7 +5733,7 @@ def groupCoordinateEquiv (d : ι → ℕ) (s : Finset ι) :
 theorem group_prod_split (s : Finset ι) (f : ι → ℂ) :
     (∏ p, f p) =
       (∏ p : s, f p.val) * (∏ p : (Finset.univ \ s : Finset ι), f p.val) := by
-  rw [← Finset.prod_coe_sort s, ← Finset.prod_coe_sort (Finset.univ \ s), mul_comm]
+  rw [Finset.prod_coe_sort s, Finset.prod_coe_sort (Finset.univ \ s), mul_comm]
   exact (Finset.prod_sdiff (Finset.subset_univ s)).symm
 
 end GroupBipartition
@@ -5864,7 +5864,7 @@ theorem cutoffSectorOverlap_factor (B : ℕ) (s : Finset (cutoffDimension B).pri
     _ = ∑ w : GroupCoordinates N s × GroupCoordinates N (Finset.univ \ s),
         star (globalProductKet N (cutoffDimension_pos B) k a (e.symm w)) *
           cutoffState B (e.symm w) := by
-      exact Fintype.sum_equiv e _ _ (fun x => by simp)
+      exact Fintype.sum_equiv e _ _ (fun x => by rw [e.symm_apply_apply x])
     _ = _ := by
       rw [Fintype.sum_prod_type]
       unfold groupSectorOverlap
