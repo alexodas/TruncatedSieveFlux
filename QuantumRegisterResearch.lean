@@ -5514,7 +5514,7 @@ theorem localFourierKet_pair (N : ℕ) (hN : 0 < N) (i j : Fin N) :
   let w : ℂ := star (localFourierRoot N ^ i.val) * localFourierRoot N ^ j.val
   have hw : w^N = 1 := by
     dsimp [w]
-    rw [mul_pow, ← star_pow, localFourierRoot_power_period N hN i,
+    rw [mul_pow, ← map_pow (starRingEnd ℂ), localFourierRoot_power_period N hN i,
       localFourierRoot_power_period N hN j]
     simp
   have hwiff : w = 1 ↔ i = j := by
