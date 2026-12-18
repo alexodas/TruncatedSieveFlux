@@ -22,8 +22,10 @@
 | [OscillationSolution](../palomar/theorem-02/OscillationSolution.lean) | Proof of the registered M006 statement using the verified substantive library. |
 | [SpectrographChallenge](../palomar/theorem-03/SpectrographChallenge.lean) | Mathlib-only M007 statement with a single statement placeholder. |
 | [SpectrographSolution](../palomar/theorem-03/SpectrographSolution.lean) | M007 proof linking the independent definitions to the substantive spectrograph results. |
-| [GeneralSpectrographChallenge](../palomar/theorem-04/GeneralSpectrographChallenge.lean) | Active Mathlib-only Challenge with eight selected statements and fixed definitions, including the executable rational decoder. |
+| [GeneralSpectrographChallenge](../palomar/theorem-04/GeneralSpectrographChallenge.lean) | Archived Mathlib-only Challenge with eight selected statements and fixed definitions, including the executable rational decoder. |
 | [GeneralSpectrographSolution](../palomar/theorem-04/GeneralSpectrographSolution.lean) | Proof of all eight selected statements, with exact bridges from complete-period observations to the substantive arithmetic inverse and spectral results. |
+| [AQCChallenge](../palomar/theorem-05/AQCChallenge.lean) | Active Mathlib-only candidate with three selected statements and fixed physical and arithmetic definitions; strict comparison pending. |
+| [AQCSolution](../palomar/theorem-05/AQCSolution.lean) | Candidate solution connecting the three statements to the verified substantive proofs; independent verification pending. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Hypotheses](../Zeta23/Hypotheses.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
 | [Zeta23.Defs.Counting](../Zeta23/Defs/Counting.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -66,7 +68,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The active and default comparison is `palomar/theorem-04/`. Earlier candidates retain their explicit configurations for historical reproduction. The three registered packages, `palomar/theorem-01/`, `palomar/theorem-02/` and `palomar/theorem-04/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
+The two original substantive modules retain their established names and locations. The active and default comparison is `palomar/theorem-05/` (Arithmetic–Quantum Correspondence candidate). Earlier candidates retain their explicit configurations for historical reproduction. The three registered packages, `palomar/theorem-01/`, `palomar/theorem-02/` and `palomar/theorem-04/`, are preserved unchanged for reproducibility. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
 
 ### 4.2. Lean toolchain and build commands
 
@@ -76,7 +78,7 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution
+lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker ArithmeticQuantumResearch
@@ -85,6 +87,7 @@ lake env leanchecker SpectrographResearch
 lake env leanchecker GeneralSpectrographResearch
 lake env leanchecker SpectrographSolution
 lake env leanchecker GeneralSpectrographSolution
+lake env leanchecker AQCSolution
 lake env leanchecker OscillationResearch
 lake env leanchecker OscillationZetaBridge
 lake env leanchecker VarianceSolution
@@ -138,7 +141,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local and automatic CI comparison selects the [registered ideal arithmetic spectrometer](#ideal-arithmetic-spectrometer-verification). Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The default local and automatic CI comparison selects the [Arithmetic–Quantum Correspondence candidate](#arithmeticquantum-correspondence-independent-comparison-candidate). The [registered ideal arithmetic spectrometer](#ideal-arithmetic-spectrometer-verification) is archived. Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
@@ -571,22 +574,29 @@ researchers to examine, criticize, reproduce or extend it.
 
 ### 4.5. Running independent verification
 
+
+#### Arithmetic–Quantum Correspondence independent comparison candidate
+
+The project lead selected one new independent comparison package for all three elected M012 conclusions (§2.2.57). The [Challenge](../palomar/theorem-05/AQCChallenge.lean), [Solution](../palomar/theorem-05/AQCSolution.lean), [configuration](../palomar/theorem-05/comparator.json) and [draft metadata](../palomar/theorem-05/formalization.yaml) occupy a new parallel directory. The Challenge imports only Mathlib, contains 741 physical lines and 35,228 UTF-8 bytes, and fixes the classical and physical quantum definitions. It is below the submission limits of 1,000 lines and 100 KiB, above the recommended 300 lines and 32 KiB. Three selected statement placeholders are intentional; the Solution has none. The first statement also includes the verified general mesoscopic comparison and R(1)=1, while the other two reproduce the elected statements. The configuration has three named theorem targets, an empty definition-target list and the standard three foundational axiom allowlist. All four earlier packages remain byte-for-byte unchanged and guarded.
+
+The substantive theorems already passed the build and module kernel replay at commit 2d806f5fbabb267174dba996bf97ec94fa7c3945. This new package requires its own strict comparison before it can be described as independently verified. No chapter-1 consolidation or registry submission is authorized by selection alone.
+
 [↑ Back to table of contents](../README.md#table-of-contents)
 
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-04/comparator.json
+bash scripts/check.sh palomar/theorem-05/comparator.json
 ```
 
 The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The three historical Challenge files each have one authorized statement placeholder; the active Challenge has eight, one per selected theorem. The guard checks the exact file identities and inventories of all three historical packages and the active package inventory and selected declaration list. Kernel checking and independent axiom verification provide separate evidence.
 
-On research pushes, the Comparator is triggered automatically only by changes to the active Challenge, Solution or `comparator.json`. Candidate-only changes run the repository guard and the Comparator's own proof-closure build without duplicating full repository replay. Changes to substantive Lean, toolchain, Lake configuration or verification infrastructure run the full build and replay; if the active candidate also changes, the full verification precedes the comparison. Documentation and metadata-only research pushes skip both mathematical jobs. On main and applicable pull requests, changes to shared verification inputs, the active package or its named substantive spectrograph modules trigger full verification and the active comparison according to the workflow. Earlier Comparators are not automatically rerun; their exact configurations remain available for explicit local historical reproduction.
+On research pushes, the Comparator is triggered automatically only by changes to the active Challenge, Solution or `comparator.json`. Candidate-only changes run the repository guard and the Comparator's own proof-closure build without duplicating full repository replay. Changes to substantive Lean, toolchain, Lake configuration or verification infrastructure run the full build and replay; if the active candidate also changes, the full verification precedes the comparison. Documentation and metadata-only research pushes skip both mathematical jobs. On main and applicable pull requests, changes to shared verification inputs, the active package or its named substantive arithmetic–quantum modules trigger full verification and the active comparison according to the workflow. Earlier Comparators are not automatically rerun; their exact configurations remain available for explicit local historical reproduction.
 
-For the exact-head pre-merge verification required by Chapter 6, manually dispatch the workflow on the research branch with `run_general_spectrograph_comparator=true` and `comparator_only=false`. This runs full repository verification and the active independent comparison on the same head. To run only full verification, leave both inputs false. To run only the guarded Comparator, use `comparator_only=true`; this does not establish full repository replay. Check the actual run's commit and job conclusions before merge: an overall successful documentation-only run is not a fresh mathematical verification. The pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
+For the exact-head pre-merge verification required by Chapter 6, manually dispatch the workflow on the research branch with `run_aqc_comparator=true` and `comparator_only=false`. This runs full repository verification and the active independent comparison on the same head. To run only full verification, leave all inputs false. To run only the guarded Comparator, use `comparator_only=true` (defaults to the arithmetic–quantum candidate); this does not establish full repository replay. Check the actual run's commit and job conclusions before merge: an overall successful documentation-only run is not a fresh mathematical verification. The pinned toolchain and standard Lean action cache are retained. Broader automated documentation and transitive axiom auditing remain maintenance obligations.
 
 
-The script defaults to theorem-04. Pass an explicit configuration in theorem-01, theorem-02 or theorem-03 for historical reproduction. All four source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+The script defaults to theorem-05. Pass an explicit configuration in theorem-01 through theorem-04 for historical reproduction. The archived theorem-04 comparison may also be selected by manual dispatch with `run_general_spectrograph_comparator=true`. All five source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
 
 
 **Module migration and strict-definition comparison.** The module-header guard,
@@ -633,7 +643,7 @@ From the repository root, run the M007 comparison with:
 bash scripts/check.sh palomar/theorem-03/comparator.json
 ```
 
-M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; automatic CI now selects only theorem-04. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
+M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; automatic CI subsequently selected theorem-04 and now selects theorem-05. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
 
 The full build and module kernel replay passed on [commit 5a6b91c](https://github.com/alexodas/TruncatedSieveFlux/commit/5a6b91c4ba4cc4e5ee66ce5b4287d230bdc782ef). The [strict M007 Comparator job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48823368912/job/150122039810) accepted the selected statement with `definition_names: []`. Con-ron verified 59,026 declarations, NanoDa accepted the solution, and the Lean comparison reported `Your solution is okay!`. The declared dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 

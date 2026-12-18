@@ -1,0 +1,15 @@
+{
+  "challenge_module": "AQCChallenge",
+  "solution_module": "AQCSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem",
+    "TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem",
+    "TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

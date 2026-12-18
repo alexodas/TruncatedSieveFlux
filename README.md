@@ -39,6 +39,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
   - [4.4. Human direction and AI-generated mathematics](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics)
   - [4.5. Running independent verification](docs/building-and-verification.md#45-running-independent-verification)
     - [Ideal arithmetic spectrometer verification](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification)
+    - [Arithmetic–Quantum Correspondence independent comparison candidate](docs/building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate)
     - [Palomar registration — Ideal arithmetic spectrometer](docs/building-and-verification.md#palomar-registration--ideal-arithmetic-spectrometer)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)

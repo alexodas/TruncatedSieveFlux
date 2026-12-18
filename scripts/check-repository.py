@@ -38,9 +38,13 @@ archived_blobs = {
     "palomar/theorem-03/SpectrographChallenge.lean": "3c3d1ca03702f0ad69f3293d3415e6e244505e67",
     "palomar/theorem-03/SpectrographSolution.lean": "10b1696120dfaded501ceeb1442373f39c487d3c",
     "palomar/theorem-03/comparator.json": "2c1dc002629851f65f41a97e530fd1dcd3a3cefe",
-    "palomar/theorem-03/formalization.yaml": "f83a0bc99ea066056aa600fa952a23af1cf72f17"
+    "palomar/theorem-03/formalization.yaml": "f83a0bc99ea066056aa600fa952a23af1cf72f17",
+    "palomar/theorem-04/GeneralSpectrographChallenge.lean": "a31b92104e7006999339a6b0f72cd2864c18e42f",
+    "palomar/theorem-04/GeneralSpectrographSolution.lean": "e1c0f84c1169f0c91346b6143180983ab1fe3b6f",
+    "palomar/theorem-04/comparator.json": "ef7f950fa633d874b3a2f9a884bb0e59b1424cc8",
+    "palomar/theorem-04/formalization.yaml": "5fe3f7b374a465d8bf091f57a86dbb0535f3c500",
 }
-for archived_dir in ("palomar/theorem-02", "palomar/theorem-03"):
+for archived_dir in ("palomar/theorem-02", "palomar/theorem-03", "palomar/theorem-04"):
     expected = {p for p in archived_blobs if p.startswith(archived_dir + "/")}
     if set(git("ls-files", archived_dir).splitlines()) != expected:
         raise SystemExit(f"Archived package inventory changed: {archived_dir}")
@@ -103,6 +107,10 @@ general_challenge = check_candidate(
     "palomar/theorem-04", "GeneralSpectrographChallenge", "GeneralSpectrographSolution",
     ["TruncatedSieveFluxGeneralSpectrographComparator.universal_covariance_inversion","TruncatedSieveFluxGeneralSpectrographComparator.finite_noisy_covariance_recovery","TruncatedSieveFluxGeneralSpectrographComparator.calibrated_exact_spectral_correspondence","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_first_observable_cutoff","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_exact_identifiability","TruncatedSieveFluxGeneralSpectrographComparator.diagonal_sparse_noisy_identifiability","TruncatedSieveFluxGeneralSpectrographComparator.rational_diagonal_decoder_correct","TruncatedSieveFluxGeneralSpectrographComparator.ideal_zeta_spectrometer"],
 )
+aqc_challenge = check_candidate(
+    "palomar/theorem-05", "AQCChallenge", "AQCSolution",
+    ["TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem","TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem","TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"],
+)
 print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit
@@ -159,7 +167,7 @@ print("All tracked Lean sources have module headers and meet source size limits.
 # Each explicitly selected or archived Challenge has authorized
 # statement placeholders matching its selected theorem inventory. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.
-challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge}
+challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge, aqc_challenge}
 for name in sorted(sources - challenges):
     for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):

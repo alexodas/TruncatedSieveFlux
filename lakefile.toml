@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution"]
 
 [[require]]
 name = "mathlib"
@@ -124,3 +124,13 @@ roots = ["ArithmeticQuantumResearch"]
 [[lean_lib]]
 name = "QuantumRegisterResearch"
 roots = ["QuantumRegisterResearch"]
+
+[[lean_lib]]
+name = "AQCChallenge"
+srcDir = "palomar/theorem-05"
+roots = ["AQCChallenge"]
+
+[[lean_lib]]
+name = "AQCSolution"
+srcDir = "palomar/theorem-05"
+roots = ["AQCSolution"]
