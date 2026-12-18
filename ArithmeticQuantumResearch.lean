@@ -2833,5 +2833,70 @@ theorem physicalPrimeLinearEntropy_tendsto_classical (p : ℕ) (hp : p.Prime) :
   rw [← primeLinearEntropy_eq_classical p hp]
   exact physicalPrimeLinearEntropy_tendsto p hp
 
+/-! ## Padded entries of the physical prime reduced state -/
+
+/-- Embed the real entries of the actual reduced physical matrix in the
+fixed index set of nonnegative exponent pairs, padding with zero when
+a prime or exponent is absent. The entries are real by the verified
+physical entry theorem. -/
+noncomputable def physicalPrimeReducedEntry (B p i l : ℕ) : ℝ :=
+  if h : p ∈ (cutoffDimension B).primeFactors then
+    if hi : i < (cutoffDimension B).factorization p+1 then
+      if hl : l < (cutoffDimension B).factorization p+1 then
+        (cutoffPrimeReducedEntry B ⟨p,h⟩ ⟨i,hi⟩ ⟨l,hl⟩).re
+      else 0
+    else 0
+  else 0
+
+/-- The formula for the entries of the actual reduced matrix continues
+to hold in its zero-padded extension for every present prime. -/
+theorem physicalPrimeReducedEntry_eq (B p i l : ℕ)
+    (hB : 0 < B) (hp : p.Prime) (hpB : p ≤ B) :
+    physicalPrimeReducedEntry B p i l =
+      Real.sqrt (Nat.totient (p^i) : ℝ) * Real.sqrt (Nat.totient (p^l) : ℝ) *
+        cutoffPrimeTotientRatio B p (max i l) := by
+  have hm := (mem_cutoffDimension_primeFactors B p hB).2 ⟨hp,hpB⟩
+  have hz (hj : (cutoffDimension B).factorization p < max i l) :
+      cutoffPrimeTotientRatio B p (max i l) = 0 := by
+    rw [cutoffDimension_factorization B p hB hp] at hj
+    have hlt : B < p^(max i l) := by
+      by_contra! h
+      exact (not_le_of_gt hj) ((Nat.le_log_iff_pow_le hp.one_lt hB.ne').2 h)
+    rw [cutoffPrimeTotientRatio_eq_restricted, Nat.div_eq_of_lt hlt]
+    simp [restrictedTotientSum]
+  unfold physicalPrimeReducedEntry
+  rw [dif_pos hm]
+  by_cases hi : i < (cutoffDimension B).factorization p+1
+  · rw [dif_pos hi]
+    by_cases hl : l < (cutoffDimension B).factorization p+1
+    · rw [dif_pos hl, cutoffPrimeReducedEntry_real B hB, Complex.ofReal_re] <;> rfl
+    · rw [dif_neg hl, hz (lt_of_lt_of_le (by omega) (le_max_right i l)), mul_zero]
+  · rw [dif_neg hi, hz (lt_of_lt_of_le (by omega) (le_max_left i l)), mul_zero]
+
+/-- Entrywise convergence on the fixed exponent index set, at every
+fixed pair of indices. The separate dominated shell proof establishes
+the stronger trace-of-square limit without assuming it from
+entrywise convergence alone. -/
+theorem physicalPrimeReducedEntry_tendsto (p i l : ℕ) (hp : p.Prime) :
+    Tendsto (fun B : ℕ => physicalPrimeReducedEntry B p i l) atTop
+      (𝓝 (((p : ℝ)/((p : ℝ)+1)) *
+        (Real.sqrt (Nat.totient (p^i) : ℝ) * Real.sqrt (Nat.totient (p^l) : ℝ)) /
+        ((p : ℝ)^(max i l))^2)) := by
+  have h := (tendsto_const_nhds (x := Real.sqrt (Nat.totient (p^i) : ℝ) *
+    Real.sqrt (Nat.totient (p^l) : ℝ))).mul
+    (restrictedTotientSum_ratio_tendsto p (p^(max i l)) hp.pos (pow_pos hp.pos _))
+  have he : Real.sqrt (Nat.totient (p^i) : ℝ) *
+       Real.sqrt (Nat.totient (p^l) : ℝ) * restrictedTotientRatioLimit p (p^(max i l)) =
+      ((p : ℝ)/((p : ℝ)+1)) *
+        (Real.sqrt (Nat.totient (p^i) : ℝ) * Real.sqrt (Nat.totient (p^l) : ℝ)) /
+        ((p : ℝ)^(max i l))^2 := by
+    rw [restrictedTotientRatioLimit_eq_prime_product p _ hp.pos]
+    simp [hp, Nat.cast_pow] <;> ring
+  rw [he] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop p] with B hB
+  rw [physicalPrimeReducedEntry_eq B p i l (hp.pos.trans_le hB) hp hB,
+    cutoffPrimeTotientRatio_eq_restricted]
+
 end ArithmeticQuantum
 end TruncatedSieveFlux

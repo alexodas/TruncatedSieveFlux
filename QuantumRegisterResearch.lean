@@ -5639,5 +5639,70 @@ theorem canonicalProductFourierDephase_correlation_preserved (N : ℕ) (hN : 0 <
     (fun p i => by rw [localFourierKet_pair _ (primeRegisterDim_pos N p)]; simp)
     (fun p => localFourierKet_resolution _ (primeRegisterDim_pos N p)) v
 
+/-! ## Normalized convex mixture after complete Fourier dephasing -/
+
+/-- For a normalized ket and a complete orthonormal family, the
+dephased matrix is a convex combination of normalized rank-one
+projectors, with the actual squared-overlap probabilities. -/
+theorem pureBasisDephase_convex (N : ℕ) {ι : Type*} [Fintype ι]
+    (b : ι → Fin N → ℂ) (v : Fin N → ℂ)
+    (hb : ∀ i, ketPair N (b i) (b i) = 1)
+    (hres : (∑ i, ketOuter N (b i) (b i)) = 1)
+    (hv : ketPair N v v = 1) :
+    ∃ w : ι → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
+      pureBasisDephase N b v = ∑ i, (w i : ℂ) • ketOuter N (b i) (b i) := by
+  classical
+  let w : ι → ℝ := fun i => Complex.normSq (ketPair N (b i) v)
+  have hw (i : ι) : (w i : ℂ) = star (ketPair N (b i) v) * ketPair N (b i) v :=
+    Complex.normSq_eq_conj_mul_self
+  have ht (i : ι) : Matrix.trace (ketOuter N (b i) (b i)) = 1 := by
+    simpa [hb i] using trace_mul_ketOuter_self N (1 : RegisterMatrix N) (b i)
+  have htrace : Matrix.trace (pureBasisDephase N b v) = 1 := by
+    have h := basisDephase_preserves_eigenObservable N b v (1 : RegisterMatrix N)
+      (fun _ => 1) hb hres (fun i => by simp)
+    simpa [hv] using h
+  have hsum : ((∑ i, w i : ℝ) : ℂ) = 1 := by
+    push_cast
+    rw [← htrace, pureBasisDephase, Matrix.trace_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Matrix.trace_smul, ht i, smul_eq_mul, mul_one]
+    exact hw i
+  refine ⟨w,fun i => Complex.normSq_nonneg _, ?_, ?_⟩
+  · exact_mod_cast hsum
+  · unfold pureBasisDephase
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [hw i]
+
+/-- The canonical CRT Fourier dephasing of a normalized physical
+ket is a separable mixture in the full prime tensor product: every
+projector here comes from an actual product of normalized local kets. -/
+theorem canonicalProductFourierDephase_convex (N : ℕ) (hN : 0 < N)
+    (v : Fin N → ℂ) (hv : ketPair N v v = 1) :
+    ∃ w : ((p : N.primeFactors) → Fin (primeRegisterDim N p)) → ℝ,
+      (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
+      canonicalProductFourierDephase N hN v = ∑ i, (w i : ℂ) • ketOuter N
+        (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) i)
+        (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) i) := by
+  unfold canonicalProductFourierDephase
+  exact pureBasisDephase_convex N _ v
+    (fun i => by rw [canonicalProductFourierKet_pair N hN] <;> simp)
+    (canonicalProductFourierKet_resolution N hN) hv
+
+/-- The elected coherently prepared cutoff ket has a normalized
+separable Fourier-dephased mixture. -/
+theorem cutoffFourierDephase_convex (B : ℕ) (hB : 0 < B) :
+    ∃ w : ((p : (cutoffDimension B).primeFactors) →
+      Fin (primeRegisterDim (cutoffDimension B) p)) → ℝ,
+      (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
+      canonicalProductFourierDephase (cutoffDimension B) (cutoffDimension_pos B)
+        (cutoffState B) = ∑ i, (w i : ℂ) • ketOuter (cutoffDimension B)
+        (productFourierKet (cutoffDimension B) (cutoffDimension_pos B)
+          (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i)
+        (productFourierKet (cutoffDimension B) (cutoffDimension_pos B)
+          (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i) :=
+  canonicalProductFourierDephase_convex _ _ _ (cutoffState_normalized B hB)
+
 end QuantumRegister
 end TruncatedSieveFlux
