@@ -1,6 +1,7 @@
 module
 
 public import VarianceResearch
+public import Mathlib.NumberTheory.Harmonic.Bounds
 
 public section
 
@@ -1970,6 +1971,128 @@ theorem localCorrelation_period_independent (B H n T U : ℕ)
     localCrossMoment_period_independent B H B H T U hT hU hAT hAT hAU hAU,
     localCrossMoment_period_independent (n*B) (n*H) (n*B) (n*H) T U
       hT hU hDT hDT hDU hDU]
+
+
+/-! ## Shared logarithmic totient estimates and denominator majorant -/
+
+/-- Convert the verified harmonic-error estimate into a logarithmic
+bound using the pinned Mathlib harmonic-number estimate. -/
+theorem restrictedTotientSum_sub_density_log_le (X q : ℕ)
+    (hX : 0 < X) (hq : 0 < q) :
+    |restrictedTotientSum X q - (X : ℝ)^2 / 2 * squarefreeDensity q| ≤
+      (X : ℝ) * (q.divisors.card : ℝ) * (3/2 + Real.log X) := by
+  have hh : (∑ d ∈ Finset.Icc 1 X, 1 / (d : ℝ)) ≤ 1 + Real.log X := by
+    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv,
+      Rat.cast_natCast, one_div] using harmonic_le_one_add_log X
+  refine (restrictedTotientSum_sub_density_le X q hX hq).trans ?_
+  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+
+/-- Normalize the logarithmic error by the square of the cutoff. -/
+theorem restrictedTotientSum_normalized_error (X q : ℕ)
+    (hX : 0 < X) (hq : 0 < q) :
+    |restrictedTotientSum X q / (X : ℝ)^2 - squarefreeDensity q / 2| ≤
+      (q.divisors.card : ℝ) * ((3/2 + Real.log X) / (X : ℝ)) := by
+  have hXR : (0 : ℝ) < X := by exact_mod_cast hX
+  calc
+    _ = |(restrictedTotientSum X q - (X : ℝ)^2 / 2 * squarefreeDensity q) /
+        (X : ℝ)^2| := by
+      congr 1 <;> field_simp [hXR.ne'] <;> ring
+    _ = |restrictedTotientSum X q - (X : ℝ)^2 / 2 * squarefreeDensity q| /
+        (X : ℝ)^2 := by
+      rw [abs_div, abs_of_nonneg (sq_nonneg (X : ℝ))]
+    _ ≤ ((X : ℝ) * (q.divisors.card : ℝ) * (3/2 + Real.log X)) /
+        (X : ℝ)^2 :=
+      div_le_div_of_nonneg_right
+        (restrictedTotientSum_sub_density_log_le X q hX hq) (sq_nonneg _)
+    _ = _ := by field_simp [hXR.ne'] <;> ring
+
+/-- The normalized restricted totient sum has the same density as the
+classical squarefree count, with the triangular factor one half. -/
+theorem restrictedTotientSum_normalized_tendsto (q : ℕ) (hq : 0 < q) :
+    Tendsto (fun X : ℕ => restrictedTotientSum X q / (X : ℝ)^2)
+      atTop (𝓝 (squarefreeDensity q / 2)) := by
+  have hlog : Tendsto (fun X : ℕ => Real.log X / (X : ℝ)) atTop (𝓝 0) := by
+    simpa using
+      (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
+        tendsto_natCast_atTop_atTop
+  have hc : Tendsto (fun X : ℕ => (3/2 : ℝ) / (X : ℝ)) atTop (𝓝 0) :=
+    Tendsto.div_atTop (a := (3/2 : ℝ)) (by simp) tendsto_natCast_atTop_atTop
+  have hr : Tendsto (fun X : ℕ => (3/2 + Real.log X) / (X : ℝ)) atTop (𝓝 0) := by
+    simpa only [add_div, add_zero] using hc.add hlog
+  have hrate : Tendsto (fun X : ℕ =>
+      (q.divisors.card : ℝ) * ((3/2 + Real.log X) / (X : ℝ))) atTop (𝓝 0) := by
+    simpa only [mul_zero] using (tendsto_const_nhds (x := (q.divisors.card : ℝ))).mul hr
+  rw [Metric.tendsto_nhds] at hrate ⊢
+  intro ε hε
+  filter_upwards [hrate ε hε, eventually_gt_atTop (0 : ℕ)] with X he hX
+  rw [Real.dist_eq, sub_zero] at he
+  rw [Real.dist_eq]
+  exact (restrictedTotientSum_normalized_error X q hX hq).trans_lt
+    ((le_abs_self _).trans_lt he)
+
+/-- A positive quadratic lower bound on the actual unrestricted totient
+sum, valid eventually and independent of all subsystem indices. -/
+theorem restrictedTotientSum_one_eventually_lower :
+    ∀ᶠ B : ℕ in atTop,
+      squarefreeDensity 1 / 4 * (B : ℝ)^2 ≤ restrictedTotientSum B 1 := by
+  have ht := restrictedTotientSum_normalized_tendsto 1 (by decide)
+  have he : 0 < squarefreeDensity 1 / 4 := by linarith [density_one_pos]
+  filter_upwards [Metric.tendsto_nhds.mp ht _ he,
+    eventually_gt_atTop (0 : ℕ)] with B hb hB
+  rw [Real.dist_eq] at hb
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  apply (le_div_iff₀ (by positivity : 0 < (B : ℝ)^2)).mp
+  linarith [(abs_lt.mp hb).1]
+
+/-- Every restricted sum is nonnegative, including at a zero cutoff. -/
+theorem restrictedTotientSum_nonneg (X q : ℕ) :
+    0 ≤ restrictedTotientSum X q := by
+  unfold restrictedTotientSum
+  apply Finset.sum_nonneg
+  intro m _
+  split <;> positivity
+
+/-- A uniform elementary upper bound, not depending on the modulus. -/
+theorem restrictedTotientSum_le_sq (X q : ℕ) :
+    restrictedTotientSum X q ≤ (X : ℝ)^2 := by
+  unfold restrictedTotientSum
+  calc
+    _ ≤ ∑ m ∈ Finset.Icc 1 X, (X : ℝ) := by
+      apply Finset.sum_le_sum
+      intro m hm
+      split
+      · exact_mod_cast (Nat.totient_le m).trans (Finset.mem_Icc.mp hm).2
+      · positivity
+    _ = _ := by simp [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, pow_two]
+
+/-- Uniform inverse-square majorant of all restricted totient ratios.
+In particular it applies simultaneously to every positive power of a
+fixed prime, even powers greater than the cutoff. -/
+theorem restrictedTotientSum_ratio_eventually_le :
+    ∀ᶠ B : ℕ in atTop, ∀ q a : ℕ, 0 < a →
+      0 ≤ restrictedTotientSum (B/a) q / restrictedTotientSum B 1 ∧
+      restrictedTotientSum (B/a) q / restrictedTotientSum B 1 ≤
+        (4 / squarefreeDensity 1) / (a : ℝ)^2 := by
+  filter_upwards [restrictedTotientSum_one_eventually_lower,
+    eventually_gt_atTop (0 : ℕ)] with B hden hB
+  intro q a ha
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have hδ := density_one_pos
+  have hd : 0 < squarefreeDensity 1 / 4 * (B : ℝ)^2 := by positivity
+  have hD := hd.trans_le hden
+  have hdiv : ((B/a : ℕ) : ℝ) ≤ (B : ℝ)/(a : ℝ) := by
+    apply (le_div_iff₀ haR).2
+    exact_mod_cast Nat.div_mul_le_self B a
+  have hsq : ((B/a : ℕ) : ℝ)^2 ≤ ((B : ℝ)/(a : ℝ))^2 :=
+    pow_le_pow_left₀ (by positivity) hdiv 2
+  refine ⟨div_nonneg (restrictedTotientSum_nonneg _ _) hD.le, ?_⟩
+  calc
+    _ ≤ ((B : ℝ)/(a : ℝ))^2 / restrictedTotientSum B 1 :=
+      div_le_div_of_nonneg_right ((restrictedTotientSum_le_sq _ _).trans hsq) hD.le
+    _ ≤ ((B : ℝ)/(a : ℝ))^2 / (squarefreeDensity 1 / 4 * (B : ℝ)^2) :=
+      div_le_div_of_nonneg_left (sq_nonneg _) hd hden
+    _ = _ := by field_simp [hδ.ne', hBR.ne', haR.ne'] <;> ring
 
 end ArithmeticQuantum
 end TruncatedSieveFlux

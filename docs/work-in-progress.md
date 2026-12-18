@@ -544,12 +544,26 @@ The `cutoffPrimeReducedEntry` is the sesquilinear matrix element of the already 
 
 This is a matrix entry of the coordinate partial trace, not a prescribed arithmetic matrix. The physical density matrix remains supported in the orthonormal family of local sector vectors. The next steps are the exact purity sum and its limiting geometric majorant, nonseparability across all nontrivial prime bipartitions, and the shared asymptotic estimates and concluding comparisons. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
 
-#### 2.2.48. Physical purity and arithmetic shells of the prime reduced state
+#### 2.2.48. Physical purity and arithmetic shells of the prime reduced state (verified)
 
-**Proof scripts implemented; verification pending.** The proposed `ketFamilyReconstruction` is linear in the physical operator and fixes every outer product of vectors from an orthonormal family without requiring completeness. Applying it to the verified finite sector expansion gives `cutoffPrimeReducedState_reconstruction`: the actual reduced physical matrix equals the sum of local period outer products weighted by its independently derived matrix entries. This identifies the support exactly as needed for trace computations, with zero contribution from orthogonal directions. The rank-one trace identity then yields the proposed `cutoffPrimeReducedState_purity_sum`, using the actual trace of the square and not a newly assigned arithmetic measure. The proposed real-purity and linear-entropy definitions are Tr(ϱ²) (real part) and 1 − Tr(ϱ²), respectively.
+**Verified.** The `ketFamilyReconstruction` is linear in the physical operator and fixes every outer product of vectors from an orthonormal family without requiring completeness. Applying it to the verified finite sector expansion gives `cutoffPrimeReducedState_reconstruction`: the actual reduced physical matrix equals the sum of local period outer products weighted by its independently derived matrix entries. This identifies the support exactly as needed for trace computations, with zero contribution from orthogonal directions. The rank-one trace identity then yields the `cutoffPrimeReducedState_purity_sum`, using the actual trace of the square and not a newly assigned arithmetic measure. The real-purity and linear-entropy definitions are Tr(ϱ²) (real part) and 1 − Tr(ϱ²), respectively.
 
-Writing R_{p,B}(j) = S_p(B/p^j)/D(B) and e = v_p(L_B), multiplicativity and the square-root factors in the verified entry formula give the proposed exact double sum Tr(ϱ²) = Σ_{i,l=0}^e φ(p^i)φ(p^l) R_{p,B}(max(i,l))². The finite `sum_max_weighted_range` groups it by shells of constant maximum index. The local totient cumulative identity Σ_{i=0}^j φ(p^i) = p^j gives the one-dimensional proposed `cutoffPrimePurity_shell`: Tr(ϱ²) = Σ_{j=0}^e W_p(j) R_{p,B}(j)², with W_p(0)=1 and W_p(j)=p^{2j}−p^{2j−2} for j≥1.
+Writing R_{p,B}(j) = S_p(B/p^j)/D(B) and e = v_p(L_B), multiplicativity and the square-root factors in the verified entry formula give the exact double sum Tr(ϱ²) = Σ_{i,l=0}^e φ(p^i)φ(p^l) R_{p,B}(max(i,l))². The finite `sum_max_weighted_range` groups it by shells of constant maximum index. The local totient cumulative identity Σ_{i=0}^j φ(p^i) = p^j gives the one-dimensional `cutoffPrimePurity_shell`: Tr(ϱ²) = Σ_{j=0}^e W_p(j) R_{p,B}(j)², with W_p(0)=1 and W_p(j)=p^{2j}−p^{2j−2} for j≥1.
 
-The proposed `primePurityShellWeight_scaled_sum` evaluates the limiting geometric kernel exactly at each finite cutoff r: Σ_{j=0}^r W_p(j)/p^{4j} = 1 + p^{−2} − p^{−2(r+1)}. For prime p this supplies the candidate limiting kernel mass before multiplication by the square of the density ratio. It does not by itself establish convergence of physical purity: the uniform totient ratio bound, passage to the limit, explicit evaluation of the density ratio and the nonseparability proof remain obligations, as do the other AQC comparisons. All new declarations await verification.
+The `primePurityShellWeight_scaled_sum` evaluates the limiting geometric kernel exactly at each finite cutoff r: Σ_{j=0}^r W_p(j)/p^{4j} = 1 + p^{−2} − p^{−2(r+1)}. For prime p this supplies the candidate limiting kernel mass before multiplication by the square of the density ratio. It does not by itself establish convergence of physical purity: the uniform totient ratio bound, passage to the limit, explicit evaluation of the density ratio and the nonseparability proof remain obligations, as do the other AQC comparisons. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
+
+#### 2.2.49. Logarithmic totient estimates and uniform inverse-square majorant
+
+**Proof scripts implemented; verification pending.** The `restrictedTotientSum_sub_density_log_le` applies Mathlib's harmonic bound to the previously verified divisor estimate: for integers X ≥ 1 and q ≥ 1,
+
+|S_q(X) − δ(q)X²/2| ≤ X τ(q) (3/2 + log X).
+
+The proposed `restrictedTotientSum_normalized_tendsto` uses the vanishing normalized logarithmic error to obtain S_q(X)/X² → δ(q)/2. Since δ(1)>0, the proposed `restrictedTotientSum_one_eventually_lower` gives D(B) ≥ δ(1)B²/4 for all sufficiently large B, independently of any subsystem.
+
+For every X and q, the elementary estimate 0 ≤ S_q(X) ≤ X² follows from φ(m) ≤ m. Consequently the proposed `restrictedTotientSum_ratio_eventually_le` provides, simultaneously for every q and every positive integer a, the majorant
+
+0 ≤ S_q(⌊B/a⌋)/D(B) ≤ (4/δ(1))/a².
+
+It applies to all prime powers (including beyond the cutoff) without a cutoff depending on the exponent; this is the uniform input needed for summable domination of the purity shells. The quantitative fixed-divisor ratio and limit, identification with the physical ratios, passage to the purity limit, explicit Fourier basis bridge, finite nonseparability and the three concluding comparisons remain obligations. All new declarations await verification.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
