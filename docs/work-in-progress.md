@@ -592,22 +592,34 @@ The latter is used for n≥2 in the elected coherence theorem. The physical oper
 
 for all sufficiently large B at fixed n≥1, with A(n) the existing `classicalRateConstant` and H_B the elected floor window. This uses a common complete sampling period and the verified period-independence result. The consolidated M012.1 statement, explicit local Fourier basis bridge for M012.3, the physical purity limit and finite nonseparability for M012.2, and the final elected statements remain obligations. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
 
-#### 2.2.52. Dominated convergence of physical prime purity and linear entropy
+#### 2.2.52. Dominated convergence of physical prime purity and linear entropy (verified)
 
-**Proof scripts implemented; verification pending.** The `physicalPurityShellTerm` is the independently verified physical shell weight times the square of its restricted totient ratio. For a fixed prime p, the physical cutoff exponent is log_p B. When j exceeds it, pʲ>B, the integer quotient B/pʲ is zero and the shell term vanishes. The proposed `physicalPrimePurity_eq_tsum` therefore identifies the finite trace of the square of the actual reduced state with the infinite series of these zero-extended shell terms for B≥p. The value of the fixed-prime wrapper at smaller cutoffs where p is absent is immaterial to the limit.
+**Verified.** The `physicalPurityShellTerm` is the independently verified physical shell weight times the square of its restricted totient ratio. For a fixed prime p, the physical cutoff exponent is log_p B. When j exceeds it, pʲ>B, the integer quotient B/pʲ is zero and the shell term vanishes. The `physicalPrimePurity_eq_tsum` therefore identifies the finite trace of the square of the actual reduced state with the infinite series of these zero-extended shell terms for B≥p. The value of the fixed-prime wrapper at smaller cutoffs where p is absent is immaterial to the limit.
 
 Since 0 ≤ W_p(j) ≤ p^{2j}, the verified uniform ratio bound yields the geometric majorant
 
 0 ≤ W_p(j) R_{p,B}(j)² ≤ (4/δ(1))² p^{−2j}
 
-simultaneously for all j and all sufficiently large B. The majorant is summable for every prime p. The already verified fixed-divisor ratio limit gives pointwise convergence to W_p(j)(δ(p)/δ(1))² p^{−4j}. The proposed `physicalPrimePurity_tendsto` applies Mathlib's Tannery theorem (dominated convergence for series) to the zero-extended physical shell sums. The exact limiting kernel mass 1+p^{−2} follows from the verified finite telescoping formula and the vanishing geometric tail. Using δ(p)/δ(1)=p/(p+1), the proposed limit is
+simultaneously for all j and all sufficiently large B. The majorant is summable for every prime p. The already verified fixed-divisor ratio limit gives pointwise convergence to W_p(j)(δ(p)/δ(1))² p^{−4j}. The `physicalPrimePurity_tendsto` applies Mathlib's Tannery theorem (dominated convergence for series) to the zero-extended physical shell sums. The exact limiting kernel mass 1+p^{−2} follows from the verified finite telescoping formula and the vanishing geometric tail. Using δ(p)/δ(1)=p/(p+1), the limit is
 
 lim Tr(ϱ_{p,B}²) = (p²+1)/(p+1)².
 
-The proposed `physicalPrimeLinearEntropy_tendsto` then yields the elected entropy law
+The `physicalPrimeLinearEntropy_tendsto` then yields the elected entropy law
 
 lim E(p,B) = 2p/(p+1)².
 
-These are limits of the physical reduced-state purity and entropy, not of prescribed arithmetic distributions. The proof scripts must be verified before these conclusions are acquired. The identity with the square of the classical limiting correlation at p, finite nonseparability for B≥3, explicit Fourier basis bridge and consolidation of all three elected theorem statements remain obligations.
+These are limits of the physical reduced-state purity and entropy, not of prescribed arithmetic distributions. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4. The identity with the square of the classical limiting correlation at p, finite nonseparability for B≥3, explicit Fourier basis bridge and consolidation of all three elected theorem statements remain obligations.
+
+#### 2.2.53. Finite prime-bipartition nonseparability and the classical entropy identity
+
+**Proof scripts implemented; verification pending.** The `cutoffPrimeSeparable` predicate expresses a product factorization of the actual pure physical cutoff ket in the CRT coordinate bipartition consisting of the selected prime and its full complement. The complementary factor is arbitrary, not assumed itself a product. The proposed `cutoffPrimeReducedEntry_minor_zero_of_separable` derives a rank-one reduced matrix, up to a scalar, from the coordinate partial trace, and consequently a zero principal two-by-two minor of its matrix entries in the period-sector vectors.
+
+For B≥3 and any prime p≤B, either B or B−1 is coprime to p, and both are strictly above ⌊B/p⌋. The proposed `restrictedTotientSum_prime_quotient_lt` uses that positive totient contribution to show S_p(⌊B/p⌋)<S_p(B); the smaller sum is already positive because it contains m=1. Hence R₁=S_p(⌊B/p⌋)/D(B) and R₀=S_p(B)/D(B) obey 0<R₁<R₀. In the first two local sector vectors (exponents zero and one) the verified reduced entries give the principal minor
+
+ϱ₀₀ϱ₁₁−ϱ₀₁ϱ₁₀ = φ(p) R₁ (R₀−R₁) > 0.
+
+The proposed `cutoffPrime_nonseparable` contradicts the zero minor required by factorization, establishing nonseparability across every selected prime and its whole complement at every cutoff B≥3. This is a pure-state bipartite result, not a witness against arbitrary mixed separable states or a claim about all individual pairs of primes.
+
+The proposed `classicalCorrelationCoefficient_prime` specializes the verified classical coefficient to R(p)=−1/(√p(p+1)), using μ(p)=−1. The proposed `primeLinearEntropy_eq_classical` identifies 2p/(p+1)² = 2p²R(p)², and `physicalPrimeLinearEntropy_tendsto_classical` combines this identity with the verified physical entropy convergence of §2.2.52. Verification of finite nonseparability and the entropy comparison, the explicit local Fourier eigenbasis bridge and consolidation of all three elected theorem statements remain obligations. All new declarations await verification.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

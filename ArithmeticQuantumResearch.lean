@@ -2675,5 +2675,160 @@ theorem physicalPrimeLinearEntropy_tendsto (p : ℕ) (hp : p.Prime) :
   rw [he] at h
   simpa only [physicalPrimeLinearEntropy] using h
 
+
+/-! ## Finite nonseparability and the classical entropy identity -/
+
+/-- Every nonzero restricted cutoff contains the positive contribution
+of the integer one, for any coprimality modulus. -/
+theorem restrictedTotientSum_pos (X q : ℕ) (hX : 0 < X) :
+    0 < restrictedTotientSum X q := by
+  unfold restrictedTotientSum
+  have hm : 1 ∈ Finset.Icc 1 X := Finset.mem_Icc.mpr ⟨le_rfl,hX⟩
+  have h : (if (1 : ℕ).Coprime q then (Nat.totient 1 : ℝ) else 0) ≤
+      ∑ m ∈ Finset.Icc 1 X, if m.Coprime q then (Nat.totient m : ℝ) else 0 := by
+    apply Finset.single_le_sum _ hm
+    intro m _
+    split <;> positivity
+  have h₁ : (1 : ℝ) ≤
+      ∑ m ∈ Finset.Icc 1 X, if m.Coprime q then (Nat.totient m : ℝ) else 0 := by
+    simpa using h
+  linarith
+
+/-- For B≥3, one of B and B−1 is coprime to p, and both are
+strictly above the quotient B/p for every prime p. -/
+theorem exists_coprime_above_prime_quotient (B p : ℕ)
+    (hB : 3 ≤ B) (hp : p.Prime) :
+    ∃ m : ℕ, B/p < m ∧ m ≤ B ∧ m.Coprime p := by
+  have hmul : 2*(B/p) ≤ B := by
+    calc
+      _ ≤ p*(B/p) := Nat.mul_le_mul_right _ hp.two_le
+      _ ≤ _ := by rw [Nat.mul_comm]; exact Nat.div_mul_le_self B p
+  have hlt : B/p < B-1 := by omega
+  by_cases hc : B.Coprime p
+  · exact ⟨B, by omega, le_rfl,hc⟩
+  · have hd : p ∣ B := by
+      rw [Nat.coprime_comm, hp.coprime_iff_not_dvd] at hc
+      exact not_not.mp hc
+    have hc' : (B-1).Coprime p := by
+      rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
+      intro hd'
+      have hone := Nat.dvd_sub hd hd'
+      rw [show B-(B-1) = 1 by omega, Nat.dvd_one] at hone
+      exact hp.ne_one hone
+    exact ⟨B-1,hlt,Nat.sub_le _ _,hc'⟩
+
+/-- Adding the coprime tail above B/p strictly increases the real
+restricted totient sum. -/
+theorem restrictedTotientSum_prime_quotient_lt (B p : ℕ)
+    (hB : 3 ≤ B) (hp : p.Prime) :
+    restrictedTotientSum (B/p) p < restrictedTotientSum B p := by
+  classical
+  obtain ⟨m,hm,hmB,hcp⟩ := exists_coprime_above_prime_quotient B p hB hp
+  let I := Finset.Icc 1 B
+  let J := Finset.Icc 1 (B/p)
+  let f : ℕ → ℝ := fun k => if k.Coprime p then (Nat.totient k : ℝ) else 0
+  have hsub : J ⊆ I := by
+    intro k hk
+    have h := Finset.mem_Icc.mp hk
+    exact Finset.mem_Icc.mpr ⟨h.1,h.2.trans (Nat.div_le_self B p)⟩
+  have hmem : m ∈ I \ J := by
+    apply Finset.mem_sdiff.mpr
+    refine ⟨Finset.mem_Icc.mpr ⟨by omega,hmB⟩, ?_⟩
+    intro h
+    exact (not_le_of_gt hm) (Finset.mem_Icc.mp h).2
+  have hf : 0 < f m := by
+    dsimp [f]
+    rw [if_pos hcp]
+    exact_mod_cast Nat.totient_pos.mpr (show 0 < m by omega)
+  have hle : f m ≤ ∑ k ∈ I \ J, f k := by
+    apply Finset.single_le_sum _ hmem
+    intro k _
+    dsimp [f]
+    split <;> positivity
+  have hs : (∑ k ∈ I \ J, f k) + (∑ k ∈ J, f k) = ∑ k ∈ I, f k :=
+    Finset.sum_sdiff hsub
+  change (∑ k ∈ J, f k) < ∑ k ∈ I, f k
+  linarith only [hf,hle,hs]
+
+/-- At every elected finite cutoff, the first two prime shell ratios
+are positive and strictly ordered. -/
+theorem cutoffPrimeTotientRatio_zero_one_strict (B p : ℕ)
+    (hB : 3 ≤ B) (hp : p.Prime) (hpB : p ≤ B) :
+    0 < cutoffPrimeTotientRatio B p 1 ∧
+      cutoffPrimeTotientRatio B p 1 < cutoffPrimeTotientRatio B p 0 := by
+  have hD := restrictedTotientSum_pos B 1 (by omega)
+  rw [cutoffPrimeTotientRatio_eq_restricted B p 1,
+    cutoffPrimeTotientRatio_eq_restricted B p 0]
+  simp only [pow_one,pow_zero,Nat.div_one]
+  exact ⟨div_pos (restrictedTotientSum_pos (B/p) p (Nat.div_pos hpB hp.pos)) hD,
+    div_lt_div_of_pos_right (restrictedTotientSum_prime_quotient_lt B p hB hp) hD⟩
+
+/-- The nonzero two-by-two principal minor of the actual physical
+reduced density excludes every product factorization across a prime
+and its full complementary subsystem, for every B≥3. -/
+theorem cutoffPrime_nonseparable (B : ℕ) (hB : 3 ≤ B)
+    (p : (cutoffDimension B).primeFactors) :
+    ¬ cutoffPrimeSeparable B p := by
+  intro hsep
+  have hB0 : 0 < B := by omega
+  obtain ⟨hp,hpB⟩ := (mem_cutoffDimension_primeFactors B (p : ℕ) hB0).mp p.property
+  have hfac : 1 ≤ (cutoffDimension B).factorization p :=
+    (hp.dvd_iff_one_le_factorization (cutoffDimension_pos B).ne').mp
+      (Nat.dvd_of_mem_primeFactors p.property)
+  let i : Fin ((cutoffDimension B).factorization p+1) := ⟨0,by omega⟩
+  let l : Fin ((cutoffDimension B).factorization p+1) := ⟨1,by omega⟩
+  let r0 := cutoffPrimeTotientRatio B (p : ℕ) 0
+  let r1 := cutoffPrimeTotientRatio B (p : ℕ) 1
+  have hr : 0 < r1 ∧ r1 < r0 :=
+    cutoffPrimeTotientRatio_zero_one_strict B (p : ℕ) hB hp hpB
+  have h00 : cutoffPrimeReducedEntry B p i i = (r0 : ℂ) := by
+    rw [cutoffPrimeReducedEntry_real B hB0 p i i]
+    simp [i,r0]
+  have h11 : cutoffPrimeReducedEntry B p l l =
+      (((Nat.totient (p : ℕ) : ℝ)*r1 : ℝ) : ℂ) := by
+    rw [cutoffPrimeReducedEntry_real B hB0 p l l]
+    simp only [l, Fin.val_mk, pow_one, max_self]
+    change ((Real.sqrt (Nat.totient (p : ℕ) : ℝ) *
+      Real.sqrt (Nat.totient (p : ℕ) : ℝ) * r1 : ℝ) : ℂ) = _
+    rw [← pow_two, Real.sq_sqrt (by positivity)]
+  have h01 : cutoffPrimeReducedEntry B p i l * cutoffPrimeReducedEntry B p l i =
+      (((Nat.totient (p : ℕ) : ℝ)*r1^2 : ℝ) : ℂ) := by
+    rw [cutoffPrimeReducedEntry_product B hB0 p i l]
+    simp [i,l,r1]
+  have he := cutoffPrimeReducedEntry_minor_zero_of_separable B p hsep i l
+  rw [h00,h11,h01, ← Complex.ofReal_mul] at he
+  have heR := congrArg Complex.re he
+  simp only [Complex.ofReal_re] at heR
+  have hφ : 0 < (Nat.totient (p : ℕ) : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr hp.pos
+  have hpos : 0 < (Nat.totient (p : ℕ) : ℝ)* (r1*(r0-r1)) :=
+    mul_pos hφ (mul_pos hr.1 (sub_pos.mpr hr.2))
+  nlinarith only [heR,hpos]
+
+/-- The limiting classical correlation at a prime has the negative
+Möbius sign and the single prime denominator. -/
+theorem classicalCorrelationCoefficient_prime (p : ℕ) (hp : p.Prime) :
+    classicalCorrelationCoefficient p = -1/(Real.sqrt (p : ℝ)*((p : ℝ)+1)) := by
+  unfold classicalCorrelationCoefficient
+  rw [moebiusReal_eq_int_cast, ArithmeticFunction.moebius_apply_prime hp]
+  simp [hp]
+
+/-- Exact arithmetic identity between the limiting physical prime
+linear entropy and the square of the limiting classical correlation. -/
+theorem primeLinearEntropy_eq_classical (p : ℕ) (hp : p.Prime) :
+    2*(p : ℝ)/((p : ℝ)+1)^2 =
+      2*(p : ℝ)^2*classicalCorrelationCoefficient p^2 := by
+  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  rw [classicalCorrelationCoefficient_prime p hp, div_pow, mul_pow, Real.sq_sqrt hpR.le]
+  field_simp [hpR.ne', show (p : ℝ)+1 ≠ 0 by positivity] <;> ring
+
+/-- M012.2's entropy comparison with the independently verified
+classical limit. -/
+theorem physicalPrimeLinearEntropy_tendsto_classical (p : ℕ) (hp : p.Prime) :
+    Tendsto (fun B : ℕ => physicalPrimeLinearEntropy B p) atTop
+      (𝓝 (2*(p : ℝ)^2*classicalCorrelationCoefficient p^2)) := by
+  rw [← primeLinearEntropy_eq_classical p hp]
+  exact physicalPrimeLinearEntropy_tendsto p hp
+
 end ArithmeticQuantum
 end TruncatedSieveFlux

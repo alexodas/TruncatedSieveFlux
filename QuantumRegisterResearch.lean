@@ -5412,5 +5412,45 @@ theorem primePurityShellWeight_bounds (p j : ℕ) (hp : 1 ≤ p) :
     simp only [primePurityShellWeight, if_neg hj, Nat.succ_sub_one]
     exact ⟨sub_nonneg.mpr hsq, sub_le_self _ (sq_nonneg _)⟩
 
+
+/-! ## Nonseparability across a physical prime bipartition -/
+
+/-- Separability of the actual pure cutoff ket across the chosen prime
+and its whole complementary physical register, with no product
+assumption on the complementary ket itself. -/
+def cutoffPrimeSeparable (B : ℕ) (p : (cutoffDimension B).primeFactors) : Prop :=
+  ∃ (u : Fin (primeRegisterDim (cutoffDimension B) p) → ℂ)
+    (v : PrimeComplement (cutoffDimension B) p → ℂ),
+    ∀ x z, cutoffState B
+      ((primeBipartitionEquiv (cutoffDimension B) (cutoffDimension_pos B) p).symm
+        (x,z)) = u x * v z
+
+/-- A factorized physical ket gives a scalar multiple of a local
+rank-one density. Hence every two-by-two principal minor in any family
+of local vectors vanishes, in particular in the period-sector family. -/
+theorem cutoffPrimeReducedEntry_minor_zero_of_separable (B : ℕ)
+    (p : (cutoffDimension B).primeFactors)
+    (h : cutoffPrimeSeparable B p)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i i * cutoffPrimeReducedEntry B p l l =
+      cutoffPrimeReducedEntry B p i l * cutoffPrimeReducedEntry B p l i := by
+  classical
+  unfold cutoffPrimeSeparable at h
+  rcases h with ⟨u,v,hprod⟩
+  let c : ℂ := ∑ z : PrimeComplement (cutoffDimension B) p, v z * star (v z)
+  have hρ : cutoffPrimeReducedState B p =
+      c • ketOuter (primeRegisterDim (cutoffDimension B) p) u u := by
+    unfold cutoffPrimeReducedState
+    ext x y
+    simp only [partialTraceKetOuter, hprod, star_mul, Matrix.smul_apply,
+      ketOuter, Matrix.of_apply, smul_eq_mul, c]
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro z _
+    ring
+  simp only [cutoffPrimeReducedEntry, hρ, Matrix.smul_mulVec,
+    ketPair_smul_right, ketOuter_mulVec]
+  ring
+
 end QuantumRegister
 end TruncatedSieveFlux
