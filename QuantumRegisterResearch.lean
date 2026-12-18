@@ -5097,7 +5097,7 @@ theorem ketFamilyReconstruction_rankOne (N : ℕ) {ι : Type*} [Fintype ι] [Dec
     ketOuter N (b i) (b l)) = _
   rw [Finset.sum_eq_single j]
   · rw [Finset.sum_eq_single k]
-    · simp only [ketOuter_mulVec, ketPair_smul_right, hb, if_pos rfl, one_mul, one_smul]
+    · simp [ketOuter_mulVec, ketPair_smul_right, hb]
     · intro l _ hl
       rw [ketOuter_mulVec, ketPair_smul_right, hb k l, if_neg (Ne.symm hl),
         zero_mul, zero_smul]
@@ -5210,8 +5210,10 @@ theorem cutoffPrimeReducedEntry_real (B : ℕ) (hB : 0 < B)
       if m.Coprime (p : ℕ) then (Nat.totient m : ℝ) else 0 : ℝ) : ℂ) =
       ∑ m ∈ Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val))),
         if m.Coprime (p : ℕ) then (Nat.totient m : ℂ) else 0 := by
-    push_cast <;> (apply Finset.sum_congr rfl; intro m _;
-      by_cases hm : m.Coprime (p : ℕ) <;> simp [hm])
+    push_cast
+    apply Finset.sum_congr rfl
+    intro m _
+    by_cases hm : m.Coprime (p : ℕ) <;> simp [hm]
   rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_div, he]
   push_cast <;> ring
 
@@ -5346,7 +5348,7 @@ theorem cutoffPrimePurity_shell (B : ℕ) (hB : 0 < B)
     intro i _
     exact Fin.sum_univ_eq_sum_range (fun l : ℕ =>
         (Nat.totient ((p : ℕ)^i) : ℝ) * (Nat.totient ((p : ℕ)^l) : ℝ) *
-          cutoffPrimeTotientRatio B p (max i l)^2)
+          cutoffPrimeTotientRatio B p (max i l)^2) r
   rw [he, sum_max_weighted_range r (fun i => (Nat.totient ((p : ℕ)^i) : ℝ))
     (fun j => cutoffPrimeTotientRatio B p j^2)]
   apply Finset.sum_congr rfl
