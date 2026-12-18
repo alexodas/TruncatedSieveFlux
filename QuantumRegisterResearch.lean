@@ -5452,5 +5452,192 @@ theorem cutoffPrimeReducedEntry_minor_zero_of_separable (B : ℕ)
     ketPair_smul_right, ketOuter_mulVec]
   ring
 
+/-! ## Explicit local Fourier eigenbases -/
+
+/-- The canonical complex primitive root for a cyclic register. -/
+noncomputable def localFourierRoot (N : ℕ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))
+
+theorem localFourierRoot_primitive (N : ℕ) (hN : 0 < N) :
+    IsPrimitiveRoot (localFourierRoot N) N :=
+  Complex.isPrimitiveRoot_exp N hN.ne'
+
+theorem localFourierRoot_power_period (N : ℕ) (hN : 0 < N) (i : Fin N) :
+    (localFourierRoot N ^ i.val)^N = 1 := by
+  rw [← pow_mul, Nat.mul_comm i.val N, pow_mul,
+    (localFourierRoot_primitive N hN).pow_eq_one, one_pow]
+
+/-- The normalized Fourier ket, with the positive exponential convention.
+Its physical forward-shift eigenvalue is the inverse phase. -/
+noncomputable def localFourierKet (N : ℕ) (i : Fin N) : Fin N → ℂ :=
+  (((Real.sqrt (N : ℝ))⁻¹ : ℝ) : ℂ) • (fun x => (localFourierRoot N ^ i.val)^x.val)
+
+theorem localFourierKet_eigen (N : ℕ) (hN : 0 < N) (i : Fin N) :
+    cyclicTranslation N *ᵥ localFourierKet N i =
+      (localFourierRoot N ^ i.val)⁻¹ • localFourierKet N i := by
+  have hp := localFourierRoot_power_period N hN i
+  have hz : localFourierRoot N ^ i.val ≠ 0 :=
+    pow_ne_zero _ ((localFourierRoot_primitive N hN).ne_zero hN.ne')
+  have hmod (m : ℕ) :
+      (localFourierRoot N ^ i.val)^(m % N) =
+        (localFourierRoot N ^ i.val)^m := by
+    symm
+    calc
+      _ = (localFourierRoot N ^ i.val)^(m % N + N*(m/N)) :=
+        congrArg (fun k : ℕ => (localFourierRoot N ^ i.val)^k)
+          (Nat.mod_add_div m N).symm
+      _ = _ := by rw [pow_add, pow_mul, hp, one_pow, mul_one]
+  funext x
+  obtain ⟨y,rfl⟩ := (finRotate N).surjective x
+  rw [cyclicTranslation_mulVec_apply, Equiv.symm_apply_apply]
+  have hy : finRotate N y = residueIndex N hN (y.val+1) := by
+    rw [← finRotate_residueIndex, residueIndex_self]
+  have hphase : (localFourierRoot N ^ i.val)^(finRotate N y).val =
+      (localFourierRoot N ^ i.val)^y.val * localFourierRoot N ^ i.val := by
+    rw [hy, residueIndex_val, hmod, pow_succ]
+  simp only [localFourierKet, Pi.smul_apply, smul_eq_mul, hphase]
+  field_simp [hz] <;> ring
+
+theorem localFourierPhase_star_mul_self (N : ℕ) (hN : 0 < N) (i : Fin N) :
+    star (localFourierRoot N ^ i.val) * localFourierRoot N ^ i.val = 1 := by
+  rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
+    norm_pow, (localFourierRoot_primitive N hN).norm'_eq_one hN.ne']
+  simp
+
+/-- The Fourier kets are orthonormal in the actual coordinate pairing.
+The geometric sum is zero for distinct phases even if their ratio is
+not itself a primitive N-th root. -/
+theorem localFourierKet_pair (N : ℕ) (hN : 0 < N) (i j : Fin N) :
+    ketPair N (localFourierKet N i) (localFourierKet N j) =
+      if i = j then 1 else 0 := by
+  classical
+  let w : ℂ := star (localFourierRoot N ^ i.val) * localFourierRoot N ^ j.val
+  have hw : w^N = 1 := by
+    dsimp [w]
+    rw [mul_pow, ← star_pow, localFourierRoot_power_period N hN i,
+      localFourierRoot_power_period N hN j]
+    simp
+  have hwiff : w = 1 ↔ i = j := by
+    constructor
+    · intro he
+      have hi := localFourierPhase_star_mul_self N hN i
+      have hn : star (localFourierRoot N ^ i.val) ≠ 0 := by
+        intro h
+        rw [h, zero_mul] at hi
+        exact zero_ne_one hi
+      have he' : localFourierRoot N ^ i.val = localFourierRoot N ^ j.val :=
+        mul_left_cancel₀ hn (hi.trans he.symm)
+      exact Fin.ext ((localFourierRoot_primitive N hN).pow_inj i.isLt j.isLt he')
+    · rintro rfl
+      exact localFourierPhase_star_mul_self N hN i
+  have hs : (∑ x : Fin N, w^x.val) = if i = j then (N : ℂ) else 0 := by
+    by_cases hij : i = j
+    · rw [if_pos hij, hwiff.mpr hij]
+      simp
+    · rw [if_neg hij, Fin.sum_univ_eq_sum_range (fun k : ℕ => w^k)]
+      have hn : 1-w ≠ 0 := sub_ne_zero.mpr (Ne.symm (fun h => hij (hwiff.mp h)))
+      apply eq_zero_of_ne_zero_of_mul_left_eq_zero hn
+      rw [mul_neg_geom_sum, hw, sub_self]
+  unfold localFourierKet
+  rw [ketPair_real_smul]
+  have hr : ketPair N (fun x : Fin N => (localFourierRoot N ^ i.val)^x.val)
+      (fun x : Fin N => (localFourierRoot N ^ j.val)^x.val) =
+      ∑ x : Fin N, w^x.val := by
+    rw [ketPair_apply]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [star_pow, ← mul_pow]
+  rw [hr, hs]
+  by_cases hij : i = j
+  · rw [if_pos hij, if_pos hij]
+    have hn : (0 : ℝ) < N := by exact_mod_cast hN
+    have hsq : (Real.sqrt (N : ℝ))^2 = N := Real.sq_sqrt hn.le
+    have hreal : (Real.sqrt (N : ℝ))⁻¹ * (Real.sqrt (N : ℝ))⁻¹ * (N : ℝ) = 1 := by
+      field_simp [ne_of_gt (Real.sqrt_pos.2 hn)] <;> nlinarith
+    exact_mod_cast hreal
+  · rw [if_neg hij, if_neg hij, mul_zero]
+
+theorem localFourierKet_symm (N : ℕ) (i x : Fin N) :
+    localFourierKet N i x = localFourierKet N x i := by
+  simp only [localFourierKet, Pi.smul_apply, smul_eq_mul, ← pow_mul]
+  rw [Nat.mul_comm i.val x.val]
+
+/-- The complete Fourier family resolves the identity of the physical
+register, not merely the selected period-sector subspace. -/
+theorem localFourierKet_resolution (N : ℕ) (hN : 0 < N) :
+    (∑ i, ketOuter N (localFourierKet N i) (localFourierKet N i)) = 1 := by
+  classical
+  ext x y
+  simp only [Matrix.sum_apply, ketOuter, Matrix.of_apply, Matrix.one_apply]
+  calc
+    _ = ketPair N (localFourierKet N y) (localFourierKet N x) := by
+      rw [ketPair_apply]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [localFourierKet_symm N i x, localFourierKet_symm N i y, mul_comm]
+    _ = _ := by rw [localFourierKet_pair N hN]; by_cases h : x = y <;> simp [h, eq_comm]
+
+/-- Orthogonality of the full product Fourier family, including the
+empty product for the one-dimensional register. -/
+theorem canonicalProductFourierKet_pair (N : ℕ) (hN : 0 < N)
+    (i j : (p : N.primeFactors) → Fin (primeRegisterDim N p)) :
+    ketPair N (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) i)
+      (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) j) =
+      if i = j then 1 else 0 := by
+  classical
+  unfold productFourierKet
+  rw [productRegisterKet_pair]
+  have he : (∏ p : N.primeFactors, ketPair (primeRegisterDim N p)
+      (localFourierKet (primeRegisterDim N p) (i p))
+      (localFourierKet (primeRegisterDim N p) (j p))) =
+      ∏ p : N.primeFactors, (if i p = j p then (1 : ℂ) else 0) := by
+    apply Finset.prod_congr rfl
+    intro p _
+    exact localFourierKet_pair _ (primeRegisterDim_pos N p) _ _
+  rw [he]
+  by_cases h : i = j
+  · subst j
+    simp
+  · rw [if_neg h]
+    have hex : ∃ p, i p ≠ j p := by
+      by_contra! hh
+      exact h (funext hh)
+    obtain ⟨p,hp⟩ := hex
+    apply Finset.prod_eq_zero (Finset.mem_univ p)
+    rw [if_neg hp]
+
+theorem canonicalProductFourierKet_resolution (N : ℕ) (hN : 0 < N) :
+    (∑ i, ketOuter N
+      (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) i)
+      (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p)) i)) = 1 :=
+  productFourierKet_resolution N hN _
+    (fun p => localFourierKet_resolution _ (primeRegisterDim_pos N p))
+
+/-- Complete product Fourier dephasing in the actual CRT factors. -/
+noncomputable def canonicalProductFourierDephase (N : ℕ) (hN : 0 < N)
+    (v : Fin N → ℂ) : RegisterMatrix N :=
+  pureBasisDephase N (productFourierKet N hN (fun p => localFourierKet (primeRegisterDim N p))) v
+
+theorem canonicalProductFourierDephase_coherence_zero (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (hn : 1 < n) (hd : n ∣ N) (a : Fin N) (v : Fin N → ℂ) :
+    Matrix.trace (globalCoherenceObservable N hN n a *
+      canonicalProductFourierDephase N hN v) = 0 := by
+  unfold canonicalProductFourierDephase
+  exact productFourierDephase_coherence_zero N hN n hn hd a _
+    (fun p i => (localFourierRoot (primeRegisterDim N p) ^ i.val)⁻¹)
+    (fun p i => localFourierKet_eigen _ (primeRegisterDim_pos N p) i) v
+
+theorem canonicalProductFourierDephase_correlation_preserved (N : ℕ) (hN : 0 < N)
+    (n : ℕ) (v : Fin N → ℂ) :
+    Matrix.trace (globalCorrelationOperator N hN n *
+      canonicalProductFourierDephase N hN v) =
+      ketPair N v (globalCorrelationOperator N hN n *ᵥ v) := by
+  unfold canonicalProductFourierDephase
+  exact productFourierDephase_correlation_preserved N hN n _
+    (fun p i => (localFourierRoot (primeRegisterDim N p) ^ i.val)⁻¹)
+    (fun p i => localFourierKet_eigen _ (primeRegisterDim_pos N p) i)
+    (fun p i => by rw [localFourierKet_pair _ (primeRegisterDim_pos N p)]; simp)
+    (fun p => localFourierKet_resolution _ (primeRegisterDim_pos N p)) v
+
 end QuantumRegister
 end TruncatedSieveFlux
