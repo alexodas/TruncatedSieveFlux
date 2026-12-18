@@ -60,9 +60,9 @@ noncomputable def congruenceDifference (N d e : ℕ) : RegisterMatrix N :=
 
 /-- Exact-period candidate sector on a prime-power register. The
 spectral identification will be proved from the physical translation. -/
-noncomputable def primeSector (p h : ℕ) : ℕ → RegisterMatrix (p^h)
-  | 0 => congruenceProjector (p^h) 1
-  | k+1 => congruenceDifference (p^h) (p^k) (p^(k+1))
+noncomputable def primeSector (p h : ℕ) (k : ℕ) : RegisterMatrix (p^h) :=
+  Nat.casesOn k (congruenceProjector (p^h) 1)
+    (fun j => congruenceDifference (p^h) (p^j) (p^(j+1)))
 
 /-- Standard residue index of a natural number in a positive register. -/
 def residueIndex (N : ℕ) (hN : 0 < N) (m : ℕ) : Fin N :=
@@ -98,12 +98,14 @@ theorem modEq_finset_prod (s : Finset ι) (n : ι → ℕ)
     a ≡ b [MOD ∏ i ∈ s, n i] ↔ ∀ i ∈ s, a ≡ b [MOD n i] := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [Nat.modEq_one]
+  | empty =>
+    rw [Finset.prod_empty]
+    exact iff_of_true Nat.modEq_one (fun i hi => (Finset.notMem_empty i hi).elim)
   | @insert i s hi ih =>
     have hcop : (n i).Coprime (∏ j ∈ s, n j) :=
       Nat.coprime_prod_right_iff.mpr (fun j hj => hc (fun he => hi (he ▸ hj)))
     rw [Finset.prod_insert hi, ← Nat.modEq_and_modEq_iff_modEq_mul hcop, ih]
-    simp
+    exact (Finset.forall_mem_insert i s (fun j => a ≡ b [MOD n j])).symm
 
 variable [Fintype ι]
 
@@ -226,8 +228,7 @@ theorem cutoffDimension_pos (B : ℕ) : 0 < cutoffDimension B := by
   apply Finset.lcm_ne_zero_iff.mpr
   intro d hd
   change d ≠ 0
-  have h := (Finset.mem_Icc.mp hd).1
-  omega
+  exact (show 0 < d from (Finset.mem_Icc.mp hd).1).ne'
 
 /-- Precisely those physical sector labels with period at most B are
 retained by the spectral cutoff. -/
@@ -257,7 +258,7 @@ noncomputable def cutoffState (B : ℕ) : Fin (cutoffDimension B) → ℂ :=
 
 /-- Hermitian part of the actual cyclic shift. -/
 noncomputable def symmetricTranslation (N : ℕ) : RegisterMatrix N :=
-  (1 / 2 : ℂ) • (cyclicTranslation N + (cyclicTranslation N).conjTranspose)
+  (1 / ((2 : ℕ) : ℂ) : ℂ) • (cyclicTranslation N + (cyclicTranslation N).conjTranspose)
 
 /-- Sum of the physical sectors with exponent at least e. -/
 noncomputable def primeThreshold (p h e : ℕ) : RegisterMatrix (p^h) :=
@@ -313,13 +314,13 @@ noncomputable def globalCoherenceTransition (N : ℕ) (hN : 0 < N)
 /-- Hermitian part of the global coherence transition. -/
 noncomputable def globalCoherenceObservable (N : ℕ) (hN : 0 < N)
     (n : ℕ) (a : Fin N) : RegisterMatrix N :=
-  (1 / 2 : ℂ) • (globalCoherenceTransition N hN n a +
+  (1 / ((2 : ℕ) : ℂ) : ℂ) • (globalCoherenceTransition N hN n a +
     (globalCoherenceTransition N hN n a).conjTranspose)
 
 /-- The Hilbert-space norm of a physical coordinate vector, not the
 supremum norm on the underlying function type. -/
 noncomputable def registerNorm (N : ℕ) (v : Fin N → ℂ) : ℝ :=
-  ‖(WithLp.toLp 2 v : EuclideanSpace ℂ (Fin N))‖
+  ‖(WithLp.toLp ((2 : ℕ) : ENNReal) v : WithLp ((2 : ℕ) : ENNReal) (Fin N → ℂ))‖
 
 /-- A contraction on all physical vectors in their Euclidean norm. -/
 def registerContraction (N : ℕ) (A : RegisterMatrix N) : Prop :=
@@ -351,26 +352,48 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The actual complementary coordinate indices of a chosen tensor factor. -/
 abbrev ComplementIndex (p : ι) : Type _ := ↥(Finset.univ.erase p)
 
+/-- Membership in the complement of a single coordinate. -/
+theorem coordinateComplement_mem (p q : ι) (h : q ≠ p) :
+    q ∈ Finset.univ.erase p :=
+  Finset.mem_erase.mpr ⟨h, Finset.mem_univ q⟩
+
+def coordinateSplit (d : ι → ℕ) (p : ι) (z : (q : ι) → Fin (d q)) :
+    Fin (d p) × ((q : ComplementIndex p) → Fin (d q.val)) :=
+  (z p, fun q => z q.val)
+
+def coordinateJoin (d : ι → ℕ) (p : ι)
+    (w : Fin (d p) × ((q : ComplementIndex p) → Fin (d q.val))) :
+    (q : ι) → Fin (d q) :=
+  fun q => if h : q = p then h.symm ▸ w.1
+    else w.2 ⟨q, coordinateComplement_mem p q h⟩
+
+theorem coordinateJoin_split (d : ι → ℕ) (p : ι) :
+    Function.LeftInverse (coordinateJoin d p) (coordinateSplit d p) := by
+  intro z
+  funext q
+  by_cases h : q = p
+  · subst q
+    simp only [coordinateJoin, coordinateSplit, dif_pos rfl]
+  · simp only [coordinateJoin, coordinateSplit, dif_neg h]
+
+theorem coordinateSplit_join (d : ι → ℕ) (p : ι) :
+    Function.RightInverse (coordinateJoin d p) (coordinateSplit d p) := by
+  intro w
+  apply Prod.ext
+  · simp only [coordinateJoin, coordinateSplit, dif_pos rfl]
+  · funext q
+    have h := (Finset.mem_erase.mp q.property).1
+    simp only [coordinateJoin, coordinateSplit, dif_neg h]
+
 /-- Splitting a dependent tuple into one coordinate and all the remaining
 coordinates. No arithmetic state or probability enters this equivalence. -/
 noncomputable def coordinateBipartition (d : ι → ℕ) (p : ι) :
     ((q : ι) → Fin (d q)) ≃
       Fin (d p) × ((q : ComplementIndex p) → Fin (d q.val)) where
-  toFun z := (z p, fun q => z q.val)
-  invFun w q := if h : q = p then h.symm ▸ w.1
-    else w.2 ⟨q, Finset.mem_erase.mpr ⟨h, Finset.mem_univ _⟩⟩
-  left_inv z := by
-    funext q
-    by_cases h : q = p
-    · subst q
-      simp
-    · simp [h]
-  right_inv w := by
-    apply Prod.ext
-    · simp
-    · funext q
-      have h := (Finset.mem_erase.mp q.property).1
-      simp [h]
+  toFun := coordinateSplit d p
+  invFun := coordinateJoin d p
+  left_inv := coordinateJoin_split d p
+  right_inv := coordinateSplit_join d p
 
 end PrimeBipartition
 
@@ -452,25 +475,52 @@ section GroupBipartition
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- Membership in the complementary group of coordinates. -/
+theorem groupComplement_mem (s : Finset ι) (p : ι) (h : p ∉ s) :
+    p ∈ (Finset.univ \ s : Finset ι) :=
+  Finset.mem_sdiff.mpr ⟨Finset.mem_univ p,h⟩
+
+def groupCoordinateSplit (d : ι → ℕ) (s : Finset ι)
+    (x : (p : ι) → Fin (d p)) :
+    ((p : s) → Fin (d p.val)) ×
+      ((p : (Finset.univ \ s : Finset ι)) → Fin (d p.val)) :=
+  (fun p => x p.val, fun p => x p.val)
+
+def groupCoordinateJoin (d : ι → ℕ) (s : Finset ι)
+    (z : ((p : s) → Fin (d p.val)) ×
+      ((p : (Finset.univ \ s : Finset ι)) → Fin (d p.val))) :
+    (p : ι) → Fin (d p) :=
+  fun p => if h : p ∈ s then z.1 ⟨p,h⟩
+    else z.2 ⟨p,groupComplement_mem s p h⟩
+
+theorem groupCoordinateJoin_split (d : ι → ℕ) (s : Finset ι) :
+    Function.LeftInverse (groupCoordinateJoin d s) (groupCoordinateSplit d s) := by
+  intro x
+  funext p
+  by_cases h : p ∈ s
+  · simp only [groupCoordinateJoin, groupCoordinateSplit, dif_pos h]
+  · simp only [groupCoordinateJoin, groupCoordinateSplit, dif_neg h]
+
+theorem groupCoordinateSplit_join (d : ι → ℕ) (s : Finset ι) :
+    Function.RightInverse (groupCoordinateJoin d s) (groupCoordinateSplit d s) := by
+  intro z
+  apply Prod.ext
+  · funext p
+    simp only [groupCoordinateJoin, groupCoordinateSplit, dif_pos p.property]
+  · funext p
+    have hp := (Finset.mem_sdiff.mp p.property).2
+    simp only [groupCoordinateJoin, groupCoordinateSplit, dif_neg hp]
+
 /-- Split the dependent physical coordinate tuple into any subset of
 indices and its complement. -/
 def groupCoordinateEquiv (d : ι → ℕ) (s : Finset ι) :
     ((p : ι) → Fin (d p)) ≃
       ((p : s) → Fin (d p.val)) ×
         ((p : (Finset.univ \ s : Finset ι)) → Fin (d p.val)) where
-  toFun x := (fun p => x p.val, fun p => x p.val)
-  invFun z p := if h : p ∈ s then z.1 ⟨p,h⟩
-    else z.2 ⟨p,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,h⟩⟩
-  left_inv x := by
-    funext p
-    by_cases h : p ∈ s <;> simp [h]
-  right_inv z := by
-    apply Prod.ext
-    · funext p
-      simp [p.property]
-    · funext p
-      have hp := (Finset.mem_sdiff.mp p.property).2
-      simp [hp]
+  toFun := groupCoordinateSplit d s
+  invFun := groupCoordinateJoin d s
+  left_inv := groupCoordinateJoin_split d s
+  right_inv := groupCoordinateSplit_join d s
 
 end GroupBipartition
 
@@ -524,7 +574,7 @@ noncomputable def normalizedLocalCovariance (B H n T : ℕ) : ℝ :=
 /-- The proposed limiting covariance coefficient, before Pearson division. -/
 noncomputable def localCovarianceCoefficient (n : ℕ) : ℝ :=
   moebiusReal n * squarefreeDensity n /
-    (12*(n : ℝ)*Real.sqrt (n : ℝ))
+    (((12 : ℕ) : ℝ)*(n : ℝ)*Real.sqrt (n : ℝ))
 
 /-- The normalized variance of a single local window. -/
 noncomputable def localVariance (B H T : ℕ) : ℝ :=
@@ -548,9 +598,9 @@ noncomputable def localRate (B H : ℕ) : ℝ :=
 
 /-- An explicit finite modulus-dependent Pearson error constant. -/
 noncomputable def classicalRateConstant (n : ℕ) : ℝ :=
-  (2/localCovarianceCoefficient 1) *
+  (((2 : ℕ) : ℝ)/localCovarianceCoefficient 1) *
     ((n : ℝ)*((n : ℝ)+1) + (n.divisors.card : ℝ) + 1 +
-      4 * |localCovarianceCoefficient n| / localCovarianceCoefficient 1)
+      ((4 : ℕ) : ℝ) * |localCovarianceCoefficient n| / localCovarianceCoefficient 1)
 
 /-- Any positive common period suffices; this factorial provides a
 canonical such period for every positive scale. -/
@@ -558,7 +608,7 @@ def localCommonPeriod (B H n : ℕ) : ℕ := (n*(B+H)).factorial
 
 /-- The selected window uses the natural floor of B^(5/6). -/
 noncomputable def optimalLocalWindow (B : ℕ) : ℕ :=
-  ⌊(B : ℝ) ^ (5/6 : ℝ)⌋₊
+  ⌊(B : ℝ) ^ (((5 : ℕ) : ℝ)/((6 : ℕ) : ℝ))⌋₊
 
 /-- The limiting coefficient of a restricted totient ratio.
 The modulus q and the cutoff divisor a need not coincide. -/
@@ -567,7 +617,7 @@ noncomputable def restrictedTotientRatioLimit (q a : ℕ) : ℝ :=
 
 /-- Explicit coefficient of the logarithmic error in the ratio. -/
 noncomputable def restrictedTotientRatioErrorConstant (q a : ℕ) : ℝ :=
-  (4/squarefreeDensity 1) *
+  (((4 : ℕ) : ℝ)/squarefreeDensity 1) *
     ((q.divisors.card : ℝ)+|restrictedTotientRatioLimit q a|)
 
 /-- Real expectations of the original physical correlation and coherence
