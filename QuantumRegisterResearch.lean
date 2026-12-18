@@ -2070,7 +2070,7 @@ theorem cutoffSector_sum_totient (B : ℕ) :
 /-! ## Physical spectral cutoff and normalized global state -/
 
 /-- The total arithmetic multiplicity retained by the cutoff. -/
-def cutoffTotientWeight (B : ℕ) : ℕ :=
+@[expose] def cutoffTotientWeight (B : ℕ) : ℕ :=
   ∑ d ∈ Finset.Icc 1 B, Nat.totient d
 
 /-- Export the finite arithmetic expression of the retained spectral weight
@@ -5197,7 +5197,7 @@ theorem cutoffPrimeReducedState_purity_sum (B : ℕ) (hB : 0 < B)
 
 /-- The real restricted totient ratio which occurs at the maximum
 of two local period exponents in the exact reduced matrix. -/
-noncomputable def cutoffPrimeTotientRatio (B p j : ℕ) : ℝ :=
+@[expose] noncomputable def cutoffPrimeTotientRatio (B p j : ℕ) : ℝ :=
   (∑ m ∈ Finset.Icc 1 (B/(p^j)), if m.Coprime p then (Nat.totient m : ℝ) else 0) /
     (cutoffTotientWeight B : ℝ)
 
