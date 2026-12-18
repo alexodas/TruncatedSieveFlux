@@ -2684,14 +2684,16 @@ theorem restrictedTotientSum_pos (X q : ℕ) (hX : 0 < X) :
     0 < restrictedTotientSum X q := by
   unfold restrictedTotientSum
   have hm : 1 ∈ Finset.Icc 1 X := Finset.mem_Icc.mpr ⟨le_rfl,hX⟩
-  have h : (if (1 : ℕ).Coprime q then (Nat.totient 1 : ℝ) else 0) ≤
-      ∑ m ∈ Finset.Icc 1 X, if m.Coprime q then (Nat.totient m : ℝ) else 0 := by
-    apply Finset.single_le_sum _ hm
+  let f : ℕ → ℝ := fun m => if m.Coprime q then (Nat.totient m : ℝ) else 0
+  have hn : ∀ m ∈ Finset.Icc 1 X, 0 ≤ f m := by
     intro m _
+    dsimp [f]
     split <;> positivity
+  have h : f 1 ≤ ∑ m ∈ Finset.Icc 1 X, f m :=
+    Finset.single_le_sum hn hm
   have h₁ : (1 : ℝ) ≤
       ∑ m ∈ Finset.Icc 1 X, if m.Coprime q then (Nat.totient m : ℝ) else 0 := by
-    simpa using h
+    simpa [f] using h
   linarith
 
 /-- For B≥3, one of B and B−1 is coprime to p, and both are
@@ -2724,6 +2726,7 @@ theorem restrictedTotientSum_prime_quotient_lt (B p : ℕ)
     restrictedTotientSum (B/p) p < restrictedTotientSum B p := by
   classical
   obtain ⟨m,hm,hmB,hcp⟩ := exists_coprime_above_prime_quotient B p hB hp
+  have hmpos : 0 < m := (Nat.zero_le (B/p)).trans_lt hm
   let I := Finset.Icc 1 B
   let J := Finset.Icc 1 (B/p)
   let f : ℕ → ℝ := fun k => if k.Coprime p then (Nat.totient k : ℝ) else 0
@@ -2733,13 +2736,13 @@ theorem restrictedTotientSum_prime_quotient_lt (B p : ℕ)
     exact Finset.mem_Icc.mpr ⟨h.1,h.2.trans (Nat.div_le_self B p)⟩
   have hmem : m ∈ I \ J := by
     apply Finset.mem_sdiff.mpr
-    refine ⟨Finset.mem_Icc.mpr ⟨by omega,hmB⟩, ?_⟩
+    refine ⟨Finset.mem_Icc.mpr ⟨hmpos,hmB⟩, ?_⟩
     intro h
     exact (not_le_of_gt hm) (Finset.mem_Icc.mp h).2
   have hf : 0 < f m := by
     dsimp [f]
     rw [if_pos hcp]
-    exact_mod_cast Nat.totient_pos.mpr (show 0 < m by omega)
+    exact_mod_cast Nat.totient_pos.mpr hmpos
   have hle : f m ≤ ∑ k ∈ I \ J, f k := by
     apply Finset.single_le_sum _ hmem
     intro k _
