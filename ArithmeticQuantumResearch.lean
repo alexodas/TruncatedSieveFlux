@@ -2012,7 +2012,7 @@ theorem restrictedTotientSum_normalized_tendsto (q : ℕ) (hq : 0 < q) :
     Tendsto (fun X : ℕ => restrictedTotientSum X q / (X : ℝ)^2)
       atTop (𝓝 (squarefreeDensity q / 2)) := by
   have hlog : Tendsto (fun X : ℕ => Real.log X / (X : ℝ)) atTop (𝓝 0) := by
-    simpa using
+    simpa [Function.comp_def] using
       (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
         tendsto_natCast_atTop_atTop
   have hc : Tendsto (fun X : ℕ => (3/2 : ℝ) / (X : ℝ)) atTop (𝓝 0) :=
