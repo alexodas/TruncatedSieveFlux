@@ -2898,5 +2898,281 @@ theorem physicalPrimeReducedEntry_tendsto (p i l : ℕ) (hp : p.Prime) :
   rw [physicalPrimeReducedEntry_eq B p i l (hp.pos.trans_le hB) hp hB,
     cutoffPrimeTotientRatio_eq_restricted]
 
+/-! ## The three elected Arithmetic–Quantum Correspondence theorems -/
+
+/-- The limiting coefficient has exactly the squarefree support of
+Möbius. On that support its sign is the parity of the prime count. -/
+theorem classicalCorrelationCoefficient_ne_zero_iff_squarefree (n : ℕ) (hn : 0 < n) :
+    classicalCorrelationCoefficient n ≠ 0 ↔ Squarefree n := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hp : 0 < ∏ p ∈ n.primeFactors, ((p : ℝ)+1) := by
+    apply Finset.prod_pos
+    intro p _
+    positivity
+  have hd := mul_pos (Real.sqrt_pos.2 hnR) hp
+  unfold classicalCorrelationCoefficient
+  constructor
+  · intro h
+    by_contra hs
+    exact h (by rw [moebiusReal_eq_int_cast,
+      ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]; simp)
+  · intro hs
+    have hm : moebiusReal n ≠ 0 := by
+      rw [moebiusReal_eq_int_cast]
+      exact_mod_cast ArithmeticFunction.moebius_ne_zero_iff_squarefree.mpr hs
+    exact div_ne_zero hm hd.ne'
+
+theorem classicalCorrelationCoefficient_squarefree (n : ℕ) (hs : Squarefree n) :
+    classicalCorrelationCoefficient n =
+      (-1 : ℝ)^(ArithmeticFunction.cardFactors n) /
+        (Real.sqrt (n : ℝ) * ∏ p ∈ n.primeFactors, ((p : ℝ)+1)) := by
+  rw [classicalCorrelationCoefficient, moebiusReal_eq_int_cast,
+    ArithmeticFunction.moebius_apply_of_squarefree hs]
+  push_cast <;> rfl
+
+theorem classicalCorrelationCoefficient_one : classicalCorrelationCoefficient 1 = 1 := by
+  simp [classicalCorrelationCoefficient, moebiusReal_eq_int_cast]
+
+/-- At every window sequence for which the explicit classical rate
+vanishes, the classical–quantum error is the sum of that rate and
+the independently obtained logarithmic totient-ratio error.
+Both variances are eventually positive. -/
+theorem classicalQuantumCorrelation_eventually_error_le_of_rate
+    (H : ℕ → ℕ) (n : ℕ) (hn : 0 < n)
+    (hH : ∀ᶠ B in atTop, 0 < H B ∧ H B ≤ B)
+    (hR : Tendsto (fun B : ℕ => localRate B (H B)) atTop (𝓝 0)) :
+    ∀ᶠ B : ℕ in atTop,
+      0 < localVariance B (H B) (localCommonPeriod B (H B) n) ∧
+      0 < localVariance (n*B) (n*H B) (localCommonPeriod B (H B) n) ∧
+      |localCorrelation B (H B) n (localCommonPeriod B (H B) n) -
+        Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n| ≤
+        classicalRateConstant n * localRate B (H B) +
+          physicalCorrelationRateConstant n * ((7/2+Real.log B)/(B : ℝ)) := by
+  have hη : 0 < localCovarianceCoefficient 1/8 := by
+    have := localCovarianceCoefficient_one_pos
+    positivity
+  have hr := Metric.tendsto_nhds.mp hR _ hη
+  filter_upwards [hr, hH, eventually_gt_atTop (0 : ℕ),
+    physicalScaledCorrelation_eventually_error_le n hn] with B he hw hB hq
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (localRate_nonneg B (H B))] at he
+  have hsmall : 4*localRate B (H B) ≤ localCovarianceCoefficient 1/2 := by
+    linarith only [he]
+  have hc := localCorrelation_sub_coefficient_le_rate B (H B) n
+    (localCommonPeriod B (H B) n) hB hw.1 hn hw.2
+    (localCommonPeriod_pos B (H B) n)
+    (fun a ha => localCommonPeriod_dvd_left B (H B) n a hn ha)
+    (fun b hb => localCommonPeriod_dvd_right B (H B) n b hb) hsmall
+  refine ⟨hc.1,hc.2.1,?_⟩
+  calc
+    _ = |(localCorrelation B (H B) n (localCommonPeriod B (H B) n) -
+        classicalCorrelationCoefficient n) +
+        (-(Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n -
+        classicalCorrelationCoefficient n))| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ _ := by rw [abs_neg]; exact add_le_add hc.2.2 hq
+
+/-- The more general elected mesoscopic comparison, without a
+prescribed power-law window. -/
+theorem mesoscopicClassicalQuantumCorrelation_eventually_error_le
+    (H : ℕ → ℕ) (n : ℕ) (hn : 0 < n)
+    (hH : ∀ᶠ B in atTop, 0 < H B)
+    (hsmall : Tendsto (fun B : ℕ => (H B : ℝ)/(B : ℝ)) atTop (𝓝 0))
+    (hlarge : Tendsto (fun B : ℕ => Real.sqrt (B : ℝ)/(H B : ℝ)) atTop (𝓝 0)) :
+    ∀ᶠ B : ℕ in atTop,
+      0 < localVariance B (H B) (localCommonPeriod B (H B) n) ∧
+      0 < localVariance (n*B) (n*H B) (localCommonPeriod B (H B) n) ∧
+      |localCorrelation B (H B) n (localCommonPeriod B (H B) n) -
+        Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n| ≤
+        classicalRateConstant n * localRate B (H B) +
+          physicalCorrelationRateConstant n * ((7/2+Real.log B)/(B : ℝ)) := by
+  apply classicalQuantumCorrelation_eventually_error_le_of_rate H n hn _
+    (localRate_tendsto_of_scale_ratios H hsmall hlarge)
+  have he := Metric.tendsto_nhds.mp hsmall 1 (by norm_num)
+  filter_upwards [hH, he, eventually_gt_atTop (0 : ℕ)] with B hh he hB
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at he
+  have hle := (div_lt_iff₀ hBR).mp he
+  have hhB : H B < B := by exact_mod_cast (show (H B : ℝ) < (B : ℝ) by linarith)
+  exact ⟨hh,hhB.le⟩
+
+/-- M012.1 — The Classical–Quantum Correlation Theorem.
+The independent physical observable is a self-adjoint contraction,
+with its exact finite expectation and logarithmic error. The two
+actual classical variances are eventually positive; the elected
+floor window gives the quantitative correspondence and common limit.
+The last two clauses record the squarefree support and parity. -/
+theorem classicalQuantumCorrelationTheorem (n : ℕ) (hn : 0 < n) :
+    (∀ B : ℕ, n ≤ B →
+      ketPair (cutoffDimension B) (cutoffState B) (cutoffState B) = 1 ∧
+      (cutoffTotientWeight B : ℝ) = restrictedTotientSum B 1 ∧
+      (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n).conjTranspose =
+        globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n ∧
+      registerContraction (cutoffDimension B)
+        (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n) ∧
+      ketPair (cutoffDimension B) (cutoffState B)
+        (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ
+          cutoffState B) =
+        ((moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1) : ℝ) : ℂ)) ∧
+    (∀ᶠ B : ℕ in atTop,
+      0 < localVariance B (optimalLocalWindow B)
+        (localCommonPeriod B (optimalLocalWindow B) n) ∧
+      0 < localVariance (n*B) (n*optimalLocalWindow B)
+        (localCommonPeriod B (optimalLocalWindow B) n) ∧
+      |localCorrelation B (optimalLocalWindow B) n
+          (localCommonPeriod B (optimalLocalWindow B) n) -
+        Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n| ≤
+        (4*classicalRateConstant n + 6*physicalCorrelationRateConstant n) *
+          (B : ℝ)^(-1/3 : ℝ)) ∧
+    Tendsto (fun B : ℕ => localCorrelation B (optimalLocalWindow B) n
+      (localCommonPeriod B (optimalLocalWindow B) n))
+      atTop (𝓝 (classicalCorrelationCoefficient n)) ∧
+    Tendsto (fun B : ℕ => Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n)
+      atTop (𝓝 (classicalCorrelationCoefficient n)) ∧
+    (∀ᶠ B : ℕ in atTop,
+      |Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n -
+        classicalCorrelationCoefficient n| ≤
+        physicalCorrelationRateConstant n * ((7/2+Real.log B)/(B : ℝ))) ∧
+    (classicalCorrelationCoefficient n ≠ 0 ↔ Squarefree n) ∧
+    (Squarefree n → classicalCorrelationCoefficient n =
+      (-1 : ℝ)^(ArithmeticFunction.cardFactors n) /
+        (Real.sqrt (n : ℝ) * ∏ p ∈ n.primeFactors, ((p : ℝ)+1))) := by
+  refine ⟨?_,?_,optimalLocalCorrelation_tendsto n hn,
+    physicalScaledCorrelation_tendsto n hn,
+    physicalScaledCorrelation_eventually_error_le n hn,
+    classicalCorrelationCoefficient_ne_zero_iff_squarefree n hn,
+    classicalCorrelationCoefficient_squarefree n⟩
+  · intro B hB
+    exact ⟨cutoffState_normalized B (hn.trans_le hB),cutoffTotientWeight_real B,
+      globalCorrelationOperator_selfAdjoint _ _ _,
+      globalCorrelationOperator_contraction _ _ _,
+      cutoffCorrelation_expectation_ratio B n (hn.trans_le hB) hn hB⟩
+  · have hH : ∀ᶠ B : ℕ in atTop,
+        0 < optimalLocalWindow B ∧ optimalLocalWindow B ≤ B := by
+      filter_upwards [eventually_gt_atTop (0 : ℕ)] with B hB
+      exact ⟨(optimalLocalWindow_bounds B hB).1,(optimalLocalWindow_bounds B hB).2.1⟩
+    filter_upwards [classicalQuantumCorrelation_eventually_error_le_of_rate
+      optimalLocalWindow n hn hH optimalLocalRate_tendsto,
+      optimalClassicalQuantumCorrelation_eventually_error_le n hn] with B hv he
+    exact ⟨hv.1,hv.2.1,he⟩
+
+/-- M012.2 — The Arithmetic Entanglement Theorem.
+The limiting purity and linear entropy of the physical prime partial
+trace, its entrywise padded limit and exact finite entries, and
+nonseparability of the actual pure state across every nontrivial
+prime-register bipartition. -/
+theorem arithmeticEntanglementTheorem :
+    (∀ p : ℕ, p.Prime →
+      Tendsto (fun B : ℕ => physicalPrimePurity B p)
+        atTop (𝓝 (((p : ℝ)^2+1)/((p : ℝ)+1)^2)) ∧
+      Tendsto (fun B : ℕ => physicalPrimeLinearEntropy B p)
+        atTop (𝓝 (2*(p : ℝ)/((p : ℝ)+1)^2)) ∧
+      2*(p : ℝ)/((p : ℝ)+1)^2 = 2*(p : ℝ)^2*classicalCorrelationCoefficient p^2 ∧
+      (∀ i l : ℕ,
+        Tendsto (fun B : ℕ => physicalPrimeReducedEntry B p i l) atTop
+          (𝓝 (((p : ℝ)/((p : ℝ)+1)) *
+            (Real.sqrt (Nat.totient (p^i) : ℝ) * Real.sqrt (Nat.totient (p^l) : ℝ)) /
+              ((p : ℝ)^(max i l))^2)))) ∧
+    (∀ B : ℕ, 0 < B → ∀ p : (cutoffDimension B).primeFactors,
+      Matrix.trace (cutoffPrimeReducedState B p) = 1 ∧
+      (cutoffPrimeReducedState B p).conjTranspose = cutoffPrimeReducedState B p ∧
+      (cutoffPrimeReducedState B p).PosSemidef ∧
+      cutoffPrimeReducedState B p =
+        ∑ i : Fin ((cutoffDimension B).factorization p+1),
+          ∑ l : Fin ((cutoffDimension B).factorization p+1),
+            (cutoffPrimeReducedEntry B p i l) •
+              ketOuter (primeRegisterDim (cutoffDimension B) p)
+                (cutoffPrimeSectorVector B p i) (cutoffPrimeSectorVector B p l)) ∧
+    (∀ B p i l : ℕ, 0 < B → p.Prime → p ≤ B →
+      physicalPrimeReducedEntry B p i l =
+        Real.sqrt (Nat.totient (p^i) : ℝ) * Real.sqrt (Nat.totient (p^l) : ℝ) *
+          (restrictedTotientSum (B/(p^(max i l))) p / restrictedTotientSum B 1)) ∧
+    (∀ B : ℕ, 3 ≤ B → ∀ s : Finset (cutoffDimension B).primeFactors,
+      s.Nonempty → (Finset.univ \ s).Nonempty → ¬ cutoffGroupSeparable B s) := by
+  refine ⟨?_,?_,?_,?_⟩
+  · intro p hp
+    exact ⟨physicalPrimePurity_tendsto p hp, physicalPrimeLinearEntropy_tendsto p hp,
+      primeLinearEntropy_eq_classical p hp, fun i l => physicalPrimeReducedEntry_tendsto p i l hp⟩
+  · intro B hB p
+    exact ⟨cutoffPrimeReducedState_trace B hB p, cutoffPrimeReducedState_selfAdjoint B p,
+      cutoffPrimeReducedState_posSemidef B p, cutoffPrimeReducedState_reconstruction B hB p⟩
+  · intro B p i l hB hp hpB
+    rw [physicalPrimeReducedEntry_eq B p i l hB hp hpB, cutoffPrimeTotientRatio_eq_restricted]
+  · exact cutoffGroup_nonseparable
+
+/-- Real form of the exact coherent expectation, from the independently
+defined physical observable and the verified finite correspondence. -/
+theorem physicalCoherenceExpectation_exact (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    physicalCoherenceExpectation B n =
+      (moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1)) /
+        Real.sqrt (Nat.totient n : ℝ) := by
+  have ht : 0 < (Nat.totient n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn
+  have hs := (Real.sqrt_pos.2 ht).ne'
+  have he := physicalCorrelation_eq_scaled_coherence B n hB hn hnB
+  rw [physicalCorrelationExpectation_exact B n hB hn hnB] at he
+  apply (eq_div_iff hs).2
+  exact (mul_comm _ _).trans he.symm
+
+/-- M012.3 — The Möbius Quantum Coherence Theorem.
+For the independently constructed self-adjoint contraction, the
+exact coherent expectation, its squarefree nonvanishing, preservation
+of correlation and destruction of coherence by complete physical
+product Fourier dephasing, the common scaled limit, and the normalized
+separable dephased product mixture. -/
+theorem moebiusQuantumCoherenceTheorem (n : ℕ) (hn : 2 ≤ n) :
+    (∀ B : ℕ, n ≤ B →
+      (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0,cutoffDimension_pos B⟩).conjTranspose =
+          globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+            ⟨0,cutoffDimension_pos B⟩ ∧
+      registerContraction (cutoffDimension B)
+        (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+          ⟨0,cutoffDimension_pos B⟩) ∧
+      physicalCoherenceExpectation B n =
+        (moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1)) /
+          Real.sqrt (Nat.totient n : ℝ) ∧
+      physicalCorrelationExpectation B n =
+        Real.sqrt (Nat.totient n : ℝ)*physicalCoherenceExpectation B n ∧
+      (ketPair (cutoffDimension B) (cutoffState B)
+        (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+          ⟨0,cutoffDimension_pos B⟩ *ᵥ cutoffState B) ≠ 0 ↔ Squarefree n) ∧
+      Matrix.trace (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+        ⟨0,cutoffDimension_pos B⟩ *
+        canonicalProductFourierDephase (cutoffDimension B) (cutoffDimension_pos B)
+          (cutoffState B)) = 0 ∧
+      Matrix.trace (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *
+        canonicalProductFourierDephase (cutoffDimension B) (cutoffDimension_pos B)
+          (cutoffState B)) =
+        ketPair (cutoffDimension B) (cutoffState B)
+          (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ
+            cutoffState B)) ∧
+    Tendsto (fun B : ℕ =>
+      Real.sqrt ((n : ℝ)*(Nat.totient n : ℝ))*physicalCoherenceExpectation B n)
+      atTop (𝓝 (classicalCorrelationCoefficient n)) ∧
+    (∀ B : ℕ, 0 < B →
+      ∃ w : ((p : (cutoffDimension B).primeFactors) →
+        Fin (primeRegisterDim (cutoffDimension B) p)) → ℝ,
+        (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
+        canonicalProductFourierDephase (cutoffDimension B) (cutoffDimension_pos B)
+          (cutoffState B) = ∑ i, (w i : ℂ) • ketOuter (cutoffDimension B)
+            (productFourierKet (cutoffDimension B) (cutoffDimension_pos B)
+              (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i)
+            (productFourierKet (cutoffDimension B) (cutoffDimension_pos B)
+              (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i)) := by
+  have hn0 : 0 < n := by omega
+  have hn1 : 1 < n := by omega
+  refine ⟨?_,physicalScaledCoherence_tendsto n hn0,cutoffFourierDephase_convex⟩
+  intro B hnB
+  have hB := hn0.trans_le hnB
+  have hd := dvd_cutoffDimension B n hn0 hnB
+  exact ⟨globalCoherenceObservable_selfAdjoint _ _ _ _,
+    globalCoherenceObservable_contraction _ _ n hn0 hd _,
+    physicalCoherenceExpectation_exact B n hB hn0 hnB,
+    physicalCorrelation_eq_scaled_coherence B n hB hn0 hnB,
+    cutoffCoherence_expectation_ne_zero_iff_squarefree B n hB hn0 hnB,
+    canonicalProductFourierDephase_coherence_zero _ _ n hn1 hd _ _,
+    canonicalProductFourierDephase_correlation_preserved _ _ n _⟩
+
 end ArithmeticQuantum
 end TruncatedSieveFlux
