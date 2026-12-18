@@ -31,7 +31,7 @@ sources:
         role: "Project initiator"
     type: "original-proof"
     relationship: "other"
-    note: "Substantive proof of all three statements and the general mesoscopic comparison; mathematical priority remains undetermined."
+    note: "Substantive proof of all three statements and the general mesoscopic comparison."
   - title: "Finite cyclic quantum register and physical observable algebra"
     id: "https://github.com/alexodas/TruncatedSieveFlux/blob/2d806f5fbabb267174dba996bf97ec94fa7c3945/QuantumRegisterResearch.lean"
     type: "original-proof"
