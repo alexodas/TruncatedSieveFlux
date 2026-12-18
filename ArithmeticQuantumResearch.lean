@@ -3056,6 +3056,7 @@ theorem classicalQuantumCorrelationTheorem (n : ℕ) (hn : 0 < n) :
       optimalClassicalQuantumCorrelation_eventually_error_le n hn] with B hv he
     exact ⟨hv.1,hv.2.1,he⟩
 
+open scoped ComplexOrder MatrixOrder in
 /-- M012.2 — The Arithmetic Entanglement Theorem.
 The limiting purity and linear entropy of the physical prime partial
 trace, its entrywise padded limit and exact finite entries, and
