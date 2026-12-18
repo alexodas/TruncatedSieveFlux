@@ -86,6 +86,26 @@ else
     done
     echo "Difference in elaborated definitions (Challenge vs Solution):"
     diff -u "$audit_dir/GeneralSpectrographChallenge.txt" "$audit_dir/GeneralSpectrographSolution.txt" || true
+  elif [ "$config_source" = palomar/theorem-05/comparator.json ]; then
+    audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
+    audit_dir=$(mktemp -d)
+    trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
+    for module_name in AQCChallenge AQCSolution; do
+      {
+        printf 'module\n\nimport all %s\n\n' "$module_name"
+        printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true'
+        for definition in moebiusReal modularFractionMean centeredModularFraction squarefreeDensityTerm squarefreeDensity RegisterMatrix cyclicTranslation congruenceProjector congruenceDifference primeSector residueIndex ketPair primeKetWeight primeUnitKet finiteCRTCoordinates finiteCRTEquiv primeRegisterDim primeCRTEquiv tensorMatrix SectorLabels sectorPeriod globalSector cutoffDimension cutoffSectorLabels cutoffTotientWeight cutoffProjector cutoffKetWeight cutoffState symmetricTranslation primeThreshold primeCorrelationOperator ketOuter primeCoherenceOperator physicalTensorOperator correlationLocalFactor globalCorrelationOperator coherenceLocalFactor globalCoherenceTransition globalCoherenceObservable registerNorm registerContraction pureBasisDephase productRegisterKet productFourierKet ComplementIndex coordinateBipartition PrimeComplement primeBipartitionEquiv partialTraceKetOuter cutoffPrimeReducedState primeSectorVector cutoffPrimeReducedEntry cutoffPrimeSectorVector cutoffPrimePurity localFourierRoot localFourierKet canonicalProductFourierDephase groupCoordinateEquiv GroupCoordinates groupBipartitionEquiv cutoffGroupSeparable restrictedTotientSum localWindow localCenteredSignal localCrossMoment normalizedLocalCovariance localCovarianceCoefficient localVariance localCorrelation classicalCorrelationCoefficient localRate classicalRateConstant localCommonPeriod optimalLocalWindow restrictedTotientRatioLimit restrictedTotientRatioErrorConstant physicalCorrelationExpectation physicalCoherenceExpectation physicalCorrelationRateConstant physicalPrimePurity physicalPrimeLinearEntropy physicalPrimeReducedEntry; do
+          printf '#print TruncatedSieveFluxAQCComparator.%s\n' "$definition"
+        done
+      } > "$audit"
+      if lake env lean "$audit" > "$audit_dir/$module_name.txt" 2>&1; then
+        :
+      else
+        cat "$audit_dir/$module_name.txt" >&2
+      fi
+    done
+    echo "Difference in elaborated definitions (Challenge vs Solution):"
+    diff -u "$audit_dir/AQCChallenge.txt" "$audit_dir/AQCSolution.txt" || true
   elif [ "$config_source" = palomar/theorem-02/comparator.json ]; then
     audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
     audit_dir=$(mktemp -d)

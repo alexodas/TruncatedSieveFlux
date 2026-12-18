@@ -432,7 +432,7 @@ noncomputable def cutoffPrimePurity (B : ℕ) (p : (cutoffDimension B).primeFact
 
 /-- The canonical complex primitive root for a cyclic register. -/
 noncomputable def localFourierRoot (N : ℕ) : ℂ :=
-  Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))
+  Complex.exp (((2 : ℕ) : ℂ) * (Real.pi : ℂ) * Complex.I / (N : ℂ))
 
 /-- The normalized Fourier ket, with the positive exponential convention.
 Its physical forward-shift eigenvalue is the inverse phase. -/
