@@ -365,6 +365,8 @@ The final connection is arithmetic. Restricted squarefree counts have density δ
 
 As an illustration, R(2)=−1/(3√2)≈−0.236; R(6)=1/(12√6)≈0.0340; R(4)=0. These are limiting Pearson coefficients, not predictions of individual fluctuations. At n=1 the correlation is self-correlation and the quantum operator is identity. The sign and squarefree support are genuinely arithmetic. The equality relates two independently computed expectations, not an equality of random variables or a claim that the classical signal is quantum mechanical.
 
+**Why this matters.** The theorem establishes a quantitative link between correlations in a deterministic arithmetic signal and the expectation of an observable in an independently constructed quantum register.
+
 ![Two independent routes to the same arithmetic correlation limit](docs/figures/mobius-multiscale-correlation.svg)
 
 ##### The Möbius-Based Entanglement and Non-Separability Theorem
@@ -408,6 +410,8 @@ A stronger argument treats every split at once. Choose any nonempty proper group
 The last entry is zero because ab is excluded. Its determinant is −√(φ(a)φ(b))/D(B), which is strictly negative. If the physical state factorized across that split, its overlaps with product-sector kets would also factor; every such rectangle would then have determinant zero. This contradiction proves the assertion even when the hypothetical group factors have arbitrary internal structure. As B≥3 guarantees at least two prime registers, the conclusion is not vacuous. See the [reduced-state and nonseparability proofs](docs/mobius-entanglement-details.md) for the coordinate factorization, exact expansion, minor identities, shell estimates and formal references.
 
 Thus the result establishes entanglement across all nontrivial bipartitions of the specified pure state, often called genuine multipartite entanglement for three or more subsystems. It does not establish that the mixed state of every pair of individual primes is entangled, or that a classical covariance alone certifies quantum entanglement in an unknown state.
+
+**Why this matters.** A simple arithmetic restriction on periods produces a quantum state that is entangled across every nontrivial bipartition, with a limiting prime-subsystem linear entropy directly related to the classical correlation coefficient.
 
 ![Nonzero amplitude rectangle across every nontrivial split](docs/figures/mobius-bipartition.svg)
 
@@ -459,6 +463,8 @@ For a squarefree n≥2 the first value has changed from a nonzero number to zero
 This is a quantitative link to the same multiscale classical correlation coefficient, even though the coherence measurement is off-diagonal. For n=2, φ(2)=1, and both expectations agree on the coherent state at all B≥2; after Fourier dephasing only the correlation expectation survives. This does not mean the two operators agree. For n=6, φ(6)=2, so the correlation expectation is √2 times the coherence expectation. The different scaling is determined by the totient weight of the transferred period.
 
 The [detailed coherence account](docs/mobius-coherence-details.md) preserves the physical compression, operator support, period and Fourier dephasing identities, convex mixture proof and all substantive declaration references. The example of a separable mixture preserving the correlation while losing the coherence shows why a correlation measurement alone cannot establish entanglement. Conversely, observing nonzero coherence does not exclude arbitrary separable states: some product states have off-diagonal expectations. The theorem describes the stated cutoff preparation and its specified dephasing, not a universal witness.
+
+**Why this matters.** The theorem identifies a Möbius-dependent signature of quantum coherence, distinguishing the off-diagonal expectation erased by complete Fourier dephasing from the correlation expectation that survives.
 
 **Scientific scope.** The three statements concern deterministic second moments and an explicitly prepared finite-dimensional pure state, with no assumption of the Riemann hypothesis. They do not prove a causal quantum origin of the rounding signal, a Gaussian or Brownian limit, a general mixed-state entanglement witness, a Bell violation, experimental advantage or computational speedup. Nonseparability across all bipartitions is a property of the specified pure state, not a claim that every pair of individual primes is entangled. Mathematical priority and independent specialist assessment remain open.
 
