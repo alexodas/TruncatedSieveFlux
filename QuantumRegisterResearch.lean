@@ -5704,5 +5704,316 @@ theorem cutoffFourierDephase_convex (B : ℕ) (hB : 0 < B) :
           (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i) :=
   canonicalProductFourierDephase_convex _ _ _ (cutoffState_normalized B hB)
 
+/-! ## Nonseparability across arbitrary groups of prime registers -/
+
+section GroupBipartition
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Split the dependent physical coordinate tuple into any subset of
+indices and its complement. -/
+def groupCoordinateEquiv (d : ι → ℕ) (s : Finset ι) :
+    ((p : ι) → Fin (d p)) ≃
+      ((p : s) → Fin (d p.val)) ×
+        ((p : (Finset.univ \ s : Finset ι)) → Fin (d p.val)) where
+  toFun x := (fun p => x p.val, fun p => x p.val)
+  invFun z p := if h : p ∈ s then z.1 ⟨p,h⟩
+    else z.2 ⟨p,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,h⟩⟩
+  left_inv x := by
+    funext p
+    by_cases h : p ∈ s <;> simp [h]
+  right_inv z := by
+    apply Prod.ext
+    · funext p
+      simp [p.property]
+    · funext p
+      have hp := (Finset.mem_sdiff.mp p.property).2
+      simp [hp]
+
+theorem group_prod_split (s : Finset ι) (f : ι → ℂ) :
+    (∏ p, f p) =
+      (∏ p : s, f p.val) * (∏ p : (Finset.univ \ s : Finset ι), f p.val) := by
+  rw [← Finset.prod_coe_sort s, ← Finset.prod_coe_sort (Finset.univ \ s), mul_comm]
+  exact (Finset.prod_sdiff (Finset.subset_univ s)).symm
+
+end GroupBipartition
+
+abbrev GroupCoordinates (N : ℕ) (s : Finset N.primeFactors) :=
+  (p : s) → Fin (primeRegisterDim N p.val)
+
+noncomputable def groupBipartitionEquiv (N : ℕ) (hN : 0 < N)
+    (s : Finset N.primeFactors) :
+    Fin N ≃ GroupCoordinates N s × GroupCoordinates N (Finset.univ \ s) :=
+  (primeCRTEquiv N hN).trans (groupCoordinateEquiv (primeRegisterDim N) s)
+
+/-- Product factorization of the actual pure physical cutoff state
+across a subset of its prime registers and the remaining registers.
+The two group kets are arbitrary, not necessarily products internally. -/
+def cutoffGroupSeparable (B : ℕ) (s : Finset (cutoffDimension B).primeFactors) : Prop :=
+  ∃ (u : GroupCoordinates (cutoffDimension B) s → ℂ)
+    (v : GroupCoordinates (cutoffDimension B) (Finset.univ \ s) → ℂ),
+    ∀ x z, cutoffState B
+      ((groupBipartitionEquiv (cutoffDimension B) (cutoffDimension_pos B) s).symm
+        (x,z)) = u x * v z
+
+/-- Overlap with a normalized physical product sector ket. -/
+noncomputable def cutoffSectorOverlap (B : ℕ)
+    (k : SectorLabels (cutoffDimension B)) : ℂ :=
+  ketPair (cutoffDimension B)
+    (globalProductKet (cutoffDimension B) (cutoffDimension_pos B) k
+      ⟨0,cutoffDimension_pos B⟩) (cutoffState B)
+
+/-- The overlap is supported exactly on the retained sectors, with
+the amplitude derived from the genuine cutoff state expansion. -/
+theorem cutoffSectorOverlap_eq (B : ℕ) (hB : 0 < B)
+    (k : SectorLabels (cutoffDimension B)) :
+    cutoffSectorOverlap B k =
+      if sectorPeriod (cutoffDimension B) k ≤ B then (cutoffSectorAmplitude B k : ℂ)
+      else 0 := by
+  classical
+  unfold cutoffSectorOverlap
+  have hs : cutoffState B = ∑ j ∈ cutoffSectorLabels B,
+      (cutoffSectorAmplitude B j : ℂ) •
+        globalProductKet (cutoffDimension B) (cutoffDimension_pos B) j
+          ⟨0,cutoffDimension_pos B⟩ := cutoffState_tensor_expansion B hB
+  rw [hs, ketPair_sum_right]
+  simp only [ketPair_smul_right, globalProductKet_pair]
+  by_cases hk : k ∈ cutoffSectorLabels B
+  · rw [if_pos ((mem_cutoffSectorLabels B k).mp hk)]
+    rw [Finset.sum_eq_single k]
+    · simp
+    · intro j _ hj
+      simp [Ne.symm hj]
+    · exact fun h => (h hk).elim
+  · rw [if_neg (fun h => hk ((mem_cutoffSectorLabels B k).mpr h))]
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hne : k ≠ j := by
+      intro he
+      subst j
+      exact hk hj
+    simp [hne]
+
+/-- A group overlap with an arbitrary ket in one group. Its dependence
+on sector labels is restricted to that group. -/
+noncomputable def groupSectorOverlap (N : ℕ) (hN : 0 < N)
+    (s : Finset N.primeFactors) (k : SectorLabels N) (a : Fin N)
+    (u : GroupCoordinates N s → ℂ) : ℂ :=
+  ∑ x : GroupCoordinates N s,
+    star (∏ p : s, localSectorKet N hN p.val k a (x p)) * u x
+
+theorem groupSectorOverlap_congr (N : ℕ) (hN : 0 < N)
+    (s : Finset N.primeFactors) (j k : SectorLabels N) (a : Fin N)
+    (u : GroupCoordinates N s → ℂ) (h : ∀ p ∈ s, j p = k p) :
+    groupSectorOverlap N hN s j a u = groupSectorOverlap N hN s k a u := by
+  unfold groupSectorOverlap
+  apply Finset.sum_congr rfl
+  intro x _
+  apply congrArg (fun z : ℂ => star z * u x)
+  apply Finset.prod_congr rfl
+  intro p _
+  simp only [localSectorKet, h p.val p.property]
+
+theorem globalProductKet_group_apply (N : ℕ) (hN : 0 < N)
+    (s : Finset N.primeFactors) (k : SectorLabels N) (a : Fin N)
+    (x : GroupCoordinates N s) (z : GroupCoordinates N (Finset.univ \ s)) :
+    globalProductKet N hN k a ((groupBipartitionEquiv N hN s).symm (x,z)) =
+      (∏ p : s, localSectorKet N hN p.val k a (x p)) *
+        (∏ p : (Finset.univ \ s : Finset N.primeFactors),
+          localSectorKet N hN p.val k a (z p)) := by
+  classical
+  let y := (groupBipartitionEquiv N hN s).symm (x,z)
+  have he : groupBipartitionEquiv N hN s y = (x,z) :=
+    (groupBipartitionEquiv N hN s).apply_symm_apply _
+  have hx := congrArg Prod.fst he
+  have hz := congrArg Prod.snd he
+  change (fun p : s => primeCRTEquiv N hN y p.val) = x at hx
+  change (fun p : (Finset.univ \ s : Finset N.primeFactors) =>
+    primeCRTEquiv N hN y p.val) = z at hz
+  change (∏ p : N.primeFactors,
+    localSectorKet N hN p k a (primeCRTEquiv N hN y p)) = _
+  rw [group_prod_split s]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro p _
+    rw [congrFun hx p]
+  · apply Finset.prod_congr rfl
+    intro p _
+    rw [congrFun hz p]
+
+/-- Physical tensor factorization implies factorization of all
+measured product-sector overlaps. -/
+theorem cutoffSectorOverlap_factor (B : ℕ) (s : Finset (cutoffDimension B).primeFactors)
+    (u : GroupCoordinates (cutoffDimension B) s → ℂ)
+    (v : GroupCoordinates (cutoffDimension B) (Finset.univ \ s) → ℂ)
+    (h : ∀ x z, cutoffState B
+      ((groupBipartitionEquiv (cutoffDimension B) (cutoffDimension_pos B) s).symm
+        (x,z)) = u x * v z) (k : SectorLabels (cutoffDimension B)) :
+    cutoffSectorOverlap B k =
+      groupSectorOverlap (cutoffDimension B) (cutoffDimension_pos B) s k
+        ⟨0,cutoffDimension_pos B⟩ u *
+      groupSectorOverlap (cutoffDimension B) (cutoffDimension_pos B) (Finset.univ \ s) k
+        ⟨0,cutoffDimension_pos B⟩ v := by
+  classical
+  let N := cutoffDimension B
+  let e := groupBipartitionEquiv N (cutoffDimension_pos B) s
+  let a : Fin N := ⟨0,cutoffDimension_pos B⟩
+  unfold cutoffSectorOverlap
+  rw [ketPair_apply]
+  calc
+    _ = ∑ w : GroupCoordinates N s × GroupCoordinates N (Finset.univ \ s),
+        star (globalProductKet N (cutoffDimension_pos B) k a (e.symm w)) *
+          cutoffState B (e.symm w) := by
+      exact Fintype.sum_equiv e _ _ (fun x => by simp)
+    _ = _ := by
+      rw [Fintype.sum_prod_type]
+      unfold groupSectorOverlap
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro x _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro z _
+      change star (globalProductKet N (cutoffDimension_pos B) k a (e.symm (x,z))) *
+        cutoffState B (e.symm (x,z)) = _
+      rw [show e = groupBipartitionEquiv N (cutoffDimension_pos B) s from rfl,
+        globalProductKet_group_apply, h x z, star_mul]
+      ring
+
+/-- A factorized physical state forces the rectangle identity for
+four labels agreeing along the respective sides of the partition. -/
+theorem cutoffSectorOverlap_rectangle (B : ℕ) (s : Finset (cutoffDimension B).primeFactors)
+    (h : cutoffGroupSeparable B s)
+    (j00 j01 j10 j11 : SectorLabels (cutoffDimension B))
+    (h0 : ∀ p ∈ s, j00 p = j01 p) (h1 : ∀ p ∈ s, j10 p = j11 p)
+    (g0 : ∀ p ∈ Finset.univ \ s, j00 p = j10 p)
+    (g1 : ∀ p ∈ Finset.univ \ s, j01 p = j11 p) :
+    cutoffSectorOverlap B j00 * cutoffSectorOverlap B j11 =
+      cutoffSectorOverlap B j01 * cutoffSectorOverlap B j10 := by
+  obtain ⟨u,v,hh⟩ := h
+  simp only [cutoffSectorOverlap_factor B s u v hh]
+  rw [groupSectorOverlap_congr _ _ s j00 j01 _ u h0,
+    groupSectorOverlap_congr _ _ s j10 j11 _ u h1,
+    groupSectorOverlap_congr _ _ (Finset.univ \ s) j00 j10 _ v g0,
+    groupSectorOverlap_congr _ _ (Finset.univ \ s) j01 j11 _ v g1]
+  ring
+
+/-- Put the maximal exponent at each chosen index and zero elsewhere. -/
+def topSectorLabel (N : ℕ) (s : Finset N.primeFactors) : SectorLabels N :=
+  fun p => if p ∈ s then ⟨N.factorization p, Nat.lt_succ_self _⟩ else 0
+
+theorem topSectorLabel_period (N : ℕ) (s : Finset N.primeFactors) :
+    sectorPeriod N (topSectorLabel N s) =
+      ∏ p ∈ s, (p : ℕ)^N.factorization p := by
+  classical
+  rw [sectorPeriod_eq]
+  calc
+    _ = ∏ p : N.primeFactors, if p ∈ s then (p : ℕ)^N.factorization p else 1 := by
+      apply Finset.prod_congr rfl
+      intro p _
+      by_cases hp : p ∈ s <;> simp [topSectorLabel,hp]
+    _ = _ := by
+      have he : (Finset.univ : Finset N.primeFactors).filter (fun p => p ∈ s) = s := by
+        ext p
+        simp
+      rw [← Finset.prod_filter, he]
+
+/-- Every largest allowed prime power is itself retained, but its
+square exceeds the cutoff. -/
+theorem cutoff_maxPrimePower_bounds (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    (p : ℕ)^(cutoffDimension B).factorization p ≤ B ∧
+      B < ((p : ℕ)^(cutoffDimension B).factorization p)^2 := by
+  obtain ⟨hp,hpB⟩ := (mem_cutoffDimension_primeFactors B (p : ℕ) hB).mp p.property
+  rw [cutoffDimension_factorization B p hB hp]
+  let e := Nat.log (p : ℕ) B
+  have he : 1 ≤ e := (Nat.le_log_iff_pow_le hp.one_lt hB.ne').mpr (by simpa using hpB)
+  have hnext : B < (p : ℕ)^(e+1) := by
+    by_contra! h
+    have hh := (Nat.le_log_iff_pow_le hp.one_lt hB.ne').mpr h
+    change e+1 ≤ e at hh
+    omega
+  have hle : (p : ℕ) ≤ (p : ℕ)^e := by
+    calc
+      (p : ℕ) = (p : ℕ)^1 := by simp
+      _ ≤ _ := pow_le_pow_right₀ hp.one_lt.le he
+  refine ⟨Nat.pow_log_le_self _ hB.ne', hnext.trans_le ?_⟩
+  rw [pow_succ, pow_two]
+  exact Nat.mul_le_mul_left _ hle
+
+theorem cutoffSectorOverlap_ne_zero (B : ℕ) (hB : 0 < B)
+    (k : SectorLabels (cutoffDimension B)) (hk : sectorPeriod (cutoffDimension B) k ≤ B) :
+    cutoffSectorOverlap B k ≠ 0 := by
+  rw [cutoffSectorOverlap_eq B hB k, if_pos hk]
+  intro hz
+  have hsq := cutoffSectorAmplitude_sq B k
+  rw [hz, zero_pow (by decide : (2 : ℕ) ≠ 0)] at hsq
+  have hφ : (Nat.totient (sectorPeriod (cutoffDimension B) k) : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (sectorPeriod_pos _ k)).ne'
+  have hD : (cutoffTotientWeight B : ℂ) ≠ 0 := by
+    exact_mod_cast (cutoffTotientWeight_pos B hB).ne'
+  exact (div_ne_zero hφ hD) hsq.symm
+
+/-- Every nontrivial bipartition of the prime registers of the actual
+coherent cutoff state is nonseparable. Two maximal prime powers,
+one from either side, witness an excluded corner of the sector
+amplitude rectangle, while the other three corners are retained. -/
+theorem cutoffGroup_nonseparable (B : ℕ) (hB : 3 ≤ B)
+    (s : Finset (cutoffDimension B).primeFactors)
+    (hs : s.Nonempty) (ht : (Finset.univ \ s).Nonempty) :
+    ¬ cutoffGroupSeparable B s := by
+  classical
+  intro hsep
+  have hB0 : 0 < B := by omega
+  obtain ⟨p,hp⟩ := hs
+  obtain ⟨q,hq⟩ := ht
+  have hqs : q ∉ s := (Finset.mem_sdiff.mp hq).2
+  have hpq : p ≠ q := by
+    intro h
+    subst q
+    exact hqs hp
+  let N := cutoffDimension B
+  let a := (p : ℕ)^N.factorization p
+  let b := (q : ℕ)^N.factorization q
+  have ha : a ≤ B ∧ B < a^2 := cutoff_maxPrimePower_bounds B hB0 p
+  have hb : b ≤ B ∧ B < b^2 := cutoff_maxPrimePower_bounds B hB0 q
+  have hab : B < a*b := by
+    rcases le_total a b with h | h
+    · exact ha.2.trans_le (by rw [pow_two]; exact Nat.mul_le_mul_left _ h)
+    · exact hb.2.trans_le (by rw [pow_two]; exact Nat.mul_le_mul_right _ h)
+  let j00 := topSectorLabel N ∅
+  let j01 := topSectorLabel N {q}
+  let j10 := topSectorLabel N {p}
+  let j11 := topSectorLabel N {p,q}
+  have e01 : sectorPeriod N j01 = b := by simp [j01,topSectorLabel_period,b]
+  have e10 : sectorPeriod N j10 = a := by simp [j10,topSectorLabel_period,a]
+  have e11 : sectorPeriod N j11 = a*b := by
+    change sectorPeriod N (topSectorLabel N {p,q}) = a*b
+    rw [topSectorLabel_period, Finset.prod_insert (by simpa using hpq),
+      Finset.prod_singleton]
+  have hminor := cutoffSectorOverlap_rectangle B s hsep j00 j01 j10 j11
+    (by
+      intro r hr
+      have hn : r ≠ q := by intro h; subst r; exact hqs hr
+      simp [j00,j01,topSectorLabel,hn])
+    (by
+      intro r hr
+      have hn : r ≠ q := by intro h; subst r; exact hqs hr
+      simp [j10,j11,topSectorLabel,hn])
+    (by
+      intro r hr
+      have hn : r ≠ p := by intro h; subst r; exact (Finset.mem_sdiff.mp hr).2 hp
+      simp [j00,j10,topSectorLabel,hn])
+    (by
+      intro r hr
+      have hn : r ≠ p := by intro h; subst r; exact (Finset.mem_sdiff.mp hr).2 hp
+      simp [j01,j11,topSectorLabel,hn])
+  have hz : cutoffSectorOverlap B j11 = 0 := by
+    rw [cutoffSectorOverlap_eq B hB0, if_neg (by rw [e11]; exact not_le_of_gt hab)]
+  rw [hz,mul_zero] at hminor
+  exact (mul_ne_zero
+    (cutoffSectorOverlap_ne_zero B hB0 j01 (by rw [e01]; exact hb.1))
+    (cutoffSectorOverlap_ne_zero B hB0 j10 (by rw [e10]; exact ha.1))) hminor.symm
+
 end QuantumRegister
 end TruncatedSieveFlux
