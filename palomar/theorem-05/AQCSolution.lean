@@ -670,6 +670,10 @@ Each equation fixes the interpretation of a copied expression independently
 of transparency and reducibility in the larger proof environment.
 -/
 
+section BridgeProofs
+
+attribute [local reducible] cutoffDimension TruncatedSieveFlux.QuantumRegister.cutoffDimension
+
 private theorem aqc_bridge_moebiusReal :
     @moebiusReal = @TruncatedSieveFlux.moebiusReal := by
   rfl
@@ -680,17 +684,20 @@ private theorem aqc_bridge_modularFractionMean :
 
 private theorem aqc_bridge_centeredModularFraction :
     @centeredModularFraction = @TruncatedSieveFlux.centeredModularFraction := by
-  simp only [centeredModularFraction, TruncatedSieveFlux.centeredModularFraction, aqc_bridge_modularFractionMean]
+  delta centeredModularFraction TruncatedSieveFlux.centeredModularFraction
+  try simp only [aqc_bridge_modularFractionMean]
   all_goals rfl
 
 private theorem aqc_bridge_squarefreeDensityTerm :
     @squarefreeDensityTerm = @TruncatedSieveFlux.squarefreeDensityTerm := by
-  simp only [squarefreeDensityTerm, TruncatedSieveFlux.squarefreeDensityTerm, aqc_bridge_moebiusReal]
+  delta squarefreeDensityTerm TruncatedSieveFlux.squarefreeDensityTerm
+  try simp only [aqc_bridge_moebiusReal]
   all_goals rfl
 
 private theorem aqc_bridge_squarefreeDensity :
     @squarefreeDensity = @TruncatedSieveFlux.squarefreeDensity := by
-  simp only [squarefreeDensity, TruncatedSieveFlux.squarefreeDensity, aqc_bridge_squarefreeDensityTerm]
+  delta squarefreeDensity TruncatedSieveFlux.squarefreeDensity
+  try simp only [aqc_bridge_squarefreeDensityTerm]
   all_goals rfl
 
 private theorem aqc_bridge_cyclicTranslation :
@@ -703,7 +710,8 @@ private theorem aqc_bridge_congruenceProjector :
 
 private theorem aqc_bridge_congruenceDifference :
     @congruenceDifference = @TruncatedSieveFlux.QuantumRegister.congruenceDifference := by
-  simp only [congruenceDifference, TruncatedSieveFlux.QuantumRegister.congruenceDifference, aqc_bridge_congruenceProjector]
+  delta congruenceDifference TruncatedSieveFlux.QuantumRegister.congruenceDifference
+  try simp only [aqc_bridge_congruenceProjector]
   all_goals rfl
 
 private theorem aqc_bridge_primeSector :
@@ -725,12 +733,14 @@ private theorem aqc_bridge_primeKetWeight :
 
 private theorem aqc_bridge_primeUnitKet :
     @primeUnitKet = @TruncatedSieveFlux.QuantumRegister.primeUnitKet := by
-  simp only [primeUnitKet, TruncatedSieveFlux.QuantumRegister.primeUnitKet, aqc_bridge_primeSector, aqc_bridge_primeKetWeight]
+  delta primeUnitKet TruncatedSieveFlux.QuantumRegister.primeUnitKet
+  try simp only [aqc_bridge_primeSector, aqc_bridge_primeKetWeight]
   all_goals rfl
 
 private theorem aqc_bridge_finiteCRTCoordinates :
     @finiteCRTCoordinates = @TruncatedSieveFlux.QuantumRegister.finiteCRTCoordinates := by
-  simp only [finiteCRTCoordinates, TruncatedSieveFlux.QuantumRegister.finiteCRTCoordinates, aqc_bridge_residueIndex]
+  delta finiteCRTCoordinates TruncatedSieveFlux.QuantumRegister.finiteCRTCoordinates
+  try simp only [aqc_bridge_residueIndex]
   all_goals rfl
 
 private theorem aqc_bridge_finiteCRTEquiv :
@@ -757,7 +767,8 @@ private theorem aqc_bridge_sectorPeriod :
 
 private theorem aqc_bridge_globalSector :
     @globalSector = @TruncatedSieveFlux.QuantumRegister.globalSector := by
-  simp only [globalSector, TruncatedSieveFlux.QuantumRegister.globalSector, aqc_bridge_primeSector, aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
+  delta globalSector TruncatedSieveFlux.QuantumRegister.globalSector
+  try simp only [aqc_bridge_primeSector, aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffDimension :
@@ -766,7 +777,8 @@ private theorem aqc_bridge_cutoffDimension :
 
 private theorem aqc_bridge_cutoffSectorLabels :
     @cutoffSectorLabels = @TruncatedSieveFlux.QuantumRegister.cutoffSectorLabels := by
-  simp only [cutoffSectorLabels, TruncatedSieveFlux.QuantumRegister.cutoffSectorLabels, aqc_bridge_sectorPeriod, aqc_bridge_cutoffDimension]
+  delta cutoffSectorLabels TruncatedSieveFlux.QuantumRegister.cutoffSectorLabels
+  try simp only [aqc_bridge_sectorPeriod, aqc_bridge_cutoffDimension]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffTotientWeight :
@@ -775,32 +787,38 @@ private theorem aqc_bridge_cutoffTotientWeight :
 
 private theorem aqc_bridge_cutoffProjector :
     @cutoffProjector = @TruncatedSieveFlux.QuantumRegister.cutoffProjector := by
-  simp only [cutoffProjector, TruncatedSieveFlux.QuantumRegister.cutoffProjector, aqc_bridge_globalSector, aqc_bridge_cutoffDimension, aqc_bridge_cutoffSectorLabels]
+  delta cutoffProjector TruncatedSieveFlux.QuantumRegister.cutoffProjector
+  try simp only [aqc_bridge_globalSector, aqc_bridge_cutoffDimension, aqc_bridge_cutoffSectorLabels]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffKetWeight :
     @cutoffKetWeight = @TruncatedSieveFlux.QuantumRegister.cutoffKetWeight := by
-  simp only [cutoffKetWeight, TruncatedSieveFlux.QuantumRegister.cutoffKetWeight, aqc_bridge_cutoffDimension, aqc_bridge_cutoffTotientWeight]
+  delta cutoffKetWeight TruncatedSieveFlux.QuantumRegister.cutoffKetWeight
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffTotientWeight]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffState :
     @cutoffState = @TruncatedSieveFlux.QuantumRegister.cutoffState := by
-  simp only [cutoffState, TruncatedSieveFlux.QuantumRegister.cutoffState, aqc_bridge_cutoffDimension, aqc_bridge_cutoffProjector, aqc_bridge_cutoffKetWeight]
+  delta cutoffState TruncatedSieveFlux.QuantumRegister.cutoffState
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffProjector, aqc_bridge_cutoffKetWeight]
   all_goals rfl
 
 private theorem aqc_bridge_symmetricTranslation :
     @symmetricTranslation = @TruncatedSieveFlux.QuantumRegister.symmetricTranslation := by
-  simp only [symmetricTranslation, TruncatedSieveFlux.QuantumRegister.symmetricTranslation, aqc_bridge_cyclicTranslation, Nat.cast_ofNat]
+  delta symmetricTranslation TruncatedSieveFlux.QuantumRegister.symmetricTranslation
+  try simp only [aqc_bridge_cyclicTranslation, Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_primeThreshold :
     @primeThreshold = @TruncatedSieveFlux.QuantumRegister.primeThreshold := by
-  simp only [primeThreshold, TruncatedSieveFlux.QuantumRegister.primeThreshold, aqc_bridge_primeSector]
+  delta primeThreshold TruncatedSieveFlux.QuantumRegister.primeThreshold
+  try simp only [aqc_bridge_primeSector]
   all_goals rfl
 
 private theorem aqc_bridge_primeCorrelationOperator :
     @primeCorrelationOperator = @TruncatedSieveFlux.QuantumRegister.primeCorrelationOperator := by
-  simp only [primeCorrelationOperator, TruncatedSieveFlux.QuantumRegister.primeCorrelationOperator, aqc_bridge_symmetricTranslation, aqc_bridge_primeThreshold]
+  delta primeCorrelationOperator TruncatedSieveFlux.QuantumRegister.primeCorrelationOperator
+  try simp only [aqc_bridge_symmetricTranslation, aqc_bridge_primeThreshold]
   all_goals rfl
 
 private theorem aqc_bridge_ketOuter :
@@ -809,62 +827,74 @@ private theorem aqc_bridge_ketOuter :
 
 private theorem aqc_bridge_primeCoherenceOperator :
     @primeCoherenceOperator = @TruncatedSieveFlux.QuantumRegister.primeCoherenceOperator := by
-  simp only [primeCoherenceOperator, TruncatedSieveFlux.QuantumRegister.primeCoherenceOperator, aqc_bridge_primeUnitKet, aqc_bridge_symmetricTranslation, aqc_bridge_ketOuter]
+  delta primeCoherenceOperator TruncatedSieveFlux.QuantumRegister.primeCoherenceOperator
+  try simp only [aqc_bridge_primeUnitKet, aqc_bridge_symmetricTranslation, aqc_bridge_ketOuter]
   all_goals rfl
 
 private theorem aqc_bridge_physicalTensorOperator :
     @physicalTensorOperator = @TruncatedSieveFlux.QuantumRegister.physicalTensorOperator := by
-  simp only [physicalTensorOperator, TruncatedSieveFlux.QuantumRegister.physicalTensorOperator, aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
+  delta physicalTensorOperator TruncatedSieveFlux.QuantumRegister.physicalTensorOperator
+  try simp only [aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
   all_goals rfl
 
 private theorem aqc_bridge_correlationLocalFactor :
     @correlationLocalFactor = @TruncatedSieveFlux.QuantumRegister.correlationLocalFactor := by
-  simp only [correlationLocalFactor, TruncatedSieveFlux.QuantumRegister.correlationLocalFactor, aqc_bridge_primeCorrelationOperator]
+  delta correlationLocalFactor TruncatedSieveFlux.QuantumRegister.correlationLocalFactor
+  try simp only [aqc_bridge_primeCorrelationOperator]
   all_goals rfl
 
 private theorem aqc_bridge_globalCorrelationOperator :
     @globalCorrelationOperator = @TruncatedSieveFlux.QuantumRegister.globalCorrelationOperator := by
-  simp only [globalCorrelationOperator, TruncatedSieveFlux.QuantumRegister.globalCorrelationOperator, aqc_bridge_physicalTensorOperator, aqc_bridge_correlationLocalFactor]
+  delta globalCorrelationOperator TruncatedSieveFlux.QuantumRegister.globalCorrelationOperator
+  try simp only [aqc_bridge_physicalTensorOperator, aqc_bridge_correlationLocalFactor]
   all_goals rfl
 
 private theorem aqc_bridge_coherenceLocalFactor :
     @coherenceLocalFactor = @TruncatedSieveFlux.QuantumRegister.coherenceLocalFactor := by
-  simp only [coherenceLocalFactor, TruncatedSieveFlux.QuantumRegister.coherenceLocalFactor, aqc_bridge_primeCRTEquiv, aqc_bridge_primeCoherenceOperator]
+  delta coherenceLocalFactor TruncatedSieveFlux.QuantumRegister.coherenceLocalFactor
+  try simp only [aqc_bridge_primeCRTEquiv, aqc_bridge_primeCoherenceOperator]
   all_goals rfl
 
 private theorem aqc_bridge_globalCoherenceTransition :
     @globalCoherenceTransition = @TruncatedSieveFlux.QuantumRegister.globalCoherenceTransition := by
-  simp only [globalCoherenceTransition, TruncatedSieveFlux.QuantumRegister.globalCoherenceTransition, aqc_bridge_physicalTensorOperator, aqc_bridge_coherenceLocalFactor]
+  delta globalCoherenceTransition TruncatedSieveFlux.QuantumRegister.globalCoherenceTransition
+  try simp only [aqc_bridge_physicalTensorOperator, aqc_bridge_coherenceLocalFactor]
   all_goals rfl
 
 private theorem aqc_bridge_globalCoherenceObservable :
     @globalCoherenceObservable = @TruncatedSieveFlux.QuantumRegister.globalCoherenceObservable := by
-  simp only [globalCoherenceObservable, TruncatedSieveFlux.QuantumRegister.globalCoherenceObservable, aqc_bridge_globalCoherenceTransition, Nat.cast_ofNat]
+  delta globalCoherenceObservable TruncatedSieveFlux.QuantumRegister.globalCoherenceObservable
+  try simp only [aqc_bridge_globalCoherenceTransition, Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_registerNorm :
     @registerNorm = @TruncatedSieveFlux.QuantumRegister.registerNorm := by
-  simp only [registerNorm, TruncatedSieveFlux.QuantumRegister.registerNorm, Nat.cast_ofNat]
+  delta registerNorm TruncatedSieveFlux.QuantumRegister.registerNorm
+  try simp only [Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_registerContraction :
     @registerContraction = @TruncatedSieveFlux.QuantumRegister.registerContraction := by
-  simp only [registerContraction, TruncatedSieveFlux.QuantumRegister.registerContraction, aqc_bridge_registerNorm]
+  delta registerContraction TruncatedSieveFlux.QuantumRegister.registerContraction
+  try simp only [aqc_bridge_registerNorm]
   all_goals rfl
 
 private theorem aqc_bridge_pureBasisDephase :
     @pureBasisDephase = @TruncatedSieveFlux.QuantumRegister.pureBasisDephase := by
-  simp only [pureBasisDephase, TruncatedSieveFlux.QuantumRegister.pureBasisDephase, aqc_bridge_ketPair, aqc_bridge_ketOuter]
+  delta pureBasisDephase TruncatedSieveFlux.QuantumRegister.pureBasisDephase
+  try simp only [aqc_bridge_ketPair, aqc_bridge_ketOuter]
   all_goals rfl
 
 private theorem aqc_bridge_productRegisterKet :
     @productRegisterKet = @TruncatedSieveFlux.QuantumRegister.productRegisterKet := by
-  simp only [productRegisterKet, TruncatedSieveFlux.QuantumRegister.productRegisterKet, aqc_bridge_primeCRTEquiv]
+  delta productRegisterKet TruncatedSieveFlux.QuantumRegister.productRegisterKet
+  try simp only [aqc_bridge_primeCRTEquiv]
   all_goals rfl
 
 private theorem aqc_bridge_productFourierKet :
     @productFourierKet = @TruncatedSieveFlux.QuantumRegister.productFourierKet := by
-  simp only [productFourierKet, TruncatedSieveFlux.QuantumRegister.productFourierKet, aqc_bridge_productRegisterKet]
+  delta productFourierKet TruncatedSieveFlux.QuantumRegister.productFourierKet
+  try simp only [aqc_bridge_productRegisterKet]
   all_goals rfl
 
 private theorem aqc_bridge_coordinateBipartition :
@@ -887,42 +917,50 @@ private theorem aqc_bridge_partialTraceKetOuter :
 
 private theorem aqc_bridge_cutoffPrimeReducedState :
     @cutoffPrimeReducedState = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedState := by
-  simp only [cutoffPrimeReducedState, TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedState, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_primeBipartitionEquiv, aqc_bridge_partialTraceKetOuter]
+  delta cutoffPrimeReducedState TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedState
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_primeBipartitionEquiv, aqc_bridge_partialTraceKetOuter]
   all_goals rfl
 
 private theorem aqc_bridge_primeSectorVector :
     @primeSectorVector = @TruncatedSieveFlux.QuantumRegister.primeSectorVector := by
-  simp only [primeSectorVector, TruncatedSieveFlux.QuantumRegister.primeSectorVector, aqc_bridge_primeUnitKet, aqc_bridge_primeCRTEquiv]
+  delta primeSectorVector TruncatedSieveFlux.QuantumRegister.primeSectorVector
+  try simp only [aqc_bridge_primeUnitKet, aqc_bridge_primeCRTEquiv]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffPrimeReducedEntry :
     @cutoffPrimeReducedEntry = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedEntry := by
-  simp only [cutoffPrimeReducedEntry, TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedEntry, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState, aqc_bridge_primeSectorVector]
+  delta cutoffPrimeReducedEntry TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedEntry
+  try simp only [aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState, aqc_bridge_primeSectorVector]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffPrimeSectorVector :
     @cutoffPrimeSectorVector = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeSectorVector := by
-  simp only [cutoffPrimeSectorVector, TruncatedSieveFlux.QuantumRegister.cutoffPrimeSectorVector, aqc_bridge_cutoffDimension, aqc_bridge_primeSectorVector]
+  delta cutoffPrimeSectorVector TruncatedSieveFlux.QuantumRegister.cutoffPrimeSectorVector
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_primeSectorVector]
   all_goals rfl
 
 private theorem aqc_bridge_cutoffPrimePurity :
     @cutoffPrimePurity = @TruncatedSieveFlux.QuantumRegister.cutoffPrimePurity := by
-  simp only [cutoffPrimePurity, TruncatedSieveFlux.QuantumRegister.cutoffPrimePurity, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState]
+  delta cutoffPrimePurity TruncatedSieveFlux.QuantumRegister.cutoffPrimePurity
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState]
   all_goals rfl
 
 private theorem aqc_bridge_localFourierRoot :
     @localFourierRoot = @TruncatedSieveFlux.QuantumRegister.localFourierRoot := by
-  simp only [localFourierRoot, TruncatedSieveFlux.QuantumRegister.localFourierRoot, Nat.cast_ofNat]
+  delta localFourierRoot TruncatedSieveFlux.QuantumRegister.localFourierRoot
+  try simp only [Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_localFourierKet :
     @localFourierKet = @TruncatedSieveFlux.QuantumRegister.localFourierKet := by
-  simp only [localFourierKet, TruncatedSieveFlux.QuantumRegister.localFourierKet, aqc_bridge_localFourierRoot]
+  delta localFourierKet TruncatedSieveFlux.QuantumRegister.localFourierKet
+  try simp only [aqc_bridge_localFourierRoot]
   all_goals rfl
 
 private theorem aqc_bridge_canonicalProductFourierDephase :
     @canonicalProductFourierDephase = @TruncatedSieveFlux.QuantumRegister.canonicalProductFourierDephase := by
-  simp only [canonicalProductFourierDephase, TruncatedSieveFlux.QuantumRegister.canonicalProductFourierDephase, aqc_bridge_pureBasisDephase, aqc_bridge_productFourierKet, aqc_bridge_localFourierKet]
+  delta canonicalProductFourierDephase TruncatedSieveFlux.QuantumRegister.canonicalProductFourierDephase
+  try simp only [aqc_bridge_pureBasisDephase, aqc_bridge_productFourierKet, aqc_bridge_localFourierKet]
   all_goals rfl
 
 private theorem aqc_bridge_groupCoordinateEquiv :
@@ -941,7 +979,8 @@ private theorem aqc_bridge_groupBipartitionEquiv :
 
 private theorem aqc_bridge_cutoffGroupSeparable :
     @cutoffGroupSeparable = @TruncatedSieveFlux.QuantumRegister.cutoffGroupSeparable := by
-  simp only [cutoffGroupSeparable, TruncatedSieveFlux.QuantumRegister.cutoffGroupSeparable, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_groupBipartitionEquiv]
+  delta cutoffGroupSeparable TruncatedSieveFlux.QuantumRegister.cutoffGroupSeparable
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_groupBipartitionEquiv]
   all_goals rfl
 
 private theorem aqc_bridge_restrictedTotientSum :
@@ -954,37 +993,44 @@ private theorem aqc_bridge_localWindow :
 
 private theorem aqc_bridge_localCenteredSignal :
     @localCenteredSignal = @TruncatedSieveFlux.ArithmeticQuantum.localCenteredSignal := by
-  simp only [localCenteredSignal, TruncatedSieveFlux.ArithmeticQuantum.localCenteredSignal, aqc_bridge_moebiusReal, aqc_bridge_centeredModularFraction, aqc_bridge_localWindow]
+  delta localCenteredSignal TruncatedSieveFlux.ArithmeticQuantum.localCenteredSignal
+  try simp only [aqc_bridge_moebiusReal, aqc_bridge_centeredModularFraction, aqc_bridge_localWindow]
   all_goals rfl
 
 private theorem aqc_bridge_localCrossMoment :
     @localCrossMoment = @TruncatedSieveFlux.ArithmeticQuantum.localCrossMoment := by
-  simp only [localCrossMoment, TruncatedSieveFlux.ArithmeticQuantum.localCrossMoment, aqc_bridge_localCenteredSignal]
+  delta localCrossMoment TruncatedSieveFlux.ArithmeticQuantum.localCrossMoment
+  try simp only [aqc_bridge_localCenteredSignal]
   all_goals rfl
 
 private theorem aqc_bridge_normalizedLocalCovariance :
     @normalizedLocalCovariance = @TruncatedSieveFlux.ArithmeticQuantum.normalizedLocalCovariance := by
-  simp only [normalizedLocalCovariance, TruncatedSieveFlux.ArithmeticQuantum.normalizedLocalCovariance, aqc_bridge_localCrossMoment]
+  delta normalizedLocalCovariance TruncatedSieveFlux.ArithmeticQuantum.normalizedLocalCovariance
+  try simp only [aqc_bridge_localCrossMoment]
   all_goals rfl
 
 private theorem aqc_bridge_localCovarianceCoefficient :
     @localCovarianceCoefficient = @TruncatedSieveFlux.ArithmeticQuantum.localCovarianceCoefficient := by
-  simp only [localCovarianceCoefficient, TruncatedSieveFlux.ArithmeticQuantum.localCovarianceCoefficient, aqc_bridge_moebiusReal, aqc_bridge_squarefreeDensity, Nat.cast_ofNat]
+  delta localCovarianceCoefficient TruncatedSieveFlux.ArithmeticQuantum.localCovarianceCoefficient
+  try simp only [aqc_bridge_moebiusReal, aqc_bridge_squarefreeDensity, Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_localVariance :
     @localVariance = @TruncatedSieveFlux.ArithmeticQuantum.localVariance := by
-  simp only [localVariance, TruncatedSieveFlux.ArithmeticQuantum.localVariance, aqc_bridge_normalizedLocalCovariance]
+  delta localVariance TruncatedSieveFlux.ArithmeticQuantum.localVariance
+  try simp only [aqc_bridge_normalizedLocalCovariance]
   all_goals rfl
 
 private theorem aqc_bridge_localCorrelation :
     @localCorrelation = @TruncatedSieveFlux.ArithmeticQuantum.localCorrelation := by
-  simp only [localCorrelation, TruncatedSieveFlux.ArithmeticQuantum.localCorrelation, aqc_bridge_normalizedLocalCovariance, aqc_bridge_localVariance]
+  delta localCorrelation TruncatedSieveFlux.ArithmeticQuantum.localCorrelation
+  try simp only [aqc_bridge_normalizedLocalCovariance, aqc_bridge_localVariance]
   all_goals rfl
 
 private theorem aqc_bridge_classicalCorrelationCoefficient :
     @classicalCorrelationCoefficient = @TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient := by
-  simp only [classicalCorrelationCoefficient, TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient, aqc_bridge_moebiusReal]
+  delta classicalCorrelationCoefficient TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient
+  try simp only [aqc_bridge_moebiusReal]
   all_goals rfl
 
 private theorem aqc_bridge_localRate :
@@ -993,7 +1039,8 @@ private theorem aqc_bridge_localRate :
 
 private theorem aqc_bridge_classicalRateConstant :
     @classicalRateConstant = @TruncatedSieveFlux.ArithmeticQuantum.classicalRateConstant := by
-  simp only [classicalRateConstant, TruncatedSieveFlux.ArithmeticQuantum.classicalRateConstant, aqc_bridge_localCovarianceCoefficient, Nat.cast_ofNat]
+  delta classicalRateConstant TruncatedSieveFlux.ArithmeticQuantum.classicalRateConstant
+  try simp only [aqc_bridge_localCovarianceCoefficient, Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_localCommonPeriod :
@@ -1002,48 +1049,59 @@ private theorem aqc_bridge_localCommonPeriod :
 
 private theorem aqc_bridge_optimalLocalWindow :
     @optimalLocalWindow = @TruncatedSieveFlux.ArithmeticQuantum.optimalLocalWindow := by
-  simp only [optimalLocalWindow, TruncatedSieveFlux.ArithmeticQuantum.optimalLocalWindow, Nat.cast_ofNat]
+  delta optimalLocalWindow TruncatedSieveFlux.ArithmeticQuantum.optimalLocalWindow
+  try simp only [Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_restrictedTotientRatioLimit :
     @restrictedTotientRatioLimit = @TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioLimit := by
-  simp only [restrictedTotientRatioLimit, TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioLimit, aqc_bridge_squarefreeDensity]
+  delta restrictedTotientRatioLimit TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioLimit
+  try simp only [aqc_bridge_squarefreeDensity]
   all_goals rfl
 
 private theorem aqc_bridge_restrictedTotientRatioErrorConstant :
     @restrictedTotientRatioErrorConstant = @TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioErrorConstant := by
-  simp only [restrictedTotientRatioErrorConstant, TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioErrorConstant, aqc_bridge_squarefreeDensity, aqc_bridge_restrictedTotientRatioLimit, Nat.cast_ofNat]
+  delta restrictedTotientRatioErrorConstant TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioErrorConstant
+  try simp only [aqc_bridge_squarefreeDensity, aqc_bridge_restrictedTotientRatioLimit, Nat.cast_ofNat]
   all_goals rfl
 
 private theorem aqc_bridge_physicalCorrelationExpectation :
     @physicalCorrelationExpectation = @TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationExpectation := by
-  simp only [physicalCorrelationExpectation, TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationExpectation, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCorrelationOperator]
+  delta physicalCorrelationExpectation TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationExpectation
+  try simp only [aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCorrelationOperator]
   all_goals rfl
 
 private theorem aqc_bridge_physicalCoherenceExpectation :
     @physicalCoherenceExpectation = @TruncatedSieveFlux.ArithmeticQuantum.physicalCoherenceExpectation := by
-  simp only [physicalCoherenceExpectation, TruncatedSieveFlux.ArithmeticQuantum.physicalCoherenceExpectation, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCoherenceObservable]
+  delta physicalCoherenceExpectation TruncatedSieveFlux.ArithmeticQuantum.physicalCoherenceExpectation
+  try simp only [aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCoherenceObservable]
   all_goals rfl
 
 private theorem aqc_bridge_physicalCorrelationRateConstant :
     @physicalCorrelationRateConstant = @TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationRateConstant := by
-  simp only [physicalCorrelationRateConstant, TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationRateConstant, aqc_bridge_moebiusReal, aqc_bridge_restrictedTotientRatioErrorConstant]
+  delta physicalCorrelationRateConstant TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationRateConstant
+  try simp only [aqc_bridge_moebiusReal, aqc_bridge_restrictedTotientRatioErrorConstant]
   all_goals rfl
 
 private theorem aqc_bridge_physicalPrimePurity :
     @physicalPrimePurity = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimePurity := by
-  simp only [physicalPrimePurity, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimePurity, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimePurity]
+  delta physicalPrimePurity TruncatedSieveFlux.ArithmeticQuantum.physicalPrimePurity
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimePurity]
   all_goals rfl
 
 private theorem aqc_bridge_physicalPrimeLinearEntropy :
     @physicalPrimeLinearEntropy = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeLinearEntropy := by
-  simp only [physicalPrimeLinearEntropy, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeLinearEntropy, aqc_bridge_physicalPrimePurity]
+  delta physicalPrimeLinearEntropy TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeLinearEntropy
+  try simp only [aqc_bridge_physicalPrimePurity]
   all_goals rfl
 
 private theorem aqc_bridge_physicalPrimeReducedEntry :
     @physicalPrimeReducedEntry = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeReducedEntry := by
-  simp only [physicalPrimeReducedEntry, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeReducedEntry, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedEntry]
+  delta physicalPrimeReducedEntry TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeReducedEntry
+  try simp only [aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedEntry]
   all_goals rfl
+
+end BridgeProofs
 
 /-! ## Selected theorems -/
 
