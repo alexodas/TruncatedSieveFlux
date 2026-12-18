@@ -2073,6 +2073,11 @@ theorem cutoffSector_sum_totient (B : ℕ) :
 def cutoffTotientWeight (B : ℕ) : ℕ :=
   ∑ d ∈ Finset.Icc 1 B, Nat.totient d
 
+/-- Export the finite arithmetic expression of the retained spectral weight
+without requiring clients to unfold the register module's definition. -/
+theorem cutoffTotientWeight_eq_sum (B : ℕ) :
+    cutoffTotientWeight B = ∑ d ∈ Finset.Icc 1 B, Nat.totient d := rfl
+
 theorem cutoffTotientWeight_pos (B : ℕ) (hB : 0 < B) :
     0 < cutoffTotientWeight B := by
   have hm : 1 ∈ Finset.Icc 1 B := Finset.mem_Icc.mpr ⟨le_rfl, hB⟩
@@ -5195,6 +5200,13 @@ of two local period exponents in the exact reduced matrix. -/
 noncomputable def cutoffPrimeTotientRatio (B p j : ℕ) : ℝ :=
   (∑ m ∈ Finset.Icc 1 (B/(p^j)), if m.Coprime p then (Nat.totient m : ℝ) else 0) /
     (cutoffTotientWeight B : ℝ)
+
+/-- Export the real shell-ratio formula without introducing a dependency
+from the physical register to the classical arithmetic module. -/
+theorem cutoffPrimeTotientRatio_eq_sum (B p j : ℕ) :
+    cutoffPrimeTotientRatio B p j =
+      (∑ m ∈ Finset.Icc 1 (B/(p^j)), if m.Coprime p then (Nat.totient m : ℝ) else 0) /
+        (cutoffTotientWeight B : ℝ) := rfl
 
 theorem cutoffPrimeReducedEntry_real (B : ℕ) (hB : 0 < B)
     (p : (cutoffDimension B).primeFactors)

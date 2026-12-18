@@ -2296,7 +2296,7 @@ open scoped Matrix
 physical spectral subspace. -/
 theorem cutoffTotientWeight_real (B : ℕ) :
     (cutoffTotientWeight B : ℝ) = restrictedTotientSum B 1 := by
-  simp [cutoffTotientWeight, restrictedTotientSum, Nat.cast_sum]
+  simp [cutoffTotientWeight_eq_sum, restrictedTotientSum, Nat.cast_sum]
 
 /-- Cast the real restricted sum to the complex scalar field used by
 the independently defined physical register. -/
@@ -2359,7 +2359,7 @@ ratio for which both the uniform bound and the fixed-divisor limit hold. -/
 theorem cutoffPrimeTotientRatio_eq_restricted (B p j : ℕ) :
     cutoffPrimeTotientRatio B p j =
       restrictedTotientSum (B/(p^j)) p / restrictedTotientSum B 1 := by
-  rw [← cutoffTotientWeight_real B] <;> rfl
+  rw [cutoffPrimeTotientRatio_eq_sum, ← cutoffTotientWeight_real B] <;> rfl
 
 /-- The scaled quantum limiting coefficient equals the classical
 coefficient, using the already verified classical covariance ratio. -/
