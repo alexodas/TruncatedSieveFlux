@@ -5074,5 +5074,310 @@ theorem cutoffPrimeReducedEntry_exact (B : ℕ) (hB : 0 < B)
       rw [← Finset.sum_filter, Finset.mul_sum, Finset.sum_div]
 
 
+/-! ## Physical purity and arithmetic shells of the prime reduced state -/
+
+/-- Reconstruction from the matrix coefficients of a specified finite
+family of kets. It is the identity on the span of their outer products
+when the family is orthonormal; completeness is not assumed. -/
+noncomputable def ketFamilyReconstruction (N : ℕ) {ι : Type*} [Fintype ι]
+    (b : ι → Fin N → ℂ) : RegisterMatrix N →ₗ[ℂ] RegisterMatrix N where
+  toFun A := ∑ i, ∑ j, (ketPair N (b i) (A *ᵥ b j)) • ketOuter N (b i) (b j)
+  map_add' A B := by
+    simp only [Matrix.add_mulVec, ketPair_add_right, add_smul, Finset.sum_add_distrib]
+  map_smul' c A := by
+    simp only [RingHom.id_apply, Matrix.smul_mulVec, ketPair_smul_right,
+      mul_smul, Finset.smul_sum]
+
+theorem ketFamilyReconstruction_rankOne (N : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : ι → Fin N → ℂ) (hb : ∀ i j, ketPair N (b i) (b j) = if i = j then 1 else 0)
+    (j k : ι) :
+    ketFamilyReconstruction N b (ketOuter N (b j) (b k)) = ketOuter N (b j) (b k) := by
+  classical
+  change (∑ i, ∑ l, (ketPair N (b i) (ketOuter N (b j) (b k) *ᵥ b l)) •
+    ketOuter N (b i) (b l)) = _
+  rw [Finset.sum_eq_single j]
+  · rw [Finset.sum_eq_single k]
+    · simp only [ketOuter_mulVec, ketPair_smul_right, hb, if_pos rfl, one_mul, one_smul]
+    · intro l _ hl
+      rw [ketOuter_mulVec, ketPair_smul_right, hb k l, if_neg (Ne.symm hl),
+        zero_mul, zero_smul]
+    · simp
+  · intro i _ hi
+    apply Finset.sum_eq_zero
+    intro l _
+    rw [ketOuter_mulVec, ketPair_smul_right, hb i j, if_neg hi, mul_zero, zero_smul]
+  · simp
+
+/-- The selected local sector family, at the physical origin. -/
+noncomputable def cutoffPrimeSectorVector (B : ℕ) (p : (cutoffDimension B).primeFactors)
+    (i : Fin ((cutoffDimension B).factorization p+1)) :
+    Fin (primeRegisterDim (cutoffDimension B) p) → ℂ :=
+  primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p i
+    ⟨0, cutoffDimension_pos B⟩
+
+theorem cutoffPrimeSectorVector_pair (B : ℕ) (p : (cutoffDimension B).primeFactors)
+    (i j : Fin ((cutoffDimension B).factorization p+1)) :
+    ketPair (primeRegisterDim (cutoffDimension B) p)
+      (cutoffPrimeSectorVector B p i) (cutoffPrimeSectorVector B p j) =
+      if i = j then 1 else 0 :=
+  primeSectorVector_pair _ _ p i j _
+
+/-- The full physical reduced operator is reconstructed by its
+coefficients in the orthonormal family of local period vectors.
+In particular no additional orthogonal directions contribute to its trace. -/
+theorem cutoffPrimeReducedState_reconstruction (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    cutoffPrimeReducedState B p =
+      ∑ i : Fin ((cutoffDimension B).factorization p+1),
+        ∑ j : Fin ((cutoffDimension B).factorization p+1),
+          (cutoffPrimeReducedEntry B p i j) •
+            ketOuter (primeRegisterDim (cutoffDimension B) p)
+              (cutoffPrimeSectorVector B p i) (cutoffPrimeSectorVector B p j) := by
+  classical
+  let R := ketFamilyReconstruction (primeRegisterDim (cutoffDimension B) p)
+    (cutoffPrimeSectorVector B p)
+  have he : R (cutoffPrimeReducedState B p) = cutoffPrimeReducedState B p := by
+    rw [cutoffPrimeReducedState_expansion B hB p]
+    simp only [map_sum, map_smul]
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro k _
+    congr 1
+    by_cases h : ∀ q : ComplementIndex p, j q.val = k q.val
+    · rw [if_pos h]
+      change ketFamilyReconstruction _ (cutoffPrimeSectorVector B p)
+          (ketOuter _ (cutoffPrimeSectorVector B p (j p)) (cutoffPrimeSectorVector B p (k p))) =
+        ketOuter _ (cutoffPrimeSectorVector B p (j p)) (cutoffPrimeSectorVector B p (k p))
+      exact ketFamilyReconstruction_rankOne _ _ (cutoffPrimeSectorVector_pair B p) _ _
+    · rw [if_neg h, map_zero]
+  exact he.symm
+
+theorem trace_mul_ketOuter (N : ℕ) (A : RegisterMatrix N) (u v : Fin N → ℂ) :
+    Matrix.trace (A * ketOuter N u v) = ketPair N v (A *ᵥ u) := by
+  classical
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ketOuter, Matrix.of_apply,
+    ketPair_apply, Matrix.mulVec, dotProduct, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Purity of the actual reduced state is the trace of its square,
+computed without assuming the sector family is a complete basis. -/
+theorem cutoffPrimeReducedState_purity_sum (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    Matrix.trace (cutoffPrimeReducedState B p * cutoffPrimeReducedState B p) =
+      ∑ i : Fin ((cutoffDimension B).factorization p+1),
+        ∑ j : Fin ((cutoffDimension B).factorization p+1),
+          cutoffPrimeReducedEntry B p i j * cutoffPrimeReducedEntry B p j i := by
+  classical
+  let A := cutoffPrimeReducedState B p
+  calc
+    _ = Matrix.trace (A * (∑ i : Fin ((cutoffDimension B).factorization p+1),
+        ∑ j : Fin ((cutoffDimension B).factorization p+1),
+          (cutoffPrimeReducedEntry B p i j) •
+            ketOuter (primeRegisterDim (cutoffDimension B) p)
+              (cutoffPrimeSectorVector B p i) (cutoffPrimeSectorVector B p j))) :=
+      congrArg (fun M => Matrix.trace (A * M)) (cutoffPrimeReducedState_reconstruction B hB p)
+    _ = _ := by
+      rw [Matrix.mul_sum, Matrix.trace_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Matrix.mul_sum, Matrix.trace_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [Matrix.mul_smul, Matrix.trace_smul, trace_mul_ketOuter] <;> rfl
+
+/-- The real restricted totient ratio which occurs at the maximum
+of two local period exponents in the exact reduced matrix. -/
+noncomputable def cutoffPrimeTotientRatio (B p j : ℕ) : ℝ :=
+  (∑ m ∈ Finset.Icc 1 (B/(p^j)), if m.Coprime p then (Nat.totient m : ℝ) else 0) /
+    (cutoffTotientWeight B : ℝ)
+
+theorem cutoffPrimeReducedEntry_real (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i l =
+      ((Real.sqrt (Nat.totient ((p : ℕ)^i.val) : ℝ) *
+        Real.sqrt (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i.val l.val) : ℝ) : ℂ) := by
+  classical
+  rw [cutoffPrimeReducedEntry_exact B hB p i l]
+  unfold cutoffPrimeTotientRatio
+  have he : ((∑ m ∈ Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val))),
+      if m.Coprime (p : ℕ) then (Nat.totient m : ℝ) else 0 : ℝ) : ℂ) =
+      ∑ m ∈ Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val))),
+        if m.Coprime (p : ℕ) then (Nat.totient m : ℂ) else 0 := by
+    push_cast <;> (apply Finset.sum_congr rfl; intro m _;
+      by_cases hm : m.Coprime (p : ℕ) <;> simp [hm])
+  rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_div, he]
+  push_cast <;> ring
+
+/-- All reduced sector entries are real and their products in the
+trace of the square are totient weights times a squared ratio. -/
+theorem cutoffPrimeReducedEntry_product (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors)
+    (i l : Fin ((cutoffDimension B).factorization p+1)) :
+    cutoffPrimeReducedEntry B p i l * cutoffPrimeReducedEntry B p l i =
+      (((Nat.totient ((p : ℕ)^i.val) : ℝ) *
+        (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i.val l.val)^2 : ℝ) : ℂ) := by
+  rw [cutoffPrimeReducedEntry_real B hB p i l, cutoffPrimeReducedEntry_real B hB p l i,
+    max_comm l.val i.val, ← Complex.ofReal_mul]
+  congr 1
+  calc
+    _ = Real.sqrt (Nat.totient ((p : ℕ)^i.val) : ℝ)^2 *
+        Real.sqrt (Nat.totient ((p : ℕ)^l.val) : ℝ)^2 *
+          cutoffPrimeTotientRatio B p (max i.val l.val)^2 := by ring
+    _ = _ := by rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+
+/-- Real purity and linear entropy of the independently constructed
+prime reduced physical density operator. -/
+noncomputable def cutoffPrimePurity (B : ℕ) (p : (cutoffDimension B).primeFactors) : ℝ :=
+  (Matrix.trace (cutoffPrimeReducedState B p * cutoffPrimeReducedState B p)).re
+
+noncomputable def cutoffPrimeLinearEntropy (B : ℕ) (p : (cutoffDimension B).primeFactors) : ℝ :=
+  1 - cutoffPrimePurity B p
+
+theorem cutoffPrimePurity_exact (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    cutoffPrimePurity B p =
+      ∑ i : Fin ((cutoffDimension B).factorization p+1),
+        ∑ l : Fin ((cutoffDimension B).factorization p+1),
+          (Nat.totient ((p : ℕ)^i.val) : ℝ) * (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+            cutoffPrimeTotientRatio B p (max i.val l.val)^2 := by
+  classical
+  unfold cutoffPrimePurity
+  rw [cutoffPrimeReducedState_purity_sum B hB p]
+  simp_rw [cutoffPrimeReducedEntry_product B hB p]
+  have he : ((∑ i : Fin ((cutoffDimension B).factorization p+1),
+      ∑ l : Fin ((cutoffDimension B).factorization p+1),
+        (Nat.totient ((p : ℕ)^i.val) : ℝ) * (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i.val l.val)^2 : ℝ) : ℂ) =
+      ∑ i : Fin ((cutoffDimension B).factorization p+1),
+        ∑ l : Fin ((cutoffDimension B).factorization p+1),
+          (((Nat.totient ((p : ℕ)^i.val) : ℝ) * (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+            cutoffPrimeTotientRatio B p (max i.val l.val)^2 : ℝ) : ℂ) := by
+    push_cast <;> rfl
+  rw [← he, Complex.ofReal_re]
+
+/-- Sum over a square of indices, grouped by the larger index.
+The cumulative weight squared counts the entire square, so the
+difference of successive squares is exactly its outer shell. -/
+theorem sum_max_weighted_range (r : ℕ) (w g : ℕ → ℝ) :
+    (∑ i ∈ Finset.range r, ∑ j ∈ Finset.range r, w i*w j*g (max i j)) =
+      ∑ k ∈ Finset.range r,
+        ((∑ i ∈ Finset.range (k+1), w i)^2 - (∑ i ∈ Finset.range k, w i)^2) * g k := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    rw [Finset.sum_range_succ (fun i => ∑ j ∈ Finset.range (r+1), w i*w j*g (max i j)),
+      Finset.sum_range_succ (fun k =>
+        ((∑ i ∈ Finset.range (k+1), w i)^2 - (∑ i ∈ Finset.range k, w i)^2) * g k)]
+    have hl : (∑ i ∈ Finset.range r, ∑ j ∈ Finset.range (r+1), w i*w j*g (max i j)) =
+        (∑ i ∈ Finset.range r, ∑ j ∈ Finset.range r, w i*w j*g (max i j)) +
+          (∑ i ∈ Finset.range r, w i)*w r*g r := by
+      calc
+        _ = ∑ i ∈ Finset.range r,
+            ((∑ j ∈ Finset.range r, w i*w j*g (max i j)) + w i*w r*g r) := by
+          apply Finset.sum_congr rfl
+          intro i hi
+          rw [Finset.sum_range_succ, max_eq_right (Finset.mem_range.mp hi).le]
+        _ = _ := by simp only [Finset.sum_add_distrib, Finset.sum_mul]
+    have hr : (∑ j ∈ Finset.range (r+1), w r*w j*g (max r j)) =
+        w r*(∑ j ∈ Finset.range r, w j)*g r + w r*w r*g r := by
+      rw [Finset.sum_range_succ, max_self]
+      congr 1
+      rw [Finset.mul_sum, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [max_eq_left (Finset.mem_range.mp hj).le]
+    rw [hl, hr, ih, Finset.sum_range_succ (fun i => w i)]
+    ring
+
+/-- The total totient multiplicity of the local periods through p^j
+is exactly the dimension of that period register. -/
+theorem primePowerTotient_cumulative (p j : ℕ) (hp : p.Prime) :
+    (∑ i ∈ Finset.range (j+1), (Nat.totient (p^i) : ℝ)) = (p : ℝ)^j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [Finset.sum_range_succ, ih, Nat.totient_prime_pow_succ hp,
+      Nat.cast_mul, Nat.cast_sub hp.pos]
+    push_cast
+    rw [pow_succ]
+    ring
+
+/-- The arithmetic weight of the shell with maximum exponent j. -/
+noncomputable def primePurityShellWeight (p j : ℕ) : ℝ :=
+  if j = 0 then 1 else ((p : ℝ)^j)^2 - ((p : ℝ)^(j-1))^2
+
+theorem primePurityShellWeight_eq_cumulative (p j : ℕ) (hp : p.Prime) :
+    ((∑ i ∈ Finset.range (j+1), (Nat.totient (p^i) : ℝ))^2 -
+      (∑ i ∈ Finset.range j, (Nat.totient (p^i) : ℝ))^2) = primePurityShellWeight p j := by
+  cases j with
+  | zero => simp [primePurityShellWeight]
+  | succ j =>
+    rw [primePowerTotient_cumulative p (j+1) hp, primePowerTotient_cumulative p j hp]
+    simp [primePurityShellWeight]
+
+/-- Exact one-dimensional shell formula for the physical purity. -/
+theorem cutoffPrimePurity_shell (B : ℕ) (hB : 0 < B)
+    (p : (cutoffDimension B).primeFactors) :
+    cutoffPrimePurity B p =
+      ∑ j ∈ Finset.range ((cutoffDimension B).factorization p+1),
+        primePurityShellWeight p j * cutoffPrimeTotientRatio B p j^2 := by
+  classical
+  let r := (cutoffDimension B).factorization p+1
+  have he : cutoffPrimePurity B p =
+      ∑ i ∈ Finset.range r, ∑ l ∈ Finset.range r,
+        (Nat.totient ((p : ℕ)^i) : ℝ) * (Nat.totient ((p : ℕ)^l) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i l)^2 := by
+    rw [cutoffPrimePurity_exact B hB p]
+    change (∑ i : Fin r, ∑ l : Fin r,
+        (Nat.totient ((p : ℕ)^i.val) : ℝ) * (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i.val l.val)^2) = _
+    rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => ∑ l : Fin r,
+        (Nat.totient ((p : ℕ)^i) : ℝ) * (Nat.totient ((p : ℕ)^l.val) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i l.val)^2)]
+    apply Finset.sum_congr rfl
+    intro i _
+    exact Fin.sum_univ_eq_sum_range (fun l : ℕ =>
+        (Nat.totient ((p : ℕ)^i) : ℝ) * (Nat.totient ((p : ℕ)^l) : ℝ) *
+          cutoffPrimeTotientRatio B p (max i l)^2)
+  rw [he, sum_max_weighted_range r (fun i => (Nat.totient ((p : ℕ)^i) : ℝ))
+    (fun j => cutoffPrimeTotientRatio B p j^2)]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [primePurityShellWeight_eq_cumulative _ j (Nat.prime_of_mem_primeFactors p.property)]
+
+/-- The nonzero limiting purity shells telescope after the squared
+geometric decay from the arithmetic totient ratios is inserted. -/
+theorem primePurityShellWeight_scaled_succ (p j : ℕ) (hp : 0 < p) :
+    primePurityShellWeight p (j+1) * (1 / ((p : ℝ)^(j+1))^2)^2 =
+      1 / ((p : ℝ)^(j+1))^2 - 1 / ((p : ℝ)^(j+2))^2 := by
+  unfold primePurityShellWeight
+  rw [if_neg (by omega : j+1 ≠ 0), show j+1-1 = j by omega,
+    show j+2 = j+1+1 by omega, pow_succ (p : ℝ) (j+1), pow_succ (p : ℝ) j]
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+  have hj0 : (p : ℝ)^j ≠ 0 := pow_ne_zero _ hp0
+  field_simp [hp0, hj0] <;> ring
+
+/-- Finite geometric shell sum for the limiting kernel, before the
+common density ratio is squared. This determines its total mass as
+1 + p^(-2) when p is prime, with an explicit tail. -/
+theorem primePurityShellWeight_scaled_sum (p r : ℕ) (hp : 0 < p) :
+    (∑ j ∈ Finset.range (r+1),
+      primePurityShellWeight p j * (1 / ((p : ℝ)^j)^2)^2) =
+      1 + 1/(p : ℝ)^2 - 1/((p : ℝ)^(r+1))^2 := by
+  induction r with
+  | zero => simp [primePurityShellWeight]
+  | succ r ih =>
+    rw [Finset.sum_range_succ, ih, primePurityShellWeight_scaled_succ p r hp]
+    ring
+
+
 end QuantumRegister
 end TruncatedSieveFlux
