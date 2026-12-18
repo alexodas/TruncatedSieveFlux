@@ -36,10 +36,16 @@ status:
     The substantive three elected declarations and general mesoscopic comparison
     passed the pinned Lean build and module kernel replay in run 50271340558
     at commit 2d806f5fbabb267174dba996bf97ec94fa7c3945.
-    The independent comparison package is a draft pending compilation and
-    strict comparison; no registration or scientific promotion is claimed.
-    The solution source has no proof placeholders; its transitive verification
-    and the foundational allowlist remain to be confirmed by Comparator.
+    The strict three-theorem independent comparison passed at commit
+    b8dda14195aee1dc607d2b132d5c76a16b394c96 in run 50299092648
+    (job 155148509026): https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50299092648/job/155148509026.
+    Lean, NanoDa and con-ron accepted the solution; con-ron verified 63709
+    declarations. The definition-target list was empty and the permitted axioms
+    were propext, Quot.sound and Classical.choice. No proof placeholders occur
+    in the solution; the comparison accepted its exported proof closure under
+    that allowlist. Actual axiom use has not been separately tabulated per theorem.
+    The candidate compiled; full repository replay passed earlier, not on this
+    final candidate-only head. No registration or scientific promotion is claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -72,24 +78,26 @@ fidelity:
     independently of the research modules. The first selected declaration
     includes the verified companion general mesoscopic bound and R(1)=1.
     The other two retain the exact elected hypotheses and conclusions.
-    The definitions are fixed, including their structural proofs.
+    The definitions are fixed, including their structural proofs. The Solution
+    uses 76 private, kernel-checked equality bridges to transfer the existing
+    substantive theorems to the independently fixed definitions.
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Independent Comparator verification pending. No claim of originality or mathematical priority."
+  notes: "Strict independent Comparator passed in all three kernels. Independent human specialist review, originality and mathematical priority remain open."
 alignment:
   namespace: "TruncatedSieveFluxAQCComparator"
   statements:
     - source: "Classical–quantum correlation correspondence"
       lean: "TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem"
       module: "AQCChallenge"
-      status: "substantive proof verified; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "Arithmetic entanglement"
       lean: "TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem"
       module: "AQCChallenge"
-      status: "substantive proof verified; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
     - source: "Möbius quantum coherence"
       lean: "TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"
       module: "AQCChallenge"
-      status: "substantive proof verified; independent comparison pending"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
 acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."
