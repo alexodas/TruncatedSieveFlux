@@ -6,7 +6,7 @@
 
 **M012 — The Arithmetic–Quantum Correspondence (AQC): Correlation, Entanglement and Coherence.**
 
-The project lead has designated [M012](research-roadmap.md#m012--the-arithmeticquantum-correspondence-aqc) as the current stand-alone research target on the dedicated AQC branch. The goal is to establish three complementary theorems connecting the original classical Möbius rounding signal to a finite-dimensional quantum model defined independently by coherent arithmetic cutoff. All three are selected research objectives. Their substantive supporting declarations have passed formal verification through §2.2.56; the three consolidated theorem statements in §2.2.57 await verification. They have not been promoted to Chapter 1 or externally registered. Their scientific question is whether the same arithmetic structure controls classical correlations, the entanglement of prime subsystems and coherence-sensitive quantum expectations.
+The project lead has designated [M012](research-roadmap.md#m012--the-arithmeticquantum-correspondence-aqc) as the current stand-alone research target on the dedicated AQC branch. The goal is to establish three complementary theorems connecting the original classical Möbius rounding signal to a finite-dimensional quantum model defined independently by coherent arithmetic cutoff. All three selected research objectives have now been formally proved and verified, including the consolidated declarations in §2.2.57. They remain in Chapter 2 pending the project lead's decision on scientific promotion and independent comparison; they have not been externally registered. Their scientific question is whether the same arithmetic structure controls classical correlations, the entanglement of prime subsystems and coherence-sensitive quantum expectations.
 
 #### 2.1.1. Shared definitions and hypotheses
 
@@ -18,7 +18,7 @@ and the centered signal X(B,m) = Σ_{d≤B} μ(d) f_d(m), with X(0,m) = 0. For a
 
 Z_r(B,H;m) = [X(r(B+H),m) − X(rB,m)]/√(rH).
 
-All classical means, variances and covariances in a comparison of scales 1 and n are taken for m uniformly distributed on a common complete period, for example modulo lcm(1,…,n(B+H)). Define ρ(B,H;n) as the Pearson correlation of Z₁ and Z_n whenever both variances are positive. Positivity for the asymptotic window regime is an explicit proof obligation. Set H_B = ⌊B raised to the power 5/6⌋. The limiting coefficient ρ(1,n) now has the verified classical value R(n), as recorded in §2.2.19; the quantum correspondences are still prospective. Define
+All classical means, variances and covariances in a comparison of scales 1 and n are taken for m uniformly distributed on a common complete period, for example modulo lcm(1,…,n(B+H)). Define ρ(B,H;n) as the Pearson correlation of Z₁ and Z_n whenever both variances are positive. Positivity for the asymptotic window regime is an explicit proof obligation. Set H_B = ⌊B raised to the power 5/6⌋. The limiting coefficient ρ(1,n) now has the verified classical value R(n), as recorded in §2.2.19; the quantum correspondences are verified in §§2.2.51–2.2.57. Define
 
 δ(n) = (6/π²) ∏_{p|n} p/(p+1),
 
@@ -38,7 +38,7 @@ where v_p(d) is the exponent of p in d. Establish this expansion, its normalizat
 
 #### 2.1.2. M012.1 — The Classical–Quantum Correlation Theorem
 
-**Selected prospective statement.** For n ≤ B, write n = ∏_{p|n} p^{e_p} with e_p = v_p(n) ≥ 1. Let P_{p,≥e} = Σ_{k≥e} P_{p,k}, with k ≤ E_p(B), and let U_p = (T_p + T_p†)/2, where † denotes adjoint. Define the self-adjoint observable
+**Selected statement (formally verified; see §2.2.57).** For n ≤ B, write n = ∏_{p|n} p^{e_p} with e_p = v_p(n) ≥ 1. Let P_{p,≥e} = Σ_{k≥e} P_{p,k}, with k ≤ E_p(B), and let U_p = (T_p + T_p†)/2, where † denotes adjoint. Define the self-adjoint observable
 
 O(n,B) = ⊗_{p|n} (P_{p,≥e_p} U_p),
 
@@ -54,13 +54,13 @@ For every fixed n, prove that the correlations exist for all sufficiently large 
 
 and that both sides converge to R(n). Here Oₙ means an absolute error bounded by a constant depending at most on n, independent of B. More generally, seek the error bound Oₙ(√B/H + H²/B² + log(2B)/B) whenever √B/H and H/B tend to zero; state any required eventual variance bound explicitly. The result gives negative or positive correlation according to the parity of the number of distinct prime factors of a squarefree n, and zero limiting correlation if n is divisible by a prime square. The case n = 1 is the self-correlation.
 
-**Acquired classical part.** The exact covariance kernel, resonance split, density estimate, normalized covariance, positive limiting variances, Pearson error, mesoscopic limit, floor-window convergence rate and period independence have passed formal verification. See §§2.2.11–2.2.19 and the consolidated statements in §2.2.20. The remaining obligations concern the independently realized quantum state, observables and the quantitative totient ratios.
+**Acquired classical part.** The exact covariance kernel, resonance split, density estimate, normalized covariance, positive limiting variances, Pearson error, mesoscopic limit, floor-window convergence rate and period independence have passed formal verification. See §§2.2.11–2.2.19 and the consolidated statements in §2.2.20. The independently realized quantum state, observables and quantitative totient ratios are verified in §§2.2.35–2.2.57.
 
 For the quantum branch, prove the cyclotomic trace identity Tr(T_p P_{p,k}) = μ(p^k) (with k = 0 giving 1). The real part has the same value. Use the tensor decomposition and sector weights to obtain the exact finite observable expectation. Prove S_n(x) = δ(n)x²/2 + Oₙ(x log(2x)) for x ≥ 1 and D(B) = S_1(B), for example using the elementary divisor formula for φ and coprimality counting. Consequently √n · ⟨O(n,B)⟩_B = R(n) + Oₙ(log(2B)/B). The arithmetic density shared by the classical squarefree count and the quantum totient count is the common local factor; no quantum dynamics is needed for the classical estimate.
 
 #### 2.1.3. M012.2 — The Arithmetic Entanglement Theorem
 
-**Selected prospective statement.** For a fixed prime p and B ≥ p, let ϱ_{p,B} be the reduced density operator of |Ψ_B⟩ across the bipartition consisting of the p-register and its complement. Define its linear entropy E(p,B) = 1 − Tr(ϱ_{p,B}²). Since the total state is pure, this is a measure of entanglement across that bipartition, not a measure of entanglement between two individual primes. Prove the limit exists and satisfies
+**Selected statement (formally verified; see §2.2.57).** For a fixed prime p and B ≥ p, let ϱ_{p,B} be the reduced density operator of |Ψ_B⟩ across the bipartition consisting of the p-register and its complement. Define its linear entropy E(p,B) = 1 − Tr(ϱ_{p,B}²). Since the total state is pure, this is a measure of entanglement across that bipartition, not a measure of entanglement between two individual primes. Prove the limit exists and satisfies
 
 E(p) = lim_{B→∞} E(p,B) = 2p/(p+1)² = 2p²ρ(1,p)².
 
@@ -82,7 +82,7 @@ This yields Tr(R_p²) = (p²+1)/(p+1)² and the claimed entropy. Compare with th
 
 #### 2.1.4. M012.3 — The Möbius Quantum Coherence Theorem
 
-**Selected prospective statement.** For 2 ≤ n ≤ B, use the same local sector vectors and U_p as above. Define the local transition operator K_{p,e} = |0⟩_p⟨e|_p U_p for e ≥ 1. Let K(n,B) = ⊗_{p|n} K_{p,e_p}, extended by identity on all other factors, and define the self-adjoint observable
+**Selected statement (formally verified; see §2.2.57).** For 2 ≤ n ≤ B, use the same local sector vectors and U_p as above. Define the local transition operator K_{p,e} = |0⟩_p⟨e|_p U_p for e ≥ 1. Let K(n,B) = ⊗_{p|n} K_{p,e_p}, extended by identity on all other factors, and define the self-adjoint observable
 
 C(n,B) = [K(n,B) + K(n,B)†]/2.
 
@@ -650,12 +650,12 @@ These declarations passed the pinned Lean build, kernel replay and repository ch
 
 #### 2.2.57. The three elected Arithmetic–Quantum Correspondence statements
 
-**Proof scripts implemented; verification pending.** The following three declarations in `ArithmeticQuantumResearch` collect the exact elected conclusions from the independently verified classical and physical quantum calculations. They use the actual cutoff projector state, tensor observables and coordinate partial traces, not new arithmetic definitions of those objects.
+**Verified.** The following three declarations in `ArithmeticQuantumResearch` collect the exact elected conclusions from the independently verified classical and physical quantum calculations. They use the actual cutoff projector state, tensor observables and coordinate partial traces, not new arithmetic definitions of those objects.
 
-- **M012.1, `classicalQuantumCorrelationTheorem`.** At every cutoff B ≥ n ≥ 1 it combines normalization, the identity D(B)=S₁(B), self-adjointness, contraction, and the exact correlation-observable expectation μ(n)S_n(⌊B/n⌋)/D(B). At fixed n the two actual classical variances are eventually positive; the floor window of §2.1.1 gives the bound from §2.2.51 and both scaled quantum and classical correlation converge to R(n). Here R(n)=μ(n)/(√n ∏_{p|n}(p+1)); it is nonzero exactly for squarefree n, with sign (−1) raised to the number of its prime factors on that support, and R(1)=1. The proposed companion `mesoscopicClassicalQuantumCorrelation_eventually_error_le` also provides the requested general comparison for positive window sequences H(B) with H(B)/B→0 and √B/H(B)→0. Eventually both variances are positive and the absolute classical–quantum error is at most A(n)[B⁻² + H(B)²/B² + √B/H(B)] + K(n)(7/2+log B)/B, where A(n) and K(n) are the explicit nonnegative classical and quantum rate constants of §2.2.51. This implies the sought general order bound.
+- **M012.1, `classicalQuantumCorrelationTheorem`.** At every cutoff B ≥ n ≥ 1 it combines normalization, the identity D(B)=S₁(B), self-adjointness, contraction, and the exact correlation-observable expectation μ(n)S_n(⌊B/n⌋)/D(B). At fixed n the two actual classical variances are eventually positive; the floor window of §2.1.1 gives the bound from §2.2.51 and both scaled quantum and classical correlation converge to R(n). Here R(n)=μ(n)/(√n ∏_{p|n}(p+1)); it is nonzero exactly for squarefree n, with sign (−1) raised to the number of its prime factors on that support, and R(1)=1. The companion `mesoscopicClassicalQuantumCorrelation_eventually_error_le` also provides the requested general comparison for positive window sequences H(B) with H(B)/B→0 and √B/H(B)→0. Eventually both variances are positive and the absolute classical–quantum error is at most A(n)[B⁻² + H(B)²/B² + √B/H(B)] + K(n)(7/2+log B)/B, where A(n) and K(n) are the explicit nonnegative classical and quantum rate constants of §2.2.51. This implies the sought general order bound.
 - **M012.2, `arithmeticEntanglementTheorem`.** It collects the physical reduced-state density properties, reconstruction in the sector vectors, exact entry formula and its padded entrywise limit, limiting purity (p²+1)/(p+1)² and linear entropy 2p/(p+1)², and the equality of this limiting entropy to 2p²R(p)² for every fixed prime p. The arbitrary nontrivial prime-register bipartition assertion for every B≥3 is included explicitly, not merely the single-prime case. The passage to the purity limit uses the independently verified domination argument of §2.2.52, rather than the entrywise limit alone.
 - **M012.3, `moebiusQuantumCoherenceTheorem`.** For n≥2 and B≥n it combines self-adjointness, contraction, the real finite expectation μ(n) S_n(⌊B/n⌋)/(√φ(n)D(B)), the finite expectation relation with the independently defined correlation observable, squarefree nonvanishing, exact elimination of coherence by complete physical Fourier dephasing and preservation of correlation. For each fixed n≥2 the scaled coherent expectation converges to R(n) after multiplication by √(nφ(n)). The product-Fourier dephased state of each positive cutoff is explicitly a convex mixture of physical normalized product projectors.
 
-The statements retain the scope and limitations of §2.1.5: no causal physical origin of the classical signal, Gaussian or Brownian limit, general mixed-state entanglement witness, or experimental advantage is implied. Their verification is pending. Promotion into Chapter 1, selection for independent comparison, and any originality or priority claim are separate project-lead decisions.
+The statements retain the scope and limitations of §2.1.5: no causal physical origin of the classical signal, Gaussian or Brownian limit, general mixed-state entanglement witness, or experimental advantage is implied. All three declarations and the general mesoscopic comparison passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4. The elected mathematical proof programme is complete. Promotion into Chapter 1, selection for independent comparison, and any originality or priority claim are separate project-lead decisions.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
