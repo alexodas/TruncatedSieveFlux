@@ -2,17 +2,21 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23736533.svg)](https://doi.org/10.5281/zenodo.23736533)
 
-**Formalized research on Möbius rounding errors, arithmetic inverse problems and exact spectral recovery of the Riemann zeta function, using Lean 4 and Mathlib.**
+**Formalized research on Möbius rounding errors, arithmetic inverse problems, exact spectral recovery of the Riemann zeta function, and finite arithmetic–quantum correspondences, using Lean 4 and Mathlib.**
 
 ## Executive summary
 
-Alessandro Odasso conceived and directs this progressive research experiment, exploring the use of large language models in mathematical research. OpenAI ChatGPT (GPT-6 series) developed theorem formulations, mathematical proofs and Lean code under his direction. Lean and independent Comparator kernels verify mathematical statements, not novelty or scientific usefulness; independent assessment belongs to the scientific community. See [§4.4](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics).
+Alessandro Odasso conceived this progressive research experiment, proposes and selects its scientific objectives, directs the mathematical research and formal verification effort, and maintains the public repository. OpenAI ChatGPT (GPT-6 series) developed theorem formulations, proof strategies, mathematical proofs and Lean code under his direction. Lean and independent Comparator kernels verify mathematical statements, not novelty or scientific usefulness; independent assessment belongs to the scientific community. See [§4.4](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics).
+
+**Intended audience.** This project is intended for researchers in analytic and elementary number theory, arithmetic statistics, inverse problems and arithmetic signal analysis, quantum information and mathematical physics, and researchers in formal methods and AI-assisted mathematics. [Chapter 3](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance) explains the relevance of the individual results and the limits of their potential applications.
 
 The first principal theorem proves a positive linear variance law with a square-root remainder, unconditionally. It is registered in the [Palomar Registry (PALOMAR-2026-12-07-000028, version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1).
 
 The second principal theorem, [unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance), establishes a lower barrier for the averaged remainder and has passed Lean, NanoDa and con-ron in an independent Comparator check. Palomar registered it as [PALOMAR-2026-12-12-000034 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1).
 
 The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function) obtains the complete nontrivial zeta zero spectrum, with multiplicities, from the covariance with a fixed period-two reference. The [fourth principal theorem](#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) establishes an ideal arithmetic spectrometer: every admissible covariance reference gives exact inversion, and an explicit rational decoder recovers unknown multiplicative signs from sparse, sufficiently accurate diagonal variance observations. The resulting Möbius series, formed from an infinite compatible observation sequence, recovers every nontrivial zeta zero with its full multiplicity. All eight selected statements passed independent comparison. Palomar registered the fourth principal result as [PALOMAR-2026-12-15-000034 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1). Finite zero certification, uniform polynomial diagonal precision, cancellation in the raw variance spectrum and other research questions remain open.
+
+The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems) establishes three complementary identities for truncated Möbius systems: a quantitative multiscale correlation correspondence, a prime-register entropy law and nonseparability across every nontrivial bipartition, and an off-diagonal coherence measurement that vanishes under complete product Fourier dephasing while correlation is preserved. All three statements passed strict independent comparison in Lean, NanoDa and con-ron. The results are mathematical; no physical origin of the modular signal, experimental advantage or claim of priority is asserted.
 
 ## Table of contents
 
@@ -23,10 +27,19 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
     - [1.1.2. Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance](#112-unconditional-two-sided-quarter-power-oscillations-of-averaged-möbius-rounding-variance)
     - [1.1.3. An Exact Arithmetic Spectrograph for the Nontrivial Zeros of the Riemann Zeta Function](#113-an-exact-arithmetic-spectrograph-for-the-nontrivial-zeros-of-the-riemann-zeta-function)
     - [1.1.4. An Ideal Arithmetic Spectrometer for the Riemann Zeta Function](#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function)
+    - [1.1.5. Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems](#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems)
+      - [The Multiscale Möbius Correlation Identity](#the-multiscale-möbius-correlation-identity)
+      - [The Möbius-Based Entanglement and Non-Separability Theorem](#the-möbius-based-entanglement-and-non-separability-theorem)
+      - [The Möbius Off-Diagonal Coherence Theorem](#the-möbius-off-diagonal-coherence-theorem)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
     - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
     - [1.2.11. General covariance inversion and ideal arithmetic spectrometry](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry)
       - [Detailed scientific account](docs/ideal-arithmetic-spectrometer.md)
+    - [1.2.12. Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems)
+      - [Arithmetic estimates and multiscale comparison](docs/mobius-correlation-details.md)
+      - [Physical cyclic register and cutoff projection](docs/mobius-quantum-register.md)
+      - [Prime reduced states, purity and nonseparability](docs/mobius-entanglement-details.md)
+      - [Off-diagonal coherence and dephasing](docs/mobius-coherence-details.md)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
@@ -39,6 +52,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
   - [4.4. Human direction and AI-generated mathematics](docs/building-and-verification.md#44-human-direction-and-ai-generated-mathematics)
   - [4.5. Running independent verification](docs/building-and-verification.md#45-running-independent-verification)
     - [Ideal arithmetic spectrometer verification](docs/building-and-verification.md#ideal-arithmetic-spectrometer-verification)
+    - [Arithmetic–Quantum Correspondence independent comparison candidate](docs/building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate)
     - [Palomar registration — Ideal arithmetic spectrometer](docs/building-and-verification.md#palomar-registration--ideal-arithmetic-spectrometer)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
@@ -48,7 +62,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The fifth principal result connects the same rounding signal to independently constructed finite quantum observables and the entanglement of prime registers. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -305,6 +319,167 @@ Earlier registered research: the [positive linear variance law](https://palomar-
 
 [↑ Back to table of contents](#table-of-contents)
 
+#### 1.1.5. Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems
+
+These three theorems connect the correlations of a deterministic arithmetic signal to the expectations of two independently defined observables of a coherently prepared finite quantum state and to the entanglement of its prime registers. The signal is built from modular rounding errors; the state is built from a cyclic translation and its period projections. The same arithmetic coefficient emerges from both constructions, without inserting it into the definition of the quantum state.
+
+Let μ be the Möbius function (zero on integers divisible by a prime square, otherwise ±1 according to the parity of the number of distinct prime factors; μ(1)=1) and φ Euler's totient (the number of residues coprime to its positive integer argument). Let B be a positive integer cutoff and n a positive integer scale. Write D(B)=Σ_{1≤d≤B} φ(d), S_q(X)=Σ_{1≤d≤X, gcd(d,q)=1} φ(d) for a positive integer q and a nonnegative integer X, and R(n)=μ(n)/(√n · ∏_{p|n}(p+1)), where the product runs over distinct prime divisors. The physical register has dimension L_B=lcm(1,…,B). The state |Ψ_B⟩ is the normalized projection of its residue-zero ket onto the translation sectors of exact period at most B. The correlation observable O(n,B) and the off-diagonal coherence observable C(n,B) are independently constructed from the local prime-register translations, period projections and transitions.
+
+##### The Multiscale Möbius Correlation Identity
+
+**What is being compared?** The first result asks whether the small-scale fluctuations of the same arithmetic signal, observed at two different denominator scales, have a predictable correlation. This is different from the first principal result, which describes the variance of a sum extending from 1 to an increasing cutoff. Here we retain only the increments between nearby cutoffs. The width of each window grows, but its relative width becomes small.
+
+For a positive integer denominator d and residue m define the centered rounding error
+
+    f_d(m) = (m mod d)/d − (d−1)/(2d).
+
+Its mean over a complete period is zero. Put X(B,m)=Σ_{1≤d≤B} μ(d)f_d(m), with X(0,m)=0. For a positive integer scale r and positive integer window width H, put
+
+    Z_r(B,H;m) = [X(r(B+H),m) − X(rB,m)]/√(rH).
+
+For the comparison take r=1 and r=n. The same integer m is used in each sum. Average uniformly over m=0,…,T−1, where T is any positive common period of the two sets of denominators; the formal statements use T=(n(B+H))!. The means are zero, so the covariance is the mean of Z₁Z_n, and the two variances are the means of their squares. The Pearson coefficient ρ(B,H;n) divides that covariance by the product of the two standard deviations. This measures a deterministic relationship under uniform sampling, not a correlation between independent random sources.
+
+**How the quantum model is constructed.** The coordinate vectors |x⟩, for x modulo L_B, form an orthonormal basis of a complex Hilbert space. The shift T sends |x⟩ to |x+1 mod L_B⟩. Its eigenvalues are roots of unity; their multiplicative orders are the exact periods of the eigenvectors. Denote the orthogonal projection onto period d by P_d. The projections are constructed using differences of congruence-averaging projections, not by using Möbius weights as prescribed expectations. The state is prepared by starting at the localized coordinate ket |0⟩, applying P_{≤B}=Σ_{d≤B}P_d, and normalizing the output. This is a global coherent postselection, with success probability D(B)/L_B. The retained subspace contains φ(d) independent modes for each 1≤d≤B.
+
+The Chinese remainder theorem splits a coordinate modulo L_B into one coordinate modulo p^E_p(B) for every prime p≤B, where E_p(B) is the largest integer e with p^e≤B. It identifies the physical space with the tensor product of these prime registers. In a local register, let T_p be the shift by one, P_{p,k} its projection onto exact period p^k and |k⟩_p the normalized projection of the localized residue-zero ket onto that sector. These vectors for k=0,…,E_p(B) are orthonormal. In particular |0⟩_p here is the uniform period-one vector, not the localized coordinate ket. If v_p(d) denotes the exponent of p in d, the actual state has the derived expansion
+
+    |Ψ_B⟩ = Σ_{1≤d≤B} √(φ(d)/D(B)) · ⊗_{p≤B}|v_p(d)⟩_p.
+
+The symbol ⊗ means tensor product. The coefficients are positive, and their squared sum is one. They follow from the physical projector, rather than being assumed as a probability distribution. See the [physical register construction](docs/mobius-quantum-register.md) for all projection, order, normalization and tensor identities.
+
+**The correlation measurement.** Let U_p=(T_p+T_p†)/2, the Hermitian part of translation, where † denotes the conjugate transpose. For n≤B, use e_p=v_p(n) at each prime dividing n. Set P_{p,≥e_p}=Σ_{k≥e_p}P_{p,k}, with k no larger than E_p(B). The correlation operator is
+
+    O(n,B) = ⊗_{p|n}(P_{p,≥e_p} U_p),
+
+with identity at every unselected prime. For n=1 the tensor is the identity on the whole space. The shift commutes with the sector projections, so this is a self-adjoint operator. It is a contraction: it does not increase the Euclidean norm of any ket, including entangled kets. The quantity ⟨O(n,B)⟩_B is its real expectation in the normalized state. The observable measures a translation within selected period sectors, not transitions between sectors.
+
+**The Multiscale Möbius Correlation Identity — statement.** For every B≥n≥1, the physical cutoff state is normalized, the retained dimension is D(B)=S₁(B), O(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/D(B). Let ρ(B,H;n) be the Pearson correlation of the centered Möbius rounding sums over denominator windows (B,B+H] and (nB,n(B+H)], with the respective sums divided by √H and √(nH) and averaged over a common complete period. For H_B=⌊B^(5/6)⌋, the actual two variances are eventually positive, ρ(B,H_B;n) and √n⟨O(n,B)⟩_B both tend to R(n), and their absolute difference is eventually at most (4A(n)+6K(n))B^(−1/3), with explicit nonnegative constants A(n), K(n). The scaled quantum expectation differs from R(n) by at most K(n)(7/2+log B)/B eventually. More generally, for any eventually positive integer window H(B) with H(B)/B→0 and √B/H(B)→0, both variances are eventually positive and the discrepancy is at most A(n)[B⁻²+H(B)²/B²+√B/H(B)] + K(n)(7/2+log B)/B. R(1)=1; R(n) is nonzero exactly for squarefree n, with sign (−1) raised to the number of its distinct prime factors.
+
+The constants are explicit: write δ(q)=(6/π²)∏_{p|q}p/(p+1), τ(q) for the number of positive divisors of q, c(n)=μ(n)δ(n)/(12n√n), s=c(1)=1/(2π²), and a(q,j)=δ(q)/(δ(1)j²) for positive integers q,j. Then A(n)=(2/s)[n(n+1)+τ(n)+1+4|c(n)|/s] and K(n)=√n|μ(n)|(4/δ(1))[τ(n)+|a(n,n)|]. Here log is the natural logarithm, ⟨A⟩_B is the expectation ⟨Ψ_B|A|Ψ_B⟩ of an operator A, and the floor ⌊x⌋ is the greatest integer at most x. “Eventually” means for all sufficiently large integer B with the other parameters fixed.
+
+**Why the identity holds.** The exact classical covariance of f_a and f_b on a common period is (gcd(a,b)²−1)/(12ab). The double sum of signed covariances separates into the pairs b=na, which are in exact proportion, and all other pairs. Away from this proportionality the greatest common divisor divides b−na and cannot exceed nH. Counting multiples in the two windows bounds the entire off-proportion contribution. On the proportional line the Möbius product reduces to μ(n) times a squarefree coprimality indicator. The difference of two squarefree counts therefore gives the leading covariance, with coefficient c(n). The variance estimate is the same computation at n=1. These estimates give both variances the common positive limit s, and division by their standard deviations produces c(n)/s=R(n). In particular, if r(B,H)=B⁻²+H²/B²+√B/H, each normalized variance differs from s by at most 4r(B,H) for 1≤H≤B. When 4r(B,H)≤s/2, both are positive and |ρ−R(n)|≤A(n)r(B,H). The general window conditions make this inequality applicable eventually. The floor window balances the two window-dependent errors, so r(B,H_B)≤4B^(−1/3).
+
+The quantum calculation is different. In the normalized vector of a local period p^k the translation has expectation μ(p^k)/φ(p^k); this follows by counting roots of unity of exact order p^k, or equivalently from the translated physical projection. The numerator is 1 at k=0, −1 at k=1 and zero for k≥2. Its matrix elements between distinct product period vectors vanish. If n contains a squared prime, all selected terms vanish. Otherwise a term survives only when the exponent at every selected prime is exactly one. Write its total period as d=nm, with m coprime to n. Multiplying the original state weights and the local translation expectations cancels the totient factors on those selected primes. The surviving sum is precisely μ(n)S_n(⌊B/n⌋)/D(B). It is therefore an exact finite identity, not only an asymptotic agreement.
+
+The final connection is arithmetic. Restricted squarefree counts have density δ(q), and the restricted totient sum has leading term δ(q)X²/2 with explicit logarithmic error. The same density appears in these two calculations. In the ratio S_n(⌊B/n⌋)/D(B), the common normalization gives limit δ(n)/(δ(1)n²). Multiplication by √nμ(n) yields R(n). Combining the logarithmic quantum estimate with the classical estimate proves the displayed rates; the proof controls the floor in B/n as well as that in H_B. The [complete arithmetic account](docs/mobius-correlation-details.md) gives the finite bounds, all constants and formal references.
+
+As an illustration, R(2)=−1/(3√2)≈−0.236; R(6)=1/(12√6)≈0.0340; R(4)=0. These are limiting Pearson coefficients, not predictions of individual fluctuations. At n=1 the correlation is self-correlation and the quantum operator is identity. The sign and squarefree support are genuinely arithmetic. The equality relates two independently computed expectations, not an equality of random variables or a claim that the classical signal is quantum mechanical.
+
+**Why this matters.** The theorem establishes a quantitative link between correlations in a deterministic arithmetic signal and the expectation of an observable in an independently constructed quantum register.
+
+![Two independent routes to the same arithmetic correlation limit](docs/figures/mobius-multiscale-correlation.svg)
+
+##### The Möbius-Based Entanglement and Non-Separability Theorem
+
+**What is entangled?** The same cutoff state is a pure state on a tensor product of prime registers. Each prime register contains all its residue coordinates, not only the normalized period-sector vectors used in the expansion. If there are two or more prime registers, a state may or may not be a product across a chosen split. For example, a factorization between one prime and the rest would mean that all amplitudes could be written as the product of a vector on that prime and a vector on its complementary register. The complementary vector is allowed to be entangled internally. This distinction is essential: a statement about one prime and all the others is not a statement about a pair of primes.
+
+The cutoff constraint d≤B is global. In the tensor expansion it becomes a restriction on the product of all local periods p^k. A tuple of periods may be allowed when its entries are used separately but forbidden when they are combined. This restriction is the source of the non-product structure of the coherent state. The theorem quantifies the entanglement of one prime with its complement in the limit and also proves that no nontrivial split of the full pure state factorizes at any B≥3.
+
+**The actual reduced state.** Fix a prime p and B≥p. Write a physical coordinate as (x,y) using the Chinese remainder theorem, with x in the p-register and y in its full complement. Let ψ(x,y) be the amplitude of the normalized ket |Ψ_B⟩ in these coordinates. If we keep the p-register and ignore the complement, its density matrix is the partial trace of |Ψ_B⟩⟨Ψ_B|. Its coordinate entries are
+
+    ϱ_{p,B}(x,x′) = Σ_y ψ(x,y) · conjugate(ψ(x′,y)).
+
+This definition uses physical coordinates. It does not prescribe a matrix from arithmetic expectations. The matrix is a Gram matrix, so it is positive semidefinite (every quadratic form v†ϱv is nonnegative), self-adjoint, and has trace one by normalization of the global ket.
+
+In the normalized period vectors |i⟩_p its entries are ⟨i|ϱ_{p,B}|l⟩_p. All directions orthogonal to these period vectors have zero weight. The scalar entry is real and symmetric in i,l. To compare matrices as B grows, pad with zero whenever an exponent is not present at cutoff B. The reduced matrix itself lives in a finite physical space for each B; the zero padding only gives a fixed arithmetic index set for the entrywise limits. It does not identify different physical registers without an explicit construction.
+
+**The Möbius-Based Entanglement and Non-Separability Theorem — statement.** At every positive cutoff the actual reduced physical state ϱ_{p,B} of each prime register present is self-adjoint, positive semidefinite and of trace one; it has the exact expansion ϱ_{p,B}=Σ_{i,l=0}^{E_p(B)} ϱ_{p,B}(i,l)|i⟩_p⟨l|_p in the normalized local period-sector vectors, where E_p(B) is the largest exponent with p^E_p(B)≤B. For each prime p≤B its zero-padded real entry at nonnegative exponents i,l is √φ(p^i)√φ(p^l) S_p(⌊B/p^max(i,l)⌋)/D(B). For fixed p,i,l this tends to [p/(p+1)]√φ(p^i)√φ(p^l)/p^(2 max(i,l)). For a fixed prime p, the purity Tr(ϱ_{p,B}²) tends to (p²+1)/(p+1)² and the linear entropy 1−Tr(ϱ_{p,B}²) tends to 2p/(p+1)²=2p²R(p)². Moreover, at every B≥3 the coherent cutoff state is nonseparable across every split of the actual prime registers into two nonempty groups.
+
+Here Tr denotes the trace (the sum of diagonal entries), and purity is the trace of the square of a density matrix. For a reduced state of a globally pure ket, purity equal to one is equivalent to factorization across that bipartition. Linear entropy, the complement of purity, measures the mixedness produced by discarding the other group. It is not the von Neumann entropy.
+
+**Where the entry formula comes from.** Expand the original ket in its orthonormal product-sector vectors. In the partial trace, two terms survive exactly when all their complementary prime exponents agree. Call their common complementary period m, necessarily coprime to p. A pair of local exponents i,l is retained precisely when both p^i m≤B and p^l m≤B. Together these conditions mean m≤⌊B/p^max(i,l)⌋. By multiplicativity of φ at coprime arguments, the product of the two state amplitudes is √φ(p^i)√φ(p^l)φ(m)/D(B). Summation gives the exact entry law. It works even for exponents outside the physical cutoff, because then the arithmetic sum is empty. The ratio theorem from the first section gives the pointwise limit; δ(p)/δ(1)=p/(p+1).
+
+**From entries to purity.** In the selected orthonormal sector basis the reduced matrix is real symmetric, so the trace of its square is the sum of the squares of all its sector-matrix entries. The orthonormal sector expansion justifies making this computation on the smaller sector matrix without dropping any physical contribution. Group exponent pairs by j=max(i,l). Their totient weight is
+
+    W_p(0)=1,
+    W_p(j)=p^(2j)−p^(2(j−1))   for j≥1.
+
+Indeed, the sum of φ(p^i) for 0≤i≤j is p^j; taking the difference of the squares of consecutive such sums selects exactly the pairs with maximum exponent j. The finite physical purity is thus the sum of W_p(j)[S_p(⌊B/p^j⌋)/D(B)]² for j up to E_p(B). It can also be viewed as an infinite series with zero terms beyond the cutoff.
+
+It is not enough to take the entrywise limit and simply sum it: the number of terms grows with B. The uniform ratio estimate proved in the arithmetic account bounds S_p(⌊B/p^j⌋)/D(B) by (4/δ(1))p^(−2j) for all j simultaneously at sufficiently large B. Since W_p(j)≤p^(2j), each shell term is bounded by (4/δ(1))²p^(−2j), a summable geometric series. This justifies interchange of sum and limit by dominated convergence for series. The limiting geometric kernel sums to 1+p⁻², as is already seen from the finite formula Σ_{j=0}^r W_p(j)p^(−4j)=1+p⁻²−p^(−2(r+1)). Multiplication by [p/(p+1)]² gives the claimed purity. Subtracting from one gives the linear entropy. At a prime R(p)=−1/(√p(p+1)), so direct substitution gives the identity with 2p²R(p)². Neither purity nor the entropy was defined using the classical correlation.
+
+For p=2, the limiting purity is 5/9 and the linear entropy is 4/9; for p=3 they are 5/8 and 3/8. The limiting entropy is positive at each prime and decreases toward zero as primes increase. These are limits with a fixed chosen prime as B grows, not uniform assertions for primes moving with B.
+
+**Nonseparability at every finite cutoff.** First, for B≥3 and a prime p≤B, S_p(B)>S_p(⌊B/p⌋)>0: a coprime integer among B and B−1 contributes strictly above the smaller cutoff. Write R₀=S_p(B)/D(B) and R₁=S_p(⌊B/p⌋)/D(B). The first two sector entries give a principal two-by-two determinant φ(p)R₁(R₀−R₁)>0. A factorized pure ket would give a rank-one reduced matrix, with all such minors zero. This proves single-prime nonseparability.
+
+A stronger argument treats every split at once. Choose any nonempty proper group of primes and one prime p in it; choose q in the complementary group. Let a and b be their largest powers not exceeding B. Both a and b exceed √B: the next power exceeds B and the maximal power is at least its prime. Therefore a≤B, b≤B but ab>B. Set every other prime exponent to zero. The four product-sector amplitudes, for paired group periods (1,1), (1,b), (a,1), (a,b), form the matrix
+
+    1/√D(B) · [ 1       √φ(b) ]
+                [ √φ(a)  0     ].
+
+The last entry is zero because ab is excluded. Its determinant is −√(φ(a)φ(b))/D(B), which is strictly negative. If the physical state factorized across that split, its overlaps with product-sector kets would also factor; every such rectangle would then have determinant zero. This contradiction proves the assertion even when the hypothetical group factors have arbitrary internal structure. As B≥3 guarantees at least two prime registers, the conclusion is not vacuous. See the [reduced-state and nonseparability proofs](docs/mobius-entanglement-details.md) for the coordinate factorization, exact expansion, minor identities, shell estimates and formal references.
+
+Thus the result establishes entanglement across all nontrivial bipartitions of the specified pure state, often called genuine multipartite entanglement for three or more subsystems. It does not establish that the mixed state of every pair of individual primes is entangled, or that a classical covariance alone certifies quantum entanglement in an unknown state.
+
+**Why this matters.** A simple arithmetic restriction on periods produces a quantum state that is entangled across every nontrivial bipartition, with a limiting prime-subsystem linear entropy directly related to the classical correlation coefficient.
+
+![Nonzero amplitude rectangle across every nontrivial split](docs/figures/mobius-bipartition.svg)
+
+##### The Möbius Off-Diagonal Coherence Theorem
+
+**What changes if coherence is removed?** The correlation observable of the first theorem only compares the amplitudes' contributions within the same period sectors. Its expectation can remain unchanged even when interference between different periods is destroyed. The third result constructs a second observable sensitive to those off-diagonal terms. It tests a different property of the same state and has an exact arithmetic expectation related to, but not identical as an operator to, the correlation observable.
+
+A pure quantum state is specified by complex amplitudes. In a fixed orthonormal basis the density matrix |Ψ⟩⟨Ψ| has diagonal entries which are measurement probabilities, and off-diagonal entries which retain information about relative phases. Dephasing in that basis keeps the probabilities but removes the off-diagonal entries. Coherence is therefore always relative to a stated basis or decomposition; its presence is not equivalent to entanglement.
+
+**An independently defined off-diagonal measurement.** For each prime dividing n≥2 and e=v_p(n)≥1, use the normalized local period vectors |0⟩_p and |e⟩_p and U_p=(T_p+T_p†)/2 from the first section. Define
+
+    K_{p,e} = |0⟩_p⟨e|_p U_p.
+
+The rank-one map |0⟩_p⟨e|_p sends an input vector to the period-one vector multiplied by its inner product with the selected period-p^e vector. Thus K_{p,e} first applies the Hermitian local shift, then extracts this component and transfers it into period one. It acts on the entire local physical space, not just on a chosen subspace. Form K(n,B) as the tensor product of these maps on the prime divisors of n, using identity on all other factors. Its Hermitian part
+
+    C(n,B) = (K(n,B)+K(n,B)†)/2
+
+is the coherence observable. Each local map is contractive, because U_p is a contraction and both vectors in the rank-one map have unit norm. The full physical tensor is contractive even on entangled inputs; its adjoint and their average are also contractive. Hence C(n,B) is a valid bounded self-adjoint observable. Its expectation is real. It connects distinct product-period sectors for n≥2, unlike O(n,B). The restriction n≥2 is essential to the off-diagonal assertion.
+
+**The Möbius Off-Diagonal Coherence Theorem — statement.** For every B≥n≥2, C(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/(√φ(n)D(B)). The correlation expectation equals √φ(n) times the coherence expectation. The latter is nonzero exactly when n is squarefree; complete dephasing in the normalized product Fourier basis makes it zero while preserving the correlation expectation. For each fixed n≥2 the scaled coherence expectation √(nφ(n))⟨C(n,B)⟩_B tends to R(n). At every positive cutoff the completely dephased state is explicitly a convex mixture of physical normalized Fourier product projectors.
+
+**Why the finite expectation has this form.** In the local period vector |e⟩_p, the expectation of the Hermitian shift is μ(p^e)/φ(p^e). Its inner products between different sectors vanish. Accordingly the only contributing sector-vector matrix elements of K(n,B) map a product label whose selected exponents equal v_p(n) to the label whose selected exponents are all zero, while leaving exponents in the complement unchanged. This means the two total periods are nm and m with gcd(m,n)=1. Both must occur in the cutoff state, so nm≤B.
+
+Their two positive amplitudes have product √φ(n) · φ(m)/D(B). The product of local shift expectations is μ(n)/φ(n). Their product is therefore μ(n)φ(m)/(√φ(n)D(B)). Summing over the allowed complementary m gives the exact expectation of K, which is real; averaging with the adjoint leaves it unchanged. The correlation formula gives the exact finite relation
+
+    ⟨O(n,B)⟩_B = √φ(n) · ⟨C(n,B)⟩_B.
+
+This is not an operator equality. The correlation operator stays inside the selected sectors, while the coherence operator connects them to distinct sectors. For B≥n the restricted sum is strictly positive because it contains m=1, and D(B), φ(n) are positive. Therefore the expectation has precisely the squarefree support and Möbius sign. At multiples of a prime square the shift average cancels exactly, even though the state itself can have coherence.
+
+**Physical Fourier dephasing.** The cyclic shift on a local register of dimension N_p=p^E_p(B) has an explicit orthonormal Fourier basis. One choice of normalized ket at index j, in coordinate x, has entries N_p^(−1/2) exp(2πijx/N_p), where i in this exponential is the imaginary unit. The shift sends this ket to itself multiplied by exp(−2πij/N_p). Orthogonality follows from the finite geometric-series identity; the outer products of all basis vectors sum to identity. Taking products of these local bases, transported through the physical Chinese remainder map, gives a complete orthonormal basis b_α of the entire register. The label α is a tuple of local Fourier indices.
+
+Complete dephasing in that basis produces the density matrix
+
+    ϱ_dephased = Σ_α w_α |b_α⟩⟨b_α|,
+    w_α = |⟨b_α|Ψ_B⟩|² ≥ 0,    Σ_α w_α = 1.
+
+The weights sum to one by completeness and normalization; each b_α is a product of local kets. This is a convex mixture of product states, so it is fully separable for every positive cutoff.
+
+In any product Fourier ket, C(n,B) has zero diagonal expectation: at least one selected prime transition changes the exact eigenvalue order, so its output is orthogonal to the input sector. Hence Tr(C(n,B)ϱ_dephased)=0. In contrast O(n,B) is diagonal in the product Fourier basis, because the threshold projections and local translation share that basis. Dephasing does not change its expectation:
+
+    Tr(O(n,B)ϱ_dephased) = ⟨O(n,B)⟩_B.
+
+For a squarefree n≥2 the first value has changed from a nonzero number to zero while the second is preserved. For a nonsquarefree n both coherence expectations are already zero. The proof also establishes a stronger statement for dephasing by the coarser period projections P_d: it eliminates the coherence expectation and preserves the correlation expectation for arbitrary physical matrices. Coarse period dephasing need not remove coherence within each period sector or produce a fully separable state. The distinction between these two maps matters.
+
+**The arithmetic limit.** Multiplying the exact coherence expectation by √(nφ(n)) gives the scaled correlation expectation of the first theorem at every B≥n. It follows that for every fixed n≥2
+
+    √(nφ(n)) · ⟨C(n,B)⟩_B → R(n).
+
+This is a quantitative link to the same multiscale classical correlation coefficient, even though the coherence measurement is off-diagonal. For n=2, φ(2)=1, and both expectations agree on the coherent state at all B≥2; after Fourier dephasing only the correlation expectation survives. This does not mean the two operators agree. For n=6, φ(6)=2, so the correlation expectation is √2 times the coherence expectation. The different scaling is determined by the totient weight of the transferred period.
+
+The [detailed coherence account](docs/mobius-coherence-details.md) preserves the physical compression, operator support, period and Fourier dephasing identities, convex mixture proof and all substantive declaration references. The example of a separable mixture preserving the correlation while losing the coherence shows why a correlation measurement alone cannot establish entanglement. Conversely, observing nonzero coherence does not exclude arbitrary separable states: some product states have off-diagonal expectations. The theorem describes the stated cutoff preparation and its specified dephasing, not a universal witness.
+
+**Why this matters.** The theorem identifies a Möbius-dependent signature of quantum coherence, distinguishing the off-diagonal expectation erased by complete Fourier dephasing from the correlation expectation that survives.
+
+**Scientific scope.** The three statements concern deterministic second moments and an explicitly prepared finite-dimensional pure state, with no assumption of the Riemann hypothesis. They do not prove a causal quantum origin of the rounding signal, a Gaussian or Brownian limit, a general mixed-state entanglement witness, a Bell violation, experimental advantage or computational speedup. Nonseparability across all bipartitions is a property of the specified pure state, not a claim that every pair of individual primes is entangled. Mathematical priority and independent specialist assessment remain open.
+
+**Intended audience.** The three theorems are primarily intended for researchers in number theory and arithmetic statistics interested in Möbius functions and deterministic correlations, and for quantum information theorists and mathematical physicists interested in explicit multipartite pure states, entanglement, coherence and dephasing. Researchers in formal methods and AI-assisted mathematics may also find the independently checked construction and proofs useful. The results are offered for mathematical scrutiny and reproducibility, not as evidence of a physical implementation or practical quantum advantage.
+
+**Earlier registered research.** The [positive linear variance law](https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1) provides the shared complete-period covariance and squarefree counting foundations. The [quarter-power oscillation theorem](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1) and the [ideal arithmetic spectrometer](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1) are complementary earlier registered results of the same project. None of their registered principal conclusions is an extra hypothesis of these three statements.
+
+**Scientific context.** Cyclotomic quantum phases and Ramanujan sums have been considered by [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101); [Spector's work on supersymmetry and Möbius inversion](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm) is another relevant arithmetic–quantum connection. The specific contribution to assess here is the quantitative correlation with the original modular rounding signal, the independent prime-reduced purity and all-split nonseparability calculation, and the off-diagonal expectation and dephasing identity in one physical cutoff construction. These references are context, not an exhaustive priority assessment.
+
+**Formal verification.** The [substantive arithmetic proof](ArithmeticQuantumResearch.lean) and [independent physical register construction](QuantumRegisterResearch.lean) passed the pinned Lean build and kernel replay. The three selected statements, including the general mesoscopic bound, passed the strict independent comparison in Lean, NanoDa and con-ron. See the [Mathlib-only Challenge](palomar/theorem-05/AQCChallenge.lean), [Solution](palomar/theorem-05/AQCSolution.lean), [formalization metadata](palomar/theorem-05/formalization.yaml) and [technical evidence](docs/building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate). The selected declarations are `classicalQuantumCorrelationTheorem`, `arithmeticEntanglementTheorem` and `moebiusQuantumCoherenceTheorem` in namespace `TruncatedSieveFluxAQCComparator`. The two substantive modules and the exact compared source are unchanged. The detailed mathematics is an integral part of [§1.2.12](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). No external registration is claimed.
+
+![Comparison of coherence before and after complete product Fourier dephasing](docs/figures/mobius-fourier-dephasing.svg)
+
+[↑ Back to table of contents](#table-of-contents)
+
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
@@ -323,4 +498,7 @@ Earlier registered research: the [positive linear variance law](https://palomar-
 - H. Davenport, [On some infinite series involving arithmetical functions](https://doi.org/10.1093/qmath/os-8.1.8), 1937, gives related Fourier analysis of arithmetic series.
 - [Fourth Palomar registration](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1), [general covariance and diagonal inverse proof](GeneralSpectrographResearch.lean), [ideal arithmetic spectrometer package](palomar/theorem-04/) and [detailed scientific account](docs/ideal-arithmetic-spectrometer.md).
 - Arnaud Durand and Stéphane Jaffard, [Multivariate Davenport series](https://arxiv.org/abs/1205.2343), related sawtooth series; Christoph Aistleitner, István Berkes and Kristian Seip, [GCD sums and systems of dilated functions](https://arxiv.org/abs/1210.0741), related GCD forms.
+- [Physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
+- Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
+- Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).

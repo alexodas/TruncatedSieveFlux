@@ -4,10 +4,10 @@
 
 ### 2.1. Current research target
 
-No new research target is currently designated. The project lead has authorized consolidation of the ideal arithmetic spectrometer into [§1.1.4](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function). The [remaining objectives](research-roadmap.md#5-research-roadmap-and-open-questions) are available for assessment and explicit designation in a later research cycle under [§6.6](maintenance-rules.md#66-research-workflow).
+No new research target is designated. The three theorems on correlation, quantum coherence and multipartite entanglement in truncated Möbius systems are established and consolidated in [§1.1.5](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). The remaining scientific questions are in the [roadmap](research-roadmap.md#5-research-roadmap-and-open-questions).
 
 ### 2.2. Intermediate results
 
-There are no unconsolidated acquired results. The [detailed scientific account](ideal-arithmetic-spectrometer.md) in §1.2.11 preserves the acquired arithmetic, analytic and algorithmic mathematics, including the conditional polynomial precision theorem. The exploratory finite zero certificate and raw diagonal multiplicity-loss proposals remain open, not established results. Their original mathematical drafts and the previous research objective are preserved in the [pre-consolidation research record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md). Verification evidence is in [Chapter 4](building-and-verification.md#ideal-arithmetic-spectrometer-verification).
+All acquired results of the previous programme have been integrated into the permanent scientific record in [§1.2.12](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). The [earlier research record](https://github.com/alexodas/TruncatedSieveFlux/blob/3a29eb28d371ddaa263fcf55c8293b006eea8e96/docs/work-in-progress.md) preserves the original exploratory proposals, formal reference history and status at each stage. The [verification chapter](building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate) records the proof evidence. No unproved result has been promoted, and no new research programme has been started.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

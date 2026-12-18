@@ -2,7 +2,7 @@
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
+This chapter contains only unresolved scientific objectives. Stable milestone IDs are not an execution schedule. The [pre-completion roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/b0389d5d6a413c208fb2d7a382d93fb4221ce039/docs/research-roadmap.md#m006--unconditional-two-sided-oscillations-and-the-quarter-power-barrier) preserves the M006 objective and prior development plan. The [pre-consolidation arithmetic–quantum roadmap](https://github.com/alexodas/TruncatedSieveFlux/blob/3a29eb28d371ddaa263fcf55c8293b006eea8e96/docs/research-roadmap.md#m012--the-arithmeticquantum-correspondence-aqc) preserves the completed three-theorem objective and its history. Throughout, B ≥ 1 is the integer cutoff and C is the positive leading coefficient of the complete-period variance V(B), defined in [§1.1.1](../README.md#111-positive-linear-variance-law-for-periodic-möbius-rounding-errors). The notation O(B²) means a bound in absolute value by a fixed constant times B².
 
 | ID | Objective | Status |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
+| — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
 
@@ -52,10 +53,19 @@ Assess whether the construction from the period-two covariance in [§1.1.3](../R
 
 ### M008 — General arithmetic spectrograph
 
-The universal covariance inverse, sparse diagonal inverse, rational decoder and exact spectral correspondence are consolidated in [§1.1.4](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function). The project lead has deferred the following remaining questions rather than making them conditions of that completed principal theorem. No successor target is designated.
+The universal covariance inverse, sparse diagonal inverse, rational decoder and exact spectral correspondence are consolidated in [§1.1.4](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function). The project lead has deferred the following remaining questions rather than making them conditions of that completed principal theorem. No successor target within the spectrograph programme is designated.
 
 - **Uniform diagonal precision.** The [conditional polynomial theorem](ideal-arithmetic-spectrometer.md#9-supporting-result-trading-a-larger-cutoff-for-polynomial-precision) establishes identification of positive coefficients through an integer cutoff N from common variance observations through N² with individual absolute errors strictly below 1/(160N²), provided every prime p between 53 and N admits primes u,v with p/2<u<v<p and 1/u−1/v>1/(5p). The corollary for N<53 is unconditional. Formalize the remaining prime-distribution premise, for example via Nagura's theorem, and construct and verify the corresponding enlarged-cutoff rational inverse. Do not confuse this stronger precision theorem with the already established sparse decoder's response-dependent bound.
 - **Finite zero certification.** Investigate a rigorous certificate for the number of nontrivial zeta zeros inside a specified bounded contour from finitely many recovered coefficients. The [exploratory Taylor-polynomial and Rouché construction](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md#223-a-finite-test-for-zero-counts) is a draft, not an acquired theorem. Audit its analytic estimates and normalization constants, establish certified arithmetic and contour bounds, and verify the proof. A failed sufficient test must not be interpreted as a zero count.
 - **Raw diagonal spectral cancellation.** Quantify total multiplicity lost in the Dirichlet series of the unprocessed variance increments, in contrast with the lossless decoded spectrum. The [exploratory counting argument](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md#224-how-much-multiplicity-can-the-variance-lose) proposes a bound using the verified arithmetic-factor zero counts, the full Riemann–von Mangoldt estimate and a zeta zero-density estimate. Verify these additional analytic dependencies and the loss bound before claiming the rate or an individual noncancellation result. Coordinate with [the remaining spectral-asymptotic questions](#m005--dirichlet-series-structure-and-spectral-asymptotics).
 
 Assess scientific distinctiveness, priority and practical costs separately. The [original research objective and exploratory arguments](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md) are preserved in Git history. Only the unresolved obligations above remain active in this roadmap.
+
+### Arithmetic–quantum correspondence: remaining assessment and possible extensions
+
+The three previously selected statements are now permanent results in [§1.1.5](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems); their supporting mathematics is in [§1.2.12](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). No new formal research target is designated.
+
+- Assess the specific quantitative bridge between the modular rounding signal and independently defined physical operators, the prime purity limit, all-split nonseparability and the coherence-sensitive expectation against specialist literature, including [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101) and [Spector](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm).
+- A multiscale Gaussian or Brownian invariance principle would require new distributional estimates beyond the proved second moments; it may be investigated only as a separate prospective question. Zero limiting covariance is not independence. No causal production of the classical signal by quantum entanglement, Bell violation, experimental advantage or speedup has been established.
+- External registration and independent specialist assessment remain separate from consolidation and formal verification.
+

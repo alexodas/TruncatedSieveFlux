@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems"
+  description: |-
+    These three theorems connect the correlations of a deterministic arithmetic signal to the expectations of two independently defined observables of a coherently prepared finite quantum state and to the entanglement of its prime registers. The signal is built from modular rounding errors; the state is built from a cyclic translation and its period projections. The same arithmetic coefficient emerges from both constructions, without inserting it into the definition of the quantum state.
+
+    Let μ be the Möbius function (zero on integers divisible by a prime square, otherwise ±1 according to the parity of the number of distinct prime factors; μ(1)=1) and φ Euler's totient (the number of residues coprime to its positive integer argument). Let B be a positive integer cutoff and n a positive integer scale. Write D(B)=Σ_{1≤d≤B} φ(d), S_q(X)=Σ_{1≤d≤X, gcd(d,q)=1} φ(d) for a positive integer q and a nonnegative integer X, and R(n)=μ(n)/(√n · ∏_{p|n}(p+1)), where the product runs over distinct prime divisors. The physical register has dimension L_B=lcm(1,…,B). The state |Ψ_B⟩ is the normalized projection of its residue-zero ket onto the translation sectors of exact period at most B. The correlation observable O(n,B) and the off-diagonal coherence observable C(n,B) are independently constructed from the local prime-register translations, period projections and transitions.
+
+    **The Multiscale Möbius Correlation Identity — statement.** For every B≥n≥1, the physical cutoff state is normalized, the retained dimension is D(B)=S₁(B), O(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/D(B). Let ρ(B,H;n) be the Pearson correlation of the centered Möbius rounding sums over denominator windows (B,B+H] and (nB,n(B+H)], with the respective sums divided by √H and √(nH) and averaged over a common complete period. For H_B=⌊B^(5/6)⌋, the actual two variances are eventually positive, ρ(B,H_B;n) and √n⟨O(n,B)⟩_B both tend to R(n), and their absolute difference is eventually at most (4A(n)+6K(n))B^(−1/3), with explicit nonnegative constants A(n), K(n). The scaled quantum expectation differs from R(n) by at most K(n)(7/2+log B)/B eventually. More generally, for any eventually positive integer window H(B) with H(B)/B→0 and √B/H(B)→0, both variances are eventually positive and the discrepancy is at most A(n)[B⁻²+H(B)²/B²+√B/H(B)] + K(n)(7/2+log B)/B. R(1)=1; R(n) is nonzero exactly for squarefree n, with sign (−1) raised to the number of its distinct prime factors.
+
+    The constants are explicit: write δ(q)=(6/π²)∏_{p|q}p/(p+1), τ(q) for the number of positive divisors of q, c(n)=μ(n)δ(n)/(12n√n), s=c(1)=1/(2π²), and a(q,j)=δ(q)/(δ(1)j²) for positive integers q,j. Then A(n)=(2/s)[n(n+1)+τ(n)+1+4|c(n)|/s] and K(n)=√n|μ(n)|(4/δ(1))[τ(n)+|a(n,n)|]. Here log is the natural logarithm, ⟨A⟩_B is the expectation ⟨Ψ_B|A|Ψ_B⟩ of an operator A, and the floor ⌊x⌋ is the greatest integer at most x. “Eventually” means for all sufficiently large integer B with the other parameters fixed.
+
+    **The Möbius-Based Entanglement and Non-Separability Theorem — statement.** At every positive cutoff the actual reduced physical state ϱ_{p,B} of each prime register present is self-adjoint, positive semidefinite and of trace one; it has the exact expansion ϱ_{p,B}=Σ_{i,l=0}^{E_p(B)} ϱ_{p,B}(i,l)|i⟩_p⟨l|_p in the normalized local period-sector vectors, where E_p(B) is the largest exponent with p^E_p(B)≤B. For each prime p≤B its zero-padded real entry at nonnegative exponents i,l is √φ(p^i)√φ(p^l) S_p(⌊B/p^max(i,l)⌋)/D(B). For fixed p,i,l this tends to [p/(p+1)]√φ(p^i)√φ(p^l)/p^(2 max(i,l)). For a fixed prime p, the purity Tr(ϱ_{p,B}²) tends to (p²+1)/(p+1)² and the linear entropy 1−Tr(ϱ_{p,B}²) tends to 2p/(p+1)²=2p²R(p)². Moreover, at every B≥3 the coherent cutoff state is nonseparable across every split of the actual prime registers into two nonempty groups.
+
+    **The Möbius Off-Diagonal Coherence Theorem — statement.** For every B≥n≥2, C(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/(√φ(n)D(B)). The correlation expectation equals √φ(n) times the coherence expectation. The latter is nonzero exactly when n is squarefree; complete dephasing in the normalized product Fourier basis makes it zero while preserving the correlation expectation. For each fixed n≥2 the scaled coherence expectation √(nφ(n))⟨C(n,B)⟩_B tends to R(n). At every positive cutoff the completely dephased state is explicitly a convex mixture of physical normalized Fourier product projectors.
+
+    **Scientific scope.** The three statements concern deterministic second moments and an explicitly prepared finite-dimensional pure state, with no assumption of the Riemann hypothesis. They do not prove a causal quantum origin of the rounding signal, a Gaussian or Brownian limit, a general mixed-state entanglement witness, a Bell violation, experimental advantage or computational speedup. Nonseparability across all bipartitions is a property of the specified pure state, not a claim that every pair of individual primes is entangled. Mathematical priority and independent specialist assessment remain open.
+
+    **Intended audience.** The three theorems are primarily intended for researchers in number theory and arithmetic statistics interested in Möbius functions and deterministic correlations, and for quantum information theorists and mathematical physicists interested in explicit multipartite pure states, entanglement, coherence and dephasing. Researchers in formal methods and AI-assisted mathematics may also find the independently checked construction and proofs useful. The results are offered for mathematical scrutiny and reproducibility, not as evidence of a physical implementation or practical quantum advantage.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.NT", "quant-ph"]
+  msc2020: ["11N37", "81P40", "03B35"]
+sources:
+  - title: "Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems: three selected statements"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/2d806f5fbabb267174dba996bf97ec94fa7c3945/ArithmeticQuantumResearch.lean"
+    contributors:
+      - name: "Alessandro Odasso"
+        role: "Project initiator"
+    type: "original-proof"
+    relationship: "other"
+    note: "Substantive proof of all three statements and the general mesoscopic comparison."
+  - title: "Finite cyclic quantum register and physical observable algebra"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/2d806f5fbabb267174dba996bf97ec94fa7c3945/QuantumRegisterResearch.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "Physical register, operators, bipartitions and dephasing used by the substantive proofs."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "builds-on"
+    note: "PALOMAR-2026-12-07-000028, version 1 — Positive linear variance law for periodic Möbius rounding errors. The present work reuses the underlying complete-period covariance identity and squarefree counting foundations, not the registered variance asymptotic as an additional hypothesis."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1"
+    relationship: "other"
+    note: "PALOMAR-2026-12-12-000034, version 1 — Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance. Earlier registered research in the same project; the oscillation theorem is not a hypothesis of the present three statements."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1"
+    relationship: "other"
+    note: "PALOMAR-2026-12-15-000034, version 1 — An Ideal Arithmetic Spectrometer for the Riemann Zeta Function. Earlier registered research on covariance and arithmetic inverse problems, complementary to this correspondence; its spectral results are not hypotheses of the present statements."
+status:
+  scope: >-
+    The substantive three elected declarations and general mesoscopic comparison
+    passed the pinned Lean build and module kernel replay in run 50271340558
+    at commit 2d806f5fbabb267174dba996bf97ec94fa7c3945.
+    The strict three-theorem independent comparison passed at commit
+    b8dda14195aee1dc607d2b132d5c76a16b394c96 in run 50299092648
+    (job 155148509026): https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50299092648/job/155148509026.
+    Lean, NanoDa and con-ron accepted the solution; con-ron verified 63709
+    declarations. The definition-target list was empty and the permitted axioms
+    were propext, Quot.sound and Classical.choice. No proof placeholders occur
+    in the solution; the comparison accepted its exported proof closure under
+    that allowlist. Actual axiom use has not been separately tabulated per theorem.
+    The candidate compiled; full repository replay passed earlier, not on this
+    final candidate-only head. The project lead has authorized scientific consolidation in Chapter 1; no external registration is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem"
+      file: "palomar/theorem-05/AQCSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-05/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem"
+      file: "palomar/theorem-05/AQCSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-05/comparator.json"
+      literature_dependencies: []
+    - declaration: "TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"
+      file: "palomar/theorem-05/AQCSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-05/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "copilot"
+      models: ["GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Interactive proof construction under human direction, pinned Lean and Mathlib, GitHub kernel checks."
+      prompting_notes: "Alessandro Odasso directed the arithmetic–quantum correspondence, selected the three theorem objectives and requested one multi-statement comparison package."
+  notes: "Alessandro Odasso initiated the research experiment, proposed and selected its objectives, directed the mathematical exploration and formalization, and maintains the public repository. OpenAI ChatGPT developed the theorem formulations, proof strategies, Lean proofs and supporting code under his direction. Human direction and kernel verification are distinct from independent specialist peer review; no such review has been completed."
+fidelity:
+  divergences: >-
+    The Challenge imports only Mathlib and defines the classical windows,
+    CRT register, physical state and operators, reduced density and dephasing
+    independently of the research modules. The first selected declaration
+    includes the verified companion general mesoscopic bound and R(1)=1.
+    The other two retain the exact elected hypotheses and conclusions.
+    The definitions are fixed, including their structural proofs. The Solution
+    uses 76 private, kernel-checked equality bridges to transfer the existing
+    substantive theorems to the independently fixed definitions.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Strict independent Comparator passed in all three kernels. Independent human specialist review, originality and mathematical priority remain open."
+alignment:
+  namespace: "TruncatedSieveFluxAQCComparator"
+  statements:
+    - source: "The Multiscale Möbius Correlation Identity"
+      lean: "TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem"
+      module: "AQCChallenge"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
+    - source: "The Möbius-Based Entanglement and Non-Separability Theorem"
+      lean: "TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem"
+      module: "AQCChallenge"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
+    - source: "The Möbius Off-Diagonal Coherence Theorem"
+      lean: "TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"
+      module: "AQCChallenge"
+      status: "proved; strict Comparator passed Lean, NanoDa and con-ron"
+acknowledgements: "Lean, Mathlib and OpenAI GPT-6 series mathematical exploration and Lean proof assistance under Alessandro Odasso's direction."

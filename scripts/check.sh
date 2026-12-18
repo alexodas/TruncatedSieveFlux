@@ -9,7 +9,7 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-04/comparator.json}
+config_source=${1:-palomar/theorem-05/comparator.json}
 
 lake exe cache get
 
@@ -25,6 +25,11 @@ case "$config_source" in
     ;;
   palomar/theorem-04/comparator.json)
     lake build GeneralSpectrographChallenge GeneralSpectrographSolution
+    ;;
+  palomar/theorem-05/comparator.json)
+    # Stop on a failed Challenge before attempting the larger Solution.
+    timeout 10m lake build AQCChallenge
+    timeout 10m lake build AQCSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2
@@ -83,6 +88,26 @@ else
     done
     echo "Difference in elaborated definitions (Challenge vs Solution):"
     diff -u "$audit_dir/GeneralSpectrographChallenge.txt" "$audit_dir/GeneralSpectrographSolution.txt" || true
+  elif [ "$config_source" = palomar/theorem-05/comparator.json ]; then
+    audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
+    audit_dir=$(mktemp -d)
+    trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
+    for module_name in AQCChallenge AQCSolution; do
+      {
+        printf 'module\n\nimport all %s\n\n' "$module_name"
+        printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true' 'set_option pp.proofs true'
+        for definition in moebiusReal modularFractionMean centeredModularFraction squarefreeDensityTerm squarefreeDensity RegisterMatrix cyclicTranslation congruenceProjector congruenceDifference primeSector residueIndex residueIndex_val ketPair primeKetWeight primeUnitKet modEq_finset_prod finiteCRTCoordinates finiteCRTCoordinates_apply finiteCRTCoordinates_bijective finiteCRTEquiv primeRegisterDim primeRegisterDim_eq primeRegisterDim_pos primeRegisterDim_product primeRegisterDim_pairwise primeCRTEquiv tensorMatrix SectorLabels sectorPeriod globalSector cutoffDimension cutoffDimension_pos cutoffSectorLabels cutoffTotientWeight cutoffProjector cutoffKetWeight cutoffState symmetricTranslation primeThreshold primeCorrelationOperator ketOuter primeCoherenceOperator physicalTensorOperator correlationLocalFactor globalCorrelationOperator coherenceLocalFactor globalCoherenceTransition globalCoherenceObservable registerNorm registerContraction pureBasisDephase productRegisterKet productFourierKet ComplementIndex coordinateComplement_mem coordinateSplit coordinateJoin coordinateJoin_split coordinateSplit_join coordinateBipartition PrimeComplement primeBipartitionEquiv partialTraceKetOuter cutoffPrimeReducedState primeSectorVector cutoffPrimeReducedEntry cutoffPrimeSectorVector cutoffPrimePurity localFourierRoot localFourierKet canonicalProductFourierDephase groupComplement_mem groupCoordinateSplit groupCoordinateJoin groupCoordinateJoin_split groupCoordinateSplit_join groupCoordinateEquiv GroupCoordinates groupBipartitionEquiv cutoffGroupSeparable restrictedTotientSum localWindow localCenteredSignal localCrossMoment normalizedLocalCovariance localCovarianceCoefficient localVariance localCorrelation classicalCorrelationCoefficient localRate classicalRateConstant localCommonPeriod optimalLocalWindow restrictedTotientRatioLimit restrictedTotientRatioErrorConstant physicalCorrelationExpectation physicalCoherenceExpectation physicalCorrelationRateConstant physicalPrimePurity physicalPrimeLinearEntropy physicalPrimeReducedEntry; do
+          printf '#print TruncatedSieveFluxAQCComparator.%s\n' "$definition"
+        done
+      } > "$audit"
+      if lake env lean "$audit" > "$audit_dir/$module_name.txt" 2>&1; then
+        :
+      else
+        cat "$audit_dir/$module_name.txt" >&2
+      fi
+    done
+    echo "Difference in elaborated definitions (Challenge vs Solution):"
+    diff -u "$audit_dir/AQCChallenge.txt" "$audit_dir/AQCSolution.txt" || true
   elif [ "$config_source" = palomar/theorem-02/comparator.json ]; then
     audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
     audit_dir=$(mktemp -d)

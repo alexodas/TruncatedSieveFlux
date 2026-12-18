@@ -244,6 +244,13 @@ private theorem fourth_power_finset_sum (s : Finset ℕ) (f : ℕ → ℝ) :
 noncomputable def centeredModularFraction (M d H : ℕ) : ℝ :=
   (((M % d : ℕ) : ℝ) / (d : ℝ)) - modularFractionMean d H
 
+/-- Public centered-signal expansion in terms of the modular summands.
+This form avoids unfolding the centered fraction in other modules. -/
+theorem centered_roundingError_eq_centeredModular_sum (M B T : ℕ) :
+    roundingError M B - empiricalErrorMean B T =
+      ∑ d ∈ Finset.Icc 1 B, moebiusReal d * centeredModularFraction M d T := by
+  simpa only [centeredModularFraction] using centered_roundingError_eq_modular_sum M B T
+
 /-- The exact fourth-moment tensor prior to any analytic cancellation:
 this identity isolates the four-divisor correlations that would need
 to be bounded to obtain O(B²) instead of the trivial O(B⁴). -/
@@ -280,6 +287,14 @@ noncomputable def empiricalSecondMoment (B H : ℕ) : ℝ :=
 noncomputable def empiricalModularCovariance (a b H : ℕ) : ℝ :=
   (∑ m ∈ Finset.range H,
     centeredModularFraction m a H * centeredModularFraction m b H) / (H : ℝ)
+
+/-- Public finite-sum expansion of the modular covariance, allowing
+research modules to use the empirical definition without unfolding it. -/
+theorem empiricalModularCovariance_eq_sum (a b H : ℕ) :
+    empiricalModularCovariance a b H =
+      (∑ m ∈ Finset.range H,
+        centeredModularFraction m a H * centeredModularFraction m b H) / (H : ℝ) := by
+  rfl
 
 /-- Exact pairwise expansion of the centered second moment. This exposes the
 two-modulus correlations to be evaluated in the next arithmetic step. -/
@@ -2453,6 +2468,17 @@ The indicator identity above identifies this real sum with a count. -/
 noncomputable def coprimeSquarefreeCount (X r s : ℕ) : ℝ :=
   ∑ g ∈ Finset.Icc 1 X, coprimeSquarefreeWeight g r s
 
+/-- The existing squarefree count at parameters 1 and q is an actual
+cardinality. Expose the identity for use in local counting arguments. -/
+theorem coprimeSquarefreeCount_one_eq_card (X q : ℕ) :
+    coprimeSquarefreeCount X 1 q =
+      (((Finset.Icc 1 X).filter (fun m => m.Coprime q ∧ Squarefree m)).card : ℝ) := by
+  classical
+  unfold coprimeSquarefreeCount
+  simp only [coprimeSquarefreeWeight_eq_indicator, Nat.coprime_one_right, true_and]
+  rw [← Finset.sum_filter]
+  simp
+
 /-- The finite cutoffs g*r ≤ B and g*s ≤ B are equivalent to
 g ≤ floor(B / max(r,s)) for positive reduced moduli. -/
 theorem gcdEnergy_cutoff_filter (B r s : ℕ) (hr : 0 < r) (hs : 0 < s) :
@@ -2711,6 +2737,15 @@ noncomputable def squarefreeDensityPartial (D q : ℕ) : ℝ :=
   ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
     moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ)
 
+/-- Public finite-sum expansion of the density coefficient. This permits
+other research modules to reuse the existing coefficient without relying
+on access to the implementation of this definition. -/
+theorem squarefreeDensityPartial_eq_double_sum (D q : ℕ) :
+    squarefreeDensityPartial D q =
+      ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ q.divisors,
+        moebiusReal d * moebiusReal e / (Nat.lcm (d ^ 2) e : ℝ) := by
+  rfl
+
 /-- Uniform finite rounding estimate, with the explicit divisor-count
 factor and the integer square-root cutoff. Only the finite density
 coefficient is used; its infinite tail remains to be bounded. -/
@@ -2824,6 +2859,33 @@ theorem squarefreeDensityTerm_summable_abs (q : ℕ) :
 /-- The density, defined by the convergent series of arithmetic coefficients. -/
 noncomputable def squarefreeDensity (q : ℕ) : ℝ :=
   ∑' n : ℕ, squarefreeDensityTerm q (n+1)
+
+/-- The absolute normalization is a separate corollary of the existing
+density series and the reciprocal zeta identity at 2. -/
+theorem squarefreeDensity_one_eq_six_div_pi_sq :
+    squarefreeDensity 1 = 6 / Real.pi^2 := by
+  let f : ℕ → ℂ := fun k => (ArithmeticFunction.moebius k : ℂ)
+  have hs : 1 < (2 : ℂ).re := by norm_num
+  have hsum : Summable (fun k : ℕ => LSeries.term f (2 : ℂ) k) :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs
+  have hbridge : (squarefreeDensity 1 : ℂ) = LSeries f 2 := by
+    unfold squarefreeDensity LSeries
+    rw [Complex.ofReal_tsum, hsum.tsum_eq_zero_add, LSeries.term_zero, zero_add]
+    apply tsum_congr
+    intro k
+    rw [LSeries.term_of_ne_zero (Nat.succ_ne_zero k), Complex.cpow_two]
+    have hm : moebiusReal 1 = 1 := by simp [moebiusReal_eq_int_cast]
+    simp [squarefreeDensityTerm, hm, moebiusReal_eq_int_cast, f,
+      Complex.ofReal_div, Complex.ofReal_pow]
+  have hi : LSeries 1 (2 : ℂ) * LSeries f 2 = 1 :=
+    LSeries_one_mul_Lseries_moebius hs
+  rw [LSeries_one_eq_riemannZeta hs, riemannZeta_two, ← hbridge] at hi
+  have hreal : (Real.pi^2/6) * squarefreeDensity 1 = 1 := by
+    exact_mod_cast hi
+  have hp := Real.pi_pos
+  apply (eq_div_iff (by positivity : Real.pi^2 ≠ 0)).2
+  nlinarith only [hreal]
+
 
 /-- The finite density is the ordinary partial sum of the same series. -/
 theorem squarefreeDensityPartial_eq_range (D q : ℕ) :
