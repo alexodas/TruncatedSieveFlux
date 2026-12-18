@@ -672,8 +672,6 @@ of transparency and reducibility in the larger proof environment.
 
 section BridgeProofs
 
-attribute [local reducible] cutoffDimension TruncatedSieveFlux.QuantumRegister.cutoffDimension
-
 private theorem aqc_bridge_moebiusReal :
     @moebiusReal = @TruncatedSieveFlux.moebiusReal := by
   rfl
