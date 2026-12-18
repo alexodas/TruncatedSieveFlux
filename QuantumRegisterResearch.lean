@@ -5250,7 +5250,7 @@ prime reduced physical density operator. -/
 noncomputable def cutoffPrimePurity (B : ℕ) (p : (cutoffDimension B).primeFactors) : ℝ :=
   (Matrix.trace (cutoffPrimeReducedState B p * cutoffPrimeReducedState B p)).re
 
-noncomputable def cutoffPrimeLinearEntropy (B : ℕ) (p : (cutoffDimension B).primeFactors) : ℝ :=
+@[expose] noncomputable def cutoffPrimeLinearEntropy (B : ℕ) (p : (cutoffDimension B).primeFactors) : ℝ :=
   1 - cutoffPrimePurity B p
 
 theorem cutoffPrimePurity_exact (B : ℕ) (hB : 0 < B)
@@ -5390,6 +5390,27 @@ theorem primePurityShellWeight_scaled_sum (p r : ℕ) (hp : 0 < p) :
     rw [Finset.sum_range_succ, ih, primePurityShellWeight_scaled_succ p r hp]
     ring
 
+
+
+/-- The arithmetic shell weight is nonnegative and at most the square
+of the cumulative multiplicity. These bounds are exported for the
+dominated-convergence argument in the independent arithmetic module. -/
+theorem primePurityShellWeight_bounds (p j : ℕ) (hp : 1 ≤ p) :
+    0 ≤ primePurityShellWeight p j ∧
+      primePurityShellWeight p j ≤ ((p : ℝ)^j)^2 := by
+  cases j with
+  | zero => simp [primePurityShellWeight]
+  | succ j =>
+    have hpR : (1 : ℝ) ≤ p := by exact_mod_cast hp
+    have hpow : (p : ℝ)^j ≤ (p : ℝ)^(j+1) := by
+      rw [pow_succ]
+      calc
+        _ = (p : ℝ)^j*1 := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left hpR (by positivity)
+    have hsq := pow_le_pow_left₀ (by positivity : 0 ≤ (p : ℝ)^j) hpow 2
+    have hj : Nat.succ j ≠ 0 := Nat.succ_ne_zero _
+    simp only [primePurityShellWeight, if_neg hj, Nat.succ_sub_one]
+    exact ⟨sub_nonneg.mpr hsq, sub_le_self _ (sq_nonneg _)⟩
 
 end QuantumRegister
 end TruncatedSieveFlux

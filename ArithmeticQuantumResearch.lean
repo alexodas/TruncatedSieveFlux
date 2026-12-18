@@ -3,6 +3,7 @@ module
 public import VarianceResearch
 public import QuantumRegisterResearch
 public import Mathlib.NumberTheory.Harmonic.Bounds
+public import Mathlib.Analysis.Normed.Group.Tannery
 
 public section
 
@@ -2500,6 +2501,179 @@ theorem optimalClassicalQuantumCorrelation_eventually_error_le (n : ℕ) (hn : 0
       rw [abs_neg]
       exact add_le_add hc hq'
     _ = _ := by ring
+
+
+/-! ## Convergence of physical prime purity by dominated series -/
+
+/-- The geometric factor, written equivalently as the inverse square
+of a prime power. -/
+theorem primePurity_geometric_eq (p j : ℕ) :
+    (1/(p : ℝ)^2)^j = 1/((p : ℝ)^j)^2 := by
+  rw [div_pow, one_pow, ← pow_mul, Nat.mul_comm 2 j, pow_mul]
+
+theorem primePurity_geometric_lt_one (p : ℕ) (hp : p.Prime) :
+    1/(p : ℝ)^2 < 1 := by
+  have hpR : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hsq := pow_le_pow_left₀ (by norm_num : 0 ≤ (2 : ℝ)) hpR 2
+  apply (div_lt_iff₀ (by positivity : 0 < (p : ℝ)^2)).2
+  nlinarith only [hsq]
+
+/-- Arithmetic purity summands are the exact physical shell terms, with
+zero contribution beyond the available exponent range. -/
+noncomputable def physicalPurityShellTerm (B p j : ℕ) : ℝ :=
+  primePurityShellWeight p j * cutoffPrimeTotientRatio B p j^2
+
+theorem physicalPurityShellTerm_zero_of_log_lt (B p j : ℕ)
+    (hB : 0 < B) (hp : p.Prime) (hj : Nat.log p B < j) :
+    physicalPurityShellTerm B p j = 0 := by
+  have hlt : B < p^j := by
+    by_contra! h
+    exact (not_le_of_gt hj) ((Nat.le_log_iff_pow_le hp.one_lt hB.ne').2 h)
+  unfold physicalPurityShellTerm
+  rw [cutoffPrimeTotientRatio_eq_restricted, Nat.div_eq_of_lt hlt]
+  simp [restrictedTotientSum]
+
+/-- View the actual prime-reduced purity as a function of natural cutoffs
+and a fixed prime. The value at an absent prime is immaterial to the
+limit; for every cutoff B at least p it is the actual physical purity. -/
+noncomputable def physicalPrimePurity (B p : ℕ) : ℝ :=
+  if h : p ∈ (cutoffDimension B).primeFactors then cutoffPrimePurity B ⟨p,h⟩ else 0
+
+theorem physicalPrimePurity_eq_tsum (B p : ℕ) (hB : 0 < B)
+    (hp : p.Prime) (hpB : p ≤ B) :
+    physicalPrimePurity B p = ∑' j : ℕ, physicalPurityShellTerm B p j := by
+  have hm := (mem_cutoffDimension_primeFactors B p hB).2 ⟨hp,hpB⟩
+  unfold physicalPrimePurity
+  rw [dif_pos hm, cutoffPrimePurity_shell B hB]
+  change (∑ j ∈ Finset.range ((cutoffDimension B).factorization p+1),
+    physicalPurityShellTerm B p j) = _
+  rw [cutoffDimension_factorization B p hB hp]
+  symm
+  apply tsum_eq_sum
+  intro j hj
+  apply physicalPurityShellTerm_zero_of_log_lt B p j hB hp
+  have hn : ¬ j < Nat.log p B+1 := fun h => hj (Finset.mem_range.mpr h)
+  omega
+
+/-- The uniform inverse-square ratio bound, multiplied by the shell
+weight, yields a summable geometric majorant independent of cutoff. -/
+theorem physicalPurityShellTerm_eventually_bound (p : ℕ) (hp : p.Prime) :
+    ∀ᶠ B : ℕ in atTop, ∀ j : ℕ,
+      ‖physicalPurityShellTerm B p j‖ ≤
+        (4/squarefreeDensity 1)^2 * (1/(p : ℝ)^2)^j := by
+  filter_upwards [restrictedTotientSum_ratio_eventually_le] with B he
+  intro j
+  have hpr : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hpow : 0 < (p : ℝ)^j := pow_pos hpr _
+  have hr := he p (p^j) (pow_pos hp.pos _)
+  rw [← cutoffPrimeTotientRatio_eq_restricted B p j] at hr
+  have hu : cutoffPrimeTotientRatio B p j ≤
+      (4/squarefreeDensity 1)/((p : ℝ)^j)^2 := by
+    simpa only [Nat.cast_pow] using hr.2
+  have hsq := pow_le_pow_left₀ hr.1 hu 2
+  have hw := primePurityShellWeight_bounds p j hp.pos
+  unfold physicalPurityShellTerm
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hw.1 (sq_nonneg _))]
+  calc
+    _ ≤ ((p : ℝ)^j)^2 * ((4/squarefreeDensity 1)/((p : ℝ)^j)^2)^2 :=
+      mul_le_mul hw.2 hsq (sq_nonneg _) (sq_nonneg _)
+    _ = (4/squarefreeDensity 1)^2 / ((p : ℝ)^j)^2 := by
+      field_simp [hpow.ne', density_one_pos.ne'] <;> ring
+    _ = _ := by rw [primePurity_geometric_eq] <;> ring
+
+/-- For each fixed shell index, the arithmetic ratio has the previously
+verified fixed-divisor limit. -/
+theorem physicalPurityShellTerm_tendsto (p j : ℕ) (hp : p.Prime) :
+    Tendsto (fun B : ℕ => physicalPurityShellTerm B p j) atTop
+      (𝓝 (primePurityShellWeight p j * restrictedTotientRatioLimit p (p^j)^2)) := by
+  simp only [physicalPurityShellTerm, cutoffPrimeTotientRatio_eq_restricted]
+  exact (tendsto_const_nhds (x := primePurityShellWeight p j)).mul
+    ((restrictedTotientSum_ratio_tendsto p (p^j) hp.pos (pow_pos hp.pos _)).pow 2)
+
+/-- The finite geometric evaluation already proved in the register module
+extends to the infinite limiting kernel with its exact total mass. -/
+theorem primePurityKernel_hasSum (p : ℕ) (hp : p.Prime) :
+    HasSum (fun j : ℕ => primePurityShellWeight p j *
+      (1/((p : ℝ)^j)^2)^2) (1+1/(p : ℝ)^2) := by
+  have hn : ∀ j : ℕ, 0 ≤ primePurityShellWeight p j * (1/((p : ℝ)^j)^2)^2 :=
+    fun j => mul_nonneg (primePurityShellWeight_bounds p j hp.pos).1 (sq_nonneg _)
+  apply (hasSum_iff_tendsto_nat_of_nonneg hn _).2
+  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one
+    (show (0 : ℝ) ≤ 1/(p : ℝ)^2 by positivity) (primePurity_geometric_lt_one p hp)
+  have hlim : Tendsto (fun r : ℕ => 1+1/(p : ℝ)^2-(1/(p : ℝ)^2)^r)
+      atTop (𝓝 (1+1/(p : ℝ)^2)) := by
+    simpa only [sub_zero] using
+      (tendsto_const_nhds (x := (1+1/(p : ℝ)^2))).sub ht
+  apply hlim.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with r hr
+  have h := primePurityShellWeight_scaled_sum p (r-1) hp.pos
+  rw [show r-1+1 = r by omega] at h
+  rw [h, primePurity_geometric_eq]
+
+/-- Multiply the limiting shell kernel by the square of the already
+verified prime density ratio and simplify the resulting purity. -/
+theorem primePurityLimit_tsum (p : ℕ) (hp : p.Prime) :
+    (∑' j : ℕ, primePurityShellWeight p j * restrictedTotientRatioLimit p (p^j)^2) =
+      ((p : ℝ)^2+1)/((p : ℝ)+1)^2 := by
+  have hδ : squarefreeDensity p / squarefreeDensity 1 = (p : ℝ)/((p : ℝ)+1) := by
+    rw [density_ratio_eq_prime_product p hp.pos]
+    simp [hp]
+  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  calc
+    _ = ∑' j : ℕ, (squarefreeDensity p / squarefreeDensity 1)^2 *
+        (primePurityShellWeight p j * (1/((p : ℝ)^j)^2)^2) := by
+      apply tsum_congr
+      intro j
+      unfold restrictedTotientRatioLimit
+      rw [Nat.cast_pow]
+      ring
+    _ = (squarefreeDensity p / squarefreeDensity 1)^2 * (1+1/(p : ℝ)^2) :=
+      ((primePurityKernel_hasSum p hp).mul_left _).tsum_eq
+    _ = _ := by
+      rw [hδ]
+      field_simp [hpR.ne', show (p : ℝ)+1 ≠ 0 by positivity] <;> ring
+
+/-- Tannery's theorem passes through the growing shell sum. The cutoff
+purity is the trace of the square of the independently constructed
+prime reduced physical density, not an assigned arithmetic purity. -/
+theorem physicalPrimePurity_tendsto (p : ℕ) (hp : p.Prime) :
+    Tendsto (fun B : ℕ => physicalPrimePurity B p) atTop
+      (𝓝 (((p : ℝ)^2+1)/((p : ℝ)+1)^2)) := by
+  have hs : Summable (fun j : ℕ =>
+      (4/squarefreeDensity 1)^2 * (1/(p : ℝ)^2)^j) :=
+    (summable_geometric_of_lt_one (by positivity) (primePurity_geometric_lt_one p hp)).mul_left _
+  have h := tendsto_tsum_of_dominated_convergence
+    (f := fun B j => physicalPurityShellTerm B p j)
+    (g := fun j => primePurityShellWeight p j * restrictedTotientRatioLimit p (p^j)^2)
+    hs (fun j => physicalPurityShellTerm_tendsto p j hp)
+    (physicalPurityShellTerm_eventually_bound p hp)
+  rw [primePurityLimit_tsum p hp] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop p] with B hB
+  exact (physicalPrimePurity_eq_tsum B p (hp.pos.trans_le hB) hp hB).symm
+
+/-- The entropy function agrees with the original physical linear entropy
+whenever the selected prime occurs in the register. -/
+noncomputable def physicalPrimeLinearEntropy (B p : ℕ) : ℝ :=
+  1 - physicalPrimePurity B p
+
+theorem physicalPrimeLinearEntropy_eq (B p : ℕ)
+    (h : p ∈ (cutoffDimension B).primeFactors) :
+    physicalPrimeLinearEntropy B p = cutoffPrimeLinearEntropy B ⟨p,h⟩ := by
+  unfold physicalPrimeLinearEntropy physicalPrimePurity
+  rw [dif_pos h] <;> rfl
+
+/-- The elected limiting linear entropy law, for every fixed prime. -/
+theorem physicalPrimeLinearEntropy_tendsto (p : ℕ) (hp : p.Prime) :
+    Tendsto (fun B : ℕ => physicalPrimeLinearEntropy B p) atTop
+      (𝓝 (2*(p : ℝ)/((p : ℝ)+1)^2)) := by
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (physicalPrimePurity_tendsto p hp)
+  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have he : 1-((p : ℝ)^2+1)/((p : ℝ)+1)^2 = 2*(p : ℝ)/((p : ℝ)+1)^2 := by
+    field_simp [show (p : ℝ)+1 ≠ 0 by positivity] <;> ring
+  rw [he] at h
+  simpa only [physicalPrimeLinearEntropy] using h
 
 end ArithmeticQuantum
 end TruncatedSieveFlux

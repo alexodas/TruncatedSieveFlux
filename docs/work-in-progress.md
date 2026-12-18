@@ -578,18 +578,36 @@ Define c(q,a) = δ(q)/(δ(1)a²). The denominator bound in §2.2.49 and the two 
 
 The `restrictedTotientSum_ratio_tendsto` therefore identifies the limit of the actual arithmetic ratio as c(q,a), and `restrictedTotientRatioLimit_eq_prime_product` evaluates it as a⁻² times the product of p/(p+1) over prime divisors p of q. The modulus and the cutoff divisor may differ. This is the common quantitative arithmetic input for the physical correlation and coherence (q=a=n), and pointwise purity shells (q=p, a=pʲ). The uniform majorant of §2.2.49 is separately needed to pass through the growing purity sum. The physical identifications, quantitative classical–quantum comparison, purity limit and finite nonseparability, explicit local Fourier basis bridge and concluding statements remain obligations. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
 
-#### 2.2.51. Physical arithmetic bridge and quantitative classical–quantum correlation
+#### 2.2.51. Physical arithmetic bridge and quantitative classical–quantum correlation (verified)
 
-**Proof scripts implemented; verification pending.** The bridge is placed in `ArithmeticQuantumResearch`, importing the independently defined `QuantumRegisterResearch`; the latter retains its original definitions and no dependency on the classical model. The proposed `cutoffTotientWeight_real` identifies the retained spectral dimension D(B) with S₁(B), and `cutoffCorrelation_expectation_ratio` identifies the actual complex physical expectation with the real arithmetic expression μ(n)S_n(⌊B/n⌋)/D(B). The proposed real `physicalCorrelationExpectation` and `physicalCoherenceExpectation` are the real parts of the original physical ket pairings, not newly assigned arithmetic observables. The finite identity between them is inherited from §2.2.43. For the entanglement calculation the proposed `cutoffPrimeTotientRatio_eq_restricted` identifies every shell ratio with the independently bounded restricted sum ratio.
+**Verified.** The bridge is placed in `ArithmeticQuantumResearch`, importing the independently defined `QuantumRegisterResearch`; the latter retains its original definitions and no dependency on the classical model. The `cutoffTotientWeight_real` identifies the retained spectral dimension D(B) with S₁(B), and `cutoffCorrelation_expectation_ratio` identifies the actual complex physical expectation with the real arithmetic expression μ(n)S_n(⌊B/n⌋)/D(B). The real `physicalCorrelationExpectation` and `physicalCoherenceExpectation` are the real parts of the original physical ket pairings, not newly assigned arithmetic observables. The finite identity between them is inherited from §2.2.43. For the entanglement calculation the `cutoffPrimeTotientRatio_eq_restricted` identifies every shell ratio with the independently bounded restricted sum ratio.
 
-Using §2.2.50 and the verified classical covariance quotient, the proposed `scaledCorrelationRatioLimit_eq_classical` identifies √n μ(n)c(n,n) with the classical R(n), without a new squarefree-density argument. The proposed `physicalScaledCorrelation_tendsto` and `physicalScaledCoherence_tendsto` give, for fixed n≥1,
+Using §2.2.50 and the verified classical covariance quotient, the `scaledCorrelationRatioLimit_eq_classical` identifies √n μ(n)c(n,n) with the classical R(n), without a new squarefree-density argument. The `physicalScaledCorrelation_tendsto` and `physicalScaledCoherence_tendsto` give, for fixed n≥1,
 
 √n ⟨O(n,B)⟩ → R(n), and √(nφ(n)) ⟨C(n,B)⟩ → R(n).
 
-The latter is used for n≥2 in the elected coherence theorem. The physical operators and state in these limits are precisely those of §§2.2.35–2.2.43. The proposed `physicalScaledCorrelation_eventually_error_le` gives a logarithmic error bounded by K(n)(7/2+log B)/B, where K(n)=√n |μ(n)| times the ratio-error constant from §2.2.50. The proposed `totientLogRate_le_rpow` bounds this rate factor by 6B raised to the power −1/3 for B≥1. Combining the already verified classical estimate with the quantum estimate, the proposed `optimalClassicalQuantumCorrelation_eventually_error_le` yields
+The latter is used for n≥2 in the elected coherence theorem. The physical operators and state in these limits are precisely those of §§2.2.35–2.2.43. The `physicalScaledCorrelation_eventually_error_le` gives a logarithmic error bounded by K(n)(7/2+log B)/B, where K(n)=√n |μ(n)| times the ratio-error constant from §2.2.50. The `totientLogRate_le_rpow` bounds this rate factor by 6B raised to the power −1/3 for B≥1. Combining the already verified classical estimate with the quantum estimate, the `optimalClassicalQuantumCorrelation_eventually_error_le` yields
 
 |ρ(B,H_B;n) − √n ⟨O(n,B)⟩| ≤ (4 A(n)+6 K(n)) B raised to the power −1/3,
 
-for all sufficiently large B at fixed n≥1, with A(n) the existing `classicalRateConstant` and H_B the elected floor window. This uses a common complete sampling period and the verified period-independence result. Verification of this bridge, the consolidated M012.1 statement, explicit local Fourier basis bridge for M012.3, the physical purity limit and finite nonseparability for M012.2, and the final elected statements remain obligations. All new declarations await verification.
+for all sufficiently large B at fixed n≥1, with A(n) the existing `classicalRateConstant` and H_B the elected floor window. This uses a common complete sampling period and the verified period-independence result. The consolidated M012.1 statement, explicit local Fourier basis bridge for M012.3, the physical purity limit and finite nonseparability for M012.2, and the final elected statements remain obligations. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
+
+#### 2.2.52. Dominated convergence of physical prime purity and linear entropy
+
+**Proof scripts implemented; verification pending.** The `physicalPurityShellTerm` is the independently verified physical shell weight times the square of its restricted totient ratio. For a fixed prime p, the physical cutoff exponent is log_p B. When j exceeds it, pʲ>B, the integer quotient B/pʲ is zero and the shell term vanishes. The proposed `physicalPrimePurity_eq_tsum` therefore identifies the finite trace of the square of the actual reduced state with the infinite series of these zero-extended shell terms for B≥p. The value of the fixed-prime wrapper at smaller cutoffs where p is absent is immaterial to the limit.
+
+Since 0 ≤ W_p(j) ≤ p^{2j}, the verified uniform ratio bound yields the geometric majorant
+
+0 ≤ W_p(j) R_{p,B}(j)² ≤ (4/δ(1))² p^{−2j}
+
+simultaneously for all j and all sufficiently large B. The majorant is summable for every prime p. The already verified fixed-divisor ratio limit gives pointwise convergence to W_p(j)(δ(p)/δ(1))² p^{−4j}. The proposed `physicalPrimePurity_tendsto` applies Mathlib's Tannery theorem (dominated convergence for series) to the zero-extended physical shell sums. The exact limiting kernel mass 1+p^{−2} follows from the verified finite telescoping formula and the vanishing geometric tail. Using δ(p)/δ(1)=p/(p+1), the proposed limit is
+
+lim Tr(ϱ_{p,B}²) = (p²+1)/(p+1)².
+
+The proposed `physicalPrimeLinearEntropy_tendsto` then yields the elected entropy law
+
+lim E(p,B) = 2p/(p+1)².
+
+These are limits of the physical reduced-state purity and entropy, not of prescribed arithmetic distributions. The proof scripts must be verified before these conclusions are acquired. The identity with the square of the classical limiting correlation at p, finite nonseparability for B≥3, explicit Fourier basis bridge and consolidation of all three elected theorem statements remain obligations.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
