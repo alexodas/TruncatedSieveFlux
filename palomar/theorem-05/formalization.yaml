@@ -16,6 +16,7 @@ project:
     **The Möbius Off-Diagonal Coherence Theorem — statement.** For every B≥n≥2, C(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/(√φ(n)D(B)). The correlation expectation equals √φ(n) times the coherence expectation. The latter is nonzero exactly when n is squarefree; complete dephasing in the normalized product Fourier basis makes it zero while preserving the correlation expectation. For each fixed n≥2 the scaled coherence expectation √(nφ(n))⟨C(n,B)⟩_B tends to R(n). At every positive cutoff the completely dephased state is explicitly a convex mixture of physical normalized Fourier product projectors.
 
     **Scientific scope.** The three statements concern deterministic second moments and an explicitly prepared finite-dimensional pure state, with no assumption of the Riemann hypothesis. They do not prove a causal quantum origin of the rounding signal, a Gaussian or Brownian limit, a general mixed-state entanglement witness, a Bell violation, experimental advantage or computational speedup. Nonseparability across all bipartitions is a property of the specified pure state, not a claim that every pair of individual primes is entangled. Mathematical priority and independent specialist assessment remain open.
+    **Intended audience.** The three theorems are primarily intended for researchers in number theory and arithmetic statistics interested in Möbius functions and deterministic correlations, and for quantum information theorists and mathematical physicists interested in explicit multipartite pure states, entanglement, coherence and dephasing. Researchers in formal methods and AI-assisted mathematics may also find the independently checked construction and proofs useful. The results are offered for mathematical scrutiny and reproducibility, not as evidence of a physical implementation or practical quantum advantage.
   authors: ["Alessandro Odasso"]
   responsible_maintainers: ["Alessandro Odasso"]
   license: "Apache-2.0"
@@ -25,6 +26,13 @@ classification:
 sources:
   - title: "Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems: three selected statements"
     id: "https://github.com/alexodas/TruncatedSieveFlux/blob/2d806f5fbabb267174dba996bf97ec94fa7c3945/ArithmeticQuantumResearch.lean"
+    contributors:
+      - name: "Alessandro Odasso"
+        role: "Project initiator"
+      - name: "Alessandro Odasso"
+        role: "Research director"
+      - name: "Alessandro Odasso"
+        role: "Problem proposer"
     type: "original-proof"
     relationship: "other"
     note: "Substantive proof of all three statements and the general mesoscopic comparison; mathematical priority remains undetermined."
@@ -33,6 +41,16 @@ sources:
     type: "original-proof"
     relationship: "other"
     note: "Physical register, operators, bipartitions and dephasing used by the substantive proofs."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "builds-on"
+    note: "PALOMAR-2026-12-07-000028, version 1 — Positive linear variance law for periodic Möbius rounding errors. The present work reuses the underlying complete-period covariance identity and squarefree counting foundations, not the registered variance asymptotic as an additional hypothesis."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1"
+    relationship: "other"
+    note: "PALOMAR-2026-12-12-000034, version 1 — Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance. Earlier registered research in the same project; the oscillation theorem is not a hypothesis of the present three statements."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1"
+    relationship: "other"
+    note: "PALOMAR-2026-12-15-000034, version 1 — An Ideal Arithmetic Spectrometer for the Riemann Zeta Function. Earlier registered research on covariance and arithmetic inverse problems, complementary to this correspondence; its spectral results are not hypotheses of the present statements."
 status:
   scope: >-
     The substantive three elected declarations and general mesoscopic comparison
@@ -72,7 +90,8 @@ automation:
       models: ["GPT-6.2"]
       framework: "ChatGPT"
       tool_setup: "Interactive proof construction under human direction, pinned Lean and Mathlib, GitHub kernel checks."
-      prompting_notes: "The project lead directed the arithmetic–quantum correspondence and requested one multi-statement comparison package."
+      prompting_notes: "Alessandro Odasso directed the arithmetic–quantum correspondence, selected the three theorem objectives and requested one multi-statement comparison package."
+  notes: "Alessandro Odasso initiated the research experiment, proposed and selected its objectives, directed the mathematical exploration and formalization, and maintains the public repository. OpenAI ChatGPT developed the theorem formulations, proof strategies, Lean proofs and supporting code under his direction. Human direction and kernel verification are distinct from independent specialist peer review; no such review has been completed."
 fidelity:
   divergences: >-
     The Challenge imports only Mathlib and defines the classical windows,
