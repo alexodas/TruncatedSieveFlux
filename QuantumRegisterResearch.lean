@@ -5210,10 +5210,8 @@ theorem cutoffPrimeReducedEntry_real (B : ℕ) (hB : 0 < B)
       if m.Coprime (p : ℕ) then (Nat.totient m : ℝ) else 0 : ℝ) : ℂ) =
       ∑ m ∈ Finset.Icc 1 (B/((p : ℕ)^(max i.val l.val))),
         if m.Coprime (p : ℕ) then (Nat.totient m : ℂ) else 0 := by
-    push_cast
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases hm : m.Coprime (p : ℕ) <;> simp [hm]
+    rw [← Finset.sum_filter, ← Finset.sum_filter]
+    push_cast <;> rfl
   rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_div, he]
   push_cast <;> ring
 
