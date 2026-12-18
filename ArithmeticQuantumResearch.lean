@@ -2094,5 +2094,196 @@ theorem restrictedTotientSum_ratio_eventually_le :
       div_le_div_of_nonneg_left (sq_nonneg _) hd hden
     _ = _ := by field_simp [hδ.ne', hBR.ne', haR.ne'] <;> ring
 
+
+/-! ## Quantitative asymptotics at a fixed divisor -/
+
+/-- The integer division in the physical cutoff changes the quadratic
+main term by at most twice the corresponding real quotient. -/
+theorem quotient_square_error_le (B a : ℕ) (ha : 0 < a) :
+    |((B/a : ℕ) : ℝ)^2 - ((B : ℝ)/(a : ℝ))^2| ≤ 2*((B : ℝ)/(a : ℝ)) := by
+  let t : ℝ := ((B/a : ℕ) : ℝ)
+  let y : ℝ := (B : ℝ)/(a : ℝ)
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have ht : 0 ≤ t := by dsimp [t]; positivity
+  have htY : t ≤ y := by
+    dsimp [t,y]
+    apply (le_div_iff₀ haR).2
+    exact_mod_cast Nat.div_mul_le_self B a
+  have hmod : (B : ℝ) = ((B % a : ℕ) : ℝ) + (a : ℝ)*t := by
+    dsimp [t]
+    exact_mod_cast (Nat.mod_add_div B a).symm
+  have hmodLt : ((B % a : ℕ) : ℝ) < (a : ℝ) := by
+    exact_mod_cast Nat.mod_lt B ha
+  have hyT : y ≤ t+1 := by
+    dsimp [y]
+    apply (div_le_iff₀ haR).2
+    nlinarith only [hmod, hmodLt]
+  change |t^2-y^2| ≤ 2*y
+  rw [abs_of_nonpos (sub_nonpos.mpr (pow_le_pow_left₀ ht htY 2)), neg_sub]
+  calc
+    _ = (y-t)*(y+t) := by ring
+    _ ≤ 1*(y+t) := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    _ ≤ _ := by linarith
+
+/-- The logarithmic remainder also controls the truncated quotient
+appearing in the finite physical expectation, with the floor error
+accounted for explicitly rather than discarded. -/
+theorem restrictedTotientSum_quotient_sub_density_log_le (B q a : ℕ)
+    (hq : 0 < q) (ha : 0 < a) (haB : a ≤ B) :
+    |restrictedTotientSum (B/a) q - ((B : ℝ)/(a : ℝ))^2 / 2 * squarefreeDensity q| ≤
+      (B : ℝ)*(q.divisors.card : ℝ)*(7/2 + Real.log B) := by
+  let X := B/a
+  let y : ℝ := (B : ℝ)/(a : ℝ)
+  have hB : 0 < B := ha.trans_le haB
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast (show 1 ≤ a by omega)
+  have hX : 0 < X := Nat.div_pos haB ha
+  have hXR : (0 : ℝ) < X := by exact_mod_cast hX
+  have hXB : (X : ℝ) ≤ B := by
+    change ((B/a : ℕ) : ℝ) ≤ (B : ℝ)
+    exact_mod_cast Nat.div_le_self B a
+  have hyB : y ≤ (B : ℝ) := by
+    dsimp [y]
+    apply (div_le_iff₀ haR).2
+    calc
+      _ = (B : ℝ)*1 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left ha1 hBR.le
+  have hlog : Real.log X ≤ Real.log B := Real.log_le_log hXR hXB
+  have hhead : |restrictedTotientSum X q - (X : ℝ)^2/2*squarefreeDensity q| ≤
+      (B : ℝ)*(q.divisors.card : ℝ)*(3/2+Real.log B) := by
+    calc
+      _ ≤ (X : ℝ)*(q.divisors.card : ℝ)*(3/2+Real.log X) :=
+        restrictedTotientSum_sub_density_log_le X q hX hq
+      _ ≤ (B : ℝ)*(q.divisors.card : ℝ)*(3/2+Real.log X) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hXB (by positivity))
+          (by linarith [Real.log_natCast_nonneg X])
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  have htail : |(X : ℝ)^2/2*squarefreeDensity q-y^2/2*squarefreeDensity q| ≤
+      2*(B : ℝ)*(q.divisors.card : ℝ) := by
+    calc
+      _ = |(X : ℝ)^2-y^2| * (|squarefreeDensity q|/2) := by
+        rw [show (X : ℝ)^2/2*squarefreeDensity q-y^2/2*squarefreeDensity q =
+          ((X : ℝ)^2-y^2)*(squarefreeDensity q/2) by ring, abs_mul, abs_div] <;> norm_num
+      _ ≤ (2*y)*(|squarefreeDensity q|/2) :=
+        mul_le_mul_of_nonneg_right (quotient_square_error_le B a ha) (by positivity)
+      _ ≤ (2*(B : ℝ))*(2*(q.divisors.card : ℝ)/2) :=
+        mul_le_mul (by linarith only [hyB])
+          (by linarith [squarefreeDensity_abs_le q]) (by positivity) (by positivity)
+      _ = _ := by ring
+  change |restrictedTotientSum X q-y^2/2*squarefreeDensity q| ≤ _
+  calc
+    _ = |(restrictedTotientSum X q-(X : ℝ)^2/2*squarefreeDensity q) +
+        ((X : ℝ)^2/2*squarefreeDensity q-y^2/2*squarefreeDensity q)| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ (B : ℝ)*(q.divisors.card : ℝ)*(3/2+Real.log B) +
+        2*(B : ℝ)*(q.divisors.card : ℝ) := add_le_add hhead htail
+    _ = _ := by ring
+
+/-- The limiting coefficient of a restricted totient ratio.
+The modulus q and the cutoff divisor a need not coincide. -/
+noncomputable def restrictedTotientRatioLimit (q a : ℕ) : ℝ :=
+  (squarefreeDensity q / squarefreeDensity 1) / (a : ℝ)^2
+
+/-- Explicit coefficient of the logarithmic error in the ratio. -/
+noncomputable def restrictedTotientRatioErrorConstant (q a : ℕ) : ℝ :=
+  (4/squarefreeDensity 1) *
+    ((q.divisors.card : ℝ)+|restrictedTotientRatioLimit q a|)
+
+/-- An eventual quantitative ratio estimate for each fixed positive
+divisor, using the same denominator as the uniform majorant. -/
+theorem restrictedTotientSum_ratio_eventually_error_le (q a : ℕ)
+    (hq : 0 < q) (ha : 0 < a) :
+    ∀ᶠ B : ℕ in atTop,
+      |restrictedTotientSum (B/a) q / restrictedTotientSum B 1 -
+        restrictedTotientRatioLimit q a| ≤
+      restrictedTotientRatioErrorConstant q a * ((7/2+Real.log B)/(B : ℝ)) := by
+  filter_upwards [restrictedTotientSum_one_eventually_lower, eventually_ge_atTop a]
+    with B hden haB
+  let c := restrictedTotientRatioLimit q a
+  let D := restrictedTotientSum B 1
+  let M := (B : ℝ)^2/2*squarefreeDensity 1
+  have hB : 0 < B := ha.trans_le haB
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have hδ := density_one_pos
+  have hd : 0 < squarefreeDensity 1/4*(B : ℝ)^2 := by positivity
+  have hD : 0 < D := hd.trans_le hden
+  have hlogB := Real.log_natCast_nonneg B
+  have hM : c*M = ((B : ℝ)/(a : ℝ))^2/2*squarefreeDensity q := by
+    dsimp [c,M,restrictedTotientRatioLimit]
+    field_simp [hδ.ne', haR.ne'] <;> ring
+  have hnum := restrictedTotientSum_quotient_sub_density_log_le B q a hq ha haB
+  have hdenErr : |D-M| ≤ (B : ℝ)*(3/2+Real.log B) := by
+    simpa [D,M,Nat.divisors_one] using restrictedTotientSum_sub_density_log_le B 1 hB (by decide)
+  have ht : |c*(M-D)| ≤ |c|*((B : ℝ)*(3/2+Real.log B)) := by
+    rw [abs_mul, abs_sub_comm M D]
+    exact mul_le_mul_of_nonneg_left hdenErr (abs_nonneg c)
+  have ht' : |c|*((B : ℝ)*(3/2+Real.log B)) ≤
+      |c|*((B : ℝ)*(7/2+Real.log B)) :=
+    mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (by linarith) hBR.le) (abs_nonneg c)
+  have hn : |restrictedTotientSum (B/a) q-c*D| ≤
+      (B : ℝ)*((q.divisors.card : ℝ)+|c|)*(7/2+Real.log B) := by
+    calc
+      _ = |(restrictedTotientSum (B/a) q-((B : ℝ)/(a : ℝ))^2/2*squarefreeDensity q) +
+            c*(M-D)| := by
+        rw [← hM]
+        congr 1 <;> ring
+      _ ≤ _ := abs_add_le _ _
+      _ ≤ (B : ℝ)*(q.divisors.card : ℝ)*(7/2+Real.log B) +
+          |c|*((B : ℝ)*(7/2+Real.log B)) := add_le_add hnum (ht.trans ht')
+      _ = _ := by ring
+  change |restrictedTotientSum (B/a) q/D-c| ≤ _
+  calc
+    _ = |(restrictedTotientSum (B/a) q-c*D)/D| := by
+      congr 1 <;> field_simp [hD.ne'] <;> ring
+    _ = |restrictedTotientSum (B/a) q-c*D|/D := by
+      rw [abs_div, abs_of_pos hD]
+    _ ≤ ((B : ℝ)*((q.divisors.card : ℝ)+|c|)*(7/2+Real.log B))/D :=
+      div_le_div_of_nonneg_right hn hD.le
+    _ ≤ ((B : ℝ)*((q.divisors.card : ℝ)+|c|)*(7/2+Real.log B)) /
+        (squarefreeDensity 1/4*(B : ℝ)^2) :=
+      div_le_div_of_nonneg_left (by positivity) hd hden
+    _ = _ := by
+      unfold restrictedTotientRatioErrorConstant
+      change _ = (4/squarefreeDensity 1)*((q.divisors.card : ℝ)+|c|) *
+        ((7/2+Real.log B)/(B : ℝ))
+      field_simp [hδ.ne', hBR.ne'] <;> ring
+
+/-- The logarithmic ratio error tends to zero at each fixed modulus
+and positive cutoff divisor. -/
+theorem restrictedTotientSum_ratio_tendsto (q a : ℕ) (hq : 0 < q) (ha : 0 < a) :
+    Tendsto (fun B : ℕ => restrictedTotientSum (B/a) q / restrictedTotientSum B 1)
+      atTop (𝓝 (restrictedTotientRatioLimit q a)) := by
+  have hlog : Tendsto (fun B : ℕ => Real.log B/(B : ℝ)) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using
+      (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
+        tendsto_natCast_atTop_atTop
+  have hc : Tendsto (fun B : ℕ => (7/2 : ℝ)/(B : ℝ)) atTop (𝓝 0) :=
+    Tendsto.div_atTop (a := (7/2 : ℝ)) (by simp) tendsto_natCast_atTop_atTop
+  have hr : Tendsto (fun B : ℕ => (7/2+Real.log B)/(B : ℝ)) atTop (𝓝 0) := by
+    simpa only [add_div, add_zero] using hc.add hlog
+  have hrate : Tendsto (fun B : ℕ =>
+      restrictedTotientRatioErrorConstant q a*((7/2+Real.log B)/(B : ℝ))) atTop (𝓝 0) := by
+    simpa only [mul_zero] using
+      (tendsto_const_nhds (x := restrictedTotientRatioErrorConstant q a)).mul hr
+  rw [Metric.tendsto_nhds] at hrate ⊢
+  intro ε hε
+  filter_upwards [hrate ε hε, restrictedTotientSum_ratio_eventually_error_le q a hq ha]
+    with B he hb
+  rw [Real.dist_eq, sub_zero] at he
+  rw [Real.dist_eq]
+  exact hb.trans_lt ((le_abs_self _).trans_lt he)
+
+/-- Identify the coefficient with the already verified prime-product
+density, independently of the physical observables. -/
+theorem restrictedTotientRatioLimit_eq_prime_product (q a : ℕ) (hq : 0 < q) :
+    restrictedTotientRatioLimit q a =
+      (∏ p ∈ q.primeFactors, ((p : ℝ)/((p : ℝ)+1))) / (a : ℝ)^2 := by
+  unfold restrictedTotientRatioLimit
+  rw [density_ratio_eq_prime_product q hq]
+
 end ArithmeticQuantum
 end TruncatedSieveFlux

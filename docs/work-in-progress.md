@@ -552,18 +552,30 @@ Writing R_{p,B}(j) = S_p(B/p^j)/D(B) and e = v_p(L_B), multiplicativity and the 
 
 The `primePurityShellWeight_scaled_sum` evaluates the limiting geometric kernel exactly at each finite cutoff r: Σ_{j=0}^r W_p(j)/p^{4j} = 1 + p^{−2} − p^{−2(r+1)}. For prime p this supplies the candidate limiting kernel mass before multiplication by the square of the density ratio. It does not by itself establish convergence of physical purity: the uniform totient ratio bound, passage to the limit, explicit evaluation of the density ratio and the nonseparability proof remain obligations, as do the other AQC comparisons. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
 
-#### 2.2.49. Logarithmic totient estimates and uniform inverse-square majorant
+#### 2.2.49. Logarithmic totient estimates and uniform inverse-square majorant (verified)
 
-**Proof scripts implemented; verification pending.** The `restrictedTotientSum_sub_density_log_le` applies Mathlib's harmonic bound to the previously verified divisor estimate: for integers X ≥ 1 and q ≥ 1,
+**Verified.** The `restrictedTotientSum_sub_density_log_le` applies Mathlib's harmonic bound to the previously verified divisor estimate: for integers X ≥ 1 and q ≥ 1,
 
 |S_q(X) − δ(q)X²/2| ≤ X τ(q) (3/2 + log X).
 
-The proposed `restrictedTotientSum_normalized_tendsto` uses the vanishing normalized logarithmic error to obtain S_q(X)/X² → δ(q)/2. Since δ(1)>0, the proposed `restrictedTotientSum_one_eventually_lower` gives D(B) ≥ δ(1)B²/4 for all sufficiently large B, independently of any subsystem.
+The `restrictedTotientSum_normalized_tendsto` uses the vanishing normalized logarithmic error to obtain S_q(X)/X² → δ(q)/2. Since δ(1)>0, the `restrictedTotientSum_one_eventually_lower` gives D(B) ≥ δ(1)B²/4 for all sufficiently large B, independently of any subsystem.
 
-For every X and q, the elementary estimate 0 ≤ S_q(X) ≤ X² follows from φ(m) ≤ m. Consequently the proposed `restrictedTotientSum_ratio_eventually_le` provides, simultaneously for every q and every positive integer a, the majorant
+For every X and q, the elementary estimate 0 ≤ S_q(X) ≤ X² follows from φ(m) ≤ m. Consequently the `restrictedTotientSum_ratio_eventually_le` provides, simultaneously for every q and every positive integer a, the majorant
 
 0 ≤ S_q(⌊B/a⌋)/D(B) ≤ (4/δ(1))/a².
 
-It applies to all prime powers (including beyond the cutoff) without a cutoff depending on the exponent; this is the uniform input needed for summable domination of the purity shells. The quantitative fixed-divisor ratio and limit, identification with the physical ratios, passage to the purity limit, explicit Fourier basis bridge, finite nonseparability and the three concluding comparisons remain obligations. All new declarations await verification.
+It applies to all prime powers (including beyond the cutoff) without a cutoff depending on the exponent; this is the uniform input needed for summable domination of the purity shells. The quantitative fixed-divisor ratio and limit, identification with the physical ratios, passage to the purity limit, explicit Fourier basis bridge, finite nonseparability and the three concluding comparisons remain obligations. These declarations passed the pinned Lean build, kernel replay and repository checks at the revision recorded in Chapter 4.
+
+#### 2.2.50. Quantitative restricted totient ratios at a fixed divisor
+
+**Proof scripts implemented; verification pending.** For a positive integer a, the `quotient_square_error_le` bounds the difference between the squared integer quotient and the squared real quotient by 2B/a. Combining this floor correction, the verified logarithmic totient estimate and |δ(q)| ≤ 2τ(q) yields the proposed `restrictedTotientSum_quotient_sub_density_log_le`, for 1 ≤ a ≤ B and q ≥ 1:
+
+|S_q(⌊B/a⌋) − δ(q)(B/a)²/2| ≤ B τ(q) (7/2 + log B).
+
+Define c(q,a) = δ(q)/(δ(1)a²). The denominator bound in §2.2.49 and the two logarithmic error estimates give the proposed `restrictedTotientSum_ratio_eventually_error_le` for all sufficiently large B at fixed q,a ≥ 1:
+
+|S_q(⌊B/a⌋)/D(B) − c(q,a)| ≤ (4/δ(1))(τ(q)+|c(q,a)|)(7/2 + log B)/B.
+
+The proposed `restrictedTotientSum_ratio_tendsto` therefore identifies the limit of the actual arithmetic ratio as c(q,a), and `restrictedTotientRatioLimit_eq_prime_product` evaluates it as a⁻² times the product of p/(p+1) over prime divisors p of q. The modulus and the cutoff divisor may differ. This is the common quantitative arithmetic input for the physical correlation and coherence (q=a=n), and pointwise purity shells (q=p, a=pʲ). The uniform majorant of §2.2.49 is separately needed to pass through the growing purity sum. The physical identifications, quantitative classical–quantum comparison, purity limit and finite nonseparability, explicit local Fourier basis bridge and concluding statements remain obligations. All new declarations await verification.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
