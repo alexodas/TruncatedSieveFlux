@@ -1,6 +1,7 @@
 module
 
 public import VarianceResearch
+public import QuantumRegisterResearch
 public import Mathlib.NumberTheory.Harmonic.Bounds
 
 public section
@@ -2284,6 +2285,221 @@ theorem restrictedTotientRatioLimit_eq_prime_product (q a : ℕ) (hq : 0 < q) :
       (∏ p ∈ q.primeFactors, ((p : ℝ)/((p : ℝ)+1))) / (a : ℝ)^2 := by
   unfold restrictedTotientRatioLimit
   rw [density_ratio_eq_prime_product q hq]
+
+
+/-! ## Bridge from the independent physical register to arithmetic ratios -/
+
+open TruncatedSieveFlux.QuantumRegister
+open scoped Matrix
+
+/-- The arithmetic denominator is exactly the dimension of the retained
+physical spectral subspace. -/
+theorem cutoffTotientWeight_real (B : ℕ) :
+    (cutoffTotientWeight B : ℝ) = restrictedTotientSum B 1 := by
+  simp [cutoffTotientWeight, restrictedTotientSum, Nat.cast_sum]
+
+/-- Cast the real restricted sum to the complex scalar field used by
+the independently defined physical register. -/
+theorem restrictedTotientSum_cast_complex (X q : ℕ) :
+    (restrictedTotientSum X q : ℂ) =
+      ∑ m ∈ Finset.Icc 1 X, if m.Coprime q then (Nat.totient m : ℂ) else 0 := by
+  classical
+  unfold restrictedTotientSum
+  rw [← Finset.sum_filter, ← Finset.sum_filter]
+  push_cast <;> rfl
+
+/-- Real expectations of the original physical correlation and coherence
+observables on the independently constructed cutoff state. -/
+noncomputable def physicalCorrelationExpectation (B n : ℕ) : ℝ :=
+  (ketPair (cutoffDimension B) (cutoffState B)
+    (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ
+      cutoffState B)).re
+
+noncomputable def physicalCoherenceExpectation (B n : ℕ) : ℝ :=
+  (ketPair (cutoffDimension B) (cutoffState B)
+    (globalCoherenceObservable (cutoffDimension B) (cutoffDimension_pos B) n
+      ⟨0, cutoffDimension_pos B⟩ *ᵥ cutoffState B)).re
+
+/-- Identify the actual complex physical expectation with a real
+arithmetic ratio; in particular its imaginary part vanishes. -/
+theorem cutoffCorrelation_expectation_ratio (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    ketPair (cutoffDimension B) (cutoffState B)
+      (globalCorrelationOperator (cutoffDimension B) (cutoffDimension_pos B) n *ᵥ
+        cutoffState B) =
+      ((moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1) : ℝ) : ℂ) := by
+  have hμ : (moebiusReal n : ℂ) = (ArithmeticFunction.moebius n : ℂ) := by
+    rw [moebiusReal_eq_int_cast]
+    push_cast <;> rfl
+  have hD : (restrictedTotientSum B 1 : ℂ) = (cutoffTotientWeight B : ℂ) := by
+    rw [← cutoffTotientWeight_real B]
+    push_cast <;> rfl
+  rw [cutoffCorrelation_expectation_exact B n hB hn hnB,
+    Complex.ofReal_mul, Complex.ofReal_div, hμ, restrictedTotientSum_cast_complex, hD] <;> ring
+
+theorem physicalCorrelationExpectation_exact (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    physicalCorrelationExpectation B n =
+      moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1) := by
+  unfold physicalCorrelationExpectation
+  rw [cutoffCorrelation_expectation_ratio B n hB hn hnB, Complex.ofReal_re]
+
+/-- The finite correlation–coherence identity for the real physical
+expectations, inherited from the verified complex identity. -/
+theorem physicalCorrelation_eq_scaled_coherence (B n : ℕ) (hB : 0 < B)
+    (hn : 0 < n) (hnB : n ≤ B) :
+    physicalCorrelationExpectation B n =
+      Real.sqrt (Nat.totient n : ℝ) * physicalCoherenceExpectation B n := by
+  have h := congrArg Complex.re (cutoffCorrelation_eq_scaled_coherence B n hB hn hnB)
+  simpa only [physicalCorrelationExpectation, physicalCoherenceExpectation,
+    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using h
+
+/-- The physical ratio in the prime reduced state is the same arithmetic
+ratio for which both the uniform bound and the fixed-divisor limit hold. -/
+theorem cutoffPrimeTotientRatio_eq_restricted (B p j : ℕ) :
+    cutoffPrimeTotientRatio B p j =
+      restrictedTotientSum (B/(p^j)) p / restrictedTotientSum B 1 := by
+  rw [← cutoffTotientWeight_real B] <;> rfl
+
+/-- The scaled quantum limiting coefficient equals the classical
+coefficient, using the already verified classical covariance ratio. -/
+theorem scaledCorrelationRatioLimit_eq_classical (n : ℕ) (hn : 0 < n) :
+    Real.sqrt (n : ℝ) * (moebiusReal n * restrictedTotientRatioLimit n n) =
+      classicalCorrelationCoefficient n := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hnR
+  have hδ := density_one_pos
+  have hdiv : Real.sqrt (n : ℝ) / (n : ℝ)^2 =
+      1/((n : ℝ)*Real.sqrt (n : ℝ)) := by
+    apply (div_eq_div_iff (pow_ne_zero _ hnR.ne') (mul_ne_zero hnR.ne' hs.ne')).2
+    calc
+      _ = (n : ℝ)*(Real.sqrt (n : ℝ))^2 := by ring
+      _ = _ := by rw [Real.sq_sqrt hnR.le] <;> ring
+  calc
+    _ = (moebiusReal n * squarefreeDensity n / squarefreeDensity 1) *
+        (Real.sqrt (n : ℝ)/(n : ℝ)^2) := by
+      unfold restrictedTotientRatioLimit
+      ring
+    _ = _ := by
+      rw [hdiv, ← localCovarianceCoefficient_ratio n hn, localCovarianceCoefficient_one]
+      unfold localCovarianceCoefficient
+      field_simp [hδ.ne', hnR.ne', hs.ne'] <;> ring
+
+/-- The scaled expectation of the original physical correlation operator
+converges to the same coefficient as the normalized classical signal. -/
+theorem physicalScaledCorrelation_tendsto (n : ℕ) (hn : 0 < n) :
+    Tendsto (fun B : ℕ => Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n)
+      atTop (𝓝 (classicalCorrelationCoefficient n)) := by
+  have h : Tendsto (fun B : ℕ => Real.sqrt (n : ℝ) *
+      (moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1)))
+      atTop (𝓝 (Real.sqrt (n : ℝ) * (moebiusReal n * restrictedTotientRatioLimit n n))) :=
+    (tendsto_const_nhds (x := Real.sqrt (n : ℝ))).mul
+      ((tendsto_const_nhds (x := moebiusReal n)).mul
+        (restrictedTotientSum_ratio_tendsto n n hn hn))
+  rw [scaledCorrelationRatioLimit_eq_classical n hn] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop n] with B hBn
+  rw [physicalCorrelationExpectation_exact B n (hn.trans_le hBn) hn hBn]
+
+/-- The scaled expectation of the independently defined off-diagonal
+coherence observable has the same limit. -/
+theorem physicalScaledCoherence_tendsto (n : ℕ) (hn : 0 < n) :
+    Tendsto (fun B : ℕ =>
+      Real.sqrt ((n : ℝ)*(Nat.totient n : ℝ))*physicalCoherenceExpectation B n)
+      atTop (𝓝 (classicalCorrelationCoefficient n)) := by
+  apply (physicalScaledCorrelation_tendsto n hn).congr'
+  filter_upwards [eventually_ge_atTop n] with B hBn
+  rw [physicalCorrelation_eq_scaled_coherence B n (hn.trans_le hBn) hn hBn,
+    Real.sqrt_mul (show 0 ≤ (n : ℝ) by positivity)] <;> ring
+
+/-- A nonnegative explicit constant for the scaled quantum expectation's
+logarithmic error bound. -/
+noncomputable def physicalCorrelationRateConstant (n : ℕ) : ℝ :=
+  Real.sqrt (n : ℝ) * |moebiusReal n| * restrictedTotientRatioErrorConstant n n
+
+theorem physicalCorrelationRateConstant_nonneg (n : ℕ) :
+    0 ≤ physicalCorrelationRateConstant n := by
+  unfold physicalCorrelationRateConstant restrictedTotientRatioErrorConstant
+  have hδ := density_one_pos
+  positivity
+
+theorem physicalScaledCorrelation_eventually_error_le (n : ℕ) (hn : 0 < n) :
+    ∀ᶠ B : ℕ in atTop,
+      |Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n -
+        classicalCorrelationCoefficient n| ≤
+      physicalCorrelationRateConstant n * ((7/2+Real.log B)/(B : ℝ)) := by
+  filter_upwards [restrictedTotientSum_ratio_eventually_error_le n n hn hn,
+    eventually_ge_atTop n] with B he hBn
+  rw [physicalCorrelationExpectation_exact B n (hn.trans_le hBn) hn hBn,
+    ← scaledCorrelationRatioLimit_eq_classical n hn]
+  calc
+    _ = (Real.sqrt (n : ℝ)* |moebiusReal n|) *
+        |restrictedTotientSum (B/n) n / restrictedTotientSum B 1 -
+          restrictedTotientRatioLimit n n| := by
+      rw [show Real.sqrt (n : ℝ) *
+          (moebiusReal n * (restrictedTotientSum (B/n) n / restrictedTotientSum B 1)) -
+          Real.sqrt (n : ℝ) * (moebiusReal n * restrictedTotientRatioLimit n n) =
+          (Real.sqrt (n : ℝ)*moebiusReal n) *
+            (restrictedTotientSum (B/n) n / restrictedTotientSum B 1 -
+              restrictedTotientRatioLimit n n) by ring,
+        abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+    _ ≤ (Real.sqrt (n : ℝ)* |moebiusReal n|) *
+        (restrictedTotientRatioErrorConstant n n * ((7/2+Real.log B)/(B : ℝ))) :=
+      mul_le_mul_of_nonneg_left he (mul_nonneg (Real.sqrt_nonneg _) (abs_nonneg _))
+    _ = _ := by unfold physicalCorrelationRateConstant; ring
+
+/-- The logarithmic quantum error is dominated by the elected
+classical power-law rate. -/
+theorem totientLogRate_le_rpow (B : ℕ) (hB : 0 < B) :
+    (7/2+Real.log B)/(B : ℝ) ≤ 6*(B : ℝ)^(-1/3 : ℝ) := by
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast (show 1 ≤ B by omega)
+  have hs : 0 < Real.sqrt (B : ℝ) := Real.sqrt_pos.2 hBR
+  have hs1 : 1 ≤ Real.sqrt (B : ℝ) := by simpa using Real.sqrt_le_sqrt hB1
+  have hlogs : Real.log (Real.sqrt (B : ℝ)) ≤ Real.sqrt (B : ℝ)-1 :=
+    Real.log_le_sub_one_of_pos hs
+  have hlog : Real.log (B : ℝ) ≤ 2*Real.sqrt (B : ℝ) := by
+    rw [Real.log_sqrt hBR.le] at hlogs
+    linarith
+  calc
+    _ ≤ 6*Real.sqrt (B : ℝ)/(B : ℝ) :=
+      div_le_div_of_nonneg_right (by linarith) hBR.le
+    _ = 6*((B : ℝ)^(1/2 : ℝ)/(B : ℝ)^(1 : ℝ)) := by
+      rw [Real.sqrt_eq_rpow, Real.rpow_one] <;> ring
+    _ = 6*(B : ℝ)^(-1/2 : ℝ) := by
+      rw [← Real.rpow_sub hBR]
+      congr 1 <;> norm_num
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le hB1 (by norm_num)) (by norm_num)
+
+/-- Quantitative classical–quantum correlation at the elected mesoscopic
+window, on an actual common sampling period. Both expectations are
+computed from the independently defined underlying models. -/
+theorem optimalClassicalQuantumCorrelation_eventually_error_le (n : ℕ) (hn : 0 < n) :
+    ∀ᶠ B : ℕ in atTop,
+      |localCorrelation B (optimalLocalWindow B) n
+          (localCommonPeriod B (optimalLocalWindow B) n) -
+        Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n| ≤
+      (4*classicalRateConstant n + 6*physicalCorrelationRateConstant n) *
+        (B : ℝ)^(-1/3 : ℝ) := by
+  filter_upwards [optimalLocalCorrelation_eventually_error_le n hn,
+    physicalScaledCorrelation_eventually_error_le n hn,
+    eventually_gt_atTop (0 : ℕ)] with B hc hq hB
+  have hq' := hq.trans (mul_le_mul_of_nonneg_left (totientLogRate_le_rpow B hB)
+    (physicalCorrelationRateConstant_nonneg n))
+  calc
+    _ = |(localCorrelation B (optimalLocalWindow B) n
+          (localCommonPeriod B (optimalLocalWindow B) n) -
+          classicalCorrelationCoefficient n) +
+        (-(Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n -
+          classicalCorrelationCoefficient n))| := by
+      congr 1 <;> ring
+    _ ≤ _ := abs_add_le _ _
+    _ ≤ 4*classicalRateConstant n*(B : ℝ)^(-1/3 : ℝ) +
+        physicalCorrelationRateConstant n*(6*(B : ℝ)^(-1/3 : ℝ)) := by
+      rw [abs_neg]
+      exact add_le_add hc hq'
+    _ = _ := by ring
 
 end ArithmeticQuantum
 end TruncatedSieveFlux
