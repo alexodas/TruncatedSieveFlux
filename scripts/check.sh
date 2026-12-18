@@ -27,7 +27,9 @@ case "$config_source" in
     lake build GeneralSpectrographChallenge GeneralSpectrographSolution
     ;;
   palomar/theorem-05/comparator.json)
-    lake build AQCChallenge AQCSolution
+    # Stop on a failed Challenge before attempting the larger Solution.
+    timeout 10m lake build AQCChallenge
+    timeout 10m lake build AQCSolution
     ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2

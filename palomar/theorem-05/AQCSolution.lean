@@ -380,7 +380,9 @@ theorem coordinateSplit_join (d : ι → ℕ) (p : ι) :
     Function.RightInverse (coordinateJoin d p) (coordinateSplit d p) := by
   intro w
   apply Prod.ext
-  · simp only [coordinateJoin, coordinateSplit, dif_pos rfl]
+  · change (if h : p = p then h.symm ▸ w.1
+        else w.2 ⟨p, coordinateComplement_mem p p h⟩) = w.1
+    rw [dif_pos (rfl : p = p)]
   · funext q
     have h := (Finset.mem_erase.mp q.property).1
     simp only [coordinateJoin, coordinateSplit, dif_neg h]
@@ -664,7 +666,7 @@ noncomputable def physicalPrimeReducedEntry (B p i l : ℕ) : ℝ :=
 
 /-! ## Selected theorems -/
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 1000000 in
 /-- Classical–quantum correlation correspondence, with finite physical realization,
 optimal-window and general mesoscopic error bounds, and the arithmetic limit. -/
 theorem classicalQuantumCorrelationTheorem (n : ℕ) (hn : 0 < n) :
@@ -720,7 +722,7 @@ theorem classicalQuantumCorrelationTheorem (n : ℕ) (hn : 0 < n) :
       TruncatedSieveFlux.ArithmeticQuantum.mesoscopicClassicalQuantumCorrelation_eventually_error_le
         H n hn hH hs hl⟩
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 1000000 in
 open scoped ComplexOrder MatrixOrder in
 /-- Arithmetic entanglement: reduced physical states, their limiting entries,
 purity and linear entropy, and nonseparability across every proper split. -/
@@ -754,7 +756,7 @@ theorem arithmeticEntanglementTheorem :
       s.Nonempty → (Finset.univ \ s).Nonempty → ¬ cutoffGroupSeparable B s) := by
   exact TruncatedSieveFlux.ArithmeticQuantum.arithmeticEntanglementTheorem
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 1000000 in
 /-- Möbius quantum coherence: exact expectation, squarefree support and
 its destruction by product Fourier dephasing, with correlation preserved. -/
 theorem moebiusQuantumCoherenceTheorem (n : ℕ) (hn : 2 ≤ n) :
