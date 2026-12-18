@@ -2162,10 +2162,10 @@ theorem restrictedTotientSum_quotient_sub_density_log_le (B q a : ℕ)
   have htail : |(X : ℝ)^2/2*squarefreeDensity q-y^2/2*squarefreeDensity q| ≤
       2*(B : ℝ)*(q.divisors.card : ℝ) := by
     calc
-      _ = |(X : ℝ)^2-y^2| * (|squarefreeDensity q|/2) := by
+      _ = |(X : ℝ)^2-y^2| * (|squarefreeDensity q| / 2) := by
         rw [show (X : ℝ)^2/2*squarefreeDensity q-y^2/2*squarefreeDensity q =
           ((X : ℝ)^2-y^2)*(squarefreeDensity q/2) by ring, abs_mul, abs_div] <;> norm_num
-      _ ≤ (2*y)*(|squarefreeDensity q|/2) :=
+      _ ≤ (2*y)*(|squarefreeDensity q| / 2) :=
         mul_le_mul_of_nonneg_right (quotient_square_error_le B a ha) (by positivity)
       _ ≤ (2*(B : ℝ))*(2*(q.divisors.card : ℝ)/2) :=
         mul_le_mul (by linarith only [hyB])
@@ -2217,11 +2217,11 @@ theorem restrictedTotientSum_ratio_eventually_error_le (q a : ℕ)
   have hnum := restrictedTotientSum_quotient_sub_density_log_le B q a hq ha haB
   have hdenErr : |D-M| ≤ (B : ℝ)*(3/2+Real.log B) := by
     simpa [D,M,Nat.divisors_one] using restrictedTotientSum_sub_density_log_le B 1 hB (by decide)
-  have ht : |c*(M-D)| ≤ |c|*((B : ℝ)*(3/2+Real.log B)) := by
+  have ht : |c*(M-D)| ≤ |c| * ((B : ℝ)*(3/2+Real.log B)) := by
     rw [abs_mul, abs_sub_comm M D]
     exact mul_le_mul_of_nonneg_left hdenErr (abs_nonneg c)
-  have ht' : |c|*((B : ℝ)*(3/2+Real.log B)) ≤
-      |c|*((B : ℝ)*(7/2+Real.log B)) :=
+  have ht' : |c| * ((B : ℝ)*(3/2+Real.log B)) ≤
+      |c| * ((B : ℝ)*(7/2+Real.log B)) :=
     mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left (by linarith) hBR.le) (abs_nonneg c)
   have hn : |restrictedTotientSum (B/a) q-c*D| ≤
@@ -2233,13 +2233,13 @@ theorem restrictedTotientSum_ratio_eventually_error_le (q a : ℕ)
         congr 1 <;> ring
       _ ≤ _ := abs_add_le _ _
       _ ≤ (B : ℝ)*(q.divisors.card : ℝ)*(7/2+Real.log B) +
-          |c|*((B : ℝ)*(7/2+Real.log B)) := add_le_add hnum (ht.trans ht')
+          |c| * ((B : ℝ)*(7/2+Real.log B)) := add_le_add hnum (ht.trans ht')
       _ = _ := by ring
   change |restrictedTotientSum (B/a) q/D-c| ≤ _
   calc
     _ = |(restrictedTotientSum (B/a) q-c*D)/D| := by
       congr 1 <;> field_simp [hD.ne'] <;> ring
-    _ = |restrictedTotientSum (B/a) q-c*D|/D := by
+    _ = |restrictedTotientSum (B/a) q-c*D| / D := by
       rw [abs_div, abs_of_pos hD]
     _ ≤ ((B : ℝ)*((q.divisors.card : ℝ)+|c|)*(7/2+Real.log B))/D :=
       div_le_div_of_nonneg_right hn hD.le
