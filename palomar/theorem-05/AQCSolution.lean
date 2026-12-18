@@ -664,6 +664,387 @@ noncomputable def physicalPrimeReducedEntry (B p i l : ℕ) : ℝ :=
     else 0
   else 0
 
+/-! ## Exact bridges to the established research definitions
+
+Each equation fixes the interpretation of a copied expression independently
+of transparency and reducibility in the larger proof environment.
+-/
+
+private theorem aqc_bridge_moebiusReal :
+    @moebiusReal = @TruncatedSieveFlux.moebiusReal := by
+  rfl
+
+private theorem aqc_bridge_modularFractionMean :
+    @modularFractionMean = @TruncatedSieveFlux.modularFractionMean := by
+  rfl
+
+private theorem aqc_bridge_centeredModularFraction :
+    @centeredModularFraction = @TruncatedSieveFlux.centeredModularFraction := by
+  simp only [centeredModularFraction, TruncatedSieveFlux.centeredModularFraction, aqc_bridge_modularFractionMean]
+  all_goals rfl
+
+private theorem aqc_bridge_squarefreeDensityTerm :
+    @squarefreeDensityTerm = @TruncatedSieveFlux.squarefreeDensityTerm := by
+  simp only [squarefreeDensityTerm, TruncatedSieveFlux.squarefreeDensityTerm, aqc_bridge_moebiusReal]
+  all_goals rfl
+
+private theorem aqc_bridge_squarefreeDensity :
+    @squarefreeDensity = @TruncatedSieveFlux.squarefreeDensity := by
+  simp only [squarefreeDensity, TruncatedSieveFlux.squarefreeDensity, aqc_bridge_squarefreeDensityTerm]
+  all_goals rfl
+
+private theorem aqc_bridge_cyclicTranslation :
+    @cyclicTranslation = @TruncatedSieveFlux.QuantumRegister.cyclicTranslation := by
+  rfl
+
+private theorem aqc_bridge_congruenceProjector :
+    @congruenceProjector = @TruncatedSieveFlux.QuantumRegister.congruenceProjector := by
+  rfl
+
+private theorem aqc_bridge_congruenceDifference :
+    @congruenceDifference = @TruncatedSieveFlux.QuantumRegister.congruenceDifference := by
+  simp only [congruenceDifference, TruncatedSieveFlux.QuantumRegister.congruenceDifference, aqc_bridge_congruenceProjector]
+  all_goals rfl
+
+private theorem aqc_bridge_primeSector :
+    @primeSector = @TruncatedSieveFlux.QuantumRegister.primeSector := by
+  funext p h k
+  cases k <;> rfl
+
+private theorem aqc_bridge_residueIndex :
+    @residueIndex = @TruncatedSieveFlux.QuantumRegister.residueIndex := by
+  rfl
+
+private theorem aqc_bridge_ketPair :
+    @ketPair = @TruncatedSieveFlux.QuantumRegister.ketPair := by
+  rfl
+
+private theorem aqc_bridge_primeKetWeight :
+    @primeKetWeight = @TruncatedSieveFlux.QuantumRegister.primeKetWeight := by
+  rfl
+
+private theorem aqc_bridge_primeUnitKet :
+    @primeUnitKet = @TruncatedSieveFlux.QuantumRegister.primeUnitKet := by
+  simp only [primeUnitKet, TruncatedSieveFlux.QuantumRegister.primeUnitKet, aqc_bridge_primeSector, aqc_bridge_primeKetWeight]
+  all_goals rfl
+
+private theorem aqc_bridge_finiteCRTCoordinates :
+    @finiteCRTCoordinates = @TruncatedSieveFlux.QuantumRegister.finiteCRTCoordinates := by
+  simp only [finiteCRTCoordinates, TruncatedSieveFlux.QuantumRegister.finiteCRTCoordinates, aqc_bridge_residueIndex]
+  all_goals rfl
+
+private theorem aqc_bridge_finiteCRTEquiv :
+    @finiteCRTEquiv = @TruncatedSieveFlux.QuantumRegister.finiteCRTEquiv := by
+  funext ι inst n hn hc
+  apply Equiv.ext
+  intro x
+  rfl
+
+private theorem aqc_bridge_primeCRTEquiv :
+    @primeCRTEquiv = @TruncatedSieveFlux.QuantumRegister.primeCRTEquiv := by
+  funext N hN
+  apply Equiv.ext
+  intro x
+  rfl
+
+private theorem aqc_bridge_tensorMatrix :
+    @tensorMatrix = @TruncatedSieveFlux.QuantumRegister.tensorMatrix := by
+  rfl
+
+private theorem aqc_bridge_sectorPeriod :
+    @sectorPeriod = @TruncatedSieveFlux.QuantumRegister.sectorPeriod := by
+  rfl
+
+private theorem aqc_bridge_globalSector :
+    @globalSector = @TruncatedSieveFlux.QuantumRegister.globalSector := by
+  simp only [globalSector, TruncatedSieveFlux.QuantumRegister.globalSector, aqc_bridge_primeSector, aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffDimension :
+    @cutoffDimension = @TruncatedSieveFlux.QuantumRegister.cutoffDimension := by
+  rfl
+
+private theorem aqc_bridge_cutoffSectorLabels :
+    @cutoffSectorLabels = @TruncatedSieveFlux.QuantumRegister.cutoffSectorLabels := by
+  simp only [cutoffSectorLabels, TruncatedSieveFlux.QuantumRegister.cutoffSectorLabels, aqc_bridge_sectorPeriod, aqc_bridge_cutoffDimension]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffTotientWeight :
+    @cutoffTotientWeight = @TruncatedSieveFlux.QuantumRegister.cutoffTotientWeight := by
+  rfl
+
+private theorem aqc_bridge_cutoffProjector :
+    @cutoffProjector = @TruncatedSieveFlux.QuantumRegister.cutoffProjector := by
+  simp only [cutoffProjector, TruncatedSieveFlux.QuantumRegister.cutoffProjector, aqc_bridge_globalSector, aqc_bridge_cutoffDimension, aqc_bridge_cutoffSectorLabels]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffKetWeight :
+    @cutoffKetWeight = @TruncatedSieveFlux.QuantumRegister.cutoffKetWeight := by
+  simp only [cutoffKetWeight, TruncatedSieveFlux.QuantumRegister.cutoffKetWeight, aqc_bridge_cutoffDimension, aqc_bridge_cutoffTotientWeight]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffState :
+    @cutoffState = @TruncatedSieveFlux.QuantumRegister.cutoffState := by
+  simp only [cutoffState, TruncatedSieveFlux.QuantumRegister.cutoffState, aqc_bridge_cutoffDimension, aqc_bridge_cutoffProjector, aqc_bridge_cutoffKetWeight]
+  all_goals rfl
+
+private theorem aqc_bridge_symmetricTranslation :
+    @symmetricTranslation = @TruncatedSieveFlux.QuantumRegister.symmetricTranslation := by
+  simp only [symmetricTranslation, TruncatedSieveFlux.QuantumRegister.symmetricTranslation, aqc_bridge_cyclicTranslation, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_primeThreshold :
+    @primeThreshold = @TruncatedSieveFlux.QuantumRegister.primeThreshold := by
+  simp only [primeThreshold, TruncatedSieveFlux.QuantumRegister.primeThreshold, aqc_bridge_primeSector]
+  all_goals rfl
+
+private theorem aqc_bridge_primeCorrelationOperator :
+    @primeCorrelationOperator = @TruncatedSieveFlux.QuantumRegister.primeCorrelationOperator := by
+  simp only [primeCorrelationOperator, TruncatedSieveFlux.QuantumRegister.primeCorrelationOperator, aqc_bridge_symmetricTranslation, aqc_bridge_primeThreshold]
+  all_goals rfl
+
+private theorem aqc_bridge_ketOuter :
+    @ketOuter = @TruncatedSieveFlux.QuantumRegister.ketOuter := by
+  rfl
+
+private theorem aqc_bridge_primeCoherenceOperator :
+    @primeCoherenceOperator = @TruncatedSieveFlux.QuantumRegister.primeCoherenceOperator := by
+  simp only [primeCoherenceOperator, TruncatedSieveFlux.QuantumRegister.primeCoherenceOperator, aqc_bridge_primeUnitKet, aqc_bridge_symmetricTranslation, aqc_bridge_ketOuter]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalTensorOperator :
+    @physicalTensorOperator = @TruncatedSieveFlux.QuantumRegister.physicalTensorOperator := by
+  simp only [physicalTensorOperator, TruncatedSieveFlux.QuantumRegister.physicalTensorOperator, aqc_bridge_primeCRTEquiv, aqc_bridge_tensorMatrix]
+  all_goals rfl
+
+private theorem aqc_bridge_correlationLocalFactor :
+    @correlationLocalFactor = @TruncatedSieveFlux.QuantumRegister.correlationLocalFactor := by
+  simp only [correlationLocalFactor, TruncatedSieveFlux.QuantumRegister.correlationLocalFactor, aqc_bridge_primeCorrelationOperator]
+  all_goals rfl
+
+private theorem aqc_bridge_globalCorrelationOperator :
+    @globalCorrelationOperator = @TruncatedSieveFlux.QuantumRegister.globalCorrelationOperator := by
+  simp only [globalCorrelationOperator, TruncatedSieveFlux.QuantumRegister.globalCorrelationOperator, aqc_bridge_physicalTensorOperator, aqc_bridge_correlationLocalFactor]
+  all_goals rfl
+
+private theorem aqc_bridge_coherenceLocalFactor :
+    @coherenceLocalFactor = @TruncatedSieveFlux.QuantumRegister.coherenceLocalFactor := by
+  simp only [coherenceLocalFactor, TruncatedSieveFlux.QuantumRegister.coherenceLocalFactor, aqc_bridge_primeCRTEquiv, aqc_bridge_primeCoherenceOperator]
+  all_goals rfl
+
+private theorem aqc_bridge_globalCoherenceTransition :
+    @globalCoherenceTransition = @TruncatedSieveFlux.QuantumRegister.globalCoherenceTransition := by
+  simp only [globalCoherenceTransition, TruncatedSieveFlux.QuantumRegister.globalCoherenceTransition, aqc_bridge_physicalTensorOperator, aqc_bridge_coherenceLocalFactor]
+  all_goals rfl
+
+private theorem aqc_bridge_globalCoherenceObservable :
+    @globalCoherenceObservable = @TruncatedSieveFlux.QuantumRegister.globalCoherenceObservable := by
+  simp only [globalCoherenceObservable, TruncatedSieveFlux.QuantumRegister.globalCoherenceObservable, aqc_bridge_globalCoherenceTransition, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_registerNorm :
+    @registerNorm = @TruncatedSieveFlux.QuantumRegister.registerNorm := by
+  simp only [registerNorm, TruncatedSieveFlux.QuantumRegister.registerNorm, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_registerContraction :
+    @registerContraction = @TruncatedSieveFlux.QuantumRegister.registerContraction := by
+  simp only [registerContraction, TruncatedSieveFlux.QuantumRegister.registerContraction, aqc_bridge_registerNorm]
+  all_goals rfl
+
+private theorem aqc_bridge_pureBasisDephase :
+    @pureBasisDephase = @TruncatedSieveFlux.QuantumRegister.pureBasisDephase := by
+  simp only [pureBasisDephase, TruncatedSieveFlux.QuantumRegister.pureBasisDephase, aqc_bridge_ketPair, aqc_bridge_ketOuter]
+  all_goals rfl
+
+private theorem aqc_bridge_productRegisterKet :
+    @productRegisterKet = @TruncatedSieveFlux.QuantumRegister.productRegisterKet := by
+  simp only [productRegisterKet, TruncatedSieveFlux.QuantumRegister.productRegisterKet, aqc_bridge_primeCRTEquiv]
+  all_goals rfl
+
+private theorem aqc_bridge_productFourierKet :
+    @productFourierKet = @TruncatedSieveFlux.QuantumRegister.productFourierKet := by
+  simp only [productFourierKet, TruncatedSieveFlux.QuantumRegister.productFourierKet, aqc_bridge_productRegisterKet]
+  all_goals rfl
+
+private theorem aqc_bridge_coordinateBipartition :
+    @coordinateBipartition = @TruncatedSieveFlux.QuantumRegister.coordinateBipartition := by
+  funext ι inst instEq d p
+  apply Equiv.ext
+  intro z
+  rfl
+
+private theorem aqc_bridge_primeBipartitionEquiv :
+    @primeBipartitionEquiv = @TruncatedSieveFlux.QuantumRegister.primeBipartitionEquiv := by
+  funext N hN p
+  apply Equiv.ext
+  intro z
+  rfl
+
+private theorem aqc_bridge_partialTraceKetOuter :
+    @partialTraceKetOuter = @TruncatedSieveFlux.QuantumRegister.partialTraceKetOuter := by
+  rfl
+
+private theorem aqc_bridge_cutoffPrimeReducedState :
+    @cutoffPrimeReducedState = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedState := by
+  simp only [cutoffPrimeReducedState, TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedState, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_primeBipartitionEquiv, aqc_bridge_partialTraceKetOuter]
+  all_goals rfl
+
+private theorem aqc_bridge_primeSectorVector :
+    @primeSectorVector = @TruncatedSieveFlux.QuantumRegister.primeSectorVector := by
+  simp only [primeSectorVector, TruncatedSieveFlux.QuantumRegister.primeSectorVector, aqc_bridge_primeUnitKet, aqc_bridge_primeCRTEquiv]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffPrimeReducedEntry :
+    @cutoffPrimeReducedEntry = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedEntry := by
+  simp only [cutoffPrimeReducedEntry, TruncatedSieveFlux.QuantumRegister.cutoffPrimeReducedEntry, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState, aqc_bridge_primeSectorVector]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffPrimeSectorVector :
+    @cutoffPrimeSectorVector = @TruncatedSieveFlux.QuantumRegister.cutoffPrimeSectorVector := by
+  simp only [cutoffPrimeSectorVector, TruncatedSieveFlux.QuantumRegister.cutoffPrimeSectorVector, aqc_bridge_cutoffDimension, aqc_bridge_primeSectorVector]
+  all_goals rfl
+
+private theorem aqc_bridge_cutoffPrimePurity :
+    @cutoffPrimePurity = @TruncatedSieveFlux.QuantumRegister.cutoffPrimePurity := by
+  simp only [cutoffPrimePurity, TruncatedSieveFlux.QuantumRegister.cutoffPrimePurity, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState]
+  all_goals rfl
+
+private theorem aqc_bridge_localFourierRoot :
+    @localFourierRoot = @TruncatedSieveFlux.QuantumRegister.localFourierRoot := by
+  simp only [localFourierRoot, TruncatedSieveFlux.QuantumRegister.localFourierRoot, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_localFourierKet :
+    @localFourierKet = @TruncatedSieveFlux.QuantumRegister.localFourierKet := by
+  simp only [localFourierKet, TruncatedSieveFlux.QuantumRegister.localFourierKet, aqc_bridge_localFourierRoot]
+  all_goals rfl
+
+private theorem aqc_bridge_canonicalProductFourierDephase :
+    @canonicalProductFourierDephase = @TruncatedSieveFlux.QuantumRegister.canonicalProductFourierDephase := by
+  simp only [canonicalProductFourierDephase, TruncatedSieveFlux.QuantumRegister.canonicalProductFourierDephase, aqc_bridge_pureBasisDephase, aqc_bridge_productFourierKet, aqc_bridge_localFourierKet]
+  all_goals rfl
+
+private theorem aqc_bridge_groupCoordinateEquiv :
+    @groupCoordinateEquiv = @TruncatedSieveFlux.QuantumRegister.groupCoordinateEquiv := by
+  funext ι inst instEq d s
+  apply Equiv.ext
+  intro z
+  rfl
+
+private theorem aqc_bridge_groupBipartitionEquiv :
+    @groupBipartitionEquiv = @TruncatedSieveFlux.QuantumRegister.groupBipartitionEquiv := by
+  funext N hN s
+  apply Equiv.ext
+  intro z
+  rfl
+
+private theorem aqc_bridge_cutoffGroupSeparable :
+    @cutoffGroupSeparable = @TruncatedSieveFlux.QuantumRegister.cutoffGroupSeparable := by
+  simp only [cutoffGroupSeparable, TruncatedSieveFlux.QuantumRegister.cutoffGroupSeparable, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_groupBipartitionEquiv]
+  all_goals rfl
+
+private theorem aqc_bridge_restrictedTotientSum :
+    @restrictedTotientSum = @TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientSum := by
+  rfl
+
+private theorem aqc_bridge_localWindow :
+    @localWindow = @TruncatedSieveFlux.ArithmeticQuantum.localWindow := by
+  rfl
+
+private theorem aqc_bridge_localCenteredSignal :
+    @localCenteredSignal = @TruncatedSieveFlux.ArithmeticQuantum.localCenteredSignal := by
+  simp only [localCenteredSignal, TruncatedSieveFlux.ArithmeticQuantum.localCenteredSignal, aqc_bridge_moebiusReal, aqc_bridge_centeredModularFraction, aqc_bridge_localWindow]
+  all_goals rfl
+
+private theorem aqc_bridge_localCrossMoment :
+    @localCrossMoment = @TruncatedSieveFlux.ArithmeticQuantum.localCrossMoment := by
+  simp only [localCrossMoment, TruncatedSieveFlux.ArithmeticQuantum.localCrossMoment, aqc_bridge_localCenteredSignal]
+  all_goals rfl
+
+private theorem aqc_bridge_normalizedLocalCovariance :
+    @normalizedLocalCovariance = @TruncatedSieveFlux.ArithmeticQuantum.normalizedLocalCovariance := by
+  simp only [normalizedLocalCovariance, TruncatedSieveFlux.ArithmeticQuantum.normalizedLocalCovariance, aqc_bridge_localCrossMoment]
+  all_goals rfl
+
+private theorem aqc_bridge_localCovarianceCoefficient :
+    @localCovarianceCoefficient = @TruncatedSieveFlux.ArithmeticQuantum.localCovarianceCoefficient := by
+  simp only [localCovarianceCoefficient, TruncatedSieveFlux.ArithmeticQuantum.localCovarianceCoefficient, aqc_bridge_moebiusReal, aqc_bridge_squarefreeDensity, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_localVariance :
+    @localVariance = @TruncatedSieveFlux.ArithmeticQuantum.localVariance := by
+  simp only [localVariance, TruncatedSieveFlux.ArithmeticQuantum.localVariance, aqc_bridge_normalizedLocalCovariance]
+  all_goals rfl
+
+private theorem aqc_bridge_localCorrelation :
+    @localCorrelation = @TruncatedSieveFlux.ArithmeticQuantum.localCorrelation := by
+  simp only [localCorrelation, TruncatedSieveFlux.ArithmeticQuantum.localCorrelation, aqc_bridge_normalizedLocalCovariance, aqc_bridge_localVariance]
+  all_goals rfl
+
+private theorem aqc_bridge_classicalCorrelationCoefficient :
+    @classicalCorrelationCoefficient = @TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient := by
+  simp only [classicalCorrelationCoefficient, TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient, aqc_bridge_moebiusReal]
+  all_goals rfl
+
+private theorem aqc_bridge_localRate :
+    @localRate = @TruncatedSieveFlux.ArithmeticQuantum.localRate := by
+  rfl
+
+private theorem aqc_bridge_classicalRateConstant :
+    @classicalRateConstant = @TruncatedSieveFlux.ArithmeticQuantum.classicalRateConstant := by
+  simp only [classicalRateConstant, TruncatedSieveFlux.ArithmeticQuantum.classicalRateConstant, aqc_bridge_localCovarianceCoefficient, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_localCommonPeriod :
+    @localCommonPeriod = @TruncatedSieveFlux.ArithmeticQuantum.localCommonPeriod := by
+  rfl
+
+private theorem aqc_bridge_optimalLocalWindow :
+    @optimalLocalWindow = @TruncatedSieveFlux.ArithmeticQuantum.optimalLocalWindow := by
+  simp only [optimalLocalWindow, TruncatedSieveFlux.ArithmeticQuantum.optimalLocalWindow, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_restrictedTotientRatioLimit :
+    @restrictedTotientRatioLimit = @TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioLimit := by
+  simp only [restrictedTotientRatioLimit, TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioLimit, aqc_bridge_squarefreeDensity]
+  all_goals rfl
+
+private theorem aqc_bridge_restrictedTotientRatioErrorConstant :
+    @restrictedTotientRatioErrorConstant = @TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioErrorConstant := by
+  simp only [restrictedTotientRatioErrorConstant, TruncatedSieveFlux.ArithmeticQuantum.restrictedTotientRatioErrorConstant, aqc_bridge_squarefreeDensity, aqc_bridge_restrictedTotientRatioLimit, Nat.cast_ofNat]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalCorrelationExpectation :
+    @physicalCorrelationExpectation = @TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationExpectation := by
+  simp only [physicalCorrelationExpectation, TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationExpectation, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCorrelationOperator]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalCoherenceExpectation :
+    @physicalCoherenceExpectation = @TruncatedSieveFlux.ArithmeticQuantum.physicalCoherenceExpectation := by
+  simp only [physicalCoherenceExpectation, TruncatedSieveFlux.ArithmeticQuantum.physicalCoherenceExpectation, aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState, aqc_bridge_globalCoherenceObservable]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalCorrelationRateConstant :
+    @physicalCorrelationRateConstant = @TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationRateConstant := by
+  simp only [physicalCorrelationRateConstant, TruncatedSieveFlux.ArithmeticQuantum.physicalCorrelationRateConstant, aqc_bridge_moebiusReal, aqc_bridge_restrictedTotientRatioErrorConstant]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalPrimePurity :
+    @physicalPrimePurity = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimePurity := by
+  simp only [physicalPrimePurity, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimePurity, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimePurity]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalPrimeLinearEntropy :
+    @physicalPrimeLinearEntropy = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeLinearEntropy := by
+  simp only [physicalPrimeLinearEntropy, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeLinearEntropy, aqc_bridge_physicalPrimePurity]
+  all_goals rfl
+
+private theorem aqc_bridge_physicalPrimeReducedEntry :
+    @physicalPrimeReducedEntry = @TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeReducedEntry := by
+  simp only [physicalPrimeReducedEntry, TruncatedSieveFlux.ArithmeticQuantum.physicalPrimeReducedEntry, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedEntry]
+  all_goals rfl
+
 /-! ## Selected theorems -/
 
 set_option maxHeartbeats 1000000 in
@@ -716,6 +1097,12 @@ theorem classicalQuantumCorrelationTheorem (n : ℕ) (hn : 0 < n) :
           Real.sqrt (n : ℝ)*physicalCorrelationExpectation B n| ≤
           classicalRateConstant n * localRate B (H B) +
             physicalCorrelationRateConstant n * ((7/2+Real.log B)/(B : ℝ))) := by
+  simp only [aqc_bridge_ketPair, aqc_bridge_cutoffDimension, aqc_bridge_cutoffState,
+    aqc_bridge_cutoffTotientWeight, aqc_bridge_restrictedTotientSum, aqc_bridge_globalCorrelationOperator,
+    aqc_bridge_registerContraction, aqc_bridge_moebiusReal, aqc_bridge_localVariance,
+    aqc_bridge_optimalLocalWindow, aqc_bridge_localCommonPeriod, aqc_bridge_localCorrelation,
+    aqc_bridge_physicalCorrelationExpectation, aqc_bridge_classicalRateConstant, aqc_bridge_physicalCorrelationRateConstant,
+    aqc_bridge_classicalCorrelationCoefficient, aqc_bridge_localRate]
   exact ⟨TruncatedSieveFlux.ArithmeticQuantum.classicalQuantumCorrelationTheorem n hn,
     TruncatedSieveFlux.ArithmeticQuantum.classicalCorrelationCoefficient_one,
     fun H hH hs hl =>
@@ -754,6 +1141,10 @@ theorem arithmeticEntanglementTheorem :
           (restrictedTotientSum (B/(p^(max i l))) p / restrictedTotientSum B 1)) ∧
     (∀ B : ℕ, 3 ≤ B → ∀ s : Finset (cutoffDimension B).primeFactors,
       s.Nonempty → (Finset.univ \ s).Nonempty → ¬ cutoffGroupSeparable B s) := by
+  simp only [aqc_bridge_physicalPrimePurity, aqc_bridge_physicalPrimeLinearEntropy, aqc_bridge_classicalCorrelationCoefficient,
+    aqc_bridge_physicalPrimeReducedEntry, aqc_bridge_cutoffDimension, aqc_bridge_cutoffPrimeReducedState,
+    aqc_bridge_cutoffPrimeReducedEntry, aqc_bridge_ketOuter, aqc_bridge_cutoffPrimeSectorVector,
+    aqc_bridge_restrictedTotientSum, aqc_bridge_cutoffGroupSeparable]
   exact TruncatedSieveFlux.ArithmeticQuantum.arithmeticEntanglementTheorem
 
 set_option maxHeartbeats 1000000 in
@@ -799,6 +1190,11 @@ theorem moebiusQuantumCoherenceTheorem (n : ℕ) (hn : 2 ≤ n) :
               (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i)
             (productFourierKet (cutoffDimension B) (cutoffDimension_pos B)
               (fun p => localFourierKet (primeRegisterDim (cutoffDimension B) p)) i)) := by
+  simp only [aqc_bridge_globalCoherenceObservable, aqc_bridge_cutoffDimension, aqc_bridge_registerContraction,
+    aqc_bridge_physicalCoherenceExpectation, aqc_bridge_moebiusReal, aqc_bridge_restrictedTotientSum,
+    aqc_bridge_physicalCorrelationExpectation, aqc_bridge_ketPair, aqc_bridge_cutoffState,
+    aqc_bridge_canonicalProductFourierDephase, aqc_bridge_globalCorrelationOperator, aqc_bridge_classicalCorrelationCoefficient,
+    aqc_bridge_ketOuter, aqc_bridge_productFourierKet, aqc_bridge_localFourierKet]
   exact TruncatedSieveFlux.ArithmeticQuantum.moebiusQuantumCoherenceTheorem n hn
 
 end TruncatedSieveFluxAQCComparator
