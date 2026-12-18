@@ -726,7 +726,7 @@ Run 49022794048 compiled the eight-statement Challenge and Solution but the stri
 
 #### Ideal arithmetic spectrometer verification
 
-The [fourth principal theorem](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) and its [supporting account](ideal-arithmetic-spectrometer.md) are now the authoritative scientific descriptions. The active package remains `palomar/theorem-04/`. Its Challenge contains 249 physical lines, imports only Mathlib, and selects eight declarations. The project lead authorized consolidation without changing those selected statements, definitions, proofs, configuration or pinned dependencies.
+The [fourth principal theorem](../README.md#114-an-ideal-arithmetic-spectrometer-for-the-riemann-zeta-function) and its [supporting account](ideal-arithmetic-spectrometer.md) are now the authoritative scientific descriptions. The verified and now archived package is `palomar/theorem-04/`; the active package is `palomar/theorem-05/`. Its Challenge contains 249 physical lines, imports only Mathlib, and selects eight declarations. The project lead authorized consolidation without changing those selected statements, definitions, proofs, configuration or pinned dependencies.
 
 | Evidence | Immutable revision | Result |
 | --- | --- | --- |

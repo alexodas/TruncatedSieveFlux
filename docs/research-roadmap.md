@@ -65,7 +65,7 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 The three previously selected statements are now permanent results in [§1.1.5](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems); their supporting mathematics is in [§1.2.12](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). No new formal research target is designated.
 
-- Assess the specific quantitative bridge between the modular rounding signal and independently defined physical operators, the prime purity limit, all-split nonseparability and the coherence-sensitive expectation against specialist literature, including [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101) and [Spector](https://inis.iaea.org/records/jjacj-dda28).
+- Assess the specific quantitative bridge between the modular rounding signal and independently defined physical operators, the prime purity limit, all-split nonseparability and the coherence-sensitive expectation against specialist literature, including [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101) and [Spector](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm).
 - A multiscale Gaussian or Brownian invariance principle would require new distributional estimates beyond the proved second moments; it may be investigated only as a separate prospective question. Zero limiting covariance is not independence. No causal production of the classical signal by quantum entanglement, Bell violation, experimental advantage or speedup has been established.
 - External registration and independent specialist assessment remain separate from consolidation and formal verification.
 
