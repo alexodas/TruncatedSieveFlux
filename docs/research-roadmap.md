@@ -67,5 +67,5 @@ The three previously selected statements are now permanent results in [§1.1.5](
 
 - Assess the specific quantitative bridge between the modular rounding signal and independently defined physical operators, the prime purity limit, all-split nonseparability and the coherence-sensitive expectation against specialist literature, including [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101) and [Spector](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm).
 - A multiscale Gaussian or Brownian invariance principle would require new distributional estimates beyond the proved second moments; it may be investigated only as a separate prospective question. Zero limiting covariance is not independence. No causal production of the classical signal by quantum entanglement, Bell violation, experimental advantage or speedup has been established.
-- External registration and independent specialist assessment remain separate from consolidation and formal verification.
+- Independent specialist assessment remains open; external registration has been completed as [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1) and does not establish mathematical novelty.
 
