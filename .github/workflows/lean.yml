@@ -145,6 +145,10 @@ jobs:
                       if all(not p or p == ".github/workflows/lean.yml"
                              or (p.startswith("docs/") and p.endswith(".md")) for p in paths):
                           proof = False
+                  # Request the complete pre-merge checks even on a documentation push.
+                  if git("log", "-1", "--format=%s", head).startswith(b"[pre-merge] "):
+                      proof = aqc = marginal = True
+                      marginal_only = False
               else:
                   proof = aqc or any(
                       p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
