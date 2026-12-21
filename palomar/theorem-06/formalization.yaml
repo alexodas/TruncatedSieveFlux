@@ -118,8 +118,26 @@ automation:
       models: ["GPT-6"]
       framework: "ChatGPT"
       tool_setup: "Lean and Mathlib with pinned versions, Lean kernel replay and GitHub."
-      prompting_notes: "Alessandro Odasso directed the research, selected the question and requested formal verification and preparation of the candidate."
-  notes: "OpenAI ChatGPT assisted with mathematical exploration, the proof, Lean implementation, verification and documentation under human direction."
+      prompting_notes: >-
+        Alessandro Odasso asked what happens to entanglement when only some
+        prime registers remain accessible. He called for a quantitative
+        statement specific to the prepared state, questioned its originality
+        and asked for several rounds of mathematical exploration before
+        selecting the theorem for formal proof. He directed the progression
+        from the Lean proof to independent comparison and approved inclusion
+        of the result in the project's scientific record.
+  notes: >-
+    Alessandro Odasso conceived and directs TruncatedSieveFlux as an experiment
+    in using large language models for mathematical research. He sets the
+    research priorities, evaluates proposed directions, oversees verification
+    and maintains the public repository. Under his direction, OpenAI ChatGPT
+    formulated the precise theorem, developed the mathematical argument and
+    wrote the Lean proofs. Its work included combining disjoint tests to obtain
+    the logarithmic factor and transferring the bound from period coordinates
+    to the physical registers. ChatGPT also prepared the independent statement,
+    verification scripts and scientific documentation. Lean and the independent
+    kernels checked the formal proof. Mathematical originality and scientific
+    significance remain open to independent specialist assessment.
 fidelity:
   divergences: >-
     Both modules define the projection, CRT grouping, partial trace, transpose,
