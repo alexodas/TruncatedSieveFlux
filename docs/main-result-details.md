@@ -1010,3 +1010,9 @@ The [fifth principal result](../README.md#115-correlation-quantum-coherence-and-
 The [verification record](building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate) distinguishes full substantive proof replay from strict independent comparison of the selected statements. All three selected statements are registered together as [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1); see the [registry evidence](building-and-verification.md#palomar-registration--correlation-quantum-coherence-and-multipartite-entanglement). The [complete pre-consolidation scientific record](https://github.com/alexodas/TruncatedSieveFlux/blob/3a29eb28d371ddaa263fcf55c8293b006eea8e96/docs/work-in-progress.md) preserves the exploratory derivations and the original evidence levels. No previous principal result, historic package or verified mathematical statement is superseded.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
+
+### 1.2.13. Entanglement in prime marginals
+
+The [complete derivation](prime-marginal-details.md) supports [§1.1.6](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals). It gives the exact partial trace, the four-state test, the count of disjoint tests, and the transfer of the distance bound to the full physical registers. It preserves both the written construction and the uniform Lean proof. The [conditional local-cutoff certificates](prime-marginal-details.md#12133-separate-certificates-for-two-local-cutoffs) concern an additional projection and are independent of the theorem.
+
+[↑ Back to table of contents](../README.md#table-of-contents)

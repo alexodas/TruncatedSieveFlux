@@ -1,0 +1,700 @@
+module
+
+public import PrimeMarginal
+public import QuantumRegisterResearch
+import all QuantumRegisterResearch
+
+/-!
+# Entanglement of joint marginals of the physical CRT cutoff state
+
+The main theorem is `SieveThreshold.CRT.physical_prime_marginal_bound`.
+It fixes one observed group of prime registers, uses the coordinate partial
+trace of `cutoffState`, and compares it to arbitrary physical PPT states.
+Neither the state nor the set of fully separable competitors depends on
+the split. A split-dependent choice of two primes occurs only in the proof.
+
+The local frame consists of the normalized sector vectors at the physical
+origin, extended by zero columns. Its compression need not preserve the
+trace of a competitor. The pointwise bound `marginal_ppt_lower` allows
+this trace loss.
+-/
+
+@[expose] public section
+open Matrix ComplexOrder TruncatedSieveFlux.QuantumRegister
+open scoped Matrix
+namespace SieveThreshold
+noncomputable section
+
+/-! ## Contractivity of compression by a partial isometry -/
+
+section
+open Unitary
+variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+def compress (E : Matrix ι κ ℂ) (X : Matrix ι ι ℂ) := Eᴴ * X * E
+
+theorem envelope_trace_bound {X Y : Matrix ι ι ℂ} (h : X.IsHermitian)
+    (hp : (Y+X).PosSemidef) (hm : (Y-X).PosSemidef) :
+    traceNorm h ≤ (trace Y).re := by
+  let U := (h.eigenvectorUnitary : Matrix ι ι ℂ)
+  have he : Uᴴ * X * U = diagonal (fun i => (h.eigenvalues i : ℂ)) :=
+    by
+      have hc := h.conjStarAlgAut_star_eigenvectorUnitary
+      rw [conjStarAlgAut_star_apply] at hc
+      exact hc
+  have ht : trace (Uᴴ * Y * U) = trace Y := by
+    rw [trace_mul_cycle, show U * Uᴴ = 1 from coe_mul_star_self h.eigenvectorUnitary, one_mul]
+  have ha := hp.conjTranspose_mul_mul_same U
+  have hb := hm.conjTranspose_mul_mul_same U
+  rw [Matrix.mul_add, Matrix.add_mul, he] at ha
+  rw [Matrix.mul_sub, Matrix.sub_mul, he] at hb
+  rw [← ht, trace, Complex.re_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  have a := (Complex.nonneg_iff.mp (ha.diag_nonneg (i:=i))).1
+  have b := (Complex.nonneg_iff.mp (hb.diag_nonneg (i:=i))).1
+  simp at a b
+  rw [diag_apply, abs_le]
+  constructor <;> linarith
+
+omit [DecidableEq κ] in
+theorem compression_trace {Y : Matrix ι ι ℂ} (hy : Y.PosSemidef)
+    (E : Matrix ι κ ℂ) (hE : E * Eᴴ * E = E) :
+    (trace (compress E Y)).re ≤ (trace Y).re := by
+  let P := E * Eᴴ
+  have hs : Pᴴ = P := by simp [P]
+  have hi : P * P = P := by
+    unfold P
+    rw [← Matrix.mul_assoc, hE]
+  have hn := (Complex.nonneg_iff.mp
+    (hy.conjTranspose_mul_mul_same (1 - P)).trace_nonneg).1
+  rw [conjTranspose_sub, conjTranspose_one, hs, trace_mul_cycle,
+    Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one,
+    hi, sub_self, sub_zero, Matrix.sub_mul, Matrix.one_mul, trace_sub, Complex.sub_re] at hn
+  rw [compress, trace_mul_cycle]
+  exact sub_nonneg.mp hn
+
+theorem compression_contracts {X : Matrix ι ι ℂ} (hx : X.IsHermitian)
+    (E : Matrix ι κ ℂ) (hE : E * Eᴴ * E = E) (hc : (compress E X).IsHermitian) :
+    traceNorm hc ≤ traceNorm hx := by
+  obtain ⟨Y,hy,hp,hm,ht⟩ := spectralEnvelope hx
+  have ha := hp.conjTranspose_mul_mul_same E
+  have hb := hm.conjTranspose_mul_mul_same E
+  rw [Matrix.mul_add, Matrix.add_mul] at ha
+  rw [Matrix.mul_sub, Matrix.sub_mul] at hb
+  exact (envelope_trace_bound hc ha hb).trans ((compression_trace hy E hE).trans_eq ht)
+
+end
+
+
+namespace CRT
+
+/-! ## Physical sector vectors and the padded frame -/
+
+section
+variable {B p q : ℕ} {J : Type} {r : J → ℕ}
+
+abbrev Factors (B : ℕ) := (cutoffDimension B).primeFactors
+abbrev Observed (B : ℕ) := Finset (Factors B)
+abbrev Space (B : ℕ) (s : Observed B) := GroupCoordinates (cutoffDimension B) s
+abbrev restSet (s : Observed B) : Observed B := Finset.univ \ s
+
+variable {s : Observed B}
+
+structure Chart (s : Observed B) (p q : ℕ) (r : J → ℕ) where
+  idx : Option (Option J) ≃ s
+  value : ∀ i, primes p q r i = ((idx i).val : ℕ)
+
+variable (C : Chart s p q r)
+
+theorem Chart.distinct (C : Chart s p q r) : DistinctPrimes p q r where
+  prime i := by rw [C.value]; exact Nat.prime_of_mem_primeFactors (C.idx i).val.property
+  inj i j he := by
+    rw [C.value, C.value] at he
+    exact C.idx.injective (Subtype.ext (Subtype.ext he))
+
+theorem Chart.coord (C : Chart s p q r) (i : s) :
+    primes p q r (C.idx.symm i) = (i.val : ℕ) := by
+  rw [C.value, C.idx.apply_symm_apply]
+
+def localVec (B : ℕ) (i : Factors B) (a : ℕ) :
+    Fin (primeRegisterDim (cutoffDimension B) i) → ℂ :=
+  if h : a < (cutoffDimension B).factorization i + 1 then
+    cutoffPrimeSectorVector B i ⟨a,h⟩ else 0
+
+def colVec (s : Observed B) (a : s → ℕ) (z : Space B s) : ℂ :=
+  ∏ i : s, localVec B i.val (a i) (z i)
+
+def InRange (s : Observed B) (a : s → ℕ) :=
+  ∀ i : s, a i < (cutoffDimension B).factorization i.val + 1
+
+theorem col_zero {a : s → ℕ} (h : ¬ InRange s a) (z : Space B s) :
+    colVec s a z = 0 := by
+  unfold InRange at h
+  obtain ⟨i,hi⟩ := not_forall.mp h
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [localVec, hi])
+
+theorem col_unit {a : s → ℕ} (h : InRange s a) :
+    ∑ z, star (colVec s a z) * colVec s a z = 1 := by
+  unfold colVec
+  rw [tensorKet_pair]
+  apply Finset.prod_eq_one
+  intro i _
+  simp [localVec, h i, cutoffPrimeSectorVector_pair]
+
+theorem col_orth {a b : s → ℕ} (h : a ≠ b) :
+    ∑ z, star (colVec s a z) * colVec s b z = 0 := by
+  classical
+  unfold colVec
+  rw [tensorKet_pair]
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp h
+  apply Finset.prod_eq_zero (Finset.mem_univ i)
+  by_cases ha : a i < (cutoffDimension B).factorization i.val + 1
+  · by_cases hb : b i < (cutoffDimension B).factorization i.val + 1
+    · simp [localVec, ha, hb, cutoffPrimeSectorVector_pair, Fin.ext_iff, hi]
+    · simp [localVec, hb, ketPair_apply]
+  · simp [localVec, ha, ketPair_apply]
+
+def coords (C : Chart s p q r) (x : Labels B J) (i : s) := expAt x (C.idx.symm i)
+
+theorem coords_inj (C : Chart s p q r) : Function.Injective (coords C) := by
+  intro x y he
+  have hh (i : Option (Option J)) : expAt x i = expAt y i := by
+    simpa [coords] using congrFun he (C.idx i)
+  exact Prod.ext (Fin.ext (hh none)) (Prod.ext (Fin.ext (hh (some none)))
+    (funext fun i => Fin.ext (hh (some (some i)))))
+
+def frame (C : Chart s p q r) : Matrix (Space B s) (Labels B J) ℂ :=
+  Matrix.of fun z x => colVec s (coords C x) z
+
+theorem frame_orth (C : Chart s p q r) {x y : Labels B J} (h : x ≠ y) :
+    ((frame C)ᴴ * frame C) x y = 0 := by
+  simpa only [Matrix.mul_apply, conjTranspose_apply, frame, of_apply] using col_orth ((coords_inj C).ne h)
+
+theorem frame_unit (C : Chart s p q r) (x : Labels B J) (h : InRange s (coords C x)) :
+    ((frame C)ᴴ * frame C) x x = 1 := by
+  simpa only [Matrix.mul_apply, conjTranspose_apply, frame, of_apply] using col_unit h
+
+theorem frame_partial_isometry [Fintype J] [DecidableEq J] (C : Chart s p q r) :
+    frame C * (frame C)ᴴ * frame C = frame C := by
+  classical
+  rw [Matrix.mul_assoc]
+  ext z x : 1
+  rw [Matrix.mul_apply, Finset.sum_eq_single x]
+  · by_cases h : InRange s (coords C x)
+    · rw [frame_unit C x h, mul_one]
+    · simp [frame, col_zero h]
+  · intro y _ h
+    rw [frame_orth C h, mul_zero]
+  · simp
+
+end
+
+/-! ## The CRT wavefunction and orthogonal residual states -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+def valuation (s : Observed B) (d : ℕ) (i : s) := d.factorization i.val
+
+def env (s : Observed B) (d : ℕ) := colVec (restSet s) (valuation (restSet s) d)
+
+/-- Coefficient matrix of the actual cutoff state in the CRT coordinate split. -/
+def wave (s : Observed B) : Matrix (Space B s) (Space B (restSet s)) ℂ :=
+  Matrix.of fun z w => cutoffState B
+    ((groupBipartitionEquiv _ (cutoffDimension_pos B) s).symm (z,w))
+
+def physical (s : Observed B) := wave s * (wave s)ᴴ
+
+theorem physical_trace (s : Observed B) (hB : 0 < B) : (physical s).trace = 1 := by
+  let e := groupBipartitionEquiv _ (cutoffDimension_pos B) s
+  rw [← cutoffState_normalized B hB, ketPair_apply, ← Equiv.sum_comp e.symm,
+    Fintype.sum_prod_type]
+  simp only [physical, trace, diag_apply, Matrix.mul_apply, conjTranspose_apply, wave, of_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  exact Finset.sum_congr rfl (fun j _ => mul_comm _ _)
+
+theorem val_range (s : Observed B) {d : ℕ} (hd : 0 < d) (hdB : d ≤ B) :
+    InRange s (valuation s d) := by
+  intro i
+  exact Nat.lt_succ_of_le (((Nat.factorization_le_iff_dvd hd.ne'
+    (cutoffDimension_pos B).ne').mpr (dvd_cutoffDimension B d hd hdB)) i.val)
+
+theorem val_tensor (s : Observed B) (d : Finset.Icc 1 B) (z : Space B s) :
+    (∏ i : s, localSectorKet _ (cutoffDimension_pos B) i.val
+      ((cutoffSectorEquiv B).symm d).val ⟨0,cutoffDimension_pos B⟩ (z i)) =
+      colVec s (valuation s d) z := by
+  unfold colVec
+  apply Finset.prod_congr rfl
+  intro i _
+  have hv := val_range s (Finset.mem_Icc.mp d.property).1 (Finset.mem_Icc.mp d.property).2 i
+  rw [localVec, dite_eq_left hv]
+  change cutoffPrimeSectorVector B i.val (((cutoffSectorEquiv B).symm d).val i.val) (z i) = _
+  congr 2
+  exact Fin.ext (cutoffSectorEquiv_symm_factorization B d i.val)
+
+theorem wave_expansion (s : Observed B) (hB : 0 < B)
+    (z : Space B s) (w : Space B (restSet s)) :
+    wave s z w = ∑ d ∈ Finset.Icc 1 B, (cutoffPeriodAmplitude B d : ℂ) *
+      (colVec s (valuation s d) z * env s d w) := by
+  rw [wave, of_apply, cutoffState_tensor_expansion_period B hB, Finset.sum_apply,
+    ← Finset.sum_coe_sort (Finset.Icc 1 B)]
+  apply Finset.sum_congr rfl
+  intro d _
+  rw [Pi.smul_apply, smul_eq_mul, globalProductKet_group_apply, val_tensor s d,
+    val_tensor (restSet s) d]
+  rfl
+
+include C
+
+theorem observed_val (x : Labels B J) {u : ℕ} (hu : 0 < u)
+    (hc : u.Coprime (modulus p q r)) :
+    valuation s (period p q r x * u) = coords C x := by
+  funext i
+  unfold valuation coords
+  rw [← C.coord i, recover_exponents C.distinct x hu hc]
+
+theorem outside_val (x : Labels B J) {u : ℕ} (hu : 0 < u) :
+    valuation (restSet s) (period p q r x * u) = valuation (restSet s) u := by
+  classical
+  funext i
+  unfold valuation
+  rw [Nat.factorization_mul (period_pos C.distinct x).ne' hu.ne', Finsupp.add_apply,
+    product_period, Nat.factorization_prod_apply
+      (fun j _ => (pow_pos (C.distinct.prime j).pos _).ne'), Finset.sum_eq_zero, zero_add]
+  intro j _
+  have hn : (i.val : ℕ) ≠ primes p q r j := by
+    rw [C.value]
+    intro he
+    exact (Finset.mem_sdiff.mp i.property).2 ((Subtype.ext he : i.val = (C.idx j).val).symm ▸
+      (C.idx j).property)
+  rw [(C.distinct.prime j).factorization_pow]
+  simp [hn]
+
+theorem env_orth {u v : ℕ} (hu : 0 < u) (hv : 0 < v) (hub : u ≤ B) (hvb : v ≤ B)
+    (hc : u.Coprime (modulus p q r)) (hd : v.Coprime (modulus p q r)) (hne : u ≠ v) :
+    ∑ w, star (env s u w) * env s v w = 0 := by
+  apply col_orth
+  intro he
+  apply hne
+  let a : Finset.Icc 1 B := ⟨u, Finset.mem_Icc.mpr ⟨hu,hub⟩⟩
+  let b : Finset.Icc 1 B := ⟨v, Finset.mem_Icc.mpr ⟨hv,hvb⟩⟩
+  suffices hh : (cutoffSectorEquiv B).symm a = (cutoffSectorEquiv B).symm b from
+    congrArg Subtype.val ((cutoffSectorEquiv B).symm.injective hh)
+  apply Subtype.ext
+  funext i
+  apply Fin.ext
+  rw [cutoffSectorEquiv_symm_factorization, cutoffSectorEquiv_symm_factorization]
+  change u.factorization i = v.factorization i
+  by_cases hi : i ∈ s
+  · rw [← C.coord ⟨i,hi⟩, (residual_coprime C.distinct hu).mp hc,
+      (residual_coprime C.distinct hv).mp hd]
+  · exact congrFun he ⟨i, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hi⟩⟩
+
+end
+
+/-! ## Projection of the physical wavefunction -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+def residues (B Q : ℕ) := (Finset.Icc 1 B).filter (fun u => u.Coprime Q)
+
+theorem weight_eq (B : ℕ) : mass 1 B = (cutoffTotientWeight B : ℝ) := by
+  simp [mass, cutoffTotientWeight_eq_sum]
+
+theorem project_wave (C : Chart s p q r) (hB : 0 < B) (x : Labels B J)
+    (w : Space B (restSet s)) :
+    ((frame C)ᴴ * wave s) x w =
+      ∑ u ∈ residues B (modulus p q r), residueKet B p q r u x * env s u w := by
+  classical
+  let keep (d : ℕ) := valuation s d = coords C x
+  let _ : DecidablePred keep := Classical.decPred _
+  let M := period p q r x
+  let S := (residues B (modulus p q r)).filter (fun u => M * u ≤ B)
+  have hh (u : ℕ) (hu : u ∈ S) :
+      0 < u ∧ u.Coprime (modulus p q r) ∧ M * u ≤ B := by
+    obtain ⟨hu₁,hu₂⟩ := Finset.mem_filter.mp hu
+    exact ⟨(Finset.mem_Icc.mp (Finset.mem_filter.mp hu₁).1).1,
+      (Finset.mem_filter.mp hu₁).2,hu₂⟩
+  have hm := period_pos C.distinct x
+  calc
+    _ = ∑ d ∈ (Finset.Icc 1 B).filter keep, (cutoffPeriodAmplitude B d : ℂ) * env s d w := by
+      rw [Matrix.mul_apply, Finset.sum_filter]
+      simp only [conjTranspose_apply, frame, of_apply, wave_expansion s hB, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro d hd
+      have ha := val_range s (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp hd).2
+      have he (z : Space B s) :
+          star (colVec s (coords C x) z) * ((cutoffPeriodAmplitude B d : ℂ) *
+            (colVec s (valuation s d) z * env s d w)) =
+          (star (colVec s (coords C x) z) * colVec s (valuation s d) z) *
+            ((cutoffPeriodAmplitude B d : ℂ) * env s d w) := by ring
+      simp only [he, ← Finset.sum_mul]
+      split
+      · next h =>
+        rw [show coords C x = valuation s d from Eq.symm h, col_unit ha, one_mul]
+      · next h =>
+        rw [col_orth (show coords C x ≠ valuation s d from Ne.symm h), zero_mul]
+    _ = ∑ u ∈ S, residueKet B p q r u x * env s u w := by
+      symm
+      apply Finset.sum_bij (fun u _ => M * u)
+      · intro u hu
+        obtain ⟨hu₀,hc,hle⟩ := hh u hu
+        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.mul_pos hm hu₀,hle⟩,
+          observed_val C x hu₀ hc⟩
+      · intro u _ v _ h
+        exact Nat.eq_of_mul_eq_mul_left hm h
+      · intro d hd
+        obtain ⟨hmemb,hkeep⟩ := Finset.mem_filter.mp hd
+        obtain ⟨h0,h1⟩ := Finset.mem_Icc.mp hmemb
+        obtain ⟨y,u,hu,huB,hc,hprod⟩ := label_exists C.distinct h0 h1
+        have hxy : y = x := coords_inj C
+          ((observed_val C y hu hc).symm.trans (hprod.symm ▸ (show valuation s d = coords C x from hkeep)))
+        subst y
+        exact ⟨u,Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨hu,huB⟩,hc⟩,hprod.le.trans h1⟩,hprod⟩
+      · intro u hu
+        obtain ⟨hu₀,hc,hle⟩ := hh u hu
+        dsimp only [M, residueKet, amplitude, env]
+        rw [ite_eq_left (And.intro hc hle), weight_eq, outside_val C x hu₀]
+        rfl
+    _ = _ := by
+      apply Finset.sum_subset (Finset.filter_subset _ _)
+      intro u hu hn
+      have hf : ¬ period p q r x * u ≤ B := fun h => hn (Finset.mem_filter.mpr ⟨hu,h⟩)
+      simp [residueKet, amplitude, hf]
+
+end
+
+/-! ## Partial trace and the reduced matrix in period coordinates -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+private theorem gram_sum {ι : Type} [Fintype ι] (S : Finset ℕ) (f : ℕ → ι → ℂ)
+    (h : ∀ u ∈ S, ∀ v ∈ S, ∑ i, star (f v i) * f u i = if u = v then 1 else 0)
+    (a b : ℕ → ℂ) :
+    ∑ i, (∑ u ∈ S, a u * f u i) * star (∑ v ∈ S, b v * f v i) =
+      ∑ u ∈ S, a u * star (b u) := by
+  simp only [star_sum, star_mul, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro u hu
+  rw [Finset.sum_comm, Finset.sum_eq_single_of_mem u hu]
+  · have hh := h u hu u hu
+    rw [ite_eq_left rfl] at hh
+    calc
+      _ = (a u * star (b u)) * (∑ i, star (f u i) * f u i) := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun i _ => by ring)
+      _ = _ := by rw [hh, mul_one]
+  · intro v hv hne
+    have hh := h v hv u hu
+    rw [ite_eq_right hne] at hh
+    calc
+      _ = (a v * star (b u)) * (∑ i, star (f u i) * f v i) := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun i _ => by ring)
+      _ = _ := by rw [hh, mul_zero]
+
+theorem compressed_physical (C : Chart s p q r) (hB : 0 < B) :
+    compress (frame C) (physical s) = reduced B p q r := by
+  have he : compress (frame C) (physical s) =
+      ((frame C)ᴴ * wave s) * ((frame C)ᴴ * wave s)ᴴ := by
+    simp [compress, physical, Matrix.mul_assoc]
+  have ho : ∀ u ∈ residues B (modulus p q r), ∀ v ∈ residues B (modulus p q r),
+      ∑ w, star (env s v w) * env s u w = if u = v then 1 else 0 := by
+    intro u hu v hv
+    obtain ⟨hu₁,hu₂⟩ := Finset.mem_filter.mp hu
+    obtain ⟨hv₁,hv₂⟩ := Finset.mem_filter.mp hv
+    obtain ⟨h0,h1⟩ := Finset.mem_Icc.mp hu₁
+    obtain ⟨h2,h3⟩ := Finset.mem_Icc.mp hv₁
+    split
+    · next h => subst v; exact col_unit (val_range _ h0 h1)
+    · next h => exact env_orth C h2 h0 h3 h1 hv₂ hu₂ (Ne.symm h)
+  rw [he]
+  ext x y : 1
+  rw [Matrix.mul_apply]
+  simp only [conjTranspose_apply, project_wave C hB, reduced, Matrix.sum_apply, outer,
+    vecMulVec_apply, Pi.star_apply]
+  rw [gram_sum _ _ ho (fun u => residueKet B p q r u x) (fun u => residueKet B p q r u y)]
+  apply Finset.sum_subset (Finset.filter_subset _ _)
+  intro u hu hn
+  have hf : ¬u.Coprime (modulus p q r) := fun h => hn (Finset.mem_filter.mpr ⟨hu,h⟩)
+  simp [residueKet, amplitude, hf]
+
+end
+
+/-! ## Compression and partial transpose -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+def swapAt (a : s → Bool) (z w : Space B s) : Space B s :=
+  fun i => if a i then w i else z i
+
+def swapPair (a : s → Bool) : Space B s × Space B s ≃ Space B s × Space B s :=
+  Function.Involutive.toPerm (fun t => (swapAt a t.1 t.2, swapAt a t.2 t.1)) (by
+    rintro ⟨z,w⟩
+    apply Prod.ext <;> funext i <;> cases hi : a i <;> simp [swapAt,hi])
+
+def physicalPT (a : s → Bool) (σ : Matrix (Space B s) (Space B s) ℂ) :=
+  Matrix.of fun z w => σ (swapAt a z w) (swapAt a w z)
+
+def sideOf (C : Chart s p q r) (a : s → Bool) := fun j => a (C.idx (some (some j)))
+
+def twist (a : s → Bool) (C : Chart s p q r) :
+    Matrix (Space B s) (Labels B J) ℂ :=
+  Matrix.of fun z x => ∏ i : s,
+    if a i then star (localVec B i.val (coords C x i) (z i))
+    else localVec B i.val (coords C x i) (z i)
+
+omit [Fintype J] in
+theorem coords_mix (C : Chart s p q r) (a : s → Bool)
+    (hp : a (C.idx none) = true) (hq : a (C.idx (some none)) = false)
+    (x y : Labels B J) (i : s) :
+    coords C (mix (sideOf C a) x y) i =
+      if a i then coords C y i else coords C x i := by
+  obtain ⟨j,rfl⟩ := C.idx.surjective i
+  rcases j with _|(_|j)
+  · simp [coords, expAt, mix, hp]
+  · simp [coords, expAt, mix, hq]
+  · cases hh : a (C.idx (some (some j))) <;> simp [coords,expAt,mix,sideOf,hh]
+
+theorem compression_sum {ι κ : Type} [Fintype ι] (A : Matrix ι κ ℂ)
+    (σ : Matrix ι ι ℂ) (x y : κ) :
+    compress A σ x y = ∑ z : ι × ι, star (A z.1 x) * A z.2 y * σ z.1 z.2 := by
+  simp only [compress, Matrix.mul_apply, conjTranspose_apply, Finset.sum_mul, Fintype.sum_prod_type]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+omit [Fintype J] in
+theorem transpose_compress (C : Chart s p q r) (a : s → Bool)
+    (hp : a (C.idx none) = true) (hq : a (C.idx (some none)) = false)
+    (σ : Matrix (Space B s) (Space B s) ℂ) :
+    partialTranspose (sideOf C a) (compress (frame C) σ) =
+      compress (twist a C) (physicalPT a σ) := by
+  ext x y : 1
+  rw [partialTranspose, of_apply, compression_sum, compression_sum,
+    ← Equiv.sum_comp (swapPair a)]
+  apply Finset.sum_congr rfl
+  rintro ⟨z,w⟩ _
+  change star (frame C (swapAt a z w) (mix (sideOf C a) x y)) *
+    frame C (swapAt a w z) (mix (sideOf C a) y x) * σ (swapAt a z w) (swapAt a w z) =
+    star (twist a C z x) * twist a C w y * σ (swapAt a z w) (swapAt a w z)
+  congr 1
+  simp only [frame, twist, of_apply, colVec, star_prod, ← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [coords_mix C a hp hq, coords_mix C a hp hq]
+  cases hi : a i <;> simp [swapAt,hi,mul_comm]
+
+end
+
+/-! ## Uniformity over all splits in the same physical space -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+def volume (s : Observed B) := ∏ i : s, (i.val : ℕ)
+
+def coefficient (s : Observed B) := uniformGain (volume s) (s.card - 2)
+
+def lower (s : Observed B) :=
+  coefficient s * (Real.log B) ^ (s.card - 1) / B
+
+theorem chart_volume (C : Chart s p q r) : modulus p q r = volume s := by
+  rw [product_modulus, volume, ← Equiv.prod_comp C.idx]
+  exact Finset.prod_congr rfl fun i _ => C.value i
+
+theorem chart_card (C : Chart s p q r) : s.card = Fintype.card J + 2 := by
+  simpa [Fintype.card_option, Nat.add_assoc] using (Fintype.card_congr C.idx).symm
+
+private theorem norm_eq {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : Matrix ι ι ℂ}
+    (e : X = Y) (hx : X.IsHermitian) (hy : Y.IsHermitian) :
+    traceNorm hx = traceNorm hy := by subst Y; rfl
+
+theorem chart_bound [DecidableEq J] (C : Chart s p q r) (hB : 0 < B) (hpq : p < q)
+    (a : s → Bool) (hp : a (C.idx none) = true) (hq : a (C.idx (some none)) = false)
+    (σ : Matrix (Space B s) (Space B s) ℂ) (hs : σ.PosSemidef)
+    (ht : (physicalPT a σ).PosSemidef) :
+    0 < coefficient s ∧ lower s ≤
+      traceNorm ((posSemidef_self_mul_conjTranspose (wave s)).1.sub hs.1) := by
+  have hc := C.distinct
+  have hp0 : p.Prime := hc.prime none
+  have hq0 : q.Prime := hc.prime (some none)
+  have hr : ∀ i, (r i).Prime := fun i => hc.prime (some (some i))
+  have hqB : q ≤ B := by
+    change primes p q r (some none) ≤ B
+    rw [C.value]
+    exact ((mem_cutoffDimension_primeFactors B _ hB).mp (C.idx (some none)).val.property).2
+  obtain ⟨hu,hg⟩ := uniformGain_le hp0 hq0 hr
+  have hh : coefficient s = uniformGain (modulus p q r) (Fintype.card J) := by
+    simp [coefficient, chart_volume C, chart_card C]
+  refine ⟨hh.symm ▸ hu, ?_⟩
+  have hpos : (partialTranspose (sideOf C a) (compress (frame C) σ)).PosSemidef := by
+    rw [transpose_compress C a hp hq]
+    exact ht.conjTranspose_mul_mul_same _
+  have hσ := (hs.conjTranspose_mul_mul_same (frame C)).1
+  have hl := marginal_ppt_lower hp0 hq0 hpq hr hqB hσ hpos
+  have hx : (physical s - σ).IsHermitian :=
+    (posSemidef_self_mul_conjTranspose (wave s)).1.sub hs.1
+  have he : compress (frame C) (physical s - σ) =
+      marginal B p q r - compress (frame C) σ := by
+    rw [← reduced_eq_marginal hc, ← compressed_physical C hB]
+    unfold compress
+    rw [Matrix.mul_sub, Matrix.sub_mul]
+  have hnorm := compression_contracts hx (frame C) (frame_partial_isometry C)
+    (by rw [he]; exact (marginal_hermitian B p q r).sub hσ)
+  have hhx := norm_eq he (by rw [he]; exact (marginal_hermitian B p q r).sub hσ)
+    ((marginal_hermitian B p q r).sub hσ)
+  refine le_trans ?_ ((hl.trans_eq hhx.symm).trans hnorm)
+  have hn : s.card - 1 = Fintype.card J + 1 := by rw [chart_card C]; omega
+  rw [lower, hh, hn]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hg
+    (pow_nonneg (Real.log_natCast_nonneg _) _)) (by positivity)
+
+theorem ordered_bound (hB : 0 < B) (a : s → Bool)
+    (i j : s) (hij : (i.val : ℕ) < (j.val : ℕ)) (hi : a i = true) (hj : a j = false)
+    (σ : Matrix (Space B s) (Space B s) ℂ) (hs : σ.PosSemidef)
+    (ht : (physicalPT a σ).PosSemidef) :
+    0 < coefficient s ∧ lower s ≤
+      traceNorm ((posSemidef_self_mul_conjTranspose (wave s)).1.sub hs.1) := by
+  classical
+  have hne : j ≠ i := fun e => by subst j; simp_all
+  let j' : {k : s // k ≠ i} := ⟨j,hne⟩
+  let K := {k : {k : s // k ≠ i} // k ≠ j'}
+  let e : Option (Option K) ≃ s :=
+    (Equiv.optionCongr (Equiv.optionSubtypeNe j')).trans (Equiv.optionSubtypeNe i)
+  let r' : K → ℕ := fun k => ((e (some (some k))).val : ℕ)
+  let D : Chart s (i.val : ℕ) (j.val : ℕ) r' :=
+    ⟨e, by intro x; rcases x with _|(_|k) <;> rfl⟩
+  exact chart_bound D hB hij a hi hj σ hs ht
+
+theorem physical_bound (hB : 0 < B) (a : s → Bool)
+    (ha : (∃ i, a i = true) ∧ (∃ j, a j = false))
+    (σ : Matrix (Space B s) (Space B s) ℂ) (hs : σ.PosSemidef)
+    (ht : (physicalPT a σ).PosSemidef) :
+    0 < coefficient s ∧ lower s ≤
+      traceNorm ((posSemidef_self_mul_conjTranspose (wave s)).1.sub hs.1) := by
+  obtain ⟨⟨i,hi⟩,⟨j,hj⟩⟩ := ha
+  rcases lt_trichotomy (i.val : ℕ) (j.val : ℕ) with h|h|h
+  · exact ordered_bound hB a i j h hi hj σ hs ht
+  · have eq : i = j := Subtype.ext (Subtype.ext h)
+    subst j
+    simp_all
+  · let b := fun k => !(a k)
+    have hb (z w : Space B s) : swapAt b z w = swapAt a w z := by
+      funext k
+      cases hk : a k <;> simp [swapAt,b,hk]
+    have he : physicalPT b σ = (physicalPT a σ)ᵀ := by
+      ext z w : 1
+      simp only [physicalPT, of_apply, transpose_apply, hb]
+    exact ordered_bound hB b j i h (by simp [b,hj]) (by simp [b,hi]) σ hs
+      (he.symm ▸ ht.transpose)
+
+end
+
+/-! ## Distances to physical PPT and fully separable states -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] {r : J → ℕ}
+variable {s : Observed B} (C : Chart s p q r)
+
+abbrev State (s : Observed B) := Matrix (Space B s) (Space B s) ℂ
+
+abbrev LocalFamily (s : Observed B) :=
+  (i : s) → Fin (primeRegisterDim (cutoffDimension B) i.val) → ℂ
+
+def productKet (s : Observed B) (v : LocalFamily s) (z : Space B s) := ∏ i : s, v i (z i)
+
+/-- Arbitrary physical local vectors, including directions orthogonal to the
+period sectors. A nonnegative coefficient can be absorbed in one factor. -/
+inductive PhysicalCone (s : Observed B) : State s → Prop
+  | term (v : LocalFamily s) : PhysicalCone s (outer (productKet s v))
+  | add {X Y} : PhysicalCone s X → PhysicalCone s Y → PhysicalCone s (X+Y)
+
+def fullSep (s : Observed B) (σ : State s) := PhysicalCone s σ ∧ σ.trace = 1
+
+def ppt (a : s → Bool) (σ : State s) :=
+  σ.PosSemidef ∧ σ.trace = 1 ∧ (physicalPT a σ).PosSemidef
+
+theorem physical_cone_ppt (a : s → Bool) {σ : State s} (h : PhysicalCone s σ) :
+    σ.PosSemidef ∧ (physicalPT a σ).PosSemidef := by
+  induction h with
+  | term v =>
+    refine ⟨posSemidef_vecMulVec_self_star _, ?_⟩
+    let u : LocalFamily s := fun i => if a i then star (v i) else v i
+    have e : physicalPT a (outer (productKet s v)) = outer (productKet s u) := by
+      ext z w : 1
+      simp only [physicalPT, of_apply, outer, vecMulVec_apply, Pi.star_apply, productKet,
+        star_prod, ← Finset.prod_mul_distrib]
+      apply Finset.prod_congr rfl
+      intro i _
+      cases hi : a i <;> simp [swapAt,u,hi,mul_comm]
+    rw [e]
+    exact posSemidef_vecMulVec_self_star _
+  | add _ _ h₁ h₂ =>
+    exact ⟨h₁.1.add h₂.1, h₁.2.add h₂.2⟩
+
+theorem physical_sep_exists (s : Observed B) : ∃ σ, fullSep s σ := by
+  classical
+  let z : Space B s := fun i => ⟨0,primeRegisterDim_pos _ i.val⟩
+  let v : LocalFamily s := fun i j => if j = z i then 1 else 0
+  have he (w : Space B s) : productKet s v w = if w = z then 1 else 0 := by
+    split
+    · next h => subst w; simp [productKet,v]
+    · next h =>
+      obtain ⟨i,hi⟩ := Function.ne_iff.mp h
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [v,hi])
+  refine ⟨_,PhysicalCone.term v,?_⟩
+  simp [trace, outer, vecMulVec_apply, he]
+
+def physicalDistances (s : Observed B) (K : State s → Prop) : Set ℝ :=
+  {z | ∃ σ, K σ ∧ ∃ hd : (physical s - σ).IsHermitian, z = traceNorm hd}
+
+/-- The fixed physical marginal of the CRT cutoff state satisfies the same
+uniform lower bound across every nontrivial split of the observed primes. -/
+theorem physical_prime_marginal_bound (hB : 0 < B) (s : Observed B)
+    (a : s → Bool) (ha : (∃ i, a i = true) ∧ (∃ j, a j = false)) :
+    (physical s).PosSemidef ∧ (physical s).trace = 1 ∧
+    0 < coefficient s ∧ 0 < lower s ∧
+    lower s ≤ sInf (physicalDistances s (ppt a)) ∧
+    sInf (physicalDistances s (ppt a)) ≤ sInf (physicalDistances s (fullSep s)) := by
+  have hρ : (physical s).PosSemidef := posSemidef_self_mul_conjTranspose _
+  have sub {σ : State s} (hs : fullSep s σ) : ppt a σ :=
+    ⟨(physical_cone_ppt a hs.1).1, hs.2, (physical_cone_ppt a hs.1).2⟩
+  obtain ⟨σ,hs⟩ := physical_sep_exists s
+  have ht := sub hs
+  have hne : (physicalDistances s (fullSep s)).Nonempty :=
+    ⟨_,σ,hs,hρ.1.sub ht.1.1,rfl⟩
+  have inc : physicalDistances s (fullSep s) ⊆ physicalDistances s (ppt a) := by
+    rintro z ⟨τ,hτ,hh⟩
+    exact ⟨τ,sub hτ,hh⟩
+  have hc := (physical_bound hB a ha σ ht.1 ht.2.2).1
+  have hpos : 0 < lower s := by
+    obtain ⟨i,_⟩ := ha.1
+    have hx := (mem_cutoffDimension_primeFactors B _ hB).mp i.val.property
+    have hb : (1:ℝ) < B := by exact_mod_cast hx.1.one_lt.trans_le hx.2
+    exact div_pos (mul_pos hc (pow_pos (Real.log_pos hb) _)) (by positivity)
+  have hl : ∀ z ∈ physicalDistances s (ppt a), lower s ≤ z := by
+    rintro z ⟨τ,hτ,hd,rfl⟩
+    exact (physical_bound hB a ha τ hτ.1 hτ.2.2).2
+  exact ⟨hρ, physical_trace s hB, hc, hpos,
+    le_csInf (hne.mono inc) hl, csInf_le_csInf ⟨_,hl⟩ hne inc⟩
+
+#print axioms compressed_physical
+#print axioms transpose_compress
+#print axioms physical_prime_marginal_bound
+
+end
+
+end CRT
+end
+end SieveThreshold

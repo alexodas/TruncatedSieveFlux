@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution"]
 
 [[require]]
 name = "mathlib"
@@ -126,6 +126,18 @@ name = "QuantumRegisterResearch"
 roots = ["QuantumRegisterResearch"]
 
 [[lean_lib]]
+name = "Threshold"
+roots = ["Threshold"]
+
+[[lean_lib]]
+name = "PrimeMarginal"
+roots = ["PrimeMarginal"]
+
+[[lean_lib]]
+name = "PrimeMarginalCRT"
+roots = ["PrimeMarginalCRT"]
+
+[[lean_lib]]
 name = "AQCChallenge"
 srcDir = "palomar/theorem-05"
 roots = ["AQCChallenge"]
@@ -134,3 +146,13 @@ roots = ["AQCChallenge"]
 name = "AQCSolution"
 srcDir = "palomar/theorem-05"
 roots = ["AQCSolution"]
+
+[[lean_lib]]
+name = "MarginalChallenge"
+srcDir = "palomar/theorem-06"
+roots = ["MarginalChallenge"]
+
+[[lean_lib]]
+name = "MarginalSolution"
+srcDir = "palomar/theorem-06"
+roots = ["MarginalSolution"]

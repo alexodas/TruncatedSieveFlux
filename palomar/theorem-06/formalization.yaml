@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A Logarithmic Lower Bound for Entanglement in Prime Marginals"
+  description: |-
+    Imagine that you can keep just two parts of a quantum system and must give up access to everything else. Can you still tell that the two parts are entangled? Knowing that the whole system was entangled gives surprisingly little guidance. For example, take three qubits in an equal superposition of 000 and 111. If you lose the third qubit, the first two always agree when read in this basis. Yet a fair coin that tells you to prepare either 00 or 11 reproduces their entire remaining state. The remaining pair is separable.
+
+    The preceding result in §1.1.5 established entanglement across every division of a particular pure state built from prime numbers. We can now answer the harder question about the parts left behind.
+
+    **Keep any two or more of the prime registers. Divide the ones you kept into two nonempty groups in any way you like. The groups are still entangled.** The theorem also gives a positive lower bound on the distance to states that pass a standard test for separability.
+
+    **How the primes enter the state**
+
+    Think of a clock with L positions. Moving forward one position is a cyclic translation. A mode of the clock has exact period d if d is the smallest positive number of steps after which the mode returns to itself. Several modes can have the same period. We retain all modes up to a chosen period, preserving their relative phases.
+
+    Fix an integer cutoff B and a set P of s ≥ 2 distinct primes at most B. Write Q for their product and L for the least common multiple of the integers from 1 through B. In the cyclic register of dimension L, project the basis vector at zero onto the direct sum of the translation sectors of exact periods at most B and normalize it. The Chinese remainder theorem splits the register into prime-power factors. Trace out all factors whose primes lie outside P to obtain the density matrix ρ_B.
+
+    Each factor is a register. Tracing out a register means keeping precisely the information needed to predict measurements on the others, without selecting any particular outcome on the discarded register. The resulting state is called a marginal. Each retained period d has weight φ(d) divided by the sum of φ over the retained periods, where φ(d) counts the integers from 1 through d that are coprime to d.
+
+    **A small example you can check**
+
+    Take B = 5. The clock has 60 positions. A position is uniquely specified by its remainders modulo 4, 3 and 5. Keep the registers for 2 and 3 and discard the one for 5. The period labels tell us which local modes are present. For example, period 4 uses the second power of 2. Period 6 would combine the first powers of 2 and 3.
+
+    Periods 1 through 5 have weights 1/10, 1/10, 2/10, 2/10 and 4/10. After tracing out 5, periods 1 and 5 share the observed label 1. Their probabilities add to 1/2. Periods 2 and 3 have the same label in the discarded register. Their interference therefore survives. Its matrix entry is the product of their amplitudes, √2/10. The joint configuration for period 6 has probability zero because it lies beyond the cutoff.
+
+    Here is how those two numbers reveal entanglement. Write the matrix of the state using one row label and one column label for each observed register. A partial transpose exchanges the row and column labels on just one side of a split. In the example it moves the entry between periods 2 and 3 to the position between 1 and 6. The diagonal entry at 6 stays zero. A positive semidefinite matrix cannot have a nonzero entry in a row whose diagonal entry is zero. The partial transpose therefore fails this positivity test.
+
+    Any mixture of states that factor across the split passes the test. Transposing one factor preserves its positivity, and mixing preserves positivity too. This is the [partial transpose criterion](https://arxiv.org/abs/quant-ph/9604005). Failure proves entanglement even when the observed state is mixed.
+
+    **How far from separability?**
+
+    For a nonempty proper subset A of P, let PPT(A) be the density matrices whose partial transpose on A is positive semidefinite. Let Sep(P) be the fully separable states on the same registers. Write d₁(ρ,K) for the infimum of ‖ρ − σ‖₁ over σ in K, using the full trace norm, the sum of the singular values. With natural logarithms the theorem gives
+
+    > d₁(ρ_B,Sep(P)) ≥ d₁(ρ_B,PPT(A)) ≥ (log B)^(s−1) / (B · Q⁴ · (log(Q³))^(s−1)) > 0.
+
+    A fully separable state can be prepared by drawing a shared random instruction and then preparing each register separately. Every such state belongs to PPT(A). Even if we allow the larger class of all states that pass the test, the displayed distance remains positive. The constant depends only on the chosen primes. The same bound works for every split of those primes.
+
+    **Where the logarithm comes from**
+
+    Pick a prime p on one side and a larger prime q on the other, exchanging the names of the sides if necessary. Find a period m built from observed primes such that qm ≤ B < pqm. Once again three corners of a rectangle fit below the cutoff and the fourth is missing. The corners are now m, pm, qm and pqm.
+
+    One rectangle gives a signal of at least a constant times 1/B. To get more, the proof varies the powers of all the observed primes except p. For each choice it takes the largest power of p that still lets qm fit. Each free exponent has roughly log B choices for fixed primes and large B. Spacing the powers of q two steps apart keeps the rectangles from sharing corners. There are s−1 free exponents, which explains the power of the logarithm.
+
+    Because their supports are disjoint, the tests can be added without increasing the largest absolute eigenvalue of the combined test. One last step is essential. A competing state could put weight in directions outside the period vectors used in the calculation. Compression into the period coordinates preserves positivity of the partial transpose and cannot increase the trace norm, so the estimate applies to competitors on the entire physical space.
+
+    **Why this matters**
+
+    The result distinguishes two ways in which information can survive loss. In the three-qubit example, a shared classical instruction explains everything the remaining observers can measure. Here no such explanation by a mixture of product states works, even if the observers retain just two prime registers. They can choose which pair to keep after the state has been prepared. The preparation does not have to be redesigned for the pair.
+
+    The size of the gap also has a practical mathematical meaning. Suppose the actual state of the retained registers differs from the ideal one by less than the displayed lower bound in full trace norm. By the triangle inequality it still fails the positivity test across every split. This gives a sufficient tolerance for errors in the reduced state. The estimate can be very small, especially when Q is large. It gives no guarantee that a particular device can meet that tolerance.
+
+    There is also a question about scale. For two fixed primes the guarantee is proportional to log B divided by B. For three it contains the square of log B. The extra factor records how many distinct tests the arithmetic construction can support. Since the coefficient also changes with the chosen primes, comparing these powers alone cannot tell us which group has more entanglement.
+
+    The bound concerns this preparation at finite cutoff. Its decay leaves open the limiting distance and the optimal rate. Entanglement across each split separately does not exclude mixtures of states separable across different splits.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["quant-ph", "math.NT"]
+  msc2020: ["81P40", "11N37", "03B35"]
+sources:
+  - title: "Physical prime marginal bound and transfer from period coordinates"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/PrimeMarginalCRT.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "The underlying declaration is SieveThreshold.CRT.physical_prime_marginal_bound."
+  - title: "Disjoint tests for the joint period marginal"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/PrimeMarginal.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "Uses the arithmetic certificates in Threshold.lean."
+  - title: "Finite cyclic quantum register and physical cutoff state"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/QuantumRegisterResearch.lean"
+    type: "original-proof"
+    relationship: "other"
+  - title: "Separability Criterion for Density Matrices"
+    id: "https://arxiv.org/abs/quant-ph/9604005"
+    relationship: "background"
+    note: "The proof establishes the required positivity implication directly for finite sums of product states."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "other"
+    note: >-
+      Positive linear variance law for periodic Möbius rounding errors. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1"
+    relationship: "other"
+    note: >-
+      Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1"
+    relationship: "other"
+    note: >-
+      An Ideal Arithmetic Spectrometer for the Riemann Zeta Function. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1"
+    relationship: "builds-on"
+    note: >-
+      Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems. The present proof uses the same cyclic register, cutoff preparation and prime decomposition. It extends the study of the full pure state to the reduced states of arbitrary groups of at least two primes.
+status:
+  scope: >-
+    The physical trace, normalization, strict positivity and both distance inequalities
+    are proved in Lean. Counts refer to the Solution and its proof dependencies.
+    The separate Mathlib-only Challenge has one intentional statement placeholder.
+    Comparator and the independent kernels passed for the selected declaration
+    at commit d5874896f5e8da2e26b0fb341ddc966f7ca43b01.
+    The Lean sources and comparison configuration are unchanged since that check.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound"
+      file: "palomar/theorem-06/MarginalSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-06/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Lean and Mathlib with pinned versions, Lean kernel replay and GitHub."
+      prompting_notes: >-
+        Alessandro Odasso asked what happens to entanglement when only some
+        prime registers remain accessible. He called for a quantitative
+        statement specific to the prepared state, questioned its originality
+        and asked for several rounds of mathematical exploration before
+        selecting the theorem for formal proof. He directed the progression
+        from the Lean proof to independent comparison and approved inclusion
+        of the result in the project's scientific record.
+  notes: >-
+    Alessandro Odasso conceived and directs TruncatedSieveFlux as an experiment
+    in using large language models for mathematical research. He sets the
+    research priorities, evaluates proposed directions, oversees verification
+    and maintains the public repository. Under his direction, OpenAI ChatGPT
+    formulated the precise theorem, developed the mathematical argument and
+    wrote the Lean proofs. Its work included combining disjoint tests to obtain
+    the logarithmic factor and transferring the bound from period coordinates
+    to the physical registers. ChatGPT also prepared the independent statement,
+    verification scripts and scientific documentation. Lean and the independent
+    kernels checked the formal proof. Mathematical originality and scientific
+    significance remain open to independent specialist assessment.
+fidelity:
+  divergences: >-
+    Both modules define the projection, CRT grouping, partial trace, transpose,
+    state sets and distance directly. The Solution proves the equivalence between
+    finite sums of product projectors and the inductively generated cone on
+    nonempty observed sets. A nontrivial split supplies at least two primes,
+    so the exponent (s−2)+1 in the proof is s−1 in the statement.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Independent specialist review and assessment of originality remain open."
+alignment:
+  namespace: "TruncatedSieveFluxMarginalComparator"
+  statements:
+    - source: "A Logarithmic Lower Bound for Entanglement in Prime Marginals"
+      lean: "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound"
+      module: "MarginalChallenge"
+      status: "proved in Lean, independent comparison passed"

@@ -18,6 +18,8 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
 
 The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems) establishes three complementary identities for truncated Möbius systems: a quantitative multiscale correlation correspondence, a prime-register entropy law and nonseparability across every nontrivial bipartition, and an off-diagonal coherence measurement that vanishes under complete product Fourier dephasing while correlation is preserved. All three statements passed strict independent comparison in Lean, NanoDa and con-ron. Palomar registered the fifth principal result as [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1). The results are mathematical; no physical origin of the modular signal, experimental advantage or claim of priority is asserted.
 
+The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) gives a quantitative lower bound on the entanglement that survives when all but a chosen set of prime registers are discarded.
+
 ## Table of contents
 
 - [Executive summary](#executive-summary)
@@ -31,6 +33,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
       - [The Multiscale Möbius Correlation Identity](#the-multiscale-möbius-correlation-identity)
       - [The Möbius-Based Entanglement and Non-Separability Theorem](#the-möbius-based-entanglement-and-non-separability-theorem)
       - [The Möbius Off-Diagonal Coherence Theorem](#the-möbius-off-diagonal-coherence-theorem)
+    - [1.1.6. A Logarithmic Lower Bound for Entanglement in Prime Marginals](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
     - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
     - [1.2.11. General covariance inversion and ideal arithmetic spectrometry](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry)
@@ -40,12 +43,23 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
       - [Physical cyclic register and cutoff projection](docs/mobius-quantum-register.md)
       - [Prime reduced states, purity and nonseparability](docs/mobius-entanglement-details.md)
       - [Off-diagonal coherence and dephasing](docs/mobius-coherence-details.md)
+    - [1.2.13. Entanglement in prime marginals](docs/main-result-details.md#1213-entanglement-in-prime-marginals)
+      - [One four-state test](docs/prime-marginal-details.md#12131-one-four-state-test)
+      - [Disjoint supports and the logarithmic factor](docs/prime-marginal-details.md#12132-disjoint-supports-and-the-logarithmic-factor)
+      - [Separate certificates for two local cutoffs](docs/prime-marginal-details.md#12133-separate-certificates-for-two-local-cutoffs)
+      - [A normalized joint marginal](docs/prime-marginal-details.md#12134-a-normalized-joint-marginal)
+      - [Counting the rectangles in Lean](docs/prime-marginal-details.md#12135-counting-the-rectangles-in-lean)
+      - [From a matrix test to the distance theorem](docs/prime-marginal-details.md#12136-from-a-matrix-test-to-the-distance-theorem)
+      - [The physical CRT marginal](docs/prime-marginal-details.md#12137-the-physical-crt-marginal)
+      - [The distance bound on the full physical space](docs/prime-marginal-details.md#12138-the-distance-bound-on-the-full-physical-space)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
+    - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
+    - [Prime marginal candidate](docs/building-and-verification.md#prime-marginal-candidate)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
   - [4.3. Palomar and independent statement verification](docs/building-and-verification.md#43-palomar-and-independent-statement-verification)
     - [Palomar registration — Quarter-power oscillations](docs/building-and-verification.md#m006-palomar-registration)
@@ -56,6 +70,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
     - [Palomar registration — Ideal arithmetic spectrometer](docs/building-and-verification.md#palomar-registration--ideal-arithmetic-spectrometer)
     - [Palomar registration — Correlation, quantum coherence and multipartite entanglement](docs/building-and-verification.md#palomar-registration--correlation-quantum-coherence-and-multipartite-entanglement)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
+  - [Entanglement in prime marginals](docs/research-roadmap.md#m009--entanglement-in-prime-marginals)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
 
@@ -63,7 +78,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The fifth principal result connects the same rounding signal to independently constructed finite quantum observables and the entanglement of prime registers. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The fifth principal result connects the same rounding signal to independently constructed finite quantum observables and the entanglement of prime registers. The sixth quantifies entanglement in the reduced states of arbitrary groups of these registers. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -342,7 +357,7 @@ For the comparison take r=1 and r=n. The same integer m is used in each sum. Ave
 
 **How the quantum model is constructed.** The coordinate vectors |x⟩, for x modulo L_B, form an orthonormal basis of a complex Hilbert space. The shift T sends |x⟩ to |x+1 mod L_B⟩. Its eigenvalues are roots of unity; their multiplicative orders are the exact periods of the eigenvectors. Denote the orthogonal projection onto period d by P_d. The projections are constructed using differences of congruence-averaging projections, not by using Möbius weights as prescribed expectations. The state is prepared by starting at the localized coordinate ket |0⟩, applying P_{≤B}=Σ_{d≤B}P_d, and normalizing the output. This is a global coherent postselection, with success probability D(B)/L_B. The retained subspace contains φ(d) independent modes for each 1≤d≤B.
 
-The Chinese remainder theorem splits a coordinate modulo L_B into one coordinate modulo p^E_p(B) for every prime p≤B, where E_p(B) is the largest integer e with p^e≤B. It identifies the physical space with the tensor product of these prime registers. In a local register, let T_p be the shift by one, P_{p,k} its projection onto exact period p^k and |k⟩_p the normalized projection of the localized residue-zero ket onto that sector. These vectors for k=0,…,E_p(B) are orthonormal. In particular |0⟩_p here is the uniform period-one vector, not the localized coordinate ket. If v_p(d) denotes the exponent of p in d, the actual state has the derived expansion
+The Chinese remainder theorem splits a coordinate modulo L_B into one coordinate modulo p^E_p(B) for every prime p≤B, where E_p(B) is the largest integer e with p^e≤B. It identifies the physical space with the tensor product of these prime registers. In a local register, let T_p be the shift by one, P_{p,k} its projection onto exact period p^k and |k⟩\_p the normalized projection of the localized residue-zero ket onto that sector. These vectors for k=0,…,E_p(B) are orthonormal. In particular |0⟩\_p here is the uniform period-one vector, not the localized coordinate ket. If v_p(d) denotes the exponent of p in d, the actual state has the derived expansion
 
     |Ψ_B⟩ = Σ_{1≤d≤B} √(φ(d)/D(B)) · ⊗_{p≤B}|v_p(d)⟩_p.
 
@@ -382,9 +397,9 @@ The cutoff constraint d≤B is global. In the tensor expansion it becomes a rest
 
 This definition uses physical coordinates. It does not prescribe a matrix from arithmetic expectations. The matrix is a Gram matrix, so it is positive semidefinite (every quadratic form v†ϱv is nonnegative), self-adjoint, and has trace one by normalization of the global ket.
 
-In the normalized period vectors |i⟩_p its entries are ⟨i|ϱ_{p,B}|l⟩_p. All directions orthogonal to these period vectors have zero weight. The scalar entry is real and symmetric in i,l. To compare matrices as B grows, pad with zero whenever an exponent is not present at cutoff B. The reduced matrix itself lives in a finite physical space for each B; the zero padding only gives a fixed arithmetic index set for the entrywise limits. It does not identify different physical registers without an explicit construction.
+In the normalized period vectors |i⟩\_p its entries are ⟨i|ϱ_{p,B}|l⟩\_p. All directions orthogonal to these period vectors have zero weight. The scalar entry is real and symmetric in i,l. To compare matrices as B grows, pad with zero whenever an exponent is not present at cutoff B. The reduced matrix itself lives in a finite physical space for each B; the zero padding only gives a fixed arithmetic index set for the entrywise limits. It does not identify different physical registers without an explicit construction.
 
-**The Möbius-Based Entanglement and Non-Separability Theorem — statement.** At every positive cutoff the actual reduced physical state ϱ_{p,B} of each prime register present is self-adjoint, positive semidefinite and of trace one; it has the exact expansion ϱ_{p,B}=Σ_{i,l=0}^{E_p(B)} ϱ_{p,B}(i,l)|i⟩_p⟨l|_p in the normalized local period-sector vectors, where E_p(B) is the largest exponent with p^E_p(B)≤B. For each prime p≤B its zero-padded real entry at nonnegative exponents i,l is √φ(p^i)√φ(p^l) S_p(⌊B/p^max(i,l)⌋)/D(B). For fixed p,i,l this tends to [p/(p+1)]√φ(p^i)√φ(p^l)/p^(2 max(i,l)). For a fixed prime p, the purity Tr(ϱ_{p,B}²) tends to (p²+1)/(p+1)² and the linear entropy 1−Tr(ϱ_{p,B}²) tends to 2p/(p+1)²=2p²R(p)². Moreover, at every B≥3 the coherent cutoff state is nonseparable across every split of the actual prime registers into two nonempty groups.
+**The Möbius-Based Entanglement and Non-Separability Theorem — statement.** At every positive cutoff the actual reduced physical state ϱ_{p,B} of each prime register present is self-adjoint, positive semidefinite and of trace one; it has the exact expansion ϱ_{p,B}=Σ_{i,l=0}^{E_p(B)} ϱ_{p,B}(i,l)|i⟩\_p⟨l|\_p in the normalized local period-sector vectors, where E_p(B) is the largest exponent with p^E_p(B)≤B. For each prime p≤B its zero-padded real entry at nonnegative exponents i,l is √φ(p^i)√φ(p^l) S_p(⌊B/p^max(i,l)⌋)/D(B). For fixed p,i,l this tends to [p/(p+1)]√φ(p^i)√φ(p^l)/p^(2 max(i,l)). For a fixed prime p, the purity Tr(ϱ_{p,B}²) tends to (p²+1)/(p+1)² and the linear entropy 1−Tr(ϱ_{p,B}²) tends to 2p/(p+1)²=2p²R(p)². Moreover, at every B≥3 the coherent cutoff state is nonseparable across every split of the actual prime registers into two nonempty groups.
 
 Here Tr denotes the trace (the sum of diagonal entries), and purity is the trace of the square of a density matrix. For a reduced state of a globally pure ket, purity equal to one is equivalent to factorization across that bipartition. Linear entropy, the complement of purity, measures the mixedness produced by discarding the other group. It is not the von Neumann entropy.
 
@@ -422,11 +437,11 @@ Thus the result establishes entanglement across all nontrivial bipartitions of t
 
 A pure quantum state is specified by complex amplitudes. In a fixed orthonormal basis the density matrix |Ψ⟩⟨Ψ| has diagonal entries which are measurement probabilities, and off-diagonal entries which retain information about relative phases. Dephasing in that basis keeps the probabilities but removes the off-diagonal entries. Coherence is therefore always relative to a stated basis or decomposition; its presence is not equivalent to entanglement.
 
-**An independently defined off-diagonal measurement.** For each prime dividing n≥2 and e=v_p(n)≥1, use the normalized local period vectors |0⟩_p and |e⟩_p and U_p=(T_p+T_p†)/2 from the first section. Define
+**An independently defined off-diagonal measurement.** For each prime dividing n≥2 and e=v_p(n)≥1, use the normalized local period vectors |0⟩\_p and |e⟩\_p and U_p=(T_p+T_p†)/2 from the first section. Define
 
     K_{p,e} = |0⟩_p⟨e|_p U_p.
 
-The rank-one map |0⟩_p⟨e|_p sends an input vector to the period-one vector multiplied by its inner product with the selected period-p^e vector. Thus K_{p,e} first applies the Hermitian local shift, then extracts this component and transfers it into period one. It acts on the entire local physical space, not just on a chosen subspace. Form K(n,B) as the tensor product of these maps on the prime divisors of n, using identity on all other factors. Its Hermitian part
+The rank-one map |0⟩\_p⟨e|\_p sends an input vector to the period-one vector multiplied by its inner product with the selected period-p^e vector. Thus K_{p,e} first applies the Hermitian local shift, then extracts this component and transfers it into period one. It acts on the entire local physical space, not just on a chosen subspace. Form K(n,B) as the tensor product of these maps on the prime divisors of n, using identity on all other factors. Its Hermitian part
 
     C(n,B) = (K(n,B)+K(n,B)†)/2
 
@@ -434,7 +449,7 @@ is the coherence observable. Each local map is contractive, because U_p is a con
 
 **The Möbius Off-Diagonal Coherence Theorem — statement.** For every B≥n≥2, C(n,B) is self-adjoint and contractive, and its exact real expectation in |Ψ_B⟩ is μ(n)S_n(⌊B/n⌋)/(√φ(n)D(B)). The correlation expectation equals √φ(n) times the coherence expectation. The latter is nonzero exactly when n is squarefree; complete dephasing in the normalized product Fourier basis makes it zero while preserving the correlation expectation. For each fixed n≥2 the scaled coherence expectation √(nφ(n))⟨C(n,B)⟩_B tends to R(n). At every positive cutoff the completely dephased state is explicitly a convex mixture of physical normalized Fourier product projectors.
 
-**Why the finite expectation has this form.** In the local period vector |e⟩_p, the expectation of the Hermitian shift is μ(p^e)/φ(p^e). Its inner products between different sectors vanish. Accordingly the only contributing sector-vector matrix elements of K(n,B) map a product label whose selected exponents equal v_p(n) to the label whose selected exponents are all zero, while leaving exponents in the complement unchanged. This means the two total periods are nm and m with gcd(m,n)=1. Both must occur in the cutoff state, so nm≤B.
+**Why the finite expectation has this form.** In the local period vector |e⟩\_p, the expectation of the Hermitian shift is μ(p^e)/φ(p^e). Its inner products between different sectors vanish. Accordingly the only contributing sector-vector matrix elements of K(n,B) map a product label whose selected exponents equal v_p(n) to the label whose selected exponents are all zero, while leaving exponents in the complement unchanged. This means the two total periods are nm and m with gcd(m,n)=1. Both must occur in the cutoff state, so nm≤B.
 
 Their two positive amplitudes have product √φ(n) · φ(m)/D(B). The product of local shift expectations is μ(n)/φ(n). Their product is therefore μ(n)φ(m)/(√φ(n)D(B)). Summing over the allowed complementary m gives the exact expectation of K, which is real; averaging with the adjoint leaves it unchanged. The correlation formula gives the exact finite relation
 
@@ -480,6 +495,64 @@ The [detailed coherence account](docs/mobius-coherence-details.md) preserves the
 ![Comparison of coherence before and after complete product Fourier dephasing](docs/figures/mobius-fourier-dephasing.svg)
 
 **Registry record.** Registered on December 19, 2026: [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1). All three selected statements are covered by this single record; see the [submission and verification evidence](docs/building-and-verification.md#palomar-registration--correlation-quantum-coherence-and-multipartite-entanglement). Registration is not independent human peer review.
+
+[↑ Back to table of contents](#table-of-contents)
+
+#### 1.1.6. A Logarithmic Lower Bound for Entanglement in Prime Marginals
+
+Imagine that you can keep just two parts of a quantum system and must give up access to everything else. Can you still tell that the two parts are entangled? Knowing that the whole system was entangled gives surprisingly little guidance. For example, take three qubits in an equal superposition of 000 and 111. If you lose the third qubit, the first two always agree when read in this basis. Yet a fair coin that tells you to prepare either 00 or 11 reproduces their entire remaining state. The remaining pair is separable.
+
+The preceding result in §1.1.5 established entanglement across every division of a particular pure state built from prime numbers. We can now answer the harder question about the parts left behind.
+
+**Keep any two or more of the prime registers. Divide the ones you kept into two nonempty groups in any way you like. The groups are still entangled.** The theorem also gives a positive lower bound on the distance to states that pass a standard test for separability.
+
+**How the primes enter the state**
+
+Think of a clock with L positions. Moving forward one position is a cyclic translation. A mode of the clock has exact period d if d is the smallest positive number of steps after which the mode returns to itself. Several modes can have the same period. We retain all modes up to a chosen period, preserving their relative phases.
+
+Fix an integer cutoff B and a set P of s ≥ 2 distinct primes at most B. Write Q for their product and L for the least common multiple of the integers from 1 through B. In the cyclic register of dimension L, project the basis vector at zero onto the direct sum of the translation sectors of exact periods at most B and normalize it. The Chinese remainder theorem splits the register into prime-power factors. Trace out all factors whose primes lie outside P to obtain the density matrix ρ_B.
+
+Each factor is a register. Tracing out a register means keeping precisely the information needed to predict measurements on the others, without selecting any particular outcome on the discarded register. The resulting state is called a marginal. Each retained period d has weight φ(d) divided by the sum of φ over the retained periods, where φ(d) counts the integers from 1 through d that are coprime to d.
+
+**A small example you can check**
+
+Take B = 5. The clock has 60 positions. A position is uniquely specified by its remainders modulo 4, 3 and 5. Keep the registers for 2 and 3 and discard the one for 5. The period labels tell us which local modes are present. For example, period 4 uses the second power of 2. Period 6 would combine the first powers of 2 and 3.
+
+Periods 1 through 5 have weights 1/10, 1/10, 2/10, 2/10 and 4/10. After tracing out 5, periods 1 and 5 share the observed label 1. Their probabilities add to 1/2. Periods 2 and 3 have the same label in the discarded register. Their interference therefore survives. Its matrix entry is the product of their amplitudes, √2/10. The joint configuration for period 6 has probability zero because it lies beyond the cutoff.
+
+Here is how those two numbers reveal entanglement. Write the matrix of the state using one row label and one column label for each observed register. A partial transpose exchanges the row and column labels on just one side of a split. In the example it moves the entry between periods 2 and 3 to the position between 1 and 6. The diagonal entry at 6 stays zero. A positive semidefinite matrix cannot have a nonzero entry in a row whose diagonal entry is zero. The partial transpose therefore fails this positivity test.
+
+Any mixture of states that factor across the split passes the test. Transposing one factor preserves its positivity, and mixing preserves positivity too. This is the [partial transpose criterion](https://arxiv.org/abs/quant-ph/9604005). Failure proves entanglement even when the observed state is mixed.
+
+**How far from separability?**
+
+For a nonempty proper subset A of P, let PPT(A) be the density matrices whose partial transpose on A is positive semidefinite. Let Sep(P) be the fully separable states on the same registers. Write d₁(ρ,K) for the infimum of ‖ρ − σ‖₁ over σ in K, using the full trace norm, the sum of the singular values. With natural logarithms the theorem gives
+
+> d₁(ρ_B,Sep(P)) ≥ d₁(ρ_B,PPT(A)) ≥ (log B)^(s−1) / (B · Q⁴ · (log(Q³))^(s−1)) > 0.
+
+A fully separable state can be prepared by drawing a shared random instruction and then preparing each register separately. Every such state belongs to PPT(A). Even if we allow the larger class of all states that pass the test, the displayed distance remains positive. The constant depends only on the chosen primes. The same bound works for every split of those primes.
+
+**Where the logarithm comes from**
+
+Pick a prime p on one side and a larger prime q on the other, exchanging the names of the sides if necessary. Find a period m built from observed primes such that qm ≤ B < pqm. Once again three corners of a rectangle fit below the cutoff and the fourth is missing. The corners are now m, pm, qm and pqm.
+
+One rectangle gives a signal of at least a constant times 1/B. To get more, the proof varies the powers of all the observed primes except p. For each choice it takes the largest power of p that still lets qm fit. Each free exponent has roughly log B choices for fixed primes and large B. Spacing the powers of q two steps apart keeps the rectangles from sharing corners. There are s−1 free exponents, which explains the power of the logarithm.
+
+Because their supports are disjoint, the tests can be added without increasing the largest absolute eigenvalue of the combined test. One last step is essential. A competing state could put weight in directions outside the period vectors used in the calculation. Compression into the period coordinates preserves positivity of the partial transpose and cannot increase the trace norm, so the estimate applies to competitors on the entire physical space.
+
+**Why this matters**
+
+The result distinguishes two ways in which information can survive loss. In the three-qubit example, a shared classical instruction explains everything the remaining observers can measure. Here no such explanation by a mixture of product states works, even if the observers retain just two prime registers. They can choose which pair to keep after the state has been prepared. The preparation does not have to be redesigned for the pair.
+
+The size of the gap also has a practical mathematical meaning. Suppose the actual state of the retained registers differs from the ideal one by less than the displayed lower bound in full trace norm. By the triangle inequality it still fails the positivity test across every split. This gives a sufficient tolerance for errors in the reduced state. The estimate can be very small, especially when Q is large. It gives no guarantee that a particular device can meet that tolerance.
+
+There is also a question about scale. For two fixed primes the guarantee is proportional to log B divided by B. For three it contains the square of log B. The extra factor records how many distinct tests the arithmetic construction can support. Since the coefficient also changes with the chosen primes, comparing these powers alone cannot tell us which group has more entanglement.
+
+The bound concerns this preparation at finite cutoff. Its decay leaves open the limiting distance and the optimal rate. Entanglement across each split separately does not exclude mixtures of states separable across different splits.
+
+[Complete proof and supporting results](docs/prime-marginal-details.md) · [Lean theorem](PrimeMarginalCRT.lean) · [Independent verification](docs/building-and-verification.md#prime-marginal-candidate)
+
+![At cutoff five, tracing out the register for five leaves coherence between periods two and three. Partial transpose moves it into a block with a zero diagonal entry and a negative determinant.](docs/figures/prime-marginal.svg)
 
 [↑ Back to table of contents](#table-of-contents)
 

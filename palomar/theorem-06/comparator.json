@@ -1,0 +1,13 @@
+{
+  "challenge_module": "MarginalChallenge",
+  "solution_module": "MarginalSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
