@@ -71,6 +71,10 @@
 
 The two original substantive modules retain their established names and locations. The active and default comparison is `palomar/theorem-05/` (Arithmetic–Quantum Correspondence candidate). Earlier candidates retain their explicit configurations for historical reproduction. The four registered packages, `palomar/theorem-01/`, `palomar/theorem-02/`, `palomar/theorem-04/` and `palomar/theorem-05/`, are preserved unchanged for reproducibility; the last remains the active comparison. The descriptive module names follow the Challenge and Solution conventions described in Chapter 6.
 
+#### Prime marginal verification
+
+[Run 687](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50831323779) on [447efa1](https://github.com/alexodas/TruncatedSieveFlux/commit/447efa1f3d0875d26dee80c68215f6dbc6ccc73b) passed the source and package guards, repository build and kernel replay. The [verification job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50831323779/job/156879177648) explicitly built and replayed the [original Threshold module](https://github.com/alexodas/TruncatedSieveFlux/blob/447efa1f3d0875d26dee80c68215f6dbc6ccc73b/Threshold.lean). Its ten printed dependency reports list only subsets of `propext`, `Classical.choice` and `Quot.sound`. This evidence covers the [scalar lemmas and conditional certificates](work-in-progress.md#22-intermediate-results) at that revision. Comparator was skipped. Later extensions require their own checks.
+
 ### 4.2. Lean toolchain and build commands
 
 [↑ Back to table of contents](../README.md#table-of-contents)

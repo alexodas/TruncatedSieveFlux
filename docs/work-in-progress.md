@@ -18,11 +18,11 @@ For a nonempty proper subset A of P let PPT(A) be the density matrices whose par
 
 Here log is natural. The first inequality follows from [Peres's partial-transpose criterion](https://arxiv.org/abs/quant-ph/9604005). The proposed quantitative contribution is the factor (log B)^(s−1) obtained by combining disjoint tests, each of order 1/B. The bound tends to zero and leaves the optimal decay rate open. Separate tests for all splits do not by themselves exclude mixtures of states separable across different splits. No priority claim or external submission is implied.
 
-**Status.** The argument below is a written derivation. The scalar inequalities have been checked in Lean. The mixed-state realization, count, operator estimates and complete theorem still require formal verification. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) lists those obligations.
+**Status.** The argument below is a written derivation. The scalar witness lemmas in §§2.2.1–2.2.2 and the separate determinant and residue results in §2.2.3 passed Lean compilation and kernel replay. The arithmetic assumption of the critical-window theorem remains explicit. The mixed-state realization, count, operator estimates and complete theorem still require formal verification. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) lists those obligations.
 
 ### 2.2. Intermediate results
 
-All formal references below are in the namespace `SieveThreshold` in [Threshold.lean](../Threshold.lean). The [module catalogue and build instructions](building-and-verification.md#41-canonical-lean-module-catalogue) distinguish ordinary verification from independent comparison.
+All formal references below are in the namespace `SieveThreshold` in [Threshold.lean](../Threshold.lean). The [verification record](building-and-verification.md#prime-marginal-verification) specifies the scope of the completed checks. No independent comparison has been run for this target.
 
 #### 2.2.1. One four-state test
 
