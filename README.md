@@ -55,6 +55,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
+    - [Prime marginal candidate](docs/building-and-verification.md#prime-marginal-candidate)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
   - [4.3. Palomar and independent statement verification](docs/building-and-verification.md#43-palomar-and-independent-statement-verification)
     - [Palomar registration — Quarter-power oscillations](docs/building-and-verification.md#m006-palomar-registration)

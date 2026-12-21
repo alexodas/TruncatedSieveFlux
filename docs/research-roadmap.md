@@ -13,7 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
-| [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Current target · physical proof checked locally |
+| [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Current target · physical theorem proved, candidate under review |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant

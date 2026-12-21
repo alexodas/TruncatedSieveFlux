@@ -31,6 +31,9 @@ case "$config_source" in
     timeout 10m lake build AQCChallenge
     timeout 10m lake build AQCSolution
     ;;
+  palomar/theorem-06/comparator.json)
+    lake build MarginalChallenge MarginalSolution
+    ;;
   *)
     echo "Unsupported Comparator config: $config_source" >&2
     exit 1

@@ -43,8 +43,12 @@ archived_blobs = {
     "palomar/theorem-04/GeneralSpectrographSolution.lean": "e1c0f84c1169f0c91346b6143180983ab1fe3b6f",
     "palomar/theorem-04/comparator.json": "ef7f950fa633d874b3a2f9a884bb0e59b1424cc8",
     "palomar/theorem-04/formalization.yaml": "5fe3f7b374a465d8bf091f57a86dbb0535f3c500",
+    "palomar/theorem-05/AQCChallenge.lean": "c74b4fc1e078eb10b053b3af10e937b97a88eb6f",
+    "palomar/theorem-05/AQCSolution.lean": "22ff24dce6d0c0365c736a2205f376723f4fdbc8",
+    "palomar/theorem-05/comparator.json": "2594af800ca4863fe778e350f014fec51d43328f",
+    "palomar/theorem-05/formalization.yaml": "78f428c8100e12495ffc2e1d57c6833c58ea1daf",
 }
-for archived_dir in ("palomar/theorem-02", "palomar/theorem-03", "palomar/theorem-04"):
+for archived_dir in ("palomar/theorem-02", "palomar/theorem-03", "palomar/theorem-04", "palomar/theorem-05"):
     expected = {p for p in archived_blobs if p.startswith(archived_dir + "/")}
     if set(git("ls-files", archived_dir).splitlines()) != expected:
         raise SystemExit(f"Archived package inventory changed: {archived_dir}")
@@ -111,6 +115,10 @@ aqc_challenge = check_candidate(
     "palomar/theorem-05", "AQCChallenge", "AQCSolution",
     ["TruncatedSieveFluxAQCComparator.classicalQuantumCorrelationTheorem","TruncatedSieveFluxAQCComparator.arithmeticEntanglementTheorem","TruncatedSieveFluxAQCComparator.moebiusQuantumCoherenceTheorem"],
 )
+marginal_challenge = check_candidate(
+    "palomar/theorem-06", "MarginalChallenge", "MarginalSolution",
+    "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound",
+)
 print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit
@@ -167,7 +175,7 @@ print("All tracked Lean sources have module headers and meet source size limits.
 # Each explicitly selected or archived Challenge has authorized
 # statement placeholders matching its selected theorem inventory. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.
-challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge, aqc_challenge}
+challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge, aqc_challenge, marginal_challenge}
 for name in sorted(sources - challenges):
     for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):

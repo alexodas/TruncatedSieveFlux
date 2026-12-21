@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A Logarithmic Lower Bound for Entanglement in Prime Marginals"
+  description: |-
+    Entanglement of a pure state can disappear when some of its registers are discarded. For a particular family of arithmetic quantum states, every group of at least two observed prime registers retains entanglement across every nontrivial split. The theorem gives a positive lower bound on how far the reduced state lies from the states with positive partial transpose across that split.
+
+    Fix an integer cutoff B and a set P of s ≥ 2 distinct primes at most B. Write Q for their product and L for the least common multiple of the integers from 1 through B. In the cyclic register of dimension L, project the basis vector at zero onto the direct sum of the translation sectors of exact periods at most B and normalize it. The Chinese remainder theorem splits the register into prime-power factors. Trace out all factors whose primes lie outside P to obtain the density matrix ρ_B.
+
+    For a nonempty proper subset A of P, let PPT(A) be the density matrices whose partial transpose on A is positive semidefinite. Let Sep(P) be the fully separable states on the same registers. Write d₁(ρ,K) for the infimum of ‖ρ − σ‖₁ over σ in K, using the full trace norm, the sum of the singular values. With natural logarithms the theorem gives
+
+    d₁(ρ_B,Sep(P)) ≥ d₁(ρ_B,PPT(A)) ≥ (log B)^(s−1) / (B · Q⁴ · (log(Q³))^(s−1)) > 0.
+
+    For each split the proof combines tests on disjoint groups of four period configurations. Their number supplies the logarithmic factor. Compression into the period coordinates preserves positivity of the partial transpose and cannot increase the trace norm, so the estimate applies to competitors on the entire physical space.
+
+    The bound concerns this preparation at finite cutoff. Its decay leaves open the limiting distance and the optimal rate. Entanglement across each split separately does not exclude mixtures of states separable across different splits.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["quant-ph", "math.NT"]
+  msc2020: ["81P40", "11N37", "03B35"]
+sources:
+  - title: "Physical prime marginal bound and transfer from period coordinates"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/PrimeMarginalCRT.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "The underlying declaration is SieveThreshold.CRT.physical_prime_marginal_bound."
+  - title: "Disjoint tests for the joint period marginal"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/PrimeMarginal.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "Uses the arithmetic certificates in Threshold.lean."
+  - title: "Finite cyclic quantum register and physical cutoff state"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/fb35a6d705572014565c1061ad5c151fc12784ae/QuantumRegisterResearch.lean"
+    type: "original-proof"
+    relationship: "other"
+  - title: "Separability Criterion for Density Matrices"
+    id: "https://arxiv.org/abs/quant-ph/9604005"
+    relationship: "background"
+    note: "The proof establishes the required positivity implication directly for finite sums of product states."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1"
+    relationship: "builds-on"
+    note: "The earlier result treats the pure cutoff state. The present theorem controls the mixed state after tracing out unobserved registers."
+status:
+  scope: >-
+    The physical trace, normalization, strict positivity and both distance inequalities
+    are proved in Lean. Counts refer to the Solution and its proof dependencies.
+    The separate Mathlib-only Challenge has one intentional statement placeholder.
+    Independent comparison of this package is pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound"
+      file: "palomar/theorem-06/MarginalSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-06/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Lean and Mathlib with pinned versions, Lean kernel replay and GitHub."
+      prompting_notes: "Alessandro Odasso directed the research, selected the question and requested formal verification and preparation of the candidate."
+  notes: "OpenAI ChatGPT assisted with mathematical exploration, the proof, Lean implementation, verification and documentation under human direction."
+fidelity:
+  divergences: >-
+    Both modules define the projection, CRT grouping, partial trace, transpose,
+    state sets and distance directly. The Solution proves the equivalence between
+    finite sums of product projectors and the inductively generated cone on
+    nonempty observed sets. A nontrivial split supplies at least two primes,
+    so the exponent (s−2)+1 in the proof is s−1 in the statement.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Independent specialist review and assessment of originality remain open."
+alignment:
+  namespace: "TruncatedSieveFluxMarginalComparator"
+  statements:
+    - source: "A Logarithmic Lower Bound for Entanglement in Prime Marginals"
+      lean: "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound"
+      module: "MarginalChallenge"
+      status: "proved in Lean, independent comparison pending"
