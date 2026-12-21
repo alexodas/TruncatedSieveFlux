@@ -139,6 +139,12 @@ jobs:
                       p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
                       for p in paths
                   )) and not candidate_only
+                  # Explicit research request. Never skip replay for proof changes.
+                  if git("log", "-1", "--format=%s", head).startswith(b"[compare-marginal] "):
+                      marginal = True
+                      if all(not p or p == ".github/workflows/lean.yml"
+                             or (p.startswith("docs/") and p.endswith(".md")) for p in paths):
+                          proof = False
               else:
                   proof = aqc or any(
                       p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
