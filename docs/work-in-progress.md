@@ -18,7 +18,7 @@ For a nonempty proper subset A of P let PPT(A) be the density matrices whose par
 
 Here log is natural. The first inequality follows from [Peres's partial-transpose criterion](https://arxiv.org/abs/quant-ph/9604005). The quantitative gain is the factor (log B)^(s−1) obtained by combining disjoint tests, each of order 1/B. The bound tends to zero and leaves the optimal decay rate open. Separate tests for all splits do not by themselves exclude mixtures of states separable across different splits. No priority claim or external submission is implied.
 
-**Status.** The proof of [`SieveThreshold.uniform_prime_marginal_bound`](../PrimeMarginal.lean) passed local Lean compilation and kernel replay. The formal statement starts from normalized totient amplitudes in the period basis. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) keeps the identification with the physical CRT definitions and independent assessment open. This theorem remains in Chapter 2 pending the project lead's decision on consolidation.
+**Status.** The proof of [`SieveThreshold.uniform_prime_marginal_bound`](../PrimeMarginal.lean) passed local Lean compilation and kernel replay. The project lead also confirmed the successful repository build. The formal statement starts from normalized totient amplitudes in the period basis. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) keeps the identification with the physical CRT definitions and independent assessment open. This theorem remains in Chapter 2 pending the project lead's decision on consolidation.
 
 ### 2.2. Intermediate results
 
