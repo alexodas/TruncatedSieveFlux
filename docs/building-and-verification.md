@@ -12,7 +12,8 @@
 | [VarianceResearch](../VarianceResearch.lean) | Periodicity, covariance, moments, squarefree estimates, positive linear variance asymptotic. |
 | [ArithmeticQuantumResearch](../ArithmeticQuantumResearch.lean) | Multiscale Möbius classical correlation, mesoscopic limits and restricted totient density estimate (verified); logarithmic totient estimate, normalized convergence and uniform ratio majorant (verified); quantitative fixed-divisor ratio and limit (verified); physical arithmetic bridge and quantitative classical–quantum correlation (verified); dominated convergence of physical prime purity and linear entropy (verified); finite prime/complement nonseparability and entropy–correlation comparison (verified); padded reduced-state entrywise limit (verified); three consolidated correlation, entanglement and coherence statements and mesoscopic comparison (verified). |
 | [QuantumRegisterResearch](../QuantumRegisterResearch.lean) | Physical finite cyclic register, spectral spanning, prime-factor CRT, global sector projections, tensor algebra, divisor-label bijection, totient weights, exact global spectral-order identification, cutoff dimension, selected period labels, physical cutoff projector, normalized global state, derived tensor expansion, local compressions, full-register observable algebra, Euclidean local contractions, global product-sector matrix elements, full physical tensor contractions, arithmetic period support, exact finite correlation and coherence expectations and their relation, physical period dephasing and Fourier diagonal vanishing, product Fourier dephasing, squarefree nonvanishing, prime bipartitions and reduced density, exact arithmetic entries, physical purity and its finite shell reduction (verified); exported shell bounds (verified); physical product-factorization minor criterion (verified); explicit orthonormal local and product Fourier bases and canonical product dephasing (verified); normalized Fourier product mixture (verified); arbitrary prime-group bipartition nonseparability (verified). |
-| [Threshold](../Threshold.lean) | [Prime marginal witnesses](work-in-progress.md#22-intermediate-results). Scalar PPT and signal bounds, finite sums, a conditional two-prime determinant test and exact residue counts. The trace-norm theorem remains open in Lean. |
+| [Threshold](../Threshold.lean) | [Prime marginal witnesses](work-in-progress.md#22-intermediate-results). Scalar PPT and signal bounds, finite sums, a conditional two-prime determinant test and exact residue counts. |
+| [PrimeMarginal](../PrimeMarginal.lean) | [Quantitative prime marginal theorem](work-in-progress.md#226-from-a-matrix-test-to-the-distance-theorem). Normalized partial trace in period coordinates, disjoint supports, spectral bounds, PPT and separable distances. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
 | [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
@@ -75,6 +76,8 @@ The two original substantive modules retain their established names and location
 
 [Run 687](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50831323779) on [447efa1](https://github.com/alexodas/TruncatedSieveFlux/commit/447efa1f3d0875d26dee80c68215f6dbc6ccc73b) passed the source and package guards, repository build and kernel replay. The [verification job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/50831323779/job/156879177648) explicitly built and replayed the [original Threshold module](https://github.com/alexodas/TruncatedSieveFlux/blob/447efa1f3d0875d26dee80c68215f6dbc6ccc73b/Threshold.lean). Its ten printed dependency reports list only subsets of `propext`, `Classical.choice` and `Quot.sound`. This evidence covers the [scalar lemmas and conditional certificates](work-in-progress.md#22-intermediate-results) at that revision. Comparator was skipped. Later extensions require their own checks.
 
+The new [PrimeMarginal module](../PrimeMarginal.lean) passed local compilation and `leanchecker PrimeMarginal` with the pinned Lean and Mathlib versions. The printed dependencies of `SieveThreshold.uniform_prime_marginal_bound` are `propext`, `Classical.choice` and `Quot.sound`. To reproduce the focused check with dependencies available, run `lake build PrimeMarginal` and `lake env leanchecker PrimeMarginal`. This is separate from the earlier repository run. No new Comparator package has been selected.
+
 ### 4.2. Lean toolchain and build commands
 
 [↑ Back to table of contents](../README.md#table-of-contents)
@@ -83,12 +86,13 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution
+lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker ArithmeticQuantumResearch
 lake env leanchecker QuantumRegisterResearch
 lake env leanchecker Threshold
+lake env leanchecker PrimeMarginal
 lake env leanchecker SpectrographResearch
 lake env leanchecker GeneralSpectrographResearch
 lake env leanchecker SpectrographSolution

@@ -13,7 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
-| [M009](#m009--entanglement-in-prime-marginals) | Prove a logarithmic trace-norm lower bound after tracing out unobserved primes | Active · current target |
+| [M009](#m009--entanglement-in-prime-marginals) | Connect the prime marginal bound to the physical register and assess its scope | Active · period-model proof checked locally |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -64,14 +64,10 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M009 — Entanglement in prime marginals
 
-**Active · highest priority.** Establish the [proposed mixed-state lower bound](work-in-progress.md#21-current-research-target) for a fixed set of s ≥ 2 observed primes. A single rectangle gives a signal of order 1/B. The question is whether one can certify the additional factor (log B)^(s−1) simultaneously for every bipartition, allowing a different observable for each split.
+**Current target · remaining work.** The [period-coordinate theorem](work-in-progress.md#21-current-research-target) supplies the quantitative bound. The remaining questions concern its physical identification and scope.
 
-Remaining work, in dependency order, building on the [scalar results and written construction](work-in-progress.md#22-intermediate-results):
-
-1. Derive the joint reduced entries from the [physical cutoff expansion](mobius-quantum-register.md#12-derived-tensor-expansion-of-the-physical-cutoff-state). Define the mixed-state positive partial transpose (PPT) condition and prove the required minor inequality for each split.
-2. Prove the common arithmetic lower bound, validity of all local indices, disjointness and the quantitative count of the four-state supports.
-3. Construct the summed observable, bound its operator norm, and apply trace-norm duality to all PPT competitors. Deduce the distance bound for fully separable states with constants uniform over the finitely many splits.
-4. Check the assembled theorem against its hypotheses and seek specialist assessment of the logarithmic gain. The optimal rate and the separate local-cutoff questions remain open beyond this target.
+1. Relate the [explicit reduced matrix](work-in-progress.md#224-a-normalized-joint-marginal) to the [physical cutoff expansion](mobius-quantum-register.md#12-derived-tensor-expansion-of-the-physical-cutoff-state) in `QuantumRegisterResearch`. Construct the coordinate maps, justify the residual trace and transfer the distance bound under permutation and local zero padding to a single fixed CRT register for all splits.
+2. Review the [quantitative comparison](work-in-progress.md#226-from-a-matrix-test-to-the-distance-theorem) and seek specialist assessment of the logarithmic gain. Determine whether the exponent of the logarithm is sharp. The separate local-cutoff questions remain outside this target.
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 

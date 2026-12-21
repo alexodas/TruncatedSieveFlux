@@ -12,17 +12,17 @@ For a nonempty proper subset A of P let PPT(A) be the density matrices whose par
 
 > E_B = inf { ‖ρ_B − σ‖₁ : σ ∈ Sep(P) }.
 
-**Proposed theorem.** There exist c(P) > 0 and B₀(P) such that for every integer B ≥ B₀(P) and every such A,
+**Theorem in period coordinates.** For every integer B ≥ max P and every such split in the coordinates of [§2.2.6](#226-from-a-matrix-test-to-the-distance-theorem), the following inequalities hold with the explicit constant c(P) = 1 / (Q⁴ · (log(Q³))^(s−1)) > 0.
 
 > E_B ≥ inf { ‖ρ_B − σ‖₁ : σ ∈ PPT(A) } ≥ c(P) · (log B)^(s−1) / B.
 
-Here log is natural. The first inequality follows from [Peres's partial-transpose criterion](https://arxiv.org/abs/quant-ph/9604005). The proposed quantitative contribution is the factor (log B)^(s−1) obtained by combining disjoint tests, each of order 1/B. The bound tends to zero and leaves the optimal decay rate open. Separate tests for all splits do not by themselves exclude mixtures of states separable across different splits. No priority claim or external submission is implied.
+Here log is natural. The first inequality follows from [Peres's partial-transpose criterion](https://arxiv.org/abs/quant-ph/9604005). The quantitative gain is the factor (log B)^(s−1) obtained by combining disjoint tests, each of order 1/B. The bound tends to zero and leaves the optimal decay rate open. Separate tests for all splits do not by themselves exclude mixtures of states separable across different splits. No priority claim or external submission is implied.
 
-**Status.** The argument below is a written derivation. The scalar witness lemmas in §§2.2.1–2.2.2 and the separate determinant and residue results in §2.2.3 passed Lean compilation and kernel replay. The arithmetic assumption of the critical-window theorem remains explicit. The mixed-state realization, count, operator estimates and complete theorem still require formal verification. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) lists those obligations.
+**Status.** The proof of [`SieveThreshold.uniform_prime_marginal_bound`](../PrimeMarginal.lean) passed local Lean compilation and kernel replay. The formal statement starts from normalized totient amplitudes in the period basis. The [roadmap](research-roadmap.md#m009--entanglement-in-prime-marginals) keeps the identification with the physical CRT definitions and independent assessment open. This theorem remains in Chapter 2 pending the project lead's decision on consolidation.
 
 ### 2.2. Intermediate results
 
-All formal references below are in the namespace `SieveThreshold` in [Threshold.lean](../Threshold.lean). The [verification record](building-and-verification.md#prime-marginal-verification) specifies the scope of the completed checks. No independent comparison has been run for this target.
+The original scalar certificates in [Threshold.lean](../Threshold.lean) passed the repository build and kernel replay. The [matrix proof](../PrimeMarginal.lean) is presented in §§2.2.4–2.2.6. Both modules use the namespace `SieveThreshold`. The [verification record](building-and-verification.md#prime-marginal-verification) specifies the scope of the completed checks. No independent comparison has been run for this target.
 
 #### 2.2.1. One four-state test
 
@@ -30,7 +30,7 @@ Every retained period d has a unique decomposition d = mu, where m has only prim
 
 > ρ_B(m,n) = √(φ(m)φ(n)) · H_Q(B / max(m,n)) / D(B).
 
-The already verified `cutoffPrimeReducedEntry_exact` and `cutoffGroup_nonseparable` in [QuantumRegisterResearch.lean](../QuantumRegisterResearch.lean) cover [one-prime entries and the pure-state split](mobius-entanglement-details.md). The joint marginal formula above is an extension to be formalized.
+The already verified `cutoffPrimeReducedEntry_exact` and `cutoffGroup_nonseparable` in [QuantumRegisterResearch.lean](../QuantumRegisterResearch.lean) cover [one-prime entries and the pure-state split](mobius-entanglement-details.md). The [joint marginal calculation](#224-a-normalized-joint-marginal) now derives the displayed formula in period coordinates.
 
 Choose primes p < q on opposite sides of the split and a period m supported on P with B/(pq) < m ≤ B/q. The rectangle m, pm, qm, pqm has three admitted periods. The fourth is forbidden, although each of its local levels occurs in the product space. Partial transposition moves the coherence between pm and qm to the pair m and pqm, up to complex conjugation.
 
@@ -67,6 +67,40 @@ These results concern a further local projection. They are independent of the lo
 - **Arithmetic input.** `IntegerG4 c` assumes |S(n) − cn²| ≤ 4n(3/2 + log n) for every integer n ≥ 1. For 0.15197 ≤ c ≤ 0.15200, `extendG4` yields `Estimate H c`, including |H(z) − cz²| ≤ z(7 + 4 log z) for real z ≥ 1. `densityBounds` checks the interval for c = 3/(2π²). Connecting the integer hypothesis to `restrictedTotientSum_sub_density_log_le` in [ArithmeticQuantumResearch.lean](../ArithmeticQuantumResearch.lean) still requires matching sums and identifying the density.
 - **Conditional result.** For 1 ≤ x < 6, `corner` finds r in {1,2,3,4,6} with H(xr) ≤ 0.147(xr)². Under the estimate, `tail` bounds H(z)/z² between 0.1518 and 0.1522 for z ≥ 2¹⁹. With U = 2¹⁹, V = 3¹² and y = xr, `criticalMinor` gives a negative determinant. `criticalBox` locates both indices if a ≥ 21 and b ≥ 13. Under the stated integer hypothesis and coefficient bounds, `critical23` applies this to B ≥ 2⁴² when 2ᵃ and 3ᵇ are the largest respective powers at most √B.
 - **Uniform residual weights.** Let C(n) count positive integers through n congruent to 1 or 5 modulo 6. `sixStep` gives C(n+6) = C(n)+2, `countTriple` gives C(3k) = k for natural k, and `uniformNegative` gives C(4)C(288) − C(32)² = −25. These are exact scalar statements. No general separability threshold has been formalized.
+
+#### 2.2.4. A normalized joint marginal
+
+The following results are in [PrimeMarginal.lean](../PrimeMarginal.lean), namespace `SieveThreshold`. Let p < q be any two observed primes on opposite sides, J a finite index type with n = s − 2 elements, and r a list indexed by J of the remaining primes. The hypothesis `DistinctPrimes` requires all s entries to be prime and pairwise distinct. The product Q = pq ∏ᵢ rᵢ is `modulus`. A label x in `Labels` stores an exponent for each prime, with levels 0 through 2B + 1. This zero padding simplifies the rectangle construction. Every power with exponent greater than B already exceeds the cutoff.
+
+**From integers to amplitudes.** The function `period` multiplies the indicated prime powers to give m. For an integer u between 1 and B the amplitude `amplitude` is √(φ(mu)/D(B)) if u is coprime to Q and mu ≤ B, and zero otherwise. The results `period_valuation`, `recover_exponents`, `unique_label` and `label_exists` give a bijection between admitted pairs (x,u) and integers from 1 to B. Summing squared amplitudes therefore gives exactly one by `amplitude_norm`.
+
+**Trace over the residual index.** For each u, let vᵤ denote the observed amplitude vector `residueKet`. The partial trace `reduced` is the sum of vᵤvᵤ* over u, where * denotes conjugate transpose. The results `reduced_psd` and `reduced_trace` prove positivity and unit trace. The identity `totient_split` separates the coprime weights. In each matrix element both amplitudes admit exactly the common residues through ⌊B/max(m,n′)⌋, with m and n′ the row and column periods. The results `amplitude_sum` and `reduced_eq_marginal` identify this sum with the exact arithmetic matrix of §2.2.1. Thus the bound applies to the actual sum of outer products, with no assumed asymptotic formula for a totient sum.
+
+#### 2.2.5. Counting the rectangles in Lean
+
+The formal proof uses a common range for the free exponents. Put R = ∏ᵢ rᵢ, T = q²R and L = ⌊log(⌊B/q⌋) / log T⌋. Assume B ≥ q. Choose j and each kᵢ independently in {0,…,L}. The q exponent starts at 2j. The other free exponents kᵢ need no parity restriction because their coordinates stay fixed within each rectangle. Set
+
+> u₀ = q^(2j) ∏ᵢ rᵢ^(kᵢ),   a = ⌊log(⌊B/(qu₀)⌋) / log p⌋,   m = pᵃu₀.
+
+By `rest_bounds`, u₀ ≤ Tᴸ ≤ ⌊B/q⌋. The maximal choice of a gives qm ≤ B < pqm in `root_bounds`. The embedding `rect` proves that no two vertex labels coincide across the whole family. The identity `period_rect` identifies the periods. There are exactly (L+1)^(n+1) rectangles. From B < q T^(L+1) ≤ (qT)^(L+1), the result `log_count` gives
+
+> (L+1)^(n+1) ≥ (log B / log(qT))^(n+1).
+
+The formal per-rectangle estimate uses m ≤ Q φ(m) from `period_bound`. It follows from the prime-power totient formula and supermultiplicativity. The bounds `mass_lower`, `mass_upper`, `base_entry`, `cross_entry`, `forbidden` and `common_weight` give `arithmetic_score` with signal at least 1 / ((pq)³ Q B). This conservative estimate and the different counting range suffice for the same logarithmic exponent as the written argument.
+
+#### 2.2.6. From a matrix test to the distance theorem
+
+**PPT and separability.** The function `partialTranspose` exchanges the row and column coordinates for p and any subset of J chosen by a Boolean function `side`. The q coordinate stays in place. The predicate `PPTstate` requires a positive semidefinite matrix of trace one with positive partial transpose. Applying its quadratic form on two coordinates with real coefficients t and −1 proves `ppt_score`. This directly gives a nonpositive test value. The cone `ProductCone` consists of finite sums of outer products of product vectors, with arbitrary positive weights absorbed in the vectors. Its trace-one section is `separable`. Partial transposition conjugates the selected local vectors, so `product_ppt` and `sep_ppt` give the required inclusion. The construction `sep_exists` ensures the distance infima are over nonempty sets.
+
+**No dimension loss.** For a Hermitian difference X the definition `traceNorm` sums absolute eigenvalues. The spectral theorem gives a positive matrix Y with the same eigenvectors and absolute eigenvalues, so both Y + X and Y − X are positive semidefinite and tr Y = ‖X‖₁. The results `spectralEnvelope`, `twoCoordinates` and `score_bound` bound each test on X by the sum of Y's four corresponding diagonal entries. The injection of all vertices yields `sum_score_le_traceNorm`. This proves the required norm bound directly and avoids an extra factor growing with the number of rectangles.
+
+**Combining the estimates.** The theorem `marginal_ppt_lower` gives a bound for every Hermitian competitor whose partial transpose is positive. The result `marginal_distance` takes infima, and `reduced_distances` transfers them to the partial trace. The theorem `prime_marginal_entanglement` gives a strictly positive coefficient for the chosen pair. Its explicit value from `gain` is
+
+> 1 / ((pq)³ Q · (log(qT))^(s−1)).
+
+Since pq ≤ Q and qT ≤ Q³, `uniformGain_le` gives the common coefficient of §2.1. The final declaration `uniform_prime_marginal_bound` includes positivity of that coefficient, positivity and normalization of the marginal, and both distance inequalities. The proof uses the finite sums and matrix entries directly. The critical-window estimate `IntegerG4` in §2.2.3 is absent from the hypotheses.
+
+**Scope of the indexing.** For any nontrivial split choose p and q across it and name the side containing the smaller prime first. The formal theorem works in those coordinates for every such choice and every assignment of the remaining registers. The explicit coefficient is unchanged by the choice. A formal identification of all reordered, padded label spaces with one fixed physical CRT tensor space is a separate task.
 
 The [previous programme](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems) is consolidated in Chapter 1. Its [earlier research record](https://github.com/alexodas/TruncatedSieveFlux/blob/3a29eb28d371ddaa263fcf55c8293b006eea8e96/docs/work-in-progress.md) and [verification evidence](building-and-verification.md#arithmeticquantum-correspondence-independent-comparison-candidate) remain available.
 
