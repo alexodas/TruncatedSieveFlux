@@ -500,11 +500,11 @@ The [detailed coherence account](docs/mobius-coherence-details.md) preserves the
 
 #### 1.1.6. A Logarithmic Lower Bound for Entanglement in Prime Marginals
 
-Imagine that you can keep just two parts of a quantum system and must give up access to everything else. Can you still tell that the two parts are entangled? Knowing that the whole system was entangled gives surprisingly little guidance. For example, take three qubits in an equal superposition of 000 and 111. If you lose the third qubit, the first two always agree when read in this basis. Yet a fair coin that tells you to prepare either 00 or 11 reproduces their entire remaining state. Their entanglement has disappeared.
+Imagine that you can keep just two parts of a quantum system and must give up access to everything else. Can you still tell that the two parts are entangled? Knowing that the whole system was entangled gives surprisingly little guidance. For example, take three qubits in an equal superposition of 000 and 111. If you lose the third qubit, the first two always agree when read in this basis. Yet a fair coin that tells you to prepare either 00 or 11 reproduces their entire remaining state. The remaining pair is separable.
 
-The [preceding result](#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems) established entanglement across every division of a particular pure state built from prime numbers. We can now answer the harder question about the parts left behind.
+The preceding result in §1.1.5 established entanglement across every division of a particular pure state built from prime numbers. We can now answer the harder question about the parts left behind.
 
-**Keep any two or more of the prime registers. Divide the ones you kept into two nonempty groups in any way you like. The groups are still entangled.** The theorem also gives a minimum distance from states that could pass a standard test for separability.
+**Keep any two or more of the prime registers. Divide the ones you kept into two nonempty groups in any way you like. The groups are still entangled.** The theorem also gives a positive lower bound on the distance to states that pass a standard test for separability.
 
 **How the primes enter the state**
 
