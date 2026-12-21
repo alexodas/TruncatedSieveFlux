@@ -14,6 +14,7 @@
 | [QuantumRegisterResearch](../QuantumRegisterResearch.lean) | Physical finite cyclic register, spectral spanning, prime-factor CRT, global sector projections, tensor algebra, divisor-label bijection, totient weights, exact global spectral-order identification, cutoff dimension, selected period labels, physical cutoff projector, normalized global state, derived tensor expansion, local compressions, full-register observable algebra, Euclidean local contractions, global product-sector matrix elements, full physical tensor contractions, arithmetic period support, exact finite correlation and coherence expectations and their relation, physical period dephasing and Fourier diagonal vanishing, product Fourier dephasing, squarefree nonvanishing, prime bipartitions and reduced density, exact arithmetic entries, physical purity and its finite shell reduction (verified); exported shell bounds (verified); physical product-factorization minor criterion (verified); explicit orthonormal local and product Fourier bases and canonical product dephasing (verified); normalized Fourier product mixture (verified); arbitrary prime-group bipartition nonseparability (verified). |
 | [Threshold](../Threshold.lean) | [Prime marginal witnesses](work-in-progress.md#22-intermediate-results). Scalar PPT and signal bounds, finite sums, a conditional two-prime determinant test and exact residue counts. |
 | [PrimeMarginal](../PrimeMarginal.lean) | [Quantitative prime marginal theorem](work-in-progress.md#226-from-a-matrix-test-to-the-distance-theorem). Normalized partial trace in period coordinates, disjoint supports, spectral bounds, PPT and separable distances. |
+| [PrimeMarginalCRT](../PrimeMarginalCRT.lean) | [Physical joint marginal](work-in-progress.md#227-the-physical-crt-marginal). Trace over complementary CRT coordinates, compression, partial transpose and the quantitative bound on the full observed space. |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
 | [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
@@ -78,6 +79,8 @@ The two original substantive modules retain their established names and location
 
 The project lead reported a successful research-branch Action for [bbcfde8](https://github.com/alexodas/TruncatedSieveFlux/commit/bbcfde897c3a790f38d6ca715acc2a0ec8b809b5). The [PrimeMarginal module](../PrimeMarginal.lean) passed local compilation and `leanchecker PrimeMarginal` with the pinned Lean and Mathlib versions. The printed dependencies of `SieveThreshold.uniform_prime_marginal_bound` are `propext`, `Classical.choice` and `Quot.sound`. To reproduce the focused check with dependencies available, run `lake build PrimeMarginal` and `lake env leanchecker PrimeMarginal`. This is separate from the earlier repository run. No new Comparator package has been selected.
 
+The [physical extension](../PrimeMarginalCRT.lean) passed local Lean compilation and kernel replay with the pinned versions. Its dependencies include `QuantumRegisterResearch` and `PrimeMarginal`. The printed reports for `SieveThreshold.CRT.compressed_physical`, `SieveThreshold.CRT.transpose_compress` and `SieveThreshold.CRT.physical_prime_marginal_bound` list only `propext`, `Classical.choice` and `Quot.sound`. Reproduce the focused check with `lake build PrimeMarginalCRT` and `lake env leanchecker PrimeMarginalCRT`. The earlier Action evidence concerns the period-model revision. No independent comparison or external registration is claimed for M009.
+
 ### 4.2. Lean toolchain and build commands
 
 [↑ Back to table of contents](../README.md#table-of-contents)
@@ -86,13 +89,14 @@ The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain)
 
 ```bash
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution
+lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker ArithmeticQuantumResearch
 lake env leanchecker QuantumRegisterResearch
 lake env leanchecker Threshold
 lake env leanchecker PrimeMarginal
+lake env leanchecker PrimeMarginalCRT
 lake env leanchecker SpectrographResearch
 lake env leanchecker GeneralSpectrographResearch
 lake env leanchecker SpectrographSolution

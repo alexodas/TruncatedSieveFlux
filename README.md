@@ -49,6 +49,8 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
     - [A normalized joint marginal](docs/work-in-progress.md#224-a-normalized-joint-marginal)
     - [Counting the rectangles in Lean](docs/work-in-progress.md#225-counting-the-rectangles-in-lean)
     - [From a matrix test to the distance theorem](docs/work-in-progress.md#226-from-a-matrix-test-to-the-distance-theorem)
+    - [The physical CRT marginal](docs/work-in-progress.md#227-the-physical-crt-marginal)
+    - [The distance bound on the full physical space](docs/work-in-progress.md#228-the-distance-bound-on-the-full-physical-space)
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)

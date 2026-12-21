@@ -13,7 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
-| [M009](#m009--entanglement-in-prime-marginals) | Connect the prime marginal bound to the physical register and assess its scope | Active · period-model proof checked locally |
+| [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Current target · physical proof checked locally |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -64,10 +64,9 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M009 — Entanglement in prime marginals
 
-**Current target · remaining work.** The [period-coordinate theorem](work-in-progress.md#21-current-research-target) supplies the quantitative bound. The remaining questions concern its physical identification and scope.
+**Current target · remaining assessment.** Review the [physical marginal theorem](work-in-progress.md#228-the-distance-bound-on-the-full-physical-space) against specialist work on quantitative entanglement witnesses and arithmetic quantum states. Assess the contribution of the logarithmic gain separately from formal verification.
 
-1. Relate the [explicit reduced matrix](work-in-progress.md#224-a-normalized-joint-marginal) to the [physical cutoff expansion](mobius-quantum-register.md#12-derived-tensor-expansion-of-the-physical-cutoff-state) in `QuantumRegisterResearch`. Construct the coordinate maps, justify the residual trace and transfer the distance bound under permutation and local zero padding to a single fixed CRT register for all splits.
-2. Review the [quantitative comparison](work-in-progress.md#226-from-a-matrix-test-to-the-distance-theorem) and seek specialist assessment of the logarithmic gain. Determine whether the exponent of the logarithm is sharp. The separate local-cutoff questions remain outside this target.
+**Open quantitative question.** For a fixed set of s observed primes and integer cutoff B, determine whether the power s−1 of log B in the [lower bound](work-in-progress.md#21-current-research-target) is optimal. A matching upper bound on the distance from full separability would settle this question. The separate local-cutoff questions remain outside the current target.
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 
