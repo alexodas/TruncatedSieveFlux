@@ -13,7 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
-| [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Current target · physical theorem proved, candidate under review |
+| [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Open assessment and sharpness questions |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -64,9 +64,9 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M009 — Entanglement in prime marginals
 
-**Current target · remaining assessment.** Review the [physical marginal theorem](work-in-progress.md#228-the-distance-bound-on-the-full-physical-space) against specialist work on quantitative entanglement witnesses and arithmetic quantum states. Assess the contribution of the logarithmic gain separately from formal verification.
+**Remaining assessment.** Review the [physical marginal theorem](prime-marginal-details.md#12138-the-distance-bound-on-the-full-physical-space) against specialist work on quantitative entanglement witnesses and arithmetic quantum states. Assess the contribution of the logarithmic gain separately from formal verification.
 
-**Open quantitative question.** For a fixed set of s observed primes and integer cutoff B, determine whether the power s−1 of log B in the [lower bound](work-in-progress.md#21-current-research-target) is optimal. A matching upper bound on the distance from full separability would settle this question. The separate local-cutoff questions remain outside the current target.
+**Open quantitative question.** For a fixed set of s observed primes and integer cutoff B, determine whether the power s−1 of log B in the [lower bound](prime-marginal-details.md#12130-statement-and-scope) is optimal. A matching upper bound on the distance from full separability would settle this question. The separate local-cutoff questions remain outside the proved theorem.
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 

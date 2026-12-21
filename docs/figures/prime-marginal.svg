@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="456" viewBox="0 0 1000 456" role="img" aria-labelledby="title desc">
+<title id="title">How the missing period reveals entanglement</title>
+<desc id="desc">At cutoff five, discard the register for five. The coherence between periods two and three moves under partial transpose to the pair one and six. The resulting two by two block has determinant minus one fiftieth.</desc>
+<rect width="1000" height="456" rx="18" fill="#f3f6f9"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#132f49">
+<text x="38" y="46" font-weight="bold" font-size="27">How the missing period reveals entanglement</text>
+<text x="39" y="80" font-size="19">Cutoff B = 5   ·   Keep registers 2 and 3   ·   Trace out register 5</text>
+<path d="M38 104H962" stroke="#b6c8d6"/>
+<g text-anchor="middle" font-size="19" font-weight="bold">
+<text x="185" y="143">Observed periods</text>
+<text x="502" y="143">After partial transpose</text>
+<text x="822" y="143">Block on 1 and 6</text>
+</g>
+<g fill="none" stroke="#bdcbd5" stroke-width="2">
+<path d="M105 201H265V319H105Z M422 201H582V319H422Z"/>
+<path d="M265 201L105 319" stroke="#00786e" stroke-width="7"/>
+<path d="M422 201L582 319" stroke="#00786e" stroke-width="7"/>
+<path d="M316 260H369l-11 -10m11 10l-11 10M634 260H682l-11 -10m11 10l-11 10" stroke="#49667e" stroke-width="3"/>
+<g fill="white" stroke="#46627d"><circle cx="105" cy="201" r="27"/><circle cx="422" cy="201" r="27"/></g>
+<g fill="#dcf6ef" stroke="#00786e"><circle cx="265" cy="201" r="27"/><circle cx="105" cy="319" r="27"/><circle cx="582" cy="201" r="27"/><circle cx="422" cy="319" r="27"/></g>
+<g fill="#fff0e8" stroke="#aa401d" stroke-dasharray="6 4"><circle cx="265" cy="319" r="27"/><circle cx="582" cy="319" r="27"/></g>
+<path d="M737 194H723V326H737M905 194H919V326H905" stroke="#132f49" stroke-width="3"/>
+</g>
+<g text-anchor="middle" font-size="24" font-weight="bold">
+<text x="105" y="209">1</text><text x="265" y="209">2</text><text x="105" y="327">3</text><text x="265" y="327" fill="#aa401d">6</text>
+<text x="422" y="209">1</text><text x="582" y="209">2</text><text x="422" y="327">3</text><text x="582" y="327" fill="#aa401d">6</text>
+<text x="772" y="237">1/2</text><text x="868" y="237" fill="#00786e">√2/10</text>
+<text x="772" y="301" fill="#00786e">√2/10</text><text x="868" y="301" fill="#aa401d">0</text>
+</g>
+<g font-size="17" text-anchor="middle"><text x="185" y="380">2 and 3 still interfere.</text><text x="502" y="380">6 still has zero probability.</text><text x="822" y="380">Determinant = −1/50</text></g>
+<text x="500" y="428" text-anchor="middle" font-weight="bold" font-size="19">A negative determinant here rules out every separable state.</text>
+</g></svg>
