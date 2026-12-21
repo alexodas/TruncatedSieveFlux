@@ -13,6 +13,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M005 | Investigate Dirichlet-series structure and spectral asymptotics | Exploratory |
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
+| [M009](#m009--entanglement-in-prime-marginals) | Prove a logarithmic trace-norm lower bound after tracing out unobserved primes | Active · current target |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -61,9 +62,20 @@ The universal covariance inverse, sparse diagonal inverse, rational decoder and 
 
 Assess scientific distinctiveness, priority and practical costs separately. The [original research objective and exploratory arguments](https://github.com/alexodas/TruncatedSieveFlux/blob/d5dacb5c1a01f0f930ce97cdbfc376d7c56054f2/docs/work-in-progress.md) are preserved in Git history. Only the unresolved obligations above remain active in this roadmap.
 
+### M009 — Entanglement in prime marginals
+
+**Active · highest priority.** Establish the [proposed mixed-state lower bound](work-in-progress.md#21-current-research-target) for a fixed set of s ≥ 2 observed primes. A single rectangle gives a signal of order 1/B. The question is whether one can certify the additional factor (log B)^(s−1) simultaneously for every bipartition, allowing a different observable for each split.
+
+Remaining work, in dependency order, building on the [scalar results and written construction](work-in-progress.md#22-intermediate-results):
+
+1. Derive the joint reduced entries from the [physical cutoff expansion](mobius-quantum-register.md#12-derived-tensor-expansion-of-the-physical-cutoff-state). Define the mixed-state positive partial transpose (PPT) condition and prove the required minor inequality for each split.
+2. Prove the common arithmetic lower bound, validity of all local indices, disjointness and the quantitative count of the four-state supports.
+3. Construct the summed observable, bound its operator norm, and apply trace-norm duality to all PPT competitors. Deduce the distance bound for fully separable states with constants uniform over the finitely many splits.
+4. Check the assembled theorem against its hypotheses and seek specialist assessment of the logarithmic gain. The optimal rate and the separate local-cutoff questions remain open beyond this target.
+
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 
-The three previously selected statements are now permanent results in [§1.1.5](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems); their supporting mathematics is in [§1.2.12](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). No new formal research target is designated.
+The three previously selected statements are now permanent results in [§1.1.5](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems); their supporting mathematics is in [§1.2.12](main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
 
 - Assess the specific quantitative bridge between the modular rounding signal and independently defined physical operators, the prime purity limit, all-split nonseparability and the coherence-sensitive expectation against specialist literature, including [Planat and Rosu](https://arxiv.org/abs/quant-ph/0304101) and [Spector](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm).
 - A multiscale Gaussian or Brownian invariance principle would require new distributional estimates beyond the proved second moments; it may be investigated only as a separate prospective question. Zero limiting covariance is not independence. No causal production of the classical signal by quantum entanglement, Bell violation, experimental advantage or speedup has been established.

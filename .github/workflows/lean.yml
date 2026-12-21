@@ -134,7 +134,7 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
-          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution"
           use-mathlib-cache: "true"
       - name: Kernel replay of each completed project module
         run: |
@@ -142,6 +142,7 @@ jobs:
           lake env leanchecker VarianceResearch
           lake env leanchecker ArithmeticQuantumResearch
           lake env leanchecker QuantumRegisterResearch
+          lake env leanchecker Threshold
           lake env leanchecker SpectrographResearch
           lake env leanchecker GeneralSpectrographResearch
           lake env leanchecker SpectrographSolution

@@ -43,6 +43,9 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
+    - [One four-state test](docs/work-in-progress.md#221-one-four-state-test)
+    - [Disjoint supports and the logarithmic factor](docs/work-in-progress.md#222-disjoint-supports-and-the-logarithmic-factor)
+    - [Separate certificates for two local cutoffs](docs/work-in-progress.md#223-separate-certificates-for-two-local-cutoffs)
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
@@ -56,6 +59,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
     - [Palomar registration — Ideal arithmetic spectrometer](docs/building-and-verification.md#palomar-registration--ideal-arithmetic-spectrometer)
     - [Palomar registration — Correlation, quantum coherence and multipartite entanglement](docs/building-and-verification.md#palomar-registration--correlation-quantum-coherence-and-multipartite-entanglement)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
+  - [Entanglement in prime marginals](docs/research-roadmap.md#m009--entanglement-in-prime-marginals)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
 
