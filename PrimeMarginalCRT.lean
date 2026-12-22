@@ -2459,6 +2459,68 @@ theorem physical_nuclearNorm_tendsto {p q : ℕ} {r : J → ℕ}
 #print axioms physical_nuclearNorm_tendsto
 end
 
+section
+open TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+
+/-- Positive amplitude associated with a period in the limiting kernel. -/
+def limitAmplitude (Q m : ℕ) : ℝ :=
+  Real.sqrt (∏ p ∈ Q.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+    Real.sqrt (m.totient : ℝ) / (m : ℝ)
+
+theorem limitAmplitude_pos (Q m : ℕ) (hm : 0 < m) : 0 < limitAmplitude Q m := by
+  have hc : 0 < ∏ p ∈ Q.primeFactors, ((p : ℝ) / ((p : ℝ) + 1)) := by
+    refine Finset.prod_pos ?_
+    intro p hp
+    have hp' := (Nat.prime_of_mem_primeFactors hp).pos
+    positivity
+  have ht := Nat.totient_pos.mpr hm
+  unfold limitAmplitude
+  positivity
+
+theorem limitAmplitude_factor_ordered (Q m n : ℕ) (hm : 0 < m) (hmn : m ≤ n) :
+    limitingEntry Q m n = limitAmplitude Q m * limitAmplitude Q n *
+      Real.exp (-|Real.log (m : ℝ) - Real.log (n : ℝ)|) := by
+  have hn := hm.trans_le hmn
+  have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hl := Real.log_le_log hm' (show (m : ℝ) ≤ n by exact_mod_cast hmn)
+  have hc : 0 ≤ ∏ p ∈ Q.primeFactors, ((p : ℝ) / ((p : ℝ) + 1)) := by
+    exact Finset.prod_nonneg fun p _ => by positivity
+  rw [abs_of_nonpos (sub_nonpos.mpr hl), neg_neg, Real.exp_sub,
+    Real.exp_log hm', Real.exp_log hn']
+  unfold limitingEntry limitAmplitude
+  rw [max_eq_right hmn, Real.sqrt_mul (by positivity : 0 ≤ (m.totient : ℝ))]
+  conv_lhs => rw [← Real.sq_sqrt hc]
+  field_simp <;> ring
+
+/-- The radial factor is the characteristic function needed for a shared phase. -/
+theorem limitingEntry_radial (Q m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+    limitingEntry Q m n = limitAmplitude Q m * limitAmplitude Q n *
+      Real.exp (-|Real.log (m : ℝ) - Real.log (n : ℝ)|) := by
+  rcases le_total m n with h | h
+  · exact limitAmplitude_factor_ordered Q m n hm h
+  have he : limitingEntry Q m n = limitingEntry Q n m := by
+    simp [limitingEntry, mul_comm, max_comm]
+  rw [he, limitAmplitude_factor_ordered Q n m hn h, abs_sub_comm,
+    mul_comm (limitAmplitude Q n) (limitAmplitude Q m)]
+
+theorem limitingEntry_diagonal (Q m : ℕ) (hm : 0 < m) :
+    limitingEntry Q m m = limitAmplitude Q m ^ 2 := by
+  rw [limitingEntry_radial Q m m hm hm, sub_self, abs_zero, neg_zero,
+    Real.exp_zero, mul_one, sq]
+
+theorem limitingEntry_normalized (Q m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+    limitingEntry Q m n / Real.sqrt (limitingEntry Q m m * limitingEntry Q n n) =
+      Real.exp (-|Real.log (m : ℝ) - Real.log (n : ℝ)|) := by
+  have hp := mul_pos (limitAmplitude_pos Q m hm) (limitAmplitude_pos Q n hn)
+  rw [limitingEntry_diagonal Q m hm, limitingEntry_diagonal Q n hn,
+    ← mul_pow, Real.sqrt_sq hp.le, limitingEntry_radial Q m n hm hn]
+  exact mul_div_cancel_left₀ _ hp.ne'
+
+#print axioms limitingEntry_radial
+#print axioms limitingEntry_normalized
+end
+
 end CRT
 end
 end SieveThreshold
