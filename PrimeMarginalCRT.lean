@@ -1,6 +1,8 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Topology.Algebra.Order.Archimedean
@@ -2295,6 +2297,92 @@ theorem physical_sectionTraceSup_tendsto {p q : ℕ} {r : J → ℕ}
   exact (sectionTraceSup_bounds p q r (ha B) hB).2
 
 #print axioms physical_sectionTraceSup_tendsto
+end
+
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology Classical
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+/-- The same Hilbert space at every cutoff. -/
+abbrev ExponentHilbert (K : Type) := lp (fun _ : Option (Option K) → ℕ => ℂ) 2
+
+def exponentVector (i : Option (Option J) → ℕ) : ExponentHilbert J :=
+  lp.single 2 i 1
+
+theorem exponentVector_norm (i : Option (Option J) → ℕ) : ‖exponentVector i‖ = 1 := by
+  unfold exponentVector
+  rw [lp.norm_single (by norm_num), norm_one]
+
+/-- Synthesis from the matrix units of the exponent basis. -/
+def kernelTerm (K : ExponentPair J → ℂ) (z : ExponentPair J) :
+    ExponentHilbert J →L[ℂ] ExponentHilbert J :=
+  K z • InnerProductSpace.rankOne ℂ (exponentVector z.1) (exponentVector z.2)
+
+theorem kernelTerm_norm (K : ExponentPair J → ℂ) (z : ExponentPair J) :
+    ‖kernelTerm K z‖ = ‖K z‖ := by
+  rw [kernelTerm, norm_smul, InnerProductSpace.norm_rankOne,
+    exponentVector_norm, exponentVector_norm, one_mul, mul_one]
+
+def kernelOperator (K : ExponentPair J → ℂ) : ExponentHilbert J →L[ℂ] ExponentHilbert J :=
+  ∑' z, kernelTerm K z
+
+def limitKernel (p q : ℕ) (r : J → ℕ) (z : ExponentPair J) : ℂ :=
+  limitingEntry (modulus p q r) (fullPeriod (primes p q r) z.1)
+    (fullPeriod (primes p q r) z.2)
+
+/-- The absolute cost of the rank-one decomposition tends to zero.
+Both operator series converge absolutely for all sufficiently large cutoffs. -/
+theorem physical_rankOne_control {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r)
+    (A : ∀ B : ℕ, Matrix (Labels B J) (Labels B J) ℂ)
+    (hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      A B = compress (frame C) (physical s)) :
+    Summable (fun z => ‖kernelTerm (limitKernel p q r) z‖) ∧
+    (∀ᶠ B in atTop, Summable (fun z => ‖kernelTerm (extendLabels (A B)) z‖)) ∧
+    Tendsto (fun B => ∑' z, ‖kernelTerm (extendLabels (A B) - limitKernel p q r) z‖)
+      atTop (𝓝 0) ∧
+    Tendsto (fun B => kernelOperator (extendLabels (A B))) atTop
+      (𝓝 (kernelOperator (limitKernel p q r))) := by
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  have hl : Summable (fun z => ‖kernelTerm (limitKernel p q r) z‖) := by
+    simp only [kernelTerm_norm, limitKernel, Complex.norm_real, Real.norm_eq_abs]
+    exact (fullPeriod_limit_and_error (primes p q r) (fun i => (hd.prime i).one_lt) _ hQ).1
+  obtain ⟨hs, ht⟩ := physical_extended_error_control hd A hc
+  let D := fun B => extendLabels (A B) - limitKernel p q r
+  have hn (B z) : ‖kernelTerm (D B) z‖ = extendedError p q r (A B) z := by
+    rw [kernelTerm_norm]
+    rfl
+  have hdif (B z) : kernelTerm (D B) z =
+      kernelTerm (extendLabels (A B)) z - kernelTerm (limitKernel p q r) z := by
+    simp only [D, kernelTerm, Pi.sub_apply, sub_smul]
+  have hA : ∀ᶠ B in atTop, Summable (fun z => ‖kernelTerm (extendLabels (A B)) z‖) := by
+    filter_upwards [hs] with B hB
+    refine Summable.of_nonneg_of_le (fun z => norm_nonneg _) ?_ (hB.add hl)
+    intro z
+    rw [← hn B z, hdif]
+    simpa only [sub_add_cancel] using norm_add_le
+      (kernelTerm (extendLabels (A B)) z - kernelTerm (limitKernel p q r) z)
+      (kernelTerm (limitKernel p q r) z)
+  refine ⟨hl, hA, ?_, ?_⟩
+  · change Tendsto (fun B => ∑' z, ‖kernelTerm (D B) z‖) atTop (𝓝 0)
+    simp only [hn]
+    exact ht
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
+  · exact Eventually.of_forall fun _ => norm_nonneg _
+  filter_upwards [hs, hA] with B hB hAB
+  unfold kernelOperator
+  rw [← hAB.of_norm.tsum_sub hl.of_norm]
+  have hds : Summable (fun z => ‖kernelTerm (D B) z‖) := by
+    simp only [hn]
+    exact hB
+  simp only [← hdif]
+  simpa only [hn] using norm_tsum_le_tsum_norm hds
+
+#print axioms physical_rankOne_control
 end
 
 end CRT
