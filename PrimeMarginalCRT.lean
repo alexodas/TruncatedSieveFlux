@@ -3101,6 +3101,69 @@ theorem phaseMixture_nuclearNorm_tendsto (hd : DistinctPrimes p q r) :
 #print axioms phaseMixture_nuclearNorm_tendsto
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+
+/-- Summing a finite product of normalized weights over the entire exponent space. -/
+theorem register_product_hasSum {I : Type} [Fintype I] (w : I → ℕ → ℝ)
+    (hw : ∀ i j, 0 ≤ w i j) (hs : ∀ i, HasSum (w i) 1) :
+    HasSum (fun x : I → ℕ => ∏ i, w i (x i)) 1 := by
+  classical
+  let box := fun s : Finset ℕ => Fintype.piFinset (fun _ : I => s)
+  have he (s : Finset ℕ) :
+      ∑ x ∈ box s, ∏ i, w i (x i) = ∏ i, ∑ k ∈ s, w i k :=
+    (Finset.prod_univ_sum (fun _ : I => s) w).symm
+  have ht : Tendsto box atTop atTop := by
+    refine tendsto_atTop.2 fun S => ?_
+    filter_upwards [eventually_ge_atTop (S.biUnion fun x => Finset.univ.image x)] with s h
+    intro x hx
+    exact Fintype.mem_piFinset.mpr fun i =>
+      h (Finset.mem_biUnion.mpr ⟨x, hx, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩⟩)
+  have hlim : Tendsto (fun s : Finset ℕ => ∑ x ∈ box s, ∏ i, w i (x i)) atTop (𝓝 1) := by
+    simp_rw [he]
+    have hprod : Tendsto (fun s : Finset ℕ => ∏ i, ∑ k ∈ s, w i k)
+        atTop (𝓝 (∏ _i : I, (1 : ℝ))) :=
+      tendsto_finsetProd Finset.univ (fun i _ => hs i)
+    simpa using hprod
+  have hsum : Summable (fun x : I → ℕ => ∏ i, w i (x i)) := by
+    refine summable_of_sum_le (c := 1) (fun x => Finset.prod_nonneg fun i _ => hw i (x i)) ?_
+    intro S
+    apply ge_of_tendsto hlim
+    filter_upwards [ht.eventually (eventually_ge_atTop S)] with s h
+    exact Finset.sum_le_sum_of_subset_of_nonneg h
+      (fun x _ _ => Finset.prod_nonneg fun i _ => hw i (x i))
+  have hfull : Tendsto (fun S : Finset (I → ℕ) => ∑ x ∈ S, ∏ i, w i (x i)) atTop
+      (𝓝 (∑' x : I → ℕ, ∏ i, w i (x i))) := hsum.hasSum
+  have hu := tendsto_nhds_unique (hfull.comp ht) hlim
+  rw [← hu]
+  exact hsum.hasSum
+
+variable {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+
+theorem sharedPhase_normalized (hd : DistinctPrimes p q r) (t : ℝ) :
+    HasSum (fun x => ‖sharedPhaseCoeff p q r t x‖ ^ 2) 1 := by
+  simp only [sharedPhaseCoeff, norm_prod, ← Finset.prod_pow]
+  exact register_product_hasSum (fun i j => ‖localPhaseCoeff (primes p q r i) t j‖ ^ 2)
+    (fun _ _ => sq_nonneg _) (fun i => localPhaseCoeff_normalized (hd.prime i) t)
+
+/-- The normalized product vector, in the same Hilbert space as the limit operator. -/
+def sharedPhaseVector (hd : DistinctPrimes p q r) (t : ℝ) : ExponentHilbert J :=
+  ⟨sharedPhaseCoeff p q r t, by
+    apply memℓp_gen
+    simpa [Real.rpow_two] using (sharedPhase_normalized hd t).summable⟩
+
+theorem sharedPhaseVector_norm (hd : DistinctPrimes p q r) (t : ℝ) :
+    ‖sharedPhaseVector hd t‖ = 1 := by
+  have hs : HasSum (fun x => ‖sharedPhaseVector hd t x‖ ^ 2)
+      (‖sharedPhaseVector hd t‖ ^ 2) := by
+    simpa [Real.rpow_two] using lp.hasSum_norm (by norm_num) (sharedPhaseVector hd t)
+  have he : ‖sharedPhaseVector hd t‖ ^ 2 = 1 := hs.unique (sharedPhase_normalized hd t)
+  nlinarith [norm_nonneg (sharedPhaseVector hd t)]
+
+#print axioms sharedPhaseVector_norm
+end
+
 end CRT
 end
 end SieveThreshold
