@@ -2906,14 +2906,25 @@ theorem limitAmplitude_summable {I : Type} [Fintype I] (P : I → ℕ)
     (fun x => hb (fullPeriod P x) (fullPeriod_pos P hp x))
     ((fullPeriod_summable P hp).mul_left c)
 
+private theorem amplitude_pair_summable {I : Type} [Fintype I] (P : I → ℕ)
+    (hp : ∀ i, 1 < P i) (Q : ℕ) :
+    Summable (fun z : (I → ℕ) × (I → ℕ) =>
+      limitAmplitude Q (fullPeriod P z.1) * limitAmplitude Q (fullPeriod P z.2)) := by
+  let a : (I → ℕ) → ℝ := fun x => limitAmplitude Q (fullPeriod P x)
+  have hs : Summable a := limitAmplitude_summable P hp Q
+  have ha : 0 ≤ a := by
+    intro x
+    exact (limitAmplitude_pos Q (fullPeriod P x) (fullPeriod_pos P hp x)).le
+  have hpair : Summable (fun z : (I → ℕ) × (I → ℕ) => a z.1 * a z.2) :=
+    hs.mul_of_nonneg hs ha ha
+  exact hpair
+
+set_option maxHeartbeats 800000 in
 theorem phaseEnvelope_summable (hd : DistinctPrimes p q r) :
     Summable (phaseEnvelope p q r) := by
-  have hp : ∀ i, 1 < primes p q r i := fun i => (hd.prime i).one_lt
-  have hs := limitAmplitude_summable (primes p q r) hp (modulus p q r)
-  have ha : 0 ≤ (fun x => limitAmplitude (modulus p q r) (fullPeriod (primes p q r) x)) :=
-    fun x => (limitAmplitude_pos _ _ (fullPeriod_pos _ hp x)).le
   unfold phaseEnvelope
-  exact hs.mul_of_nonneg hs ha ha
+  exact amplitude_pair_summable (primes p q r) (fun i => (hd.prime i).one_lt)
+    (modulus p q r)
 
 theorem phaseMixture_bound (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
     (hv : v ∈ convexHull ℝ (Set.range (phaseKernel p q r))) (z : ExponentPair J) :
