@@ -1,6 +1,7 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Topology.Algebra.Order.Archimedean
 public import ArithmeticQuantumResearch
 public import QuantumRegisterResearch
 import all ArithmeticQuantumResearch
@@ -1529,6 +1530,99 @@ theorem twoPrime_ratio_additivity (h : DistinctPrimes p q r)
 #print axioms eventual_observed_chart
 #print axioms eventually_twoPrime_label
 #print axioms twoPrime_ratio_additivity
+end
+
+/-! ## Density of two-prime ratios -/
+
+section
+variable {p q : ℕ}
+
+private theorem twoPrime_pos (hp : p.Prime) (hq : q.Prime) {m : ℕ}
+    (hm : twoPrimePeriod p q m) : 0 < (m : ℝ) := by
+  obtain ⟨i,j,rfl⟩ := hm
+  exact_mod_cast Nat.mul_pos (pow_pos hp.pos i) (pow_pos hq.pos j)
+
+/-- Logarithms of ratios of two-prime periods form an additive subgroup. -/
+def periodLogGroup (hp : p.Prime) (hq : q.Prime) : AddSubgroup ℝ where
+  carrier := {t | ∃ a b : ℕ, twoPrimePeriod p q a ∧ twoPrimePeriod p q b ∧
+    Real.log (a : ℝ) - Real.log (b : ℝ) = t}
+  zero_mem' := by
+    have one : twoPrimePeriod p q 1 := ⟨0, 0, by simp⟩
+    exact ⟨1, 1, one, one, sub_self _⟩
+  neg_mem' := by
+    rintro t ⟨a,b,ha,hb,rfl⟩
+    exact ⟨b,a,hb,ha,(neg_sub _ _).symm⟩
+  add_mem' := by
+    rintro t u ⟨a,b,ha,hb,rfl⟩ ⟨c,d,hc,hd,rfl⟩
+    refine ⟨a*c, b*d, ha.mul hc, hb.mul hd, ?_⟩
+    rw [Nat.cast_mul, Nat.cast_mul,
+      Real.log_mul (twoPrime_pos hp hq ha).ne' (twoPrime_pos hp hq hc).ne',
+      Real.log_mul (twoPrime_pos hp hq hb).ne' (twoPrime_pos hp hq hd).ne']
+    ring
+
+private theorem positive_multiple {x t : ℝ} (hx : 0 < x)
+    (h : x ∈ AddSubgroup.zmultiples t) :
+    ∃ n : ℕ, 0 < n ∧ (n : ℝ) * |t| = x := by
+  obtain ⟨i, hi⟩ := AddSubgroup.mem_zmultiples_iff.mp h
+  rw [zsmul_eq_mul] at hi
+  have he : (i.natAbs : ℝ) * |t| = x := by
+    have hab : (i.natAbs : ℝ) = |(i : ℝ)| := by
+      exact_mod_cast Int.natCast_natAbs i
+    rw [hab, ← abs_mul, hi, abs_of_pos hx]
+  refine ⟨i.natAbs, Nat.pos_of_ne_zero ?_, he⟩
+  intro hz
+  rw [hz, Nat.cast_zero, zero_mul] at he
+  exact hx.ne he
+
+theorem periodLogGroup_dense (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    Dense (periodLogGroup hp hq : Set ℝ) := by
+  rcases (periodLogGroup hp hq).dense_or_cyclic with hd | ⟨t, ht⟩
+  · exact hd
+  rw [← AddSubgroup.zmultiples_eq_closure] at ht
+  have mem (a : ℕ) (ha : twoPrimePeriod p q a) :
+      Real.log (a : ℝ) ∈ AddSubgroup.zmultiples t := by
+    rw [← ht]
+    exact ⟨a, 1, ha, ⟨0, 0, by simp⟩, by simp⟩
+  obtain ⟨i, hi, ei⟩ := positive_multiple
+    (Real.log_pos (show (1 : ℝ) < p by exact_mod_cast hp.one_lt))
+    (mem p ⟨1, 0, by simp⟩)
+  obtain ⟨j, hj, ej⟩ := positive_multiple
+    (Real.log_pos (show (1 : ℝ) < q by exact_mod_cast hq.one_lt))
+    (mem q ⟨0, 1, by simp⟩)
+  have he : Real.log ((p : ℝ)^j) = Real.log ((q : ℝ)^i) := by
+    rw [Real.log_pow, Real.log_pow, ← ei, ← ej]
+    ring
+  have hp0 : 0 < (p : ℝ) := by exact_mod_cast hp.pos
+  have hq0 : 0 < (q : ℝ) := by exact_mod_cast hq.pos
+  have he' := congrArg Real.exp he
+  rw [Real.exp_log (pow_pos hp0 j), Real.exp_log (pow_pos hq0 i)] at he'
+  have heq : p^j = q^i := by exact_mod_cast he'
+  have hdvd : p ∣ q^i := by
+    rw [← heq]
+    exact dvd_pow_self p hj.ne'
+  exact (hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow hdvd))).elim
+
+/-- In particular, ratios can approach the endpoint one from below. -/
+theorem twoPrime_ratio_between (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    {x y : ℝ} (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    ∃ a b : ℕ, twoPrimePeriod p q a ∧ twoPrimePeriod p q b ∧ a ≤ b ∧
+      x < (a : ℝ) / b ∧ (a : ℝ) / b < y := by
+  obtain ⟨t, ht, hl, hr⟩ := (periodLogGroup_dense hp hq hne).exists_between
+    (Real.log_lt_log hx hxy)
+  obtain ⟨a,b,ha,hb,he⟩ := ht
+  have ha0 := twoPrime_pos hp hq ha
+  have hb0 := twoPrime_pos hp hq hb
+  have eq : Real.log ((a : ℝ) / b) = t := by
+    rw [Real.log_div ha0.ne' hb0.ne', he]
+  have low := Real.exp_lt_exp.mpr hl
+  have high := Real.exp_lt_exp.mpr hr
+  rw [← eq, Real.exp_log hx, Real.exp_log (div_pos ha0 hb0)] at low
+  rw [← eq, Real.exp_log (div_pos ha0 hb0), Real.exp_log (hx.trans hxy)] at high
+  have hab : (a : ℝ) ≤ b := (div_le_one hb0).mp (high.le.trans hy)
+  exact ⟨a,b,ha,hb,by exact_mod_cast hab,low,high⟩
+
+#print axioms periodLogGroup_dense
+#print axioms twoPrime_ratio_between
 end
 
 end CRT
