@@ -1358,6 +1358,89 @@ theorem physical_coherence_distance_tendsto {J : Type} [Fintype J] [DecidableEq 
 #print axioms physical_coherence_distance_tendsto
 end
 
+/-! ## From additivity on physical chains to additivity on limiting ratios -/
+
+section
+open Filter
+open scoped Topology
+
+/-- Continuity is needed only on the physical interval, including its
+right endpoint. The sequences may be arbitrary at finitely many indices. -/
+theorem coherence_additive_limit (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (U V : ℕ → ℝ) (u v : ℝ)
+    (hu : u ∈ Set.Ioc (0 : ℝ) 1) (hv : v ∈ Set.Ioc (0 : ℝ) 1)
+    (tu : Tendsto U atTop (𝓝 u)) (tv : Tendsto V atTop (𝓝 v))
+    (he : ∀ᶠ i in atTop, U i ∈ Set.Ioc (0 : ℝ) 1 ∧ V i ∈ Set.Ioc (0 : ℝ) 1 ∧
+      f (U i * V i) = f (U i) + f (V i)) :
+    f (u * v) = f u + f v := by
+  have prod {a b : ℝ} (ha : a ∈ Set.Ioc (0 : ℝ) 1) (hb : b ∈ Set.Ioc (0 : ℝ) 1) :
+      a * b ∈ Set.Ioc (0 : ℝ) 1 :=
+    ⟨mul_pos ha.1 hb.1, (mul_le_of_le_one_right ha.1.le hb.2).trans ha.2⟩
+  have pass (W : ℕ → ℝ) (w : ℝ) (hw : w ∈ Set.Ioc (0 : ℝ) 1)
+      (tw : Tendsto W atTop (𝓝 w)) (ew : ∀ᶠ i in atTop, W i ∈ Set.Ioc (0 : ℝ) 1) :
+      Tendsto (fun i => f (W i)) atTop (𝓝 (f w)) := by
+    have ht : Tendsto W atTop (𝓝[Set.Ioc (0 : ℝ) 1] w) :=
+      tendsto_nhdsWithin_iff.mpr ⟨tw, ew⟩
+    exact (hf w hw).tendsto.comp ht
+  have h₁ := pass U u hu tu (he.mono fun _ h => h.1)
+  have h₂ := pass V v hv tv (he.mono fun _ h => h.2.1)
+  have h₃ := pass (fun i => U i * V i) (u*v) (prod hu hv) (tu.mul tv)
+    (he.mono fun _ h => prod h.1 h.2.1)
+  have hs : Tendsto (fun i => f (U i * V i)) atTop (𝓝 (f u + f v)) := by
+    apply (h₁.add h₂).congr'
+    filter_upwards [he] with i hi
+    exact hi.2.2.symm
+  exact tendsto_nhds_unique h₃ hs
+
+/-- The arithmetic hypothesis tests only actual ordered triples. -/
+def additiveOnPhysicalChains {J : Type} [Fintype J] [DecidableEq J]
+    (p q : ℕ) (r : J → ℕ) (f : ℝ → ℝ) : Prop :=
+  ∀ (B : ℕ) (_ : 0 < B) (s : Observed B) (C : Chart s p q r)
+    (x y z : Labels B J), period p q r x ≤ period p q r y →
+    period p q r y ≤ period p q r z → period p q r z ≤ B →
+    f (periodCoherence C x z) = f (periodCoherence C x y) + f (periodCoherence C y z)
+
+theorem physical_chain_ratio_additivity {J : Type} [Fintype J] [DecidableEq J]
+    (p q : ℕ) (r : J → ℕ) (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (ha : additiveOnPhysicalChains p q r f) (hQ : 0 < modulus p q r)
+    (m n k : ℕ) (hm : 0 < m) (hmn : m ≤ n) (hnk : n ≤ k)
+    (hrep : ∀ᶠ B in atTop, ∃ (s : Observed B) (_ : Chart s p q r)
+        (x y z : Labels B J), period p q r x = m ∧ period p q r y = n ∧
+        period p q r z = k) :
+    f (((m : ℝ) / n) * ((n : ℝ) / k)) = f ((m : ℝ) / n) + f ((n : ℝ) / k) := by
+  have hn := hm.trans_le hmn
+  have hk := hn.trans_le hnk
+  have mem (a b : ℕ) (h : 0 < a) (hab : a ≤ b) :
+      (a : ℝ) / b ∈ Set.Ioc (0 : ℝ) 1 := by
+    have hb : 0 < (b : ℝ) := by exact_mod_cast h.trans_le hab
+    refine ⟨by positivity, (div_le_one hb).mpr ?_⟩
+    exact_mod_cast hab
+  refine coherence_additive_limit f hf _ _ _ _ (mem m n hm hmn) (mem n k hn hnk)
+    (residual_coherence_tendsto _ m n hQ hm hn)
+    (residual_coherence_tendsto _ n k hQ hn hk) ?_
+  filter_upwards [hrep, eventually_ge_atTop k] with B h hB
+  obtain ⟨s, C, x, y, z, hx, hy, hz⟩ := h
+  have hb := hk.trans_le hB
+  have hxy : period p q r x ≤ period p q r y := by rw [hx, hy]; exact hmn
+  have hyz : period p q r y ≤ period p q r z := by rw [hy, hz]; exact hnk
+  have hzB := hz.le.trans hB
+  have hyB := hyz.trans hzB
+  have he := ha B hb s C x y z hxy hyz hzB
+  rw [← periodCoherence_mul C hb x y z hxy hyz hzB] at he
+  have h₁ := periodCoherence_range C hb x y (hxy.trans hyB) hyB
+  have h₂ := periodCoherence_range C hb y z hyB hzB
+  have eq₁ := periodCoherence_eq C hb x y hxy hyB
+  have eq₂ := periodCoherence_eq C hb y z hyz hzB
+  rw [hx, hy] at eq₁
+  rw [hy, hz] at eq₂
+  try dsimp only
+  rw [← eq₁, ← eq₂]
+  exact ⟨h₁, h₂, he⟩
+
+#print axioms coherence_additive_limit
+#print axioms physical_chain_ratio_additivity
+end
+
 end CRT
 end
 end SieveThreshold
