@@ -2762,8 +2762,7 @@ theorem scaledRadial_integrable : Integrable scaledRadial := by
     apply Integrable.of_integral_ne_zero
     have h := radial_fourier_integral 0
     simp at h
-    rw [h]
-    norm_num
+    simpa only [Complex.ofReal_exp, Complex.ofReal_neg, h] using (show (2 : ℂ) ≠ 0 by norm_num)
   exact (integrable_comp_mul_left_iff (fun x : ℝ => (Real.exp (-|x|) : ℂ)) (show 2 * π ≠ 0 by positivity)).2 hi
 
 theorem scaledRadial_fourier (w : ℝ) :
@@ -2778,7 +2777,7 @@ theorem scaledRadial_fourier (w : ℝ) :
   rw [radial_fourier_integral, Complex.real_smul, cauchyPDFReal_def]
   simp only [NNReal.coe_one, sub_zero, one_pow, mul_one]
   push_cast
-  simp only [neg_sq, mul_inv_rev, div_eq_mul_inv]
+  simp only [neg_sq, _root_.mul_inv_rev, div_eq_mul_inv]
   ring
 
 theorem standardCauchy_radialPhaseLaw : radialPhaseLaw (cauchyMeasure 0 1) := by
@@ -2793,7 +2792,7 @@ theorem standardCauchy_radialPhaseLaw : radialPhaseLaw (cauchyMeasure 0 1) := by
   rw [Real.fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul] at hi
   have hp : 2 * π ≠ 0 := by positivity
   have he (t : ℝ) : -2 * π * t * -(u / (2 * π)) = t * u := by
-    field_simp <;> ring
+    field_simp
   have hv : scaledRadial (u / (2 * π)) = (Real.exp (-|u|) : ℂ) := by
     unfold scaledRadial
     rw [show 2 * π * (u / (2 * π)) = u by field_simp]
