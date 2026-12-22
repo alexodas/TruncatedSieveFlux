@@ -1116,6 +1116,81 @@ theorem coherence_reconstruction
 
 end
 
+/-! ## Rigidity of an additive length scale -/
+
+/-- Positivity on the half-line supplies monotonicity. No regularity is
+needed once additivity is available on the whole half-line. -/
+private theorem nonneg_additive_ray (g : ℝ → ℝ)
+    (hn : ∀ x : ℝ, 0 ≤ x → 0 ≤ g x)
+    (ha : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → g (x + y) = g x + g y)
+    (x : ℝ) (hx : 0 ≤ x) : g x = x * g 1 := by
+  have hz : g 0 = 0 := by
+    have h := ha 0 0 le_rfl le_rfl
+    rw [add_zero] at h
+    linarith
+  have mono {a b : ℝ} (h : 0 ≤ a) (hab : a ≤ b) : g a ≤ g b := by
+    have he := ha a (b-a) h (sub_nonneg.mpr hab)
+    rw [show a + (b-a) = b by ring] at he
+    linarith [hn (b-a) (sub_nonneg.mpr hab)]
+  have scale (u : ℝ) (hu : 0 ≤ u) (n : ℕ) : g (n * u) = n * g u := by
+    induction n with
+    | zero => simp [hz]
+    | succ n ih =>
+      rw [Nat.cast_succ, add_mul, one_mul, ha _ _ (by positivity) hu, ih]
+      ring
+  have hnat (n : ℕ) : g n = n * g 1 := by simpa using scale 1 zero_le_one n
+  have hc := hn 1 zero_le_one
+  have bound (n : ℕ) : (n : ℝ) * |g x - x * g 1| ≤ g 1 := by
+    let m := ⌊(n : ℝ) * x⌋₊
+    have hl : (m : ℝ) ≤ n * x := Nat.floor_le (by positivity)
+    have hu : (n : ℝ) * x ≤ (m : ℝ) + 1 := (Nat.lt_floor_add_one _).le
+    have h₁ := mono (by positivity) hl
+    have h₂ := mono (by positivity) hu
+    rw [hnat m, scale x hx] at h₁
+    rw [scale x hx, ha _ _ (by positivity) zero_le_one, hnat m] at h₂
+    have h₃ := mul_le_mul_of_nonneg_right hl hc
+    have h₄ := mul_le_mul_of_nonneg_right hu hc
+    rw [← abs_of_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n), ← abs_mul]
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  by_contra h
+  have hp := abs_pos.mpr (sub_ne_zero.mpr h)
+  obtain ⟨n, hn'⟩ := exists_nat_gt (g 1 / |g x - x * g 1|)
+  exact (not_lt_of_ge (bound n)) ((div_lt_iff₀ hp).mp hn')
+
+/-- Universal version. Extending a law tested only on arithmetic chains
+to all positive factors at most one is a separate density problem. -/
+theorem coherence_length_rigidity (f : ℝ → ℝ)
+    (hn : ∀ u : ℝ, 0 < u → u ≤ 1 → 0 ≤ f u)
+    (ha : ∀ u v : ℝ, 0 < u → u ≤ 1 → 0 < v → v ≤ 1 →
+      f (u * v) = f u + f v)
+    (hne : ∃ u : ℝ, 0 < u ∧ u ≤ 1 ∧ f u ≠ 0) :
+    ∃ c : ℝ, 0 < c ∧ ∀ u : ℝ, 0 < u → u ≤ 1 → f u = -c * Real.log u := by
+  let g : ℝ → ℝ := fun t => f (Real.exp (-t))
+  have small (t : ℝ) (ht : 0 ≤ t) : Real.exp (-t) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht)
+  have gn : ∀ t : ℝ, 0 ≤ t → 0 ≤ g t :=
+    fun t ht => hn _ (Real.exp_pos _) (small t ht)
+  have ga : ∀ t s : ℝ, 0 ≤ t → 0 ≤ s → g (t+s) = g t + g s := by
+    intro t s ht hs
+    unfold g
+    rw [show -(t+s) = -t + -s by ring, Real.exp_add]
+    exact ha _ _ (Real.exp_pos _) (small t ht) (Real.exp_pos _) (small s hs)
+  have form (u : ℝ) (hu : 0 < u) (hu1 : u ≤ 1) : f u = -(g 1) * Real.log u := by
+    have he := nonneg_additive_ray g gn ga (-Real.log u)
+      (neg_nonneg.mpr (Real.log_nonpos hu.le hu1))
+    change f (Real.exp (- -Real.log u)) = -Real.log u * g 1 at he
+    rw [neg_neg, Real.exp_log hu] at he
+    rw [he]
+    ring
+  refine ⟨g 1, ?_, form⟩
+  obtain ⟨u, hu, hu1, hne'⟩ := hne
+  apply lt_of_le_of_ne (gn 1 zero_le_one)
+  intro he
+  apply hne'
+  rw [form u hu hu1, ← he, neg_zero, zero_mul]
+
+#print axioms coherence_length_rigidity
+
 end CRT
 end
 end SieveThreshold
