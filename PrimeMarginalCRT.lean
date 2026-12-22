@@ -1858,8 +1858,10 @@ private theorem envelope_factor (c : ℝ) (hc : 0 ≤ c) (m n : ℕ)
 
 /-- Absolute convergence of the matrix error on all exponent pairs at once.
 This concerns the period kernel, before passage to an operator norm. -/
-theorem fullPeriod_error_control (P : I → ℕ) (hp : ∀ i, 1 < P i)
+theorem fullPeriod_limit_and_error (P : I → ℕ) (hp : ∀ i, 1 < P i)
     (Q : ℕ) (hQ : 0 < Q) :
+    Summable (fun z : (I → ℕ) × (I → ℕ) =>
+      |limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|) ∧
     (∀ᶠ B in atTop, Summable (fun z : (I → ℕ) × (I → ℕ) =>
       |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
        limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|)) ∧
@@ -1896,9 +1898,24 @@ theorem fullPeriod_error_control (P : I → ℕ) (hp : ∀ i, 1 < P i)
     simpa using ((ht z).sub_const (L z)).abs
   have hr := tendsto_tsum_of_dominated_convergence
     (f := fun B z => |A B z - L z|) (g := fun _ => (0 : ℝ)) (hM.add hM) hv hd
-  refine ⟨?_, by simpa only [tsum_zero] using hr⟩
+  have hL : Summable (fun z => |L z|) := by
+    refine Summable.of_norm_bounded hM ?_
+    intro z
+    rw [Real.norm_eq_abs, abs_abs]
+    exact hl z
+  refine ⟨hL, ?_, by simpa only [tsum_zero] using hr⟩
   filter_upwards [hd] with B hB
   exact Summable.of_norm_bounded (hM.add hM) hB
+
+theorem fullPeriod_error_control (P : I → ℕ) (hp : ∀ i, 1 < P i)
+    (Q : ℕ) (hQ : 0 < Q) :
+    (∀ᶠ B in atTop, Summable (fun z : (I → ℕ) × (I → ℕ) =>
+      |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+       limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|)) ∧
+    Tendsto (fun B : ℕ => ∑' z : (I → ℕ) × (I → ℕ),
+      |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+       limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|) atTop (𝓝 0) :=
+  (fullPeriod_limit_and_error P hp Q hQ).2
 
 theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
     (Q : ℕ) (hQ : 0 < Q) :
@@ -2065,6 +2082,64 @@ theorem physical_section_traceNorm_tendsto {p q : ℕ} {r : J → ℕ}
     ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, le_refl]
 
 #print axioms physical_section_traceNorm_tendsto
+end
+
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology Classical
+variable {J : Type} [Fintype J]
+
+/-- Every fixed exponent vector fits in the physical label box eventually. -/
+theorem eventually_labelExponents (x : Option (Option J) → ℕ) :
+    ∀ᶠ B in atTop, x ∈ Set.range (labelExponents B J) := by
+  filter_upwards [eventually_ge_atTop (Finset.univ.sup x)] with B hB
+  have ht (i : Option (Option J)) : x i < 2 * B + 2 := by
+    have hi : x i ≤ B := le_trans (Finset.le_sup (f := x) (Finset.mem_univ i)) hB
+    omega
+  let y : Labels B J := (⟨x none, ht none⟩, ⟨x (some none), ht (some none)⟩,
+    fun j => ⟨x (some (some j)), ht (some (some j))⟩)
+  refine ⟨y, ?_⟩
+  funext i
+  cases i with
+  | none => rfl
+  | some k => cases k <;> rfl
+
+/-- Count a pair once if either index is missing, including cross terms. -/
+def omittedEntry (B p q : ℕ) (r : J → ℕ)
+    (z : (Option (Option J) → ℕ) × (Option (Option J) → ℕ)) : ℝ :=
+  if z.1 ∈ Set.range (labelExponents B J) ∧ z.2 ∈ Set.range (labelExponents B J)
+  then 0 else |limitingEntry (modulus p q r) (fullPeriod (primes p q r) z.1)
+    (fullPeriod (primes p q r) z.2)|
+
+theorem omittedEntry_control {p q : ℕ} {r : J → ℕ} (hd : DistinctPrimes p q r) :
+    (∀ B, Summable (omittedEntry B p q r)) ∧
+    Tendsto (fun B => ∑' z, omittedEntry B p q r z) atTop (𝓝 0) := by
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  let L := fun z : (Option (Option J) → ℕ) × (Option (Option J) → ℕ) =>
+    |limitingEntry (modulus p q r) (fullPeriod (primes p q r) z.1)
+      (fullPeriod (primes p q r) z.2)|
+  have hs : Summable L := (fullPeriod_limit_and_error (primes p q r)
+    (fun i => (hd.prime i).one_lt) (modulus p q r) hQ).1
+  have hb (B z) : ‖omittedEntry B p q r z‖ ≤ L z := by
+    unfold omittedEntry L
+    split
+    · rw [norm_zero]
+      exact abs_nonneg _
+    · rw [Real.norm_eq_abs, abs_abs]
+  have hv (z) : Tendsto (fun B => omittedEntry B p q r z) atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_labelExponents z.1, eventually_labelExponents z.2]
+      with B hx hy
+    simp [omittedEntry, hx, hy]
+  refine ⟨fun B => Summable.of_norm_bounded hs (hb B), ?_⟩
+  have hr := tendsto_tsum_of_dominated_convergence
+    (f := fun B => omittedEntry B p q r) (g := fun _ => (0 : ℝ))
+    hs hv (Eventually.of_forall hb)
+  simpa only [tsum_zero] using hr
+
+#print axioms omittedEntry_control
 end
 
 end CRT
