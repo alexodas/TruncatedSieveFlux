@@ -2884,6 +2884,14 @@ def phaseEnvelope (p q : ℕ) (r : J → ℕ) (z : ExponentPair J) : ℝ :=
   limitAmplitude (modulus p q r) (fullPeriod (primes p q r) z.1) *
   limitAmplitude (modulus p q r) (fullPeriod (primes p q r) z.2)
 
+private theorem amplitude_sqrt_bound (c : ℝ) (hc : 0 ≤ c) (m : ℕ) (hm : 0 < m) :
+    c * Real.sqrt (m.totient : ℝ) / (m : ℝ) ≤ c * (Real.sqrt (m : ℝ))⁻¹ := by
+  have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
+  have ht := Real.sqrt_le_sqrt (show (m.totient : ℝ) ≤ m by exact_mod_cast Nat.totient_le m)
+  rw [div_le_iff₀ hm', mul_assoc]
+  refine mul_le_mul_of_nonneg_left (ht.trans ?_) hc
+  rw [mul_comm, ← div_eq_mul_inv, le_div_iff₀ (Real.sqrt_pos.mpr hm'), Real.mul_self_sqrt hm'.le]
+
 theorem phaseEnvelope_summable (hd : DistinctPrimes p q r) :
     Summable (phaseEnvelope p q r) := by
   let P := primes p q r
@@ -2895,19 +2903,7 @@ theorem phaseEnvelope_summable (hd : DistinctPrimes p q r) :
   have hs : Summable a := by
     refine Summable.of_nonneg_of_le (fun x => ha x) ?_ ((fullPeriod_summable P hp).mul_left c)
     intro x
-    let m := fullPeriod P x
-    have hm : 0 < (m : ℝ) := by exact_mod_cast fullPeriod_pos P hp x
-    have h := Real.sqrt_le_sqrt (show (m.totient : ℝ) ≤ m by exact_mod_cast Nat.totient_le m)
-    change c * Real.sqrt (m.totient : ℝ) / (m : ℝ) ≤ c * (Real.sqrt (m : ℝ))⁻¹
-    rw [div_le_iff₀ hm]
-    calc
-      _ ≤ c * Real.sqrt (m : ℝ) := mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _)
-      _ = _ := by
-        have hpos := Real.sqrt_pos.mpr hm
-        rw [mul_assoc]
-        congr 1
-        symm
-        exact (inv_mul_eq_iff₀ hpos.ne').2 (Real.mul_self_sqrt hm.le).symm
+    exact amplitude_sqrt_bound c (Real.sqrt_nonneg _) _ (fullPeriod_pos P hp x)
   exact hs.mul_of_nonneg hs ha ha
 
 theorem phaseMixture_bound (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
