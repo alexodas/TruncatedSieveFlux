@@ -1,6 +1,8 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Topology.Algebra.Order.Archimedean
 public import ArithmeticQuantumResearch
 public import QuantumRegisterResearch
@@ -1782,6 +1784,119 @@ theorem entry_uniform_envelope :
 #print axioms entry_tendsto_limitingEntry
 #print axioms physical_entry_tendsto
 #print axioms entry_uniform_envelope
+end
+
+/-! ## Summing the entry errors on a common exponent space -/
+
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {I : Type} [Fintype I]
+
+/-- Fixed exponent space, with no cutoff on the individual registers. -/
+def fullPeriod (P : I → ℕ) (x : I → ℕ) := ∏ i, P i ^ x i
+
+theorem fullPeriod_pos (P : I → ℕ) (hp : ∀ i, 1 < P i) (x : I → ℕ) :
+    0 < fullPeriod P x :=
+  Finset.prod_pos fun i _ => pow_pos (lt_trans Nat.zero_lt_one (hp i)) _
+
+private theorem sqrt_nat_power (a k : ℕ) :
+    Real.sqrt ((a : ℝ)^k) = Real.sqrt (a : ℝ)^k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ, Real.sqrt_mul (by positivity), ih, pow_succ]
+
+/-- A finite collection of exponent tuples lies inside the product of
+its coordinate projections. Each coordinate sum is geometric. -/
+theorem fullPeriod_summable (P : I → ℕ) (hp : ∀ i, 1 < P i) :
+    Summable (fun x : I → ℕ => (Real.sqrt (fullPeriod P x : ℝ))⁻¹) := by
+  classical
+  let w : I → ℕ → ℝ := fun i k => (Real.sqrt (P i : ℝ))⁻¹ ^ k
+  have hw (i : I) (k : ℕ) : 0 ≤ w i k := by unfold w; positivity
+  have hs (i : I) : Summable (w i) := by
+    have h : (1 : ℝ) < P i := by exact_mod_cast hp i
+    have hr : 1 < Real.sqrt (P i : ℝ) := by
+      simpa using Real.sqrt_lt_sqrt (by norm_num : (0 : ℝ) ≤ 1) h
+    exact summable_geometric_of_lt_one (by positivity) (inv_lt_one_of_one_lt₀ hr)
+  have he (x : I → ℕ) :
+      (Real.sqrt (fullPeriod P x : ℝ))⁻¹ = ∏ i, w i (x i) := by
+    unfold fullPeriod
+    rw [Nat.cast_prod, Real.sqrt_prod _ (by intros; positivity)]
+    simp only [Nat.cast_pow, sqrt_nat_power, w, inv_pow, Finset.prod_inv_distrib]
+  simp_rw [he]
+  refine summable_of_sum_le (c := ∏ i, ∑' k, w i k)
+    (fun x => Finset.prod_nonneg fun i _ => hw i (x i)) ?_
+  intro S
+  let t : I → Finset ℕ := fun i => S.image (fun x => x i)
+  have sub : S ⊆ Fintype.piFinset t := by
+    intro x hx
+    exact Fintype.mem_piFinset.mpr fun i => Finset.mem_image.mpr ⟨x,hx,rfl⟩
+  calc
+    _ ≤ ∑ x ∈ Fintype.piFinset t, ∏ i, w i (x i) :=
+      Finset.sum_le_sum_of_subset_of_nonneg sub
+        (fun x _ _ => Finset.prod_nonneg fun i _ => hw i (x i))
+    _ = ∏ i, ∑ k ∈ t i, w i k := (Finset.prod_univ_sum t w).symm
+    _ ≤ _ := Finset.prod_le_prod (fun i _ => Finset.sum_nonneg fun k _ => hw i k)
+      (fun i _ => (hs i).sum_le_tsum (t i) (fun k _ => hw i k))
+
+private theorem envelope_factor (c : ℝ) (hc : 0 ≤ c) (m n : ℕ)
+    (hm : 0 < m) (hn : 0 < n) :
+    c / (max m n : ℕ) ≤ c * ((Real.sqrt (m : ℝ))⁻¹ * (Real.sqrt (n : ℝ))⁻¹) := by
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hk : (0 : ℝ) < (max m n : ℕ) := by exact_mod_cast hm.trans_le (le_max_left m n)
+  have h₁ : (m : ℝ) ≤ (max m n : ℕ) := by exact_mod_cast le_max_left m n
+  have h₂ : (n : ℝ) ≤ (max m n : ℕ) := by exact_mod_cast le_max_right m n
+  have h := Real.sqrt_le_sqrt (mul_le_mul h₁ h₂ hn'.le hk.le)
+  rw [Real.sqrt_mul hm'.le, Real.sqrt_mul_self hk.le] at h
+  have hd := div_le_div_of_nonneg_left hc (show 0 < Real.sqrt (m : ℝ) * Real.sqrt (n : ℝ) by positivity) h
+  refine hd.trans (le_of_eq ?_)
+  have ha := Real.sqrt_pos.2 hm'
+  have hb := Real.sqrt_pos.2 hn'
+  field_simp <;> ring
+
+/-- Absolute convergence of the matrix error on all exponent pairs at once.
+This concerns the period kernel, before passage to an operator norm. -/
+theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
+    (Q : ℕ) (hQ : 0 < Q) :
+    Tendsto (fun B : ℕ => ∑' z : (I → ℕ) × (I → ℕ),
+      |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+       limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|) atTop (𝓝 0) := by
+  let c : ℝ := 4 / squarefreeDensity 1
+  have hc : 0 ≤ c := by unfold c; have := density_one_pos; positivity
+  let w := fun x : I → ℕ => (Real.sqrt (fullPeriod P x : ℝ))⁻¹
+  have hw : 0 ≤ w := by intro x; unfold w; positivity
+  have hs : Summable w := fullPeriod_summable P hp
+  let M := fun z : (I → ℕ) × (I → ℕ) => c * (w z.1 * w z.2)
+  have hM : Summable M := (hs.mul_of_nonneg hs hw hw).mul_left c
+  let A := fun (B : ℕ) (z : (I → ℕ) × (I → ℕ)) =>
+    entry B Q (fullPeriod P z.1) (fullPeriod P z.2)
+  let L := fun z : (I → ℕ) × (I → ℕ) =>
+    limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)
+  have ht (z) : Tendsto (fun B => A B z) atTop (𝓝 (L z)) :=
+    entry_tendsto_limitingEntry Q _ _ hQ (fullPeriod_pos P hp z.1)
+  have hb : ∀ᶠ B in atTop, ∀ z, |A B z| ≤ M z := by
+    filter_upwards [entry_uniform_envelope] with B hB
+    intro z
+    have hm := fullPeriod_pos P hp z.1
+    have hn := fullPeriod_pos P hp z.2
+    exact (hB Q _ (fullPeriod P z.2) hm).trans (envelope_factor c hc _ _ hm hn)
+  have hl (z) : |L z| ≤ M z :=
+    le_of_tendsto (ht z).abs (hb.mono fun _ h => h z)
+  have hd : ∀ᶠ B in atTop, ∀ z, ‖|A B z - L z|‖ ≤ M z + M z := by
+    filter_upwards [hb] with B hB
+    intro z
+    rw [Real.norm_eq_abs, abs_abs]
+    exact (abs_sub _ _).trans (add_le_add (hB z) (hl z))
+  have hv (z) : Tendsto (fun B => |A B z - L z|) atTop (𝓝 (0 : ℝ)) := by
+    simpa using ((ht z).sub_const (L z)).abs
+  have hr := tendsto_tsum_of_dominated_convergence
+    (f := fun B z => |A B z - L z|) (g := fun _ => (0 : ℝ)) (hM.add hM) hv hd
+  simpa only [tsum_zero] using hr
+
+#print axioms fullPeriod_summable
+#print axioms fullPeriod_error_tendsto
 end
 
 end CRT
