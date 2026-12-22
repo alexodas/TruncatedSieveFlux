@@ -932,6 +932,109 @@ theorem coherenceNeighbors_iff (C : Chart s p q r) (hB : 0 < B)
 #print axioms periodCoherence_between_iff
 #print axioms coherenceNeighbors_iff
 
+/-! ## Recovering the entire order on representatives -/
+
+/-- No pair of other points has e as a middle point. -/
+def coherenceEndpoint {ι : Type} (K : ι → ι → ℝ) (A : ι → Prop) (e : ι) : Prop :=
+  ∀ x y, A x → A y → x ≠ e → y ≠ e → K x e * K e y ≠ K x y
+
+/-- Compare two points from a chosen endpoint using only the kernel. -/
+def coherenceBefore {ι : Type} (K : ι → ι → ℝ) (e x y : ι) : Prop :=
+  x ≠ y ∧ K e x * K x y = K e y
+
+variable (C : Chart s p q r) (hB : 0 < B)
+variable (A : Labels B J → Prop)
+variable (fit : ∀ x, A x → period p q r x ≤ B)
+variable (sep : ∀ x y, A x → A y → x ≠ y → periodCoherence C x y ≠ 1)
+
+include hB fit sep in
+/-- On any selection of distinct occupied classes, the kernel identifies
+exactly the two extreme periods (one point for a singleton). -/
+theorem coherenceEndpoint_iff (e : Labels B J) (he : A e) :
+    coherenceEndpoint (periodCoherence C) A e ↔
+      (∀ x, A x → period p q r e ≤ period p q r x) ∨
+      (∀ x, A x → period p q r x ≤ period p q r e) := by
+  constructor
+  · intro hend
+    by_cases h : ∀ x, A x → period p q r e ≤ period p q r x
+    · exact Or.inl h
+    right
+    intro y hy
+    by_contra! hey
+    apply h
+    intro x hx
+    by_contra! hxe
+    have nx : x ≠ e := fun h' => hxe.ne (congrArg (period p q r) h')
+    have ny : y ≠ e := fun h' => hey.ne (congrArg (period p q r) h'.symm)
+    exact hend x y hx hy nx ny (periodCoherence_mul C hB x e y hxe.le hey.le (fit y hy))
+  · intro hext
+    have aux : ∀ x y, A x → A y → x ≠ e → y ≠ e →
+        period p q r x ≤ period p q r y →
+        periodCoherence C x e * periodCoherence C e y ≠ periodCoherence C x y := by
+      intro x y hx hy nx ny hxy hprod
+      obtain ⟨hl, hr⟩ := (periodCoherence_between_iff C hB x e y hxy (fit e he)
+        (fit y hy) (sep x e hx he nx) (sep e y he hy (Ne.symm ny))).mp hprod
+      rcases hext with h | h
+      · exact (not_lt_of_ge (h x hx)) hl
+      · exact (not_lt_of_ge (h y hy)) hr
+    intro x y hx hy nx ny hprod
+    rcases le_total (period p q r x) (period p q r y) with h | h
+    · exact aux x y hx hy nx ny h hprod
+    · apply aux y x hy hx ny nx h
+      rw [periodCoherence_symm C hB y e, periodCoherence_symm C hB e x,
+        periodCoherence_symm C hB y x, mul_comm]
+      exact hprod
+
+include hB fit sep in
+/-- One orientation works simultaneously for every pair. No numerical
+periods enter the endpoint or comparison tests. -/
+theorem coherence_order_up_to_reversal (e : Labels B J) (he : A e)
+    (hend : coherenceEndpoint (periodCoherence C) A e) :
+    (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+      period p q r x < period p q r y)) ∨
+    (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+      period p q r y < period p q r x)) := by
+  have incompatible : ∀ x y, A x → A y →
+      coherenceBefore (periodCoherence C) e x y →
+      periodCoherence C e y * periodCoherence C y x = periodCoherence C e x → False := by
+    rintro x y hx hy ⟨hne, h₁⟩ h₂
+    have hp : ∀ t, A t → 0 < periodCoherence C e t := by
+      intro t ht
+      rcases le_total (period p q r e) (period p q r t) with h | h
+      · exact ordered_coherence_pos C hB e t h (fit t ht)
+      · rw [periodCoherence_symm C hB e t]
+        exact ordered_coherence_pos C hB t e h (fit e he)
+    rw [mul_comm] at h₁
+    rw [periodCoherence_symm C hB y x, mul_comm] at h₂
+    exact sep x y hx hy hne (repeated_class (hp x hx) (hp y hy) h₁ h₂)
+  rcases (coherenceEndpoint_iff C hB A fit sep e he).mp hend with h | h
+  · left
+    intro x y hx hy
+    constructor
+    · intro hb
+      by_contra! hyx
+      exact incompatible x y hx hy hb (periodCoherence_mul C hB e y x (h y hy) hyx (fit x hx))
+    · intro hxy
+      exact ⟨fun h' => hxy.ne (congrArg (period p q r) h'),
+        periodCoherence_mul C hB e x y (h x hx) hxy.le (fit y hy)⟩
+  · right
+    have rev : ∀ x y, A x → period p q r y ≤ period p q r x →
+        periodCoherence C e x * periodCoherence C x y = periodCoherence C e y := by
+      intro x y hx hyx
+      rw [periodCoherence_symm C hB e x, periodCoherence_symm C hB x y,
+        periodCoherence_symm C hB e y, mul_comm]
+      exact periodCoherence_mul C hB y x e hyx (h x hx) (fit e he)
+    intro x y hx hy
+    constructor
+    · intro hb
+      by_contra! hxy
+      exact incompatible x y hx hy hb (rev y x hy hxy)
+    · intro hyx
+      exact ⟨fun h' => hyx.ne (congrArg (period p q r) h'.symm), rev x y hx hyx.le⟩
+
+#print axioms coherenceEndpoint_iff
+#print axioms coherence_order_up_to_reversal
+
 end
 
 end CRT
