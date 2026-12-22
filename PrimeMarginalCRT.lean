@@ -767,6 +767,91 @@ theorem periodCoherence_mul (C : Chart s p q r) (hB : 0 < B)
 #print axioms periodCoherence_eq
 #print axioms periodCoherence_mul
 
+/-! ## Indistinguishability at finite cutoff -/
+
+private theorem mass_sum_residues (Q a : ℕ) :
+    mass Q a = ∑ u ∈ residues a Q, (u.totient : ℝ) := by
+  simp only [residues, Finset.sum_filter, mass]
+
+private theorem residues_mono (Q : ℕ) {a b : ℕ} (hab : a ≤ b) :
+    residues a Q ⊆ residues b Q := by
+  intro u hu
+  obtain ⟨hi, hc⟩ := Finset.mem_filter.mp hu
+  obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
+  exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hl, hr.trans hab⟩, hc⟩
+
+/-- All residual weights are strictly positive. Equal total weight of two
+nested supports therefore forces equality of the actual supports. -/
+theorem mass_eq_iff_residues_eq (Q a b : ℕ) :
+    mass Q a = mass Q b ↔ residues a Q = residues b Q := by
+  rw [mass_sum_residues, mass_sum_residues]
+  have aux : ∀ i j : ℕ, i ≤ j →
+      (∑ u ∈ residues i Q, (u.totient : ℝ)) =
+        (∑ u ∈ residues j Q, (u.totient : ℝ)) →
+      residues i Q = residues j Q := by
+    intro i j hij he
+    have hs := residues_mono Q hij
+    apply Finset.ext
+    intro u
+    refine ⟨fun hu => hs hu, ?_⟩
+    intro hu
+    by_contra hn
+    have hp : 0 < u := (Finset.mem_Icc.mp (Finset.mem_filter.mp hu).1).1
+    have ht : 0 < (u.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hp
+    have hsub : insert u (residues i Q) ⊆ residues j Q :=
+      Finset.insert_subset_iff.mpr ⟨hu, hs⟩
+    have hle : (∑ v ∈ insert u (residues i Q), (v.totient : ℝ)) ≤
+        ∑ v ∈ residues j Q, (v.totient : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (by intros; positivity)
+    rw [Finset.sum_insert hn, he] at hle
+    exact (lt_add_of_pos_left _ ht).not_ge hle
+  constructor
+  · intro he
+    rcases le_total a b with h | h
+    · exact aux a b h he
+    · exact (aux b a h he.symm).symm
+  · intro he
+    rw [he]
+
+theorem periodCoherence_symm (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) : periodCoherence C x y = periodCoherence C y x := by
+  unfold periodCoherence
+  rw [compressed_physical C hB, reduced_eq_marginal C.distinct]
+  simp only [marginal, Matrix.of_apply, entry, max_comm, mul_comm]
+
+private theorem ordered_coherence_one (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hxy : period p q r x ≤ period p q r y)
+    (hy : period p q r y ≤ B) :
+    periodCoherence C x y = 1 ↔
+      residues (B / period p q r x) (modulus p q r) =
+      residues (B / period p q r y) (modulus p q r) := by
+  have hu := residual_mass_pos (modulus p q r) (period_pos C.distinct x) (hxy.trans hy)
+  have hv := residual_mass_pos (modulus p q r) (period_pos C.distinct y) hy
+  rw [periodCoherence_eq C hB x y hxy hy, ← mass_eq_iff_residues_eq]
+  constructor
+  · intro he
+    have ht := Real.sq_sqrt (div_pos hv hu).le
+    rw [he, one_pow] at ht
+    exact ((div_eq_one_iff_eq hu.ne').mp ht.symm).symm
+  · intro he
+    rw [← he, div_self hu.ne', Real.sqrt_one]
+
+/-- The classes to identify before recovering the path can be read from
+the measured coherences alone, without a prior order on the labels. -/
+theorem periodCoherence_one_iff (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hx : period p q r x ≤ B) (hy : period p q r y ≤ B) :
+    periodCoherence C x y = 1 ↔
+      residues (B / period p q r x) (modulus p q r) =
+      residues (B / period p q r y) (modulus p q r) := by
+  rcases le_total (period p q r x) (period p q r y) with h | h
+  · exact ordered_coherence_one C hB x y h hy
+  · rw [periodCoherence_symm C hB x y, ordered_coherence_one C hB y x h hx]
+    exact eq_comm
+
+#print axioms mass_eq_iff_residues_eq
+#print axioms periodCoherence_symm
+#print axioms periodCoherence_one_iff
+
 end
 
 end CRT

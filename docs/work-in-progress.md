@@ -24,7 +24,7 @@ Can we recover a distance from the observed quantum state alone, and does that d
 
 ### 2.2. Intermediate results
 
-**Evidence boundary.** The established Lean input is `SieveThreshold.CRT.physical_prime_marginal_bound` in [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean). It gives a positive lower bound of order (log B)^(s−1)/B for every nontrivial split. A vanishing lower bound alone cannot prove convergence. The following calculations come from the research note and await independent review and formal verification. The first Lean implementation awaits compilation and kernel replay.
+**Evidence boundary.** The established Lean input is `SieveThreshold.CRT.physical_prime_marginal_bound` in [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean). It gives a positive lower bound of order (log B)^(s−1)/B for every nontrivial split. A vanishing lower bound alone cannot prove convergence. The calculations below come from the research note. Only the steps explicitly marked as checked have passed Lean verification in this cycle.
 
 **First verification step — reduction and product (G3, G3a, R2).** Write d = mu with gcd(u,Q) = 1. Put U_m = {u ≥ 1 : mu ≤ B, gcd(u,Q) = 1} and T_m = ∑_{u∈U_m} φ(u). Multiplicativity of the totient factors each amplitude. For m ≤ n, the overlap uses exactly U_n, so the proposed reduction reads
 
@@ -35,7 +35,9 @@ $$
 
 Every support contains 1. In a product of consecutive coherences the middle weight cancels. First connect [the period-coordinate reduction](../PrimeMarginal.lean) to the physical basis and prove this formula from the trace. Arbitrary phases can invalidate the cancellation.
 
-**Lean verification pending.** In [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean), namespace `SieveThreshold.CRT`, `periodCoherence` uses the squared modulus of the compressed physical entry and the two actual populations. For occupied labels, `period_population_pos` addresses positivity, `periodCoherence_eq` gives the square root of the weight ratio and `periodCoherence_mul` states ordered composition. The proposed proofs use `compressed_physical` and `SieveThreshold.reduced_eq_marginal`. No independent comparison has been requested.
+**Lean verification.** The project lead confirmed that GitHub Action #701 passed for [7aaa767](https://github.com/alexodas/TruncatedSieveFlux/commit/7aaa76764065247343e17631824d1f90e719e4fa). In [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean), namespace `SieveThreshold.CRT`, `periodCoherence` uses the squared modulus of the compressed physical entry and the two actual populations. For occupied labels, `period_population_pos` addresses positivity, `periodCoherence_eq` gives the square root of the weight ratio and `periodCoherence_mul` states ordered composition. The checked proofs use `compressed_physical` and `SieveThreshold.reduced_eq_marginal`. No independent comparison has been requested.
+
+**Indistinguishable labels (R1a, R3). Lean verification pending.** In the same module and namespace, `mass_eq_iff_residues_eq` compares the actual sets of positive coprime residual indices. They are nested, and any extra index contributes a strictly positive totient. Using `periodCoherence_symm` and the checked weight ratio, `periodCoherence_one_iff` identifies exactly the occupied pairs with K = 1, in either order. The frame and aligned phases are fixed. This is the identification step before inversion. It does not yet recover adjacency.
 
 **Order (R3).** Equal weights mean identical nested supports. Remove duplicates before inversion. For successive distinct classes put r_j = K(j−1,j). Subtract r_j times the previous normalized external row from row j and divide by √(1−r_j²), using the original rows. The product rule makes the resulting rows orthonormal. The corresponding bidiagonal matrix L satisfies LKLᵀ = I. Thus K⁻¹ = LᵀL has nonzero off-diagonal entries exactly between neighbors. A singleton has no edges.
 
