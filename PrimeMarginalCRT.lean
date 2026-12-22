@@ -852,6 +852,86 @@ theorem periodCoherence_one_iff (C : Chart s p q r) (hB : 0 < B)
 #print axioms periodCoherence_symm
 #print axioms periodCoherence_one_iff
 
+/-! ## Recovering neighbors from coherence without choosing a length scale -/
+
+private theorem ordered_coherence_pos (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hxy : period p q r x ≤ period p q r y)
+    (hy : period p q r y ≤ B) : 0 < periodCoherence C x y := by
+  rw [periodCoherence_eq C hB x y hxy hy]
+  exact Real.sqrt_pos.2 (div_pos
+    (residual_mass_pos _ (period_pos C.distinct y) hy)
+    (residual_mass_pos _ (period_pos C.distinct x) (hxy.trans hy)))
+
+/-- Two possible middle points force a repeated coherence class. -/
+private theorem repeated_class {a b c : ℝ} (hb : 0 < b) (hc : 0 < c)
+    (h : a * b = c) (k : a * c = b) : a = 1 := by
+  apply mul_right_cancel₀ (add_pos hb hc).ne'
+  rw [mul_add, h, k, one_mul, add_comm c b]
+
+/-- Orient just the two endpoints for the proof. A third occupied label
+outside both endpoint classes factors their coherence exactly when it lies
+strictly between their periods. The test itself uses only three entries. -/
+theorem periodCoherence_between_iff (C : Chart s p q r) (hB : 0 < B)
+    (x y z : Labels B J) (hxz : period p q r x ≤ period p q r z)
+    (hy : period p q r y ≤ B) (hz : period p q r z ≤ B)
+    (hxy : periodCoherence C x y ≠ 1) (hyz : periodCoherence C y z ≠ 1) :
+    periodCoherence C x y * periodCoherence C y z = periodCoherence C x z ↔
+      period p q r x < period p q r y ∧ period p q r y < period p q r z := by
+  constructor
+  · intro he
+    have hp := ordered_coherence_pos C hB x z hxz hz
+    constructor
+    · by_contra! h
+      have hk := periodCoherence_mul C hB y x z h hxz hz
+      rw [periodCoherence_symm C hB y x] at hk
+      exact hxy (repeated_class (ordered_coherence_pos C hB y z (h.trans hxz) hz) hp he hk)
+    · by_contra! h
+      have hk := periodCoherence_mul C hB x z y hxz h hy
+      rw [periodCoherence_symm C hB z y, mul_comm] at hk
+      rw [mul_comm] at he
+      exact hyz (repeated_class (ordered_coherence_pos C hB x y (hxz.trans h) hy) hp he hk)
+  · rintro ⟨hl, hr⟩
+    exact periodCoherence_mul C hB x y z hl.le hr.le hz
+
+/-- On a supplied set of occupied labels, this predicate needs only K.
+Ignore all representatives of either endpoint class in the search. -/
+def coherenceNeighbors {ι : Type} (K : ι → ι → ℝ) (active : ι → Prop) (x z : ι) : Prop :=
+  K x z ≠ 1 ∧ ∀ y, active y → K x y ≠ 1 → K y z ≠ 1 → K x y * K y z ≠ K x z
+
+/-- Coherence alone detects consecutive distinct classes. The right side
+uses arithmetic data only, including the actual residual supports. -/
+theorem coherenceNeighbors_iff (C : Chart s p q r) (hB : 0 < B)
+    (x z : Labels B J) (hxz : period p q r x ≤ period p q r z)
+    (hz : period p q r z ≤ B) :
+    let U := fun t : Labels B J => residues (B / period p q r t) (modulus p q r)
+    coherenceNeighbors (periodCoherence C) (fun t => period p q r t ≤ B) x z ↔
+      U x ≠ U z ∧ ∀ y, period p q r x < period p q r y →
+        period p q r y < period p q r z → U x = U y ∨ U y = U z := by
+  dsimp only [coherenceNeighbors]
+  have hx := hxz.trans hz
+  rw [not_congr (periodCoherence_one_iff C hB x z hx hz)]
+  constructor
+  · rintro ⟨hne, hn⟩
+    refine ⟨hne, ?_⟩
+    intro y hl hr
+    have hy := hr.le.trans hz
+    by_cases h : periodCoherence C x y = 1
+    · exact Or.inl ((periodCoherence_one_iff C hB x y hx hy).mp h)
+    · right
+      apply (periodCoherence_one_iff C hB y z hy hz).mp
+      by_contra k
+      exact hn y hy h k (periodCoherence_mul C hB x y z hl.le hr.le hz)
+  · rintro ⟨hne, hn⟩
+    refine ⟨hne, ?_⟩
+    intro y hy hxy hyz he
+    obtain ⟨hl, hr⟩ := (periodCoherence_between_iff C hB x y z hxz hy hz hxy hyz).mp he
+    rcases hn y hl hr with h | h
+    · exact hxy ((periodCoherence_one_iff C hB x y hx hy).mpr h)
+    · exact hyz ((periodCoherence_one_iff C hB y z hy hz).mpr h)
+
+#print axioms periodCoherence_between_iff
+#print axioms coherenceNeighbors_iff
+
 end
 
 end CRT
