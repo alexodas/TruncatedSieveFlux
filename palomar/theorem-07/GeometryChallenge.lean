@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 
-public section
+@[expose] public section
 
 /-! Read the selected theorem at the end. Its definitions below reconstruct the state,
 the observed coordinates, the geometry and the infinite-space convergence test. -/
@@ -152,7 +152,7 @@ noncomputable def cutoffSectorLabels (B : ℕ) :
   exact Finset.univ.filter (fun k => sectorPeriod (cutoffDimension B) k ≤ B)
 
 /-- The total arithmetic multiplicity retained by the cutoff. -/
-@[expose] def cutoffTotientWeight (B : ℕ) : ℕ :=
+def cutoffTotientWeight (B : ℕ) : ℕ :=
   ∑ d ∈ Finset.Icc 1 B, Nat.totient d
 
 /-- The actual spectral projector, retaining only eigenvalues whose
@@ -417,6 +417,10 @@ def embeddedMarginal (B p q : ℕ) (r : J → ℕ) :=
 end CRT
 end
 end GeometrySpec.Model
+
+end
+
+public section
 
 namespace TruncatedSieveFluxGeometryComparator
 open GeometrySpec.Model GeometrySpec.Model.CRT Filter
