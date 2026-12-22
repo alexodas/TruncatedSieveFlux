@@ -2892,18 +2892,27 @@ private theorem amplitude_sqrt_bound (c : ℝ) (hc : 0 ≤ c) (m : ℕ) (hm : 0 
   refine mul_le_mul_of_nonneg_left (ht.trans ?_) hc
   rw [mul_comm, ← div_eq_mul_inv, le_div_iff₀ (Real.sqrt_pos.mpr hm'), Real.mul_self_sqrt hm'.le]
 
+set_option maxHeartbeats 600000 in
+theorem limitAmplitude_summable {I : Type} [Fintype I] (P : I → ℕ)
+    (hp : ∀ i, 1 < P i) (Q : ℕ) :
+    Summable (fun x => limitAmplitude Q (fullPeriod P x)) := by
+  let c := Real.sqrt (∏ k ∈ Q.primeFactors, ((k : ℝ) / ((k : ℝ) + 1)))
+  have hb (m : ℕ) (hm : 0 < m) :
+      limitAmplitude Q m ≤ c * (Real.sqrt (m : ℝ))⁻¹ := by
+    unfold limitAmplitude
+    exact amplitude_sqrt_bound c (Real.sqrt_nonneg _) m hm
+  exact Summable.of_nonneg_of_le
+    (fun x => (limitAmplitude_pos Q (fullPeriod P x) (fullPeriod_pos P hp x)).le)
+    (fun x => hb (fullPeriod P x) (fullPeriod_pos P hp x))
+    ((fullPeriod_summable P hp).mul_left c)
+
 theorem phaseEnvelope_summable (hd : DistinctPrimes p q r) :
     Summable (phaseEnvelope p q r) := by
-  let P := primes p q r
-  let Q := modulus p q r
-  let c := Real.sqrt (∏ k ∈ Q.primeFactors, ((k : ℝ) / ((k : ℝ) + 1)))
-  let a := fun x => limitAmplitude Q (fullPeriod P x)
-  have hp : ∀ i, 1 < P i := fun i => (hd.prime i).one_lt
-  have ha : 0 ≤ a := fun x => (limitAmplitude_pos Q _ (fullPeriod_pos P hp x)).le
-  have hs : Summable a := by
-    refine Summable.of_nonneg_of_le (fun x => ha x) ?_ ((fullPeriod_summable P hp).mul_left c)
-    intro x
-    exact amplitude_sqrt_bound c (Real.sqrt_nonneg _) _ (fullPeriod_pos P hp x)
+  have hp : ∀ i, 1 < primes p q r i := fun i => (hd.prime i).one_lt
+  have hs := limitAmplitude_summable (primes p q r) hp (modulus p q r)
+  have ha : 0 ≤ (fun x => limitAmplitude (modulus p q r) (fullPeriod (primes p q r) x)) :=
+    fun x => (limitAmplitude_pos _ _ (fullPeriod_pos _ hp x)).le
+  unfold phaseEnvelope
   exact hs.mul_of_nonneg hs ha ha
 
 theorem phaseMixture_bound (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
