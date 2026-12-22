@@ -1837,7 +1837,7 @@ theorem fullPeriod_summable (P : I → ℕ) (hp : ∀ i, 1 < P i) :
       Finset.sum_le_sum_of_subset_of_nonneg sub
         (fun x _ _ => Finset.prod_nonneg fun i _ => hw i (x i))
     _ = ∏ i, ∑ k ∈ t i, w i k := (Finset.prod_univ_sum t w).symm
-    _ ≤ _ := Finset.prod_le_prod (fun i _ => Finset.sum_nonneg fun k _ => hw i k)
+    _ ≤ _ := Finset.prod_le_prod₀ (fun i _ => Finset.sum_nonneg fun k _ => hw i k)
       (fun i _ => (hs i).sum_le_tsum (t i) (fun k _ => hw i k))
 
 private theorem envelope_factor (c : ℝ) (hc : 0 ≤ c) (m n : ℕ)
@@ -1854,7 +1854,7 @@ private theorem envelope_factor (c : ℝ) (hc : 0 ≤ c) (m n : ℕ)
   refine hd.trans (le_of_eq ?_)
   have ha := Real.sqrt_pos.2 hm'
   have hb := Real.sqrt_pos.2 hn'
-  field_simp <;> ring
+  field_simp
 
 /-- Absolute convergence of the matrix error on all exponent pairs at once.
 This concerns the period kernel, before passage to an operator norm. -/
