@@ -3026,6 +3026,81 @@ theorem phaseMixture_absolute_error (hd : DistinctPrimes p q r) :
 #print axioms phaseMixture_absolute_error
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {J : Type} [Fintype J] [DecidableEq J] {p q : ℕ} {r : J → ℕ}
+
+theorem phaseMixture_terms (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
+    (hv : v ∈ convexHull ℝ (Set.range (phaseKernel p q r))) :
+    Summable (fun z => ‖kernelTerm v z‖) := by
+  simp only [kernelTerm_norm]
+  exact Summable.of_nonneg_of_le (fun z => norm_nonneg _)
+    (phaseMixture_bound hd hv) (phaseEnvelope_summable hd)
+
+/-- Synthesis preserves convex combinations on the summable kernels. -/
+theorem phaseMixture_operator_mem (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
+    (hv : v ∈ convexHull ℝ (Set.range (phaseKernel p q r))) :
+    kernelOperator v ∈ convexHull ℝ (Set.range (fun t => kernelOperator (phaseKernel p q r t))) := by
+  let C := convexHull ℝ (Set.range (fun t => kernelOperator (phaseKernel p q r t)))
+  have hC : Convex ℝ C := convex_convexHull ℝ _
+  let S := {w : ExponentPair J → ℂ | ∃ T ∈ C, HasSum (kernelTerm w) T}
+  have hc : Convex ℝ S := by
+    rintro x ⟨X, hX, hx⟩ y ⟨Y, hY, hy⟩ a b ha hb hab
+    refine ⟨a • X + b • Y, hC hX hY ha hb hab, ?_⟩
+    have he : kernelTerm (a • x + b • y) =
+        fun z => a • kernelTerm x z + b • kernelTerm y z := by
+      funext z
+      simp only [kernelTerm, Pi.add_apply, Pi.smul_apply, add_smul, smul_assoc]
+    rw [he]
+    exact (hx.const_smul a).add (hy.const_smul b)
+  have hi : Set.range (phaseKernel p q r) ⊆ S := by
+    rintro _ ⟨t, rfl⟩
+    have ht : phaseKernel p q r t ∈ convexHull ℝ (Set.range (phaseKernel p q r)) :=
+      subset_convexHull ℝ _ ⟨t, rfl⟩
+    exact ⟨kernelOperator (phaseKernel p q r t), subset_convexHull ℝ _ ⟨t, rfl⟩,
+      (phaseMixture_terms hd ht).of_norm.hasSum⟩
+  obtain ⟨T, hT, hs⟩ := convexHull_min hi hc hv
+  unfold kernelOperator
+  rw [hs.tsum_eq]
+  exact hT
+
+/-- Finite convex mixtures of phase operators converge in nuclear norm.
+Every difference has an explicit nuclear representation. -/
+theorem phaseMixture_nuclearNorm_tendsto (hd : DistinctPrimes p q r) :
+    ∃ T : ℕ → (ExponentHilbert J →L[ℂ] ExponentHilbert J),
+      (∀ B, T B ∈ convexHull ℝ (Set.range (fun t => kernelOperator (phaseKernel p q r t)))) ∧
+      (∀ B, (nuclearCosts (T B - kernelOperator (limitKernel p q r))).Nonempty) ∧
+      Tendsto (fun B => nuclearNorm (T B - kernelOperator (limitKernel p q r))) atTop (𝓝 0) := by
+  obtain ⟨v, hv, hs, ht⟩ := phaseMixture_absolute_error hd
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  have hl : Summable (fun z => ‖kernelTerm (limitKernel p q r) z‖) := by
+    simp only [kernelTerm_norm, limitKernel, Complex.norm_real, Real.norm_eq_abs]
+    exact (fullPeriod_limit_and_error (primes p q r) (fun i => (hd.prime i).one_lt) _ hQ).1
+  have hw (B : ℕ) : (∑' z, ‖v B z - limitKernel p q r z‖) ∈
+      nuclearCosts (kernelOperator (v B) - kernelOperator (limitKernel p q r)) := by
+    have ha := phaseMixture_terms hd (hv B)
+    have he : kernelOperator (v B) - kernelOperator (limitKernel p q r) =
+        kernelOperator (v B - limitKernel p q r) := by
+      unfold kernelOperator
+      rw [← ha.of_norm.tsum_sub hl.of_norm]
+      simp only [kernelTerm, Pi.sub_apply, sub_smul]
+    rw [he]
+    have hdif : Summable (fun z => ‖kernelTerm (v B - limitKernel p q r) z‖) := by
+      simp only [kernelTerm_norm, Pi.sub_apply]
+      exact hs B
+    simpa only [kernelTerm_norm, Pi.sub_apply] using kernelCost_mem _ hdif
+  refine ⟨fun B => kernelOperator (v B), fun B => phaseMixture_operator_mem hd (hv B),
+    fun B => ⟨_, hw B⟩, ?_⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
+  · exact Eventually.of_forall fun B => (norm_nonneg _).trans (nuclearNorm_bounds (hw B)).1
+  exact Eventually.of_forall fun B => (nuclearNorm_bounds (hw B)).2
+
+#print axioms phaseMixture_nuclearNorm_tendsto
+end
+
 end CRT
 end
 end SieveThreshold
