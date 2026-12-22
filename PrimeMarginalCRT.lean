@@ -1,6 +1,7 @@
 module
 
 public import PrimeMarginal
+public import ArithmeticQuantumResearch
 public import QuantumRegisterResearch
 import all QuantumRegisterResearch
 
@@ -1275,6 +1276,85 @@ theorem universal_length_on_periods (f : ℝ → ℝ)
 #print axioms periodCoherence_distance
 #print axioms periodCoherence_range
 #print axioms universal_length_on_periods
+end
+
+/-! ## Fixed periods as the cutoff grows -/
+
+section
+open Filter
+open scoped Topology
+open TruncatedSieveFlux.ArithmeticQuantum
+
+/-- Cancel the common density only after checking that it is positive. -/
+theorem residual_mass_ratio_tendsto (Q m n : ℕ) (hQ : 0 < Q)
+    (hm : 0 < m) (hn : 0 < n) :
+    Tendsto (fun B : ℕ => mass Q (B / n) / mass Q (B / m))
+      atTop (𝓝 (((m : ℝ) / n)^2)) := by
+  let c : ℝ := ∏ p ∈ Q.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))
+  have hc : 0 < c := by
+    apply Finset.prod_pos
+    intro p hp
+    have hp0 : 0 < p := (Nat.mem_primeFactors.mp hp).1.pos
+    positivity
+  have normLimit (a : ℕ) (ha : 0 < a) :
+      Tendsto (fun B : ℕ => mass Q (B / a) / mass 1 B)
+        atTop (𝓝 (c / (a : ℝ)^2)) := by
+    have h := restrictedTotientSum_ratio_tendsto Q a hQ ha
+    rw [restrictedTotientRatioLimit_eq_prime_product Q a hQ] at h
+    simpa only [mass, restrictedTotientSum, c] using h
+  have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have h := (normLimit n hn).div (normLimit m hm)
+    (show c / (m : ℝ)^2 ≠ 0 by positivity)
+  have he : c / (n : ℝ)^2 / (c / (m : ℝ)^2) = ((m : ℝ) / n)^2 := by
+    field_simp <;> ring
+  rw [he] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop m] with B hB
+  have hd : 0 < mass 1 B := lt_of_lt_of_le zero_lt_one (mass_lower 1 (hm.trans_le hB))
+  have hd' := residual_mass_pos Q hm hB
+  change mass Q (B / n) / mass 1 B / (mass Q (B / m) / mass 1 B) =
+    mass Q (B / n) / mass Q (B / m)
+  field_simp <;> ring
+
+/-- The arithmetic expression is total even before the periods fit.
+Only its eventual values enter the physical limit. -/
+theorem residual_coherence_tendsto (Q m n : ℕ) (hQ : 0 < Q)
+    (hm : 0 < m) (hn : 0 < n) :
+    Tendsto (fun B : ℕ => Real.sqrt (mass Q (B / n) / mass Q (B / m)))
+      atTop (𝓝 ((m : ℝ) / n)) := by
+  have h := (residual_mass_ratio_tendsto Q m n hQ hm hn).sqrt
+  rw [Real.sqrt_sq (show 0 ≤ (m : ℝ) / n by positivity)] at h
+  exact h
+
+/-- A fixed pair may be represented in different physical spaces as B grows.
+No global choice of a chart at small cutoffs is required. -/
+theorem physical_coherence_distance_tendsto {J : Type} [Fintype J] [DecidableEq J]
+    (p q : ℕ) (r : J → ℕ) (m n : ℕ) (hQ : 0 < modulus p q r)
+    (hm : 0 < m) (hmn : m ≤ n) (K : ℕ → ℝ)
+    (hK : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r)
+      (x y : Labels B J), period p q r x = m ∧ period p q r y = n ∧
+        K B = periodCoherence C x y) :
+    Tendsto K atTop (𝓝 ((m : ℝ) / n)) ∧
+    Tendsto (fun B => -Real.log (K B)) atTop
+      (𝓝 (Real.log (n : ℝ) - Real.log (m : ℝ))) := by
+  have hn := hm.trans_le hmn
+  have hk : Tendsto K atTop (𝓝 ((m : ℝ) / n)) := by
+    apply (residual_coherence_tendsto _ m n hQ hm hn).congr'
+    filter_upwards [hK, eventually_ge_atTop n] with B h hB
+    obtain ⟨s, C, x, y, hx, hy, he⟩ := h
+    have hxy : period p q r x ≤ period p q r y := by rw [hx, hy]; exact hmn
+    have hyB : period p q r y ≤ B := hy.le.trans hB
+    rw [he, periodCoherence_eq C (hn.trans_le hB) x y hxy hyB, hx, hy]
+  refine ⟨hk, ?_⟩
+  have hl := (hk.log (show (m : ℝ) / n ≠ 0 by positivity)).neg
+  rw [Real.log_div (by positivity : (m : ℝ) ≠ 0) (by positivity : (n : ℝ) ≠ 0),
+    neg_sub] at hl
+  exact hl
+
+#print axioms residual_mass_ratio_tendsto
+#print axioms residual_coherence_tendsto
+#print axioms physical_coherence_distance_tendsto
 end
 
 end CRT
