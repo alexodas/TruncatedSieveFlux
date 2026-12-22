@@ -1,6 +1,9 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Probability.Distributions.Cauchy
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
@@ -2670,6 +2673,79 @@ theorem sharedPhaseCoeff_pair (hd : DistinctPrimes p q r) (t : ℝ)
 
 #print axioms sharedPhaseCoeff_eq
 #print axioms sharedPhaseCoeff_pair
+end
+
+section
+open MeasureTheory Set TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped ComplexConjugate
+
+/-- The probability-law input needed for the common phase average. -/
+def radialPhaseLaw (μ : Measure ℝ) : Prop :=
+  ∀ u : ℝ, (∫ t : ℝ, Complex.exp (↑(t * u) * Complex.I) ∂μ) =
+    (Real.exp (-|u|) : ℂ)
+
+theorem sharedPhase_average {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r) {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (hμ : radialPhaseLaw μ) (x y : Option (Option J) → ℕ) :
+    (∫ t : ℝ, sharedPhaseCoeff p q r t x * conj (sharedPhaseCoeff p q r t y) ∂μ) =
+      limitKernel p q r (x, y) := by
+  simp_rw [sharedPhaseCoeff_pair hd]
+  unfold radialPhaseLaw at hμ
+  rw [integral_const_mul, hμ _]
+  have hp := fullPeriod_pos (primes p q r) (fun i => (hd.prime i).one_lt)
+  change _ = (limitingEntry (modulus p q r) (fullPeriod (primes p q r) x)
+    (fullPeriod (primes p q r) y) : ℂ)
+  rw [limitingEntry_radial _ _ _ (hp x) (hp y), Complex.ofReal_mul, Complex.ofReal_mul]
+
+/-- Unscaled Fourier integral of the radial profile, split at the origin. -/
+theorem radial_fourier_integral (u : ℝ) :
+    (∫ x : ℝ, Complex.exp (↑(x * u) * Complex.I) * (Real.exp (-|x|) : ℂ)) =
+      2 / (1 + (u : ℂ)^2) := by
+  let a : ℂ := 1 + u * Complex.I
+  let b : ℂ := -1 + u * Complex.I
+  have ha : 0 < a.re := by simp [a]
+  have hb : b.re < 0 := by simp [b]
+  let f := fun x : ℝ => Complex.exp (↑(x * u) * Complex.I) * (Real.exp (-|x|) : ℂ)
+  have hl : EqOn f (fun x : ℝ => Complex.exp (a * x)) (Iic 0) := by
+    intro x hx
+    unfold f a
+    rw [abs_of_nonpos (show x ≤ 0 from hx), neg_neg, Complex.ofReal_exp,
+      ← Complex.exp_add]
+    push_cast
+    congr 1
+    ring
+  have hr : EqOn f (fun x : ℝ => Complex.exp (b * x)) (Ioi 0) := by
+    intro x hx
+    unfold f b
+    rw [abs_of_pos (show 0 < x from hx), Complex.ofReal_exp, ← Complex.exp_add]
+    push_cast
+    congr 1
+    ring
+  have il : IntegrableOn f (Iic 0) :=
+    (integrableOn_exp_mul_complex_Iic ha 0).congr_fun hl.symm measurableSet_Iic
+  have ir : IntegrableOn f (Ioi 0) :=
+    (integrableOn_exp_mul_complex_Ioi hb 0).congr_fun hr.symm measurableSet_Ioi
+  have hd : Disjoint (Iic (0 : ℝ)) (Ioi 0) := Set.disjoint_left.mpr
+    (fun _ hx hy => not_lt_of_ge hx hy)
+  have hu := setIntegral_union hd measurableSet_Ioi il ir
+  rw [Iic_union_Ioi, setIntegral_univ, setIntegral_congr_fun measurableSet_Iic hl,
+    setIntegral_congr_fun measurableSet_Ioi hr, integral_exp_mul_complex_Iic ha,
+    integral_exp_mul_complex_Ioi hb] at hu
+  change (∫ x, f x) = _
+  rw [hu]
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
+  have ha0 : a ≠ 0 := fun h => by simp [h] at ha
+  have hb0 : b ≠ 0 := fun h => by simp [h] at hb
+  have hc : 1 + (u : ℂ)^2 = -(a * b) := by
+    unfold a b
+    linear_combination (u : ℂ)^2 * Complex.I_sq
+  rw [hc]
+  field_simp
+  unfold a b
+  ring
+
+#print axioms sharedPhase_average
+#print axioms radial_fourier_integral
 end
 
 end CRT
