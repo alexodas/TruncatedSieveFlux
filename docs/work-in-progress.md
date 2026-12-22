@@ -4,10 +4,52 @@
 
 ### 2.1. Current research target
 
-No new research target has been designated. The previous result is consolidated in [§1.1.6](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) with its [complete proof](prime-marginal-details.md) and [verification record](building-and-verification.md#prime-marginal-candidate).
+**[M013](research-roadmap.md#m013--emergent-logarithmic-geometry) — Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States**
+
+Can we recover a distance from the observed quantum state alone, and does that distance survive when the state approaches a mixture of product states?
+
+**Starting point.** The previous result is consolidated in [§1.1.6](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) with its [complete proof](prime-marginal-details.md) and [verification record](building-and-verification.md#prime-marginal-candidate).
+
+**Scope.** Fix a set P of s ≥ 2 primes, Q their product and an integer cutoff B ≥ max P. Use the positive amplitudes √(φ(d)/D(B)) for 1 ≤ d ≤ B, where D(B) sums those totients. Trace out all prime registers outside P. Use the aligned local period basis throughout. Labels m have prime factors only in P and include 1. At finite cutoff keep m ≤ B.
+
+**Proposed theorem.** Establish all three conclusions below. They remain research objectives pending verification.
+
+1. **Finite geometry.** Derive normalized coherence K from the physical marginal. Prove K(i,k) = K(i,j)K(j,k) for i ≤ j ≤ k. Identify labels with K = 1. Recover the path of distinct classes up to reversal from K alone, before choosing a distance.
+2. **Scale and limit.** Require one continuous, nonnegative, nonzero function on (0,1] that converts ordered compositions to sums at every cutoff. Prove it equals −λ log for some λ > 0. In units λ = 1, show that d = −log K tends to |log m − log n| for each fixed pair.
+3. **Separable limit.** Embed the local period sectors into fixed exponent spaces by zero extension. Prove convergence in the full trace norm to a fully separable state with the same limiting normalized coherences. Test the proposed upper bound O_P((1 + log B)^(2s)/B). The core conclusion requires convergence. Optimality is separate.
+
+**Research basis.** Alessandro Odasso designated the geometry programme described in *Geometria emergente nei registri primi*, revision 8, G2–G7, R1a–R1b, R2–R4 and R9. The protected-code problem in R1c requires an additional channel construction and remains outside this target.
+
+**Prior work and significance.** [Nabben on Green matrices](https://doi.org/10.1137/S0895479899365732) provides context for inverse sparsity. [Holevo, Shirokov and Werner](https://arxiv.org/abs/quant-ph/0504204) treat separability in infinite dimensions. The logarithmic functional equation and the Cauchy characteristic function are standard. The contribution to assess is their joint arithmetic realization, including quantitative control of the physical marginal. Scientific priority remains open.
 
 ### 2.2. Intermediate results
 
-No intermediate results await consolidation. The [previous working record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5874896f5e8da2e26b0fb341ddc966f7ca43b01/docs/work-in-progress.md) remains available.
+**Evidence boundary.** The established Lean input is `SieveThreshold.CRT.physical_prime_marginal_bound` in [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean). It gives a positive lower bound of order (log B)^(s−1)/B for every nontrivial split. A vanishing lower bound alone cannot prove convergence. The following calculations come from the research note and await independent review and formal verification. No new Lean declarations are claimed.
+
+**First verification step — reduction and product (G3, G3a, R2).** Write d = mu with gcd(u,Q) = 1. Put U_m = {u ≥ 1 : mu ≤ B, gcd(u,Q) = 1} and T_m = ∑_{u∈U_m} φ(u). Multiplicativity of the totient factors each amplitude. For m ≤ n, the overlap uses exactly U_n, so the proposed reduction reads
+
+$$
+\rho_B(m,n)=\frac{\sqrt{\varphi(m)\varphi(n)}\,T_n}{D(B)},\qquad
+K_B(m,n)=\frac{|\rho_B(m,n)|}{\sqrt{\rho_B(m,m)\rho_B(n,n)}}=\sqrt{T_n/T_m}.
+$$
+
+Every support contains 1. In a product of consecutive coherences the middle weight cancels. First connect [the period-coordinate reduction](../PrimeMarginal.lean) to the physical basis and prove this formula from the trace. Arbitrary phases can invalidate the cancellation.
+
+**Order (R3).** Equal weights mean identical nested supports. Remove duplicates before inversion. For successive distinct classes put r_j = K(j−1,j). Subtract r_j times the previous normalized external row from row j and divide by √(1−r_j²), using the original rows. The product rule makes the resulting rows orthonormal. The corresponding bidiagonal matrix L satisfies LKLᵀ = I. Thus K⁻¹ = LᵀL has nonzero off-diagonal entries exactly between neighbors. A singleton has no edges.
+
+**Rigidity (G3b, G4).** First use the restricted totient estimate to obtain K_B(m,n) → m/n for fixed m ≤ n. Ratios generated by two distinct primes are dense because their logarithms have irrational ratio. The chain ac ≤ bc ≤ bd realizes the two limiting ratios a/b and c/d simultaneously. Continuity extends additivity to all factors. Applying the continuous additive equation to t ↦ f(exp(−t)) fixes the scale. At finite B the coordinate is ½ log(T_1/T_m). A single cutoff cannot establish uniqueness.
+
+**Limit (G6, G7).** For each p let the local amplitude at exponent j be √[p φ(p^j)/((p+1)p^(2j))] times exp(itj log p). Average the product states over one shared standard Cauchy variable t. Its characteristic function gives the candidate entries
+
+$$
+\rho_\infty(m,n)=\left(\prod_{p\in P}\frac{p}{p+1}\right)
+\frac{\sqrt{\varphi(m)\varphi(n)}}{\max(m,n)^2}.
+$$
+
+Normalization recovers min(m,n)/max(m,n). Prove membership in the trace-norm closed convex hull of product states via finite approximations. Bound the total absolute entry error inside the cutoff and the omitted tail separately. Entrywise convergence alone is insufficient.
+
+**Regression check (R1d).** For P = {2,3,5} and labels 8,9 the weight pairs at B = 30,56,63 are (1,1), (7,1), (7,7). Thus K² takes the values 1, 1/7, 1. The finite distances need not vary monotonically.
+
+The [previous working record](https://github.com/alexodas/TruncatedSieveFlux/blob/d5874896f5e8da2e26b0fb341ddc966f7ca43b01/docs/work-in-progress.md) remains available.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
