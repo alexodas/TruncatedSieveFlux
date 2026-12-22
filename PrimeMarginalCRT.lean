@@ -2574,6 +2574,53 @@ theorem limitAmplitude_registers {J : Type} [Fintype J] {p q : ℕ} {r : J → �
 #print axioms limitAmplitude_registers
 end
 
+section
+
+theorem localAmplitude_sq_zero (p : ℕ) :
+    localAmplitude p 0 ^ 2 = (p : ℝ) / (p + 1) := by
+  simpa [localAmplitude] using
+    Real.sq_sqrt (show 0 ≤ (p : ℝ) / (p + 1) by positivity)
+
+/-- Above the vacuum the probability weights form a geometric progression. -/
+theorem localAmplitude_sq_succ {p : ℕ} (hp : p.Prime) (j : ℕ) :
+    localAmplitude p (j + 1) ^ 2 =
+      ((p : ℝ) - 1) / ((p + 1) * (p : ℝ)) * ((p : ℝ)⁻¹) ^ j := by
+  have hp0 : 0 < (p : ℝ) := by exact_mod_cast hp.pos
+  unfold localAmplitude
+  rw [div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
+    Nat.totient_prime_pow_succ hp, Nat.cast_mul, Nat.cast_sub hp.one_lt.le,
+    Nat.cast_one, Nat.cast_pow, Nat.cast_pow, pow_succ (p : ℝ) j, inv_pow]
+  field_simp <;> ring
+
+theorem localAmplitude_normalized {p : ℕ} (hp : p.Prime) :
+    HasSum (fun j : ℕ => localAmplitude p j ^ 2) 1 := by
+  have hp1 : 1 < (p : ℝ) := by exact_mod_cast hp.one_lt
+  have hp0 : 0 < (p : ℝ) := by linarith
+  have hi : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hp1
+  have hg := (hasSum_geometric_of_lt_one (by positivity : 0 ≤ (p : ℝ)⁻¹) hi).mul_left
+    (((p : ℝ) - 1) / ((p + 1) * (p : ℝ)))
+  rw [← hasSum_nat_add_iff' 1, Finset.sum_range_one, localAmplitude_sq_zero]
+  simp only [localAmplitude_sq_succ hp]
+  have he : 1 - (p : ℝ) / (p + 1) =
+      ((p : ℝ) - 1) / ((p + 1) * (p : ℝ)) * (1 - (p : ℝ)⁻¹)⁻¹ := by
+    rw [← div_eq_mul_inv, eq_div_iff (sub_pos.mpr hi).ne']
+    field_simp <;> ring
+  rw [he]
+  exact hg
+
+/-- All registers will use the same real phase parameter t. -/
+def localPhaseCoeff (p : ℕ) (t : ℝ) (j : ℕ) : ℂ :=
+  (localAmplitude p j : ℂ) * Complex.exp (↑(t * j * Real.log (p : ℝ)) * Complex.I)
+
+theorem localPhaseCoeff_normalized {p : ℕ} (hp : p.Prime) (t : ℝ) :
+    HasSum (fun j : ℕ => ‖localPhaseCoeff p t j‖ ^ 2) 1 := by
+  simp only [localPhaseCoeff, norm_mul, Complex.norm_exp_ofReal_mul_I,
+    mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  exact localAmplitude_normalized hp
+
+#print axioms localPhaseCoeff_normalized
+end
+
 end CRT
 end
 end SieveThreshold
