@@ -695,6 +695,80 @@ theorem physical_prime_marginal_bound (hB : 0 < B) (s : Observed B)
 
 end
 
+/-! ## Normalized coherence of the physical marginal in the period frame -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] [DecidableEq J] {r : J → ℕ}
+variable {s : Observed B}
+
+/-- Normalize the squared modulus by the two populations before taking the
+square root. The theorems below restrict both labels to the occupied support. -/
+def periodCoherence (C : Chart s p q r) (x y : Labels B J) : ℝ :=
+  let A := compress (frame C) (physical s)
+  Real.sqrt (Complex.normSq (A x y) / ((A x x).re * (A y y).re))
+
+theorem residual_mass_pos (Q : ℕ) {m : ℕ} (hm : 0 < m) (hmB : m ≤ B) :
+    0 < mass Q (B / m) :=
+  lt_of_lt_of_le zero_lt_one (mass_lower Q (Nat.div_pos hmB hm))
+
+theorem period_population_pos (C : Chart s p q r) (hB : 0 < B)
+    (x : Labels B J) (hx : period p q r x ≤ B) :
+    0 < ((compress (frame C) (physical s)) x x).re := by
+  rw [compressed_physical C hB, reduced_eq_marginal C.distinct]
+  simp only [marginal, Matrix.of_apply, Complex.ofReal_re, diag_entry]
+  have hm := period_pos C.distinct x
+  exact div_pos (mul_pos (by exact_mod_cast Nat.totient_pos.mpr hm)
+    (residual_mass_pos _ hm hx)) (lt_of_lt_of_le zero_lt_one (mass_lower 1 hB))
+
+private theorem entry_ratio {Q m n : ℕ} (hB : 0 < B) (hm : 0 < m)
+    (hmn : m ≤ n) (hnB : n ≤ B) :
+    entry B Q m n ^ 2 / (entry B Q m m * entry B Q n n) =
+      mass Q (B / n) / mass Q (B / m) := by
+  have hn := lt_of_lt_of_le hm hmn
+  have ha : 0 < (m.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hm
+  have hb : 0 < (n.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn
+  have hd : 0 < mass 1 B := lt_of_lt_of_le zero_lt_one (mass_lower 1 hB)
+  have hu := residual_mass_pos Q hm (hmn.trans hnB)
+  have hv := residual_mass_pos Q hn hnB
+  rw [diag_entry, diag_entry]
+  unfold entry
+  rw [max_eq_right hmn, div_pow, mul_pow, Real.sq_sqrt (mul_pos ha hb).le]
+  field_simp <;> ring
+
+/-- The residual weight ratio follows from the actual physical partial trace. -/
+theorem periodCoherence_eq (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hxy : period p q r x ≤ period p q r y)
+    (hy : period p q r y ≤ B) :
+    periodCoherence C x y =
+      Real.sqrt (mass (modulus p q r) (B / period p q r y) /
+        mass (modulus p q r) (B / period p q r x)) := by
+  unfold periodCoherence
+  rw [compressed_physical C hB, reduced_eq_marginal C.distinct]
+  simp only [marginal, Matrix.of_apply, Complex.normSq_apply, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, add_zero]
+  simpa only [pow_two] using congrArg Real.sqrt
+    (entry_ratio (Q := modulus p q r) hB (period_pos C.distinct x) hxy hy)
+
+/-- Ordered composition is exact at finite cutoff, including repeated labels. -/
+theorem periodCoherence_mul (C : Chart s p q r) (hB : 0 < B)
+    (x y z : Labels B J) (hxy : period p q r x ≤ period p q r y)
+    (hyz : period p q r y ≤ period p q r z) (hz : period p q r z ≤ B) :
+    periodCoherence C x y * periodCoherence C y z = periodCoherence C x z := by
+  have hu := residual_mass_pos (modulus p q r) (period_pos C.distinct x)
+    (hxy.trans (hyz.trans hz))
+  have hv := residual_mass_pos (modulus p q r) (period_pos C.distinct y) (hyz.trans hz)
+  rw [periodCoherence_eq C hB x y hxy (hyz.trans hz),
+    periodCoherence_eq C hB y z hyz hz, periodCoherence_eq C hB x z (hxy.trans hyz) hz,
+    ← Real.sqrt_mul (div_pos hv hu).le]
+  congr 1
+  field_simp <;> ring
+
+#print axioms period_population_pos
+#print axioms periodCoherence_eq
+#print axioms periodCoherence_mul
+
+end
+
 end CRT
 end
 end SieveThreshold
