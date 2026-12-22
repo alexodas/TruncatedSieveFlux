@@ -2217,6 +2217,86 @@ theorem physical_extended_error_control {p q : ℕ} {r : J → ℕ}
 #print axioms physical_extended_error_control
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology Classical
+variable {J : Type} [Fintype J] [DecidableEq J] {B n : ℕ}
+
+/-- A finite principal section can include indices beyond the physical cutoff. -/
+def errorSection (p q : ℕ) (r : J → ℕ) (A : Matrix (Labels B J) (Labels B J) ℂ)
+    (e : Fin n ↪ (Option (Option J) → ℕ)) : Matrix (Fin n) (Fin n) ℂ :=
+  Matrix.of fun i j => extendLabels A (e i, e j) -
+    (limitingEntry (modulus p q r) (fullPeriod (primes p q r) (e i))
+      (fullPeriod (primes p q r) (e j)) : ℂ)
+
+theorem errorSection_hermitian (p q : ℕ) (r : J → ℕ)
+    {A : Matrix (Labels B J) (Labels B J) ℂ} (ha : A.IsHermitian)
+    (e : Fin n ↪ (Option (Option J) → ℕ)) :
+    (errorSection p q r A e).IsHermitian := by
+  apply IsHermitian.ext
+  intro i j
+  have he : star (extendLabels A (e j, e i)) = extendLabels A (e i, e j) := by
+    by_cases hi : e i ∈ Set.range (labelExponents B J)
+    · by_cases hj : e j ∈ Set.range (labelExponents B J)
+      · have hh := congrArg (fun M : Matrix (Labels B J) (Labels B J) ℂ =>
+          M (Classical.choose hi) (Classical.choose hj)) ha.eq
+        simpa [extendLabels, hi, hj, Matrix.conjTranspose_apply] using hh
+      · simp [extendLabels, hj]
+    · simp [extendLabels, hi]
+  simp only [errorSection, Matrix.of_apply, star_sub, he]
+  simp [limitingEntry, mul_comm, max_comm]
+
+/-- Supremum over all finite coordinate sections. Bounds below establish
+boundedness whenever the absolute entry error is summable. -/
+def sectionTraceSup (p q : ℕ) (r : J → ℕ)
+    {A : Matrix (Labels B J) (Labels B J) ℂ} (ha : A.IsHermitian) : ℝ :=
+  sSup (insert 0 {t : ℝ | ∃ (m : ℕ) (e : Fin m ↪ (Option (Option J) → ℕ)),
+    t = traceNorm (errorSection_hermitian p q r ha e)})
+
+theorem sectionTraceSup_bounds (p q : ℕ) (r : J → ℕ)
+    {A : Matrix (Labels B J) (Labels B J) ℂ} (ha : A.IsHermitian)
+    (hs : Summable (extendedError p q r A)) :
+    0 ≤ sectionTraceSup p q r ha ∧
+    sectionTraceSup p q r ha ≤ ∑' z, extendedError p q r A z := by
+  let S := insert 0 {t : ℝ | ∃ (m : ℕ) (e : Fin m ↪ (Option (Option J) → ℕ)),
+    t = traceNorm (errorSection_hermitian p q r ha e)}
+  have hz : (0 : ℝ) ∈ S := Set.mem_insert _ _
+  have hu : ∀ t ∈ S, t ≤ ∑' z, extendedError p q r A z := by
+    intro t ht
+    rcases Set.mem_insert_iff.mp ht with h | ⟨m, e, h⟩
+    · rw [h]
+      exact tsum_nonneg fun z => norm_nonneg _
+    rw [h]
+    refine (traceNorm_le_entry_sum (errorSection_hermitian p q r ha e)).trans ?_
+    let g := fun z : Fin m × Fin m => (e z.1, e z.2)
+    have hg : Function.Injective g := by
+      intro x y he
+      exact Prod.ext (e.injective (congrArg Prod.fst he))
+        (e.injective (congrArg Prod.snd he))
+    have hb := hs.sum_le_tsum (Finset.univ.image g) (fun z _ => norm_nonneg _)
+    rw [Finset.sum_image hg.injOn, Fintype.sum_prod_type] at hb
+    exact hb
+  have hbd : BddAbove S := ⟨_, hu⟩
+  have hne : S.Nonempty := ⟨0, hz⟩
+  exact ⟨le_csSup hbd hz, csSup_le hne hu⟩
+
+theorem physical_sectionTraceSup_tendsto {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r)
+    (A : ∀ B : ℕ, Matrix (Labels B J) (Labels B J) ℂ)
+    (ha : ∀ B, (A B).IsHermitian)
+    (hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      A B = compress (frame C) (physical s)) :
+    Tendsto (fun B => sectionTraceSup p q r (ha B)) atTop (𝓝 0) := by
+  obtain ⟨hs, ht⟩ := physical_extended_error_control hd A hc
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
+  · filter_upwards [hs] with B hB
+    exact (sectionTraceSup_bounds p q r (ha B) hB).1
+  filter_upwards [hs] with B hB
+  exact (sectionTraceSup_bounds p q r (ha B) hB).2
+
+#print axioms physical_sectionTraceSup_tendsto
+end
+
 end CRT
 end
 end SieveThreshold
