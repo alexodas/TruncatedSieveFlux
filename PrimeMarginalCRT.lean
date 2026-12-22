@@ -3,6 +3,7 @@ module
 public import PrimeMarginal
 public import ArithmeticQuantumResearch
 public import QuantumRegisterResearch
+import all ArithmeticQuantumResearch
 import all QuantumRegisterResearch
 
 /-!
