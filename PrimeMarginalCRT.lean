@@ -1626,6 +1626,94 @@ theorem twoPrime_ratio_between (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
 #print axioms twoPrime_ratio_between
 end
 
+/-! ## Rigidity from physical tests alone -/
+
+section
+open Filter
+open scoped Topology
+variable {J : Type} [Fintype J] [DecidableEq J] {p q : ℕ} {r : J → ℕ}
+
+/-- An admissible factor together with its arithmetic witnesses. -/
+def ratioTestSet (p q : ℕ) : Set ℝ :=
+  {u | u ∈ Set.Ioc (0 : ℝ) 1 ∧ ∃ a b : ℕ, twoPrimePeriod p q a ∧
+    twoPrimePeriod p q b ∧ a ≤ b ∧ u = (a : ℝ) / b}
+
+theorem ratioTestSet_approx (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    {u : ℝ} (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
+    ∃ U : ℕ → ℝ, (∀ i, U i ∈ ratioTestSet p q) ∧ Tendsto U atTop (𝓝 u) := by
+  suffices hh : u ∈ closure (ratioTestSet p q) from mem_closure_iff_seq_limit.mp hh
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  have hpos : 0 < u := hu.1
+  have hl : 0 < max (u / 2) (u - ε) :=
+    lt_of_lt_of_le (half_pos hpos) (le_max_left _ _)
+  have hr : max (u / 2) (u - ε) < u :=
+    max_lt_iff.mpr ⟨half_lt_self hpos, sub_lt_self _ hε⟩
+  obtain ⟨a,b,ha,hb,hab,lo,hi⟩ := twoPrime_ratio_between hp hq hne hl hr hu.2
+  have hnear := lt_of_le_of_lt (le_max_right (u / 2) (u - ε)) lo
+  refine ⟨(a : ℝ) / b, ⟨⟨hl.trans lo, hi.le.trans hu.2⟩, a,b,ha,hb,hab,rfl⟩, ?_⟩
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+/-- Two approximating sequences use the same pair of primes. At each
+index the joint representation theorem supplies the physical ratio law. -/
+theorem physical_additivity_extends (h : DistinctPrimes p q r)
+    (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (ha : additiveOnPhysicalChains p q r f) :
+    ∀ u v : ℝ, 0 < u → u ≤ 1 → 0 < v → v ≤ 1 → f (u*v) = f u + f v := by
+  have hp : p.Prime := h.prime none
+  have hq : q.Prime := h.prime (some none)
+  have hne : p ≠ q := by
+    intro he
+    have hi : primes p q r none = primes p q r (some none) := he
+    have hbad := h.inj hi
+    cases hbad
+  intro u v hu hu1 hv hv1
+  obtain ⟨U, hU, tu⟩ := ratioTestSet_approx hp hq hne (u := u) ⟨hu,hu1⟩
+  obtain ⟨V, hV, tv⟩ := ratioTestSet_approx hp hq hne (u := v) ⟨hv,hv1⟩
+  refine coherence_additive_limit f hf U V u v ⟨hu,hu1⟩ ⟨hv,hv1⟩ tu tv ?_
+  apply Filter.Eventually.of_forall
+  intro i
+  obtain ⟨hui,a,b,ha',hb',hab,eu⟩ := hU i
+  obtain ⟨hvi,c,d,hc',hd',hcd,ev⟩ := hV i
+  refine ⟨hui, hvi, ?_⟩
+  rw [eu, ev]
+  exact twoPrime_ratio_additivity h f hf ha ha' hb' hc' hd' hab hcd
+
+/-- A common continuous nonnegative length that is nonzero somewhere
+and additive on ordered physical triples must be logarithmic. -/
+theorem physical_length_rigidity (h : DistinctPrimes p q r)
+    (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (hn : ∀ u : ℝ, 0 < u → u ≤ 1 → 0 ≤ f u)
+    (hne : ∃ u : ℝ, 0 < u ∧ u ≤ 1 ∧ f u ≠ 0)
+    (ha : additiveOnPhysicalChains p q r f) :
+    ∃ c : ℝ, 0 < c ∧ ∀ u : ℝ, 0 < u → u ≤ 1 → f u = -c * Real.log u :=
+  coherence_length_rigidity f hn (physical_additivity_extends h f hf ha) hne
+
+/-- The same length unit applies to every occupied pair at every cutoff. -/
+theorem physical_radial_geometry (h : DistinctPrimes p q r)
+    (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (hn : ∀ u : ℝ, 0 < u → u ≤ 1 → 0 ≤ f u)
+    (hne : ∃ u : ℝ, 0 < u ∧ u ≤ 1 ∧ f u ≠ 0)
+    (ha : additiveOnPhysicalChains p q r f) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (B : ℕ) (s : Observed B) (C : Chart s p q r),
+      0 < B → ∀ x y : Labels B J, period p q r x ≤ B → period p q r y ≤ B →
+      f (periodCoherence C x y) = c *
+        |radialCoordinate B (modulus p q r) (period p q r x) -
+         radialCoordinate B (modulus p q r) (period p q r y)| := by
+  obtain ⟨c, hc, hform⟩ := physical_length_rigidity h f hf hn hne ha
+  refine ⟨c, hc, ?_⟩
+  intro B s C hB x y hx hy
+  obtain ⟨hp, hu⟩ := periodCoherence_range C hB x y hx hy
+  rw [hform _ hp hu, ← periodCoherence_distance C hB x y hx hy]
+  ring
+
+#print axioms ratioTestSet_approx
+#print axioms physical_additivity_extends
+#print axioms physical_length_rigidity
+#print axioms physical_radial_geometry
+end
+
 end CRT
 end
 end SieveThreshold
