@@ -1567,7 +1567,8 @@ private theorem positive_multiple {x t : ℝ} (hx : 0 < x)
   rw [zsmul_eq_mul] at hi
   have he : (i.natAbs : ℝ) * |t| = x := by
     have hab : (i.natAbs : ℝ) = |(i : ℝ)| := by
-      exact_mod_cast Int.natCast_natAbs i
+      have hcast := congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_natAbs i)
+      simpa only [Int.cast_natCast, Int.cast_abs] using hcast
     rw [hab, ← abs_mul, hi, abs_of_pos hx]
   refine ⟨i.natAbs, Nat.pos_of_ne_zero ?_, he⟩
   intro hz
