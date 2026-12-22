@@ -1035,6 +1035,85 @@ theorem coherence_order_up_to_reversal (e : Labels B J) (he : A e)
 #print axioms coherenceEndpoint_iff
 #print axioms coherence_order_up_to_reversal
 
+/-! ## Removing the representative and endpoint assumptions -/
+
+/-- A selection described entirely by the occupied labels and the kernel. -/
+def coherenceSelection {ι : Type} (K : ι → ι → ℝ) (active A : ι → Prop) : Prop :=
+  (∀ x, A x → active x) ∧
+  (∀ x y, A x → A y → x ≠ y → K x y ≠ 1) ∧
+  (∀ x, active x → ∃ y, A y ∧ K x y = 1)
+
+include hB in
+theorem occupied_period_exists : ∃ x : Labels B J, period p q r x ≤ B := by
+  let z : Fin (2*B+2) := ⟨0, by omega⟩
+  refine ⟨(z, z, fun _ => z), ?_⟩
+  simpa [period, z] using (show 1 ≤ B from hB)
+
+include hB in
+/-- Select once per unit-coherence neighborhood. Equal neighborhoods are
+given the same representative, independently of any choice of orientation. -/
+theorem coherenceSelection_exists :
+    ∃ R, coherenceSelection (periodCoherence C) (fun x => period p q r x ≤ B) R := by
+  classical
+  let I := Labels B J
+  let active : I → Prop := fun x => period p q r x ≤ B
+  let K := periodCoherence C
+  let fiber : I → Set I := fun x => {y | active y ∧ K x y = 1}
+  obtain ⟨z, _⟩ := occupied_period_exists (p := p) (q := q) (r := r) hB
+  let pick : Set I → I := fun S => if h : S.Nonempty then Classical.choose h else z
+  have same (x y : I) (hx : active x) (hy : active y) (hk : K x y = 1) :
+      fiber x = fiber y := by
+    have hu := (periodCoherence_one_iff C hB x y hx hy).mp hk
+    apply Set.ext
+    intro t
+    change (active t ∧ periodCoherence C x t = 1) ↔
+      (active t ∧ periodCoherence C y t = 1)
+    by_cases ht : active t
+    · rw [periodCoherence_one_iff C hB x t hx ht, periodCoherence_one_iff C hB y t hy ht, hu]
+    · simp [ht]
+  let R : I → Prop := fun x => active x ∧ pick (fiber x) = x
+  refine ⟨R, fun _ hx => hx.1, ?_, ?_⟩
+  · intro x y hx hy hne hk
+    exact hne (hx.2.symm.trans ((congrArg pick (same x y hx.1 hy.1 hk)).trans hy.2))
+  · intro x hx
+    have hn : (fiber x).Nonempty :=
+      ⟨x, hx, (periodCoherence_one_iff C hB x x hx hx).mpr rfl⟩
+    have hp : pick (fiber x) ∈ fiber x := by
+      unfold pick
+      rw [dif_pos hn]
+      exact Classical.choose_spec hn
+    obtain ⟨hy, hk⟩ := (show active (pick (fiber x)) ∧ K x (pick (fiber x)) = 1 from hp)
+    exact ⟨pick (fiber x), ⟨hy, congrArg pick (same x _ hx hy hk).symm⟩, hk⟩
+
+include hB in
+/-- Every complete selection has an endpoint, and every detected endpoint
+recovers one consistent orientation on the entire selection. -/
+theorem coherence_reconstruction
+    (hs : coherenceSelection (periodCoherence C) (fun x => period p q r x ≤ B) A) :
+    (∃ e, A e ∧ coherenceEndpoint (periodCoherence C) A e) ∧
+    ∀ e, A e → coherenceEndpoint (periodCoherence C) A e →
+      (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+        period p q r x < period p q r y)) ∨
+      (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+        period p q r y < period p q r x)) := by
+  classical
+  obtain ⟨hf, hd, hc⟩ := hs
+  constructor
+  · obtain ⟨z, hz⟩ := occupied_period_exists (p := p) (q := q) (r := r) hB
+    obtain ⟨y, hy, _⟩ := hc z hz
+    let S := Finset.univ.filter A
+    have hn : S.Nonempty := ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩⟩
+    obtain ⟨e, he, hm⟩ := Finset.exists_min_image S (period p q r) hn
+    have ha : A e := (Finset.mem_filter.mp he).2
+    refine ⟨e, ha, (coherenceEndpoint_iff C hB A hf hd e ha).mpr (Or.inl ?_)⟩
+    intro x hx
+    exact hm x (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩)
+  · intro e he hend
+    exact coherence_order_up_to_reversal C hB A hf hd e he hend
+
+#print axioms coherenceSelection_exists
+#print axioms coherence_reconstruction
+
 end
 
 end CRT
