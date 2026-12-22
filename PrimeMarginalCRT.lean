@@ -909,10 +909,10 @@ theorem coherenceNeighbors_iff (C : Chart s p q r) (hB : 0 < B)
         period p q r y < period p q r z → U x = U y ∨ U y = U z := by
   dsimp only [coherenceNeighbors]
   have hx := hxz.trans hz
-  rw [not_congr (periodCoherence_one_iff C hB x z hx hz)]
+  have hclass := periodCoherence_one_iff C hB x z hx hz
   constructor
   · rintro ⟨hne, hn⟩
-    refine ⟨hne, ?_⟩
+    refine ⟨fun he => hne (hclass.mpr he), ?_⟩
     intro y hl hr
     have hy := hr.le.trans hz
     by_cases h : periodCoherence C x y = 1
@@ -922,7 +922,7 @@ theorem coherenceNeighbors_iff (C : Chart s p q r) (hB : 0 < B)
       by_contra k
       exact hn y hy h k (periodCoherence_mul C hB x y z hl.le hr.le hz)
   · rintro ⟨hne, hn⟩
-    refine ⟨hne, ?_⟩
+    refine ⟨fun he => hne (hclass.mp he), ?_⟩
     intro y hy hxy hyz he
     obtain ⟨hl, hr⟩ := (periodCoherence_between_iff C hB x y z hxz hy hz hxy hyz).mp he
     rcases hn y hl hr with h | h
