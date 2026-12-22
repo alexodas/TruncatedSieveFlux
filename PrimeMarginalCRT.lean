@@ -2010,6 +2010,63 @@ theorem fullPeriod_section_traceNorm_tendsto
 #print axioms fullPeriod_section_traceNorm_tendsto
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+/-- Forget the bounds on the exponents without identifying distinct labels. -/
+def labelExponents (B : ℕ) (K : Type) : Labels B K ↪ (Option (Option K) → ℕ) where
+  toFun := expAt
+  inj' := by
+    intro x y he
+    exact Prod.ext (Fin.ext (congrFun he none))
+      (Prod.ext (Fin.ext (congrFun he (some none)))
+        (funext fun i => Fin.ext (congrFun he (some (some i)))))
+
+/-- Restriction of the limiting kernel to the current box, without renormalization. -/
+def limitingSection (B p q : ℕ) (r : J → ℕ) : Matrix (Labels B J) (Labels B J) ℂ :=
+  Matrix.of fun x y =>
+    (limitingEntry (modulus p q r) (period p q r x) (period p q r y) : ℂ)
+
+theorem limitingSection_hermitian (B p q : ℕ) (r : J → ℕ) :
+    (limitingSection B p q r).IsHermitian := by
+  apply IsHermitian.ext
+  intro i j
+  simp [limitingSection, limitingEntry, mul_comm, max_comm]
+
+/-- Compare the compressed physical marginal with the growing box of the limit.
+The chart is needed only once the cutoff contains the observed primes. -/
+theorem physical_section_traceNorm_tendsto {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r)
+    (A : ∀ B : ℕ, Matrix (Labels B J) (Labels B J) ℂ)
+    (ha : ∀ B, (A B).IsHermitian)
+    (hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      A B = compress (frame C) (physical s)) :
+    Tendsto (fun B => traceNorm ((ha B).sub (limitingSection_hermitian B p q r)))
+      atTop (𝓝 0) := by
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  refine fullPeriod_section_traceNorm_tendsto (primes p q r)
+    (fun i => (hd.prime i).one_lt) (modulus p q r) hQ
+    (J := fun B => Labels B J) (fun B => labelExponents B J)
+    (fun B => A B - limitingSection B p q r)
+    (fun B => (ha B).sub (limitingSection_hermitian B p q r)) ?_
+  filter_upwards [hc, eventually_gt_atTop (0 : ℕ)] with B hC hB
+  obtain ⟨s, C, he⟩ := hC
+  intro x y
+  have ep (z : Labels B J) :
+      fullPeriod (primes p q r) (labelExponents B J z) = period p q r z := by
+    rw [product_period]
+    rfl
+  rw [ep x, ep y, he, compressed_physical C hB, reduced_eq_marginal C.distinct]
+  simp only [Matrix.sub_apply, marginal, limitingSection, Matrix.of_apply,
+    ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, le_refl]
+
+#print axioms physical_section_traceNorm_tendsto
+end
+
 end CRT
 end
 end SieveThreshold
