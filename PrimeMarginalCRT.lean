@@ -2872,6 +2872,72 @@ theorem finite_phase_mixture (hd : DistinctPrimes p q r) (z : K → ExponentPair
 #print axioms finite_phase_mixture
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology ComplexConjugate
+variable {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+
+def phaseKernel (p q : ℕ) (r : J → ℕ) (t : ℝ) (z : ExponentPair J) : ℂ :=
+  sharedPhaseCoeff p q r t z.1 * conj (sharedPhaseCoeff p q r t z.2)
+
+def phaseEnvelope (p q : ℕ) (r : J → ℕ) (z : ExponentPair J) : ℝ :=
+  limitAmplitude (modulus p q r) (fullPeriod (primes p q r) z.1) *
+  limitAmplitude (modulus p q r) (fullPeriod (primes p q r) z.2)
+
+theorem phaseEnvelope_summable (hd : DistinctPrimes p q r) :
+    Summable (phaseEnvelope p q r) := by
+  let P := primes p q r
+  let Q := modulus p q r
+  let c := Real.sqrt (∏ k ∈ Q.primeFactors, ((k : ℝ) / ((k : ℝ) + 1)))
+  let a := fun x => limitAmplitude Q (fullPeriod P x)
+  have hp : ∀ i, 1 < P i := fun i => (hd.prime i).one_lt
+  have ha : 0 ≤ a := fun x => (limitAmplitude_pos Q _ (fullPeriod_pos P hp x)).le
+  have hs : Summable a := by
+    refine Summable.of_nonneg_of_le (fun x => ha x) ?_ ((fullPeriod_summable P hp).mul_left c)
+    intro x
+    let m := fullPeriod P x
+    have hm : 0 < (m : ℝ) := by exact_mod_cast fullPeriod_pos P hp x
+    have h := Real.sqrt_le_sqrt (show (m.totient : ℝ) ≤ m by exact_mod_cast Nat.totient_le m)
+    change c * Real.sqrt (m.totient : ℝ) / (m : ℝ) ≤ c * (Real.sqrt (m : ℝ))⁻¹
+    rw [div_le_iff₀ hm]
+    calc
+      _ ≤ c * Real.sqrt (m : ℝ) := mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _)
+      _ = _ := by
+        have hpos := Real.sqrt_pos.mpr hm
+        rw [mul_assoc]
+        congr 1
+        symm
+        exact (inv_mul_eq_iff₀ hpos.ne').2 (Real.mul_self_sqrt hm.le).symm
+  exact hs.mul_of_nonneg hs ha ha
+
+theorem phaseMixture_bound (hd : DistinctPrimes p q r) {v : ExponentPair J → ℂ}
+    (hv : v ∈ convexHull ℝ (Set.range (phaseKernel p q r))) (z : ExponentPair J) :
+    ‖v z‖ ≤ phaseEnvelope p q r z := by
+  let S := {w : ExponentPair J → ℂ | ‖w z‖ ≤ phaseEnvelope p q r z}
+  have hc : Convex ℝ S := by
+    intro x hx y hy a b ha hb hab
+    change ‖a • x z + b • y z‖ ≤ phaseEnvelope p q r z
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+    change ‖x z‖ ≤ phaseEnvelope p q r z at hx
+    change ‖y z‖ ≤ phaseEnvelope p q r z at hy
+    have h := add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
+    rwa [← add_mul, hab, one_mul] at h
+  have hi : Set.range (phaseKernel p q r) ⊆ S := by
+    rintro _ ⟨t, rfl⟩
+    change ‖phaseKernel p q r t z‖ ≤ phaseEnvelope p q r z
+    have hp := fullPeriod_pos (primes p q r) (fun i => (hd.prime i).one_lt)
+    simp only [phaseKernel, sharedPhaseCoeff_pair hd, norm_mul,
+      Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_of_nonneg (limitAmplitude_pos (modulus p q r) _ (hp z.1)).le,
+      Real.norm_of_nonneg (limitAmplitude_pos (modulus p q r) _ (hp z.2)).le,
+      phaseEnvelope, le_refl]
+  exact convexHull_min hi hc hv
+
+#print axioms phaseEnvelope_summable
+#print axioms phaseMixture_bound
+end
+
 end CRT
 end
 end SieveThreshold
