@@ -1714,6 +1714,76 @@ theorem physical_radial_geometry (h : DistinctPrimes p q r)
 #print axioms physical_radial_geometry
 end
 
+/-! ## The limiting matrix in period coordinates -/
+
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+
+/-- Scalar kernel on positive periods. The observed register space uses
+only periods supported on the primes dividing Q. -/
+def limitingEntry (Q m n : ℕ) : ℝ :=
+  Real.sqrt ((m.totient : ℝ) * n.totient) *
+    ((∏ p ∈ Q.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) / ((max m n : ℕ) : ℝ)^2)
+
+theorem entry_tendsto_limitingEntry (Q m n : ℕ) (hQ : 0 < Q) (hm : 0 < m) :
+    Tendsto (fun B : ℕ => entry B Q m n) atTop (𝓝 (limitingEntry Q m n)) := by
+  have ht := restrictedTotientSum_ratio_tendsto Q (max m n) hQ (hm.trans_le (le_max_left _ _))
+  rw [restrictedTotientRatioLimit_eq_prime_product Q _ hQ] at ht
+  have hc : Tendsto (fun _ : ℕ => Real.sqrt ((m.totient : ℝ) * n.totient)) atTop
+      (𝓝 (Real.sqrt ((m.totient : ℝ) * n.totient))) := tendsto_const_nhds
+  simpa only [entry, limitingEntry, mass, restrictedTotientSum, mul_div_assoc] using hc.mul ht
+
+/-- Matrix elements are taken in the physical period frame, with the
+chart and labels allowed to vary with the cutoff. -/
+theorem physical_entry_tendsto {J : Type} [Fintype J] [DecidableEq J]
+    (p q : ℕ) (r : J → ℕ) (m n : ℕ) (hQ : 0 < modulus p q r) (hm : 0 < m)
+    (a : ℕ → ℂ)
+    (ha : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r)
+      (x y : Labels B J), period p q r x = m ∧ period p q r y = n ∧
+        a B = compress (frame C) (physical s) x y) :
+    Tendsto a atTop (𝓝 (limitingEntry (modulus p q r) m n : ℂ)) := by
+  have ht := entry_tendsto_limitingEntry _ m n hQ hm
+  have hc : Tendsto (fun B => (entry B (modulus p q r) m n : ℂ)) atTop
+      (𝓝 (limitingEntry (modulus p q r) m n : ℂ)) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp ht
+  apply hc.congr'
+  filter_upwards [ha, eventually_gt_atTop (0 : ℕ)] with B h hB
+  obtain ⟨s,C,x,y,hx,hy,he⟩ := h
+  rw [he, compressed_physical C hB, reduced_eq_marginal C.distinct]
+  simp only [marginal, Matrix.of_apply, hx, hy]
+
+/-- One cutoff threshold works simultaneously for the whole matrix. -/
+theorem entry_uniform_envelope :
+    ∀ᶠ B : ℕ in atTop, ∀ Q m n : ℕ, 0 < m →
+      |entry B Q m n| ≤ (4 / squarefreeDensity 1) / (max m n : ℕ) := by
+  filter_upwards [restrictedTotientSum_ratio_eventually_le] with B hB
+  intro Q m n hm
+  have hk : 0 < max m n := hm.trans_le (le_max_left _ _)
+  have hk' : (0 : ℝ) < (max m n : ℕ) := by exact_mod_cast hk
+  have h₁ : (m.totient : ℝ) ≤ (max m n : ℕ) := by
+    exact_mod_cast (Nat.totient_le m).trans (le_max_left m n)
+  have h₂ : (n.totient : ℝ) ≤ (max m n : ℕ) := by
+    exact_mod_cast (Nat.totient_le n).trans (le_max_right m n)
+  have hs : Real.sqrt ((m.totient : ℝ) * n.totient) ≤ (max m n : ℕ) := by
+    have h := Real.sqrt_le_sqrt (mul_le_mul h₁ h₂ (by positivity) hk'.le)
+    rw [Real.sqrt_mul_self hk'.le] at h
+    exact h
+  have hr := hB Q (max m n) hk
+  change 0 ≤ mass Q (B / max m n) / mass 1 B ∧
+    mass Q (B / max m n) / mass 1 B ≤ (4 / squarefreeDensity 1) /
+      ((max m n : ℕ) : ℝ)^2 at hr
+  rw [entry, mul_div_assoc, abs_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) hr.1)]
+  refine (mul_le_mul hs hr.2 hr.1 hk'.le).trans ?_
+  have hd := density_one_pos
+  apply le_of_eq
+  field_simp <;> ring
+
+#print axioms entry_tendsto_limitingEntry
+#print axioms physical_entry_tendsto
+#print axioms entry_uniform_envelope
+end
+
 end CRT
 end
 end SieveThreshold
