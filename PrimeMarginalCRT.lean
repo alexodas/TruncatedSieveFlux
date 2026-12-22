@@ -1,6 +1,8 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Analysis.Fourier.Inversion
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.Tactic.LinearCombination
@@ -2746,6 +2748,72 @@ theorem radial_fourier_integral (u : ℝ) :
 
 #print axioms sharedPhase_average
 #print axioms radial_fourier_integral
+end
+
+section
+open MeasureTheory ProbabilityTheory
+open scoped FourierTransform Real ComplexConjugate
+
+/-- Scaling by 2π matches Mathlib's Fourier convention. -/
+def scaledRadial (x : ℝ) : ℂ := Real.exp (-|2 * π * x|)
+
+theorem scaledRadial_integrable : Integrable scaledRadial := by
+  have hi : Integrable (fun x : ℝ => (Real.exp (-|x|) : ℂ)) := by
+    apply Integrable.of_integral_ne_zero
+    have h := radial_fourier_integral 0
+    simp at h
+    rw [h]
+    norm_num
+  exact (integrable_comp_mul_left_iff (fun x : ℝ => (Real.exp (-|x|) : ℂ)) (show 2 * π ≠ 0 by positivity)).2 hi
+
+theorem scaledRadial_fourier (w : ℝ) :
+    𝓕 scaledRadial w = (cauchyPDFReal 0 1 w : ℂ) := by
+  let g := fun x : ℝ => Complex.exp (↑(x * -w) * Complex.I) * (Real.exp (-|x|) : ℂ)
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  have he (v : ℝ) : -2 * π * v * w = 2 * π * v * -w := by ring
+  simp only [he, smul_eq_mul, scaledRadial]
+  change (∫ v : ℝ, g (2 * π * v)) = _
+  rw [Measure.integral_comp_mul_left, abs_of_pos (by positivity : 0 < (2 * π)⁻¹)]
+  unfold g
+  rw [radial_fourier_integral, Complex.real_smul, cauchyPDFReal_def]
+  simp only [NNReal.coe_one, sub_zero, one_pow, mul_one]
+  push_cast
+  simp only [neg_sq, mul_inv_rev, div_eq_mul_inv]
+  ring
+
+theorem standardCauchy_radialPhaseLaw : radialPhaseLaw (cauchyMeasure 0 1) := by
+  intro u
+  have hF : Integrable (𝓕 scaledRadial) := by
+    simp_rw [show 𝓕 scaledRadial = fun w => (cauchyPDFReal 0 1 w : ℂ) from
+      funext scaledRadial_fourier]
+    exact (integrable_cauchyPDFReal 0 (γ := 1)).ofReal
+  have hc : Continuous scaledRadial := by unfold scaledRadial; fun_prop
+  have hi := scaledRadial_integrable.fourierInv_fourier_eq hF
+    (hc.continuousAt (x := u / (2 * π)))
+  rw [Real.fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul] at hi
+  have hp : 2 * π ≠ 0 := by positivity
+  have he (t : ℝ) : -2 * π * t * -(u / (2 * π)) = t * u := by
+    field_simp <;> ring
+  have hv : scaledRadial (u / (2 * π)) = (Real.exp (-|u|) : ℂ) := by
+    unfold scaledRadial
+    rw [show 2 * π * (u / (2 * π)) = u by field_simp]
+  rw [hv] at hi
+  simp only [he, scaledRadial_fourier, smul_eq_mul] at hi
+  rw [cauchyMeasure_of_scale_ne_zero 0 (one_ne_zero),
+    integral_withDensity_eq_integral_toReal_smul (measurable_cauchyPDF 0 1)
+      (Filter.Eventually.of_forall fun x => by rw [cauchyPDF_def]; exact ENNReal.ofReal_lt_top)]
+  refine Eq.trans (integral_congr_ae ?_) hi
+  filter_upwards with x
+  rw [cauchyPDF_def, ENNReal.toReal_ofReal (cauchyPDF_pos 0 one_ne_zero x).le,
+    Complex.real_smul, mul_comm]
+
+theorem standardCauchy_sharedPhase_average {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r) (x y : Option (Option J) → ℕ) :
+    (∫ t : ℝ, sharedPhaseCoeff p q r t x * conj (sharedPhaseCoeff p q r t y)
+      ∂cauchyMeasure 0 1) = limitKernel p q r (x, y) :=
+  sharedPhase_average hd standardCauchy_radialPhaseLaw x y
+
+#print axioms standardCauchy_sharedPhase_average
 end
 
 end CRT
