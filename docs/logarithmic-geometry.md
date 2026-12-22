@@ -18,7 +18,7 @@ Can we recover a distance from the observed quantum state alone, and does that d
 
 1. **Finite geometry.** Derive normalized coherence K from the physical marginal. Prove K(i,k) = K(i,j)K(j,k) for i ≤ j ≤ k. Identify labels with K = 1. Recover the path of distinct classes up to reversal from K alone, before choosing a distance.
 2. **Scale and limit.** Require one continuous, nonnegative, nonzero function on (0,1] that converts ordered compositions to sums at every cutoff. Prove it equals −λ log for some λ > 0. In units λ = 1, show that d = −log K tends to |log m − log n| for each fixed pair.
-3. **Separable limit.** Embed the local period sectors into fixed exponent spaces by zero extension. Prove convergence in the full trace norm to a fully separable state with the same limiting normalized coherences. Test the proposed upper bound O_P((1 + log B)^(2s)/B). The core conclusion requires convergence. Optimality is separate.
+3. **Separable limit.** Embed the local period sectors into fixed exponent spaces by zero extension. Prove convergence in the nuclear norm to a fully separable state with the same limiting normalized coherences. The remaining question is whether the error satisfies the proposed upper bound O_P((1 + log B)^(2s)/B). The core conclusion requires convergence. Optimality is separate.
 
 **Research basis.** Alessandro Odasso designated the geometry programme described in *Geometria emergente nei registri primi*, revision 8, G2–G7, R1a–R1b, R2–R4 and R9. The protected-code problem in R1c requires an additional channel construction and remains outside this target.
 
@@ -30,10 +30,9 @@ Can we recover a distance from the observed quantum state alone, and does that d
 
 **First verification step — reduction and product (G3, G3a, R2).** Write d = mu with gcd(u,Q) = 1. Put U_m = {u ≥ 1 : mu ≤ B, gcd(u,Q) = 1} and T_m = ∑_{u∈U_m} φ(u). Multiplicativity of the totient factors each amplitude. For m ≤ n, the overlap uses exactly U_n, so the proposed reduction reads
 
-$$
-\rho_B(m,n)=\frac{\sqrt{\varphi(m)\varphi(n)}\,T_n}{D(B)},\qquad
-K_B(m,n)=\frac{|\rho_B(m,n)|}{\sqrt{\rho_B(m,m)\rho_B(n,n)}}=\sqrt{T_n/T_m}.
-$$
+**ρ_B(m,n) = √(φ(m)φ(n)) T_n / D(B)**
+
+**K_B(m,n) = |ρ_B(m,n)| / √(ρ_B(m,m)ρ_B(n,n)) = √(T_n/T_m).**
 
 Every support contains 1. In a product of consecutive coherences the middle weight cancels. First connect [the period-coordinate reduction](../PrimeMarginal.lean) to the physical basis and prove this formula from the trace. Arbitrary phases can invalidate the cancellation.
 
@@ -73,10 +72,7 @@ For m ≤ n, `physical_coherence_distance_tendsto` assumes that the same two per
 
 **Limit (G6, G7).** For each p let the local amplitude at exponent j be √[p φ(p^j)/((p+1)p^(2j))] times exp(itj log p). Average the product states over one shared standard Cauchy variable t. Its characteristic function gives the candidate entries
 
-$$
-\rho_\infty(m,n)=\left(\prod_{p\in P}\frac{p}{p+1}\right)
-\frac{\sqrt{\varphi(m)\varphi(n)}}{\max(m,n)^2}.
-$$
+**ρ∞(m,n) = (∏ over p ∈ P of p/(p+1)) · √(φ(m)φ(n)) / max(m,n)².**
 
 **Entrywise limit and common bound.** The project lead confirmed the successful Lean run for [97aaf24](https://github.com/alexodas/TruncatedSieveFlux/commit/97aaf24ba37b925cfdc83ce0fe714f4d7fa79326). In [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean), namespace `SieveThreshold.CRT`, `limitingEntry` defines the scalar kernel above. The checked `entry_tendsto_limitingEntry` applies the restricted totient ratio limit. The statement `physical_entry_tendsto` transfers this to complex entries in the physical period frame whenever the fixed pair is eventually represented. The checked `entry_uniform_envelope` uses the uniform ratio estimate and √(φ(m)φ(n)) ≤ max(m,n) to bound absolute entries by C/max(m,n), with C = 4 / squarefreeDensity(1) and a single sufficiently large cutoff threshold. This bound needs a summability argument on the restricted period set. It is not summable over all positive integer pairs.
 
@@ -126,7 +122,7 @@ $$
 
 ## Independent comparison
 
-**Independent comparison passed.** The [Mathlib-only Challenge](../palomar/theorem-07/GeometryChallenge.lean) lists the ten conclusions explicitly. The [Solution](../palomar/theorem-07/GeometrySolution.lean) projects them from the checked theorem at [e6bd6a0](https://github.com/alexodas/TruncatedSieveFlux/commit/e6bd6a00c537d7d5bdbbbfb3884b196be5a2a357). [Configuration](../palomar/theorem-07/comparator.json) and [metadata](../palomar/theorem-07/formalization.yaml) select only `TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit`. Candidate compilation and kernel replay passed in Action #747 at [701d44b](https://github.com/alexodas/TruncatedSieveFlux/commit/701d44bf04138ad0a9ebb8df067087a2e03e492d). The comparison job was skipped in that run. Action #748 successfully built both modules but reported a theorem statement mismatch during comparison. The revised candidate uses the same standalone specification in both modules, with explicit chart translations in the Solution. The ten conclusions and the three permitted axioms are unchanged. Action #749 exposed a mismatch in module-private names generated for auxiliary definitions. Both modules now expose the shared specification. [Action #750](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356) at [535a269](https://github.com/alexodas/TruncatedSieveFlux/commit/535a269e08637ead1aca48c1415aaf90e82750cb) passed verification and the [theorem 7 comparison job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356/job/158129533210). The job ran the Comparator and reported `con-ron: accepted 52536 declarations (--verified)`. The targeted command is `bash scripts/check.sh palomar/theorem-07/comparator.json`. The workflow also accepts a geometry-only dispatch with `run_geometry_comparator` and `comparator_only` enabled. No submission or promotion is implied.
+**Independent comparison passed.** The [Mathlib-only Challenge](../palomar/theorem-07/GeometryChallenge.lean) lists the ten conclusions explicitly. The [Solution](../palomar/theorem-07/GeometrySolution.lean) projects them from the checked theorem at [e6bd6a0](https://github.com/alexodas/TruncatedSieveFlux/commit/e6bd6a00c537d7d5bdbbbfb3884b196be5a2a357). [Configuration](../palomar/theorem-07/comparator.json) and [metadata](../palomar/theorem-07/formalization.yaml) select only `TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit`. Candidate compilation and kernel replay passed in Action #747 at [701d44b](https://github.com/alexodas/TruncatedSieveFlux/commit/701d44bf04138ad0a9ebb8df067087a2e03e492d). The comparison job was skipped in that run. Action #748 successfully built both modules but reported a theorem statement mismatch during comparison. The revised candidate uses the same standalone specification in both modules, with explicit chart translations in the Solution. The ten conclusions and the three permitted axioms are unchanged. Action #749 exposed a mismatch in module-private names generated for auxiliary definitions. Both modules now expose the shared specification. [Action #750](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356) at [535a269](https://github.com/alexodas/TruncatedSieveFlux/commit/535a269e08637ead1aca48c1415aaf90e82750cb) passed verification and the [theorem 7 comparison job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356/job/158129533210). The job ran the Comparator and reported `con-ron: accepted 52536 declarations (--verified)`. The targeted command is `bash scripts/check.sh palomar/theorem-07/comparator.json`. The workflow also accepts a geometry-only dispatch with `run_geometry_comparator` and `comparator_only` enabled. The result has since been consolidated in Chapter 1. Registration is separate.
 
 **Regression check (R1d).** For P = {2,3,5} and labels 8,9 the weight pairs at B = 30,56,63 are (1,1), (7,1), (7,7). Thus K² takes the values 1, 1/7, 1. The finite distances need not vary monotonically.
 
