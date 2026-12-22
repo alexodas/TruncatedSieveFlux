@@ -2142,6 +2142,81 @@ theorem omittedEntry_control {p q : ℕ} {r : J → ℕ} (hd : DistinctPrimes p 
 #print axioms omittedEntry_control
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology Classical
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+abbrev ExponentPair (K : Type) :=
+  (Option (Option K) → ℕ) × (Option (Option K) → ℕ)
+
+/-- Extend a matrix by zero outside the image of its two label indices. -/
+def extendLabels {B : ℕ} (A : Matrix (Labels B J) (Labels B J) ℂ)
+    (z : ExponentPair J) : ℂ :=
+  if h : z.1 ∈ Set.range (labelExponents B J) ∧ z.2 ∈ Set.range (labelExponents B J)
+  then A (Classical.choose h.1) (Classical.choose h.2) else 0
+
+def extendedError {B : ℕ} (p q : ℕ) (r : J → ℕ)
+    (A : Matrix (Labels B J) (Labels B J) ℂ) (z : ExponentPair J) : ℝ :=
+  ‖extendLabels A z - (limitingEntry (modulus p q r)
+    (fullPeriod (primes p q r) z.1) (fullPeriod (primes p q r) z.2) : ℂ)‖
+
+/-- Absolute entry error on a single countable index space, including the tail. -/
+theorem physical_extended_error_control {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r)
+    (A : ∀ B : ℕ, Matrix (Labels B J) (Labels B J) ℂ)
+    (hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      A B = compress (frame C) (physical s)) :
+    (∀ᶠ B in atTop, Summable (extendedError p q r (A B))) ∧
+    Tendsto (fun B => ∑' z, extendedError p q r (A B) z) atTop (𝓝 0) := by
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  let E := fun (B : ℕ) (z : ExponentPair J) =>
+    |entry B (modulus p q r) (fullPeriod (primes p q r) z.1)
+      (fullPeriod (primes p q r) z.2) -
+      limitingEntry (modulus p q r) (fullPeriod (primes p q r) z.1)
+        (fullPeriod (primes p q r) z.2)|
+  have hE : (∀ᶠ B in atTop, Summable (E B)) ∧
+      Tendsto (fun B => ∑' z, E B z) atTop (𝓝 0) :=
+    fullPeriod_error_control (primes p q r) (fun i => (hd.prime i).one_lt) _ hQ
+  obtain ⟨hs, ht⟩ := omittedEntry_control hd
+  have hb : ∀ᶠ B in atTop, ∀ z, extendedError p q r (A B) z ≤
+      E B z + omittedEntry B p q r z := by
+    filter_upwards [hc, eventually_gt_atTop (0 : ℕ)] with B hC hB
+    obtain ⟨s, C, he⟩ := hC
+    intro z
+    unfold extendedError extendLabels omittedEntry
+    by_cases hz : z.1 ∈ Set.range (labelExponents B J) ∧ z.2 ∈ Set.range (labelExponents B J)
+    · have ep (x : Option (Option J) → ℕ) (hx : x ∈ Set.range (labelExponents B J)) :
+          period p q r (Classical.choose hx) = fullPeriod (primes p q r) x := by
+        have eq : labelExponents B J (Classical.choose hx) = x := Classical.choose_spec hx
+        rw [product_period]
+        exact congrArg (fullPeriod (primes p q r)) eq
+      rw [dif_pos hz, if_pos hz, add_zero, he, compressed_physical C hB,
+        reduced_eq_marginal C.distinct]
+      unfold marginal
+      rw [Matrix.of_apply, ep _ hz.1, ep _ hz.2]
+      simp only [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, E, le_refl]
+    · rw [dif_neg hz, if_neg hz, zero_sub, norm_neg, Complex.norm_real, Real.norm_eq_abs]
+      exact le_add_of_nonneg_left (abs_nonneg _)
+  have he : ∀ᶠ B in atTop, Summable (extendedError p q r (A B)) := by
+    filter_upwards [hE.1, hb] with B hS h
+    exact Summable.of_nonneg_of_le (fun z => norm_nonneg _) h (hS.add (hs B))
+  refine ⟨he, ?_⟩
+  have hu := hE.2.add ht
+  rw [zero_add] at hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+  · filter_upwards with B
+    exact tsum_nonneg fun z => norm_nonneg _
+  filter_upwards [he, hE.1, hb] with B hA hS h
+  change _ ≤ (∑' z, E B z) + ∑' z, omittedEntry B p q r z
+  rw [← hS.tsum_add (hs B)]
+  exact hA.tsum_le_tsum h (hS.add (hs B))
+
+#print axioms physical_extended_error_control
+end
+
 end CRT
 end
 end SieveThreshold
