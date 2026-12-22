@@ -18,7 +18,7 @@ The [third principal theorem](#113-an-exact-arithmetic-spectrograph-for-the-nont
 
 The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems) establishes three complementary identities for truncated Möbius systems: a quantitative multiscale correlation correspondence, a prime-register entropy law and nonseparability across every nontrivial bipartition, and an off-diagonal coherence measurement that vanishes under complete product Fourier dephasing while correlation is preserved. All three statements passed strict independent comparison in Lean, NanoDa and con-ron. Palomar registered the fifth principal result as [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1). The results are mathematical; no physical origin of the modular signal, experimental advantage or claim of priority is asserted.
 
-The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) gives a quantitative lower bound on the entanglement that survives when all but a chosen set of prime registers are discarded.
+The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) gives a quantitative lower bound on the entanglement that survives when all but a chosen set of prime registers are discarded. Palomar registered this result as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1).
 
 ## Table of contents
 
@@ -59,7 +59,7 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
-    - [Prime marginal candidate](docs/building-and-verification.md#prime-marginal-candidate)
+    - [Palomar registration — Prime marginals](docs/building-and-verification.md#prime-marginal-candidate)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
   - [4.3. Palomar and independent statement verification](docs/building-and-verification.md#43-palomar-and-independent-statement-verification)
     - [Palomar registration — Quarter-power oscillations](docs/building-and-verification.md#m006-palomar-registration)
@@ -554,6 +554,8 @@ The bound concerns this preparation at finite cutoff. Its decay leaves open the 
 
 ![At cutoff five, tracing out the register for five leaves coherence between periods two and three. Partial transpose moves it into a block with a zero diagonal entry and a negative determinant.](docs/figures/prime-marginal.svg)
 
+**Registry record.** Registered on December 22, 2026 as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1). See the [verification record](docs/building-and-verification.md#prime-marginal-candidate).
+
 [↑ Back to table of contents](#table-of-contents)
 
 ## 7. References
@@ -575,6 +577,7 @@ The bound concerns this preparation at finite cutoff. Its decay leaves open the 
 - [Fourth Palomar registration](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1), [general covariance and diagonal inverse proof](GeneralSpectrographResearch.lean), [ideal arithmetic spectrometer package](palomar/theorem-04/) and [detailed scientific account](docs/ideal-arithmetic-spectrometer.md).
 - Arnaud Durand and Stéphane Jaffard, [Multivariate Davenport series](https://arxiv.org/abs/1205.2343), related sawtooth series; Christoph Aistleitner, István Berkes and Kristian Seip, [GCD sums and systems of dilated functions](https://arxiv.org/abs/1210.0741), related GCD forms.
 - [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1), [physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
+- [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1), [physical prime marginal proof](PrimeMarginalCRT.lean), [comparison package](palomar/theorem-06/) and [detailed derivation](docs/prime-marginal-details.md).
 - Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
 - Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).

@@ -64,6 +64,8 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M009 — Entanglement in prime marginals
 
+**Registry record.** Palomar registered the [sixth principal result](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1).
+
 **Remaining assessment.** Review the [physical marginal theorem](prime-marginal-details.md#12138-the-distance-bound-on-the-full-physical-space) against specialist work on quantitative entanglement witnesses and arithmetic quantum states. Assess the contribution of the logarithmic gain separately from formal verification.
 
 **Open quantitative question.** For a fixed set of s observed primes and integer cutoff B, determine whether the power s−1 of log B in the [lower bound](prime-marginal-details.md#12130-statement-and-scope) is optimal. A matching upper bound on the distance from full separability would settle this question. The separate local-cutoff questions remain outside the proved theorem.
