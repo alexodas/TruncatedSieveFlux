@@ -1,6 +1,7 @@
 module
 
 public import PrimeMarginal
+public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -2813,6 +2814,62 @@ theorem standardCauchy_sharedPhase_average {J : Type} [Fintype J] {p q : ℕ} {r
   sharedPhase_average hd standardCauchy_radialPhaseLaw x y
 
 #print axioms standardCauchy_sharedPhase_average
+end
+
+section
+open MeasureTheory ProbabilityTheory
+open scoped ComplexConjugate
+variable {J K : Type} [Fintype J] [Fintype K] {p q : ℕ} {r : J → ℕ}
+
+/-- Sample any finite list of entries of a single product projector. -/
+def phaseSample (p q : ℕ) (r : J → ℕ) (z : K → ExponentPair J) (t : ℝ) (i : K) : ℂ :=
+  sharedPhaseCoeff p q r t (z i).1 * conj (sharedPhaseCoeff p q r t (z i).2)
+
+theorem phaseSample_integrable (hd : DistinctPrimes p q r) (z : K → ExponentPair J) :
+    Integrable (phaseSample p q r z) (cauchyMeasure 0 1) := by
+  let F := phaseSample p q r z
+  have hc : Continuous F := by
+    apply continuous_pi
+    intro i
+    simp only [F, phaseSample, sharedPhaseCoeff_pair hd]
+    fun_prop
+  refine (integrable_const ‖F 0‖).mono' hc.aestronglyMeasurable ?_
+  apply Filter.Eventually.of_forall
+  intro t
+  change ‖F t‖ ≤ ‖F 0‖
+  apply (pi_norm_le_iff_of_nonneg (norm_nonneg (F 0))).2
+  intro i
+  have he : ‖F t i‖ = ‖F 0 i‖ := by
+    simp only [F, phaseSample, sharedPhaseCoeff_pair hd, norm_mul,
+      Complex.norm_exp_ofReal_mul_I]
+  rw [he]
+  exact norm_le_pi_norm (F 0) i
+
+/-- The same finite mixture approximates every selected entry at once. -/
+theorem finite_phase_mixture (hd : DistinctPrimes p q r) (z : K → ExponentPair J)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ v ∈ convexHull ℝ (Set.range (phaseSample p q r z)),
+      ∀ i, ‖limitKernel p q r (z i) - v i‖ < ε := by
+  let F := phaseSample p q r z
+  have hi : Integrable F (cauchyMeasure 0 1) := phaseSample_integrable hd z
+  have hm : (∫ t, F t ∂cauchyMeasure 0 1) ∈ closure (convexHull ℝ (Set.range F)) := by
+    refine (convex_convexHull ℝ (Set.range F)).closure.integral_mem
+      isClosed_closure ?_ hi
+    exact Filter.Eventually.of_forall fun t =>
+      subset_closure (subset_convexHull ℝ (Set.range F) (Set.mem_range_self t))
+  have he : (∫ t, F t ∂cauchyMeasure 0 1) = fun i => limitKernel p q r (z i) := by
+    funext i
+    let L : (K → ℂ) →L[ℝ] ℂ := ContinuousLinearMap.proj i
+    change L (∫ t, F t ∂cauchyMeasure 0 1) = _
+    rw [← L.integral_comp_comm hi]
+    exact standardCauchy_sharedPhase_average hd (z i).1 (z i).2
+  rw [he] at hm
+  obtain ⟨v, hv, hdist⟩ := Metric.mem_closure_iff.mp hm ε hε
+  refine ⟨v, hv, fun i => ?_⟩
+  rw [dist_eq_norm] at hdist
+  exact lt_of_le_of_lt (norm_le_pi_norm ((fun j => limitKernel p q r (z j)) - v) i) hdist
+
+#print axioms finite_phase_mixture
 end
 
 end CRT
