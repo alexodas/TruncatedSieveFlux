@@ -1858,8 +1858,11 @@ private theorem envelope_factor (c : ℝ) (hc : 0 ≤ c) (m n : ℕ)
 
 /-- Absolute convergence of the matrix error on all exponent pairs at once.
 This concerns the period kernel, before passage to an operator norm. -/
-theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
+theorem fullPeriod_error_control (P : I → ℕ) (hp : ∀ i, 1 < P i)
     (Q : ℕ) (hQ : 0 < Q) :
+    (∀ᶠ B in atTop, Summable (fun z : (I → ℕ) × (I → ℕ) =>
+      |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+       limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|)) ∧
     Tendsto (fun B : ℕ => ∑' z : (I → ℕ) × (I → ℕ),
       |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
        limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|) atTop (𝓝 0) := by
@@ -1893,7 +1896,16 @@ theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
     simpa using ((ht z).sub_const (L z)).abs
   have hr := tendsto_tsum_of_dominated_convergence
     (f := fun B z => |A B z - L z|) (g := fun _ => (0 : ℝ)) (hM.add hM) hv hd
-  simpa only [tsum_zero] using hr
+  refine ⟨?_, by simpa only [tsum_zero] using hr⟩
+  filter_upwards [hd] with B hB
+  exact Summable.of_norm_bounded (hM.add hM) hB
+
+theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
+    (Q : ℕ) (hQ : 0 < Q) :
+    Tendsto (fun B : ℕ => ∑' z : (I → ℕ) × (I → ℕ),
+      |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+       limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|) atTop (𝓝 0) :=
+  (fullPeriod_error_control P hp Q hQ).2
 
 #print axioms fullPeriod_summable
 #print axioms fullPeriod_error_tendsto
@@ -1951,6 +1963,51 @@ theorem traceNorm_le_entry_sum {X : Matrix ι ι ℂ} (h : X.IsHermitian) :
   exact mul_le_of_le_one_right (norm_nonneg _) (overlap j k)
 
 #print axioms traceNorm_le_entry_sum
+end
+
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {I : Type} [Fintype I]
+
+/-- The finite index set and its embedding may both change at every cutoff. -/
+theorem fullPeriod_section_traceNorm_tendsto
+    (P : I → ℕ) (hp : ∀ i, 1 < P i) (Q : ℕ) (hQ : 0 < Q)
+    {J : ℕ → Type} [∀ B, Fintype (J B)] [∀ B, DecidableEq (J B)]
+    (e : ∀ B, J B ↪ (I → ℕ))
+    (X : ∀ B, Matrix (J B) (J B) ℂ) (h : ∀ B, (X B).IsHermitian)
+    (hx : ∀ᶠ B in atTop, ∀ i j, ‖X B i j‖ ≤
+      |entry B Q (fullPeriod P (e B i)) (fullPeriod P (e B j)) -
+       limitingEntry Q (fullPeriod P (e B i)) (fullPeriod P (e B j))|) :
+    Tendsto (fun B => traceNorm (h B)) atTop (𝓝 0) := by
+  classical
+  obtain ⟨hs, ht⟩ := fullPeriod_error_control P hp Q hQ
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    tendsto_const_nhds ht ?_ ?_
+  · filter_upwards with B
+    change 0 ≤ traceNorm (h B)
+    unfold traceNorm
+    exact Finset.sum_nonneg fun i _ => abs_nonneg _
+  filter_upwards [hs, hx] with B hB hX
+  let f := fun z : (I → ℕ) × (I → ℕ) =>
+    |entry B Q (fullPeriod P z.1) (fullPeriod P z.2) -
+     limitingEntry Q (fullPeriod P z.1) (fullPeriod P z.2)|
+  let g := fun z : J B × J B => (e B z.1, e B z.2)
+  have hg : Function.Injective g := by
+    intro x y he
+    exact Prod.ext ((e B).injective (congrArg Prod.fst he))
+      ((e B).injective (congrArg Prod.snd he))
+  let t : Finset (J B × J B) := Finset.univ.product Finset.univ
+  refine (traceNorm_le_entry_sum (h B)).trans ?_
+  have hb : ∑ z ∈ t.image g, f z ≤ ∑' z, f z :=
+    hB.sum_le_tsum _ (fun z _ => abs_nonneg _)
+  rw [Finset.sum_image hg.injOn] at hb
+  unfold t at hb
+  rw [Finset.sum_product] at hb
+  exact le_trans (Finset.sum_le_sum fun i _ =>
+    Finset.sum_le_sum fun j _ => hX i j) hb
+
+#print axioms fullPeriod_section_traceNorm_tendsto
 end
 
 end CRT
