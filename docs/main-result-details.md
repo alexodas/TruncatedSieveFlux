@@ -1015,4 +1015,12 @@ The [verification record](building-and-verification.md#arithmeticquantum-corresp
 
 The [complete derivation](prime-marginal-details.md) supports [§1.1.6](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals). It gives the exact partial trace, the four-state test, the count of disjoint tests, and the transfer of the distance bound to the full physical registers. It preserves both the written construction and the uniform Lean proof. Palomar registered the theorem as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1). The [conditional local-cutoff certificates](prime-marginal-details.md#12133-separate-certificates-for-two-local-cutoffs) concern an additional projection and are independent of the theorem.
 
+### 1.2.14. Logarithmic geometry and the separable limit
+
+The [seventh result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) uses the physical marginal of §1.2.13. Its [technical account](logarithmic-geometry.md) retains the full sequence of intermediate results and their Lean references.
+
+1. The partial trace gives nested supports and a product law. Quotienting by coherence one permits reconstruction up to reversal.
+2. Simultaneous approximation of two ratios on a single chain fixes the length scale. The finite example at the end of the account shows why convergence need not be monotone.
+3. Uniform control of the tails gives nuclear convergence. Finite mixtures of product projectors approximate the limiting operator. The [verification record](building-and-verification.md#logarithmic-geometry-verification) identifies the theorem and comparison package.
+
 [↑ Back to table of contents](../README.md#table-of-contents)

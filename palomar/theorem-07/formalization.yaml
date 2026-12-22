@@ -5,11 +5,11 @@ project:
   description: |-
     Can a distance read from a quantum state survive when the limiting state is fully separable? This theorem gives an affirmative answer for a specific arithmetic preparation. Fix at least two distinct primes. Keep their registers, trace out the others and read the resulting matrix in aligned local period coordinates.
 
-    At each positive cutoff, normalize an off-diagonal entry by the geometric mean of the corresponding diagonal entries. For three occupied periods in increasing order, the two successive coherences multiply to the outer coherence. Some distinct labels have coherence one. They correspond exactly to equal sets of residual integers. Choose one representative of each class. Coherence alone detects an endpoint and recovers one consistent order, up to reversal.
+    At each positive cutoff, normalize an off-diagonal entry by the geometric mean of the corresponding diagonal entries. For three occupied periods in increasing order, the two successive coherences multiply to the outer coherence. Distinct occupied labels can have coherence one. They correspond exactly to equal sets of residual integers. Choose one representative of each class. Coherence alone detects an endpoint and recovers one consistent order, up to reversal.
 
-    Suppose a single continuous, nonnegative and nontrivial rule converts coherence into a length and adds lengths along every ordered physical chain at every cutoff. The rule must be a positive multiple of the negative logarithm. In these units, the limiting distance between fixed represented periods m and n is the absolute difference of their logarithms.
+    Suppose a single continuous, nonnegative and nontrivial rule converts coherence into a length and adds lengths along every ordered physical chain at every cutoff. The rule must be a positive multiple of the negative logarithm. With the multiplier set to one, the finite distance for m ≤ n is half the logarithm of T(m)/T(n). Here T(m) sums Euler's totient over discarded factors u coprime to all retained primes with m u at most the cutoff. The normalized coherence is the square root of T(n)/T(m). For fixed periods represented at every sufficiently large cutoff, the limiting distance is the absolute difference of their logarithms.
 
-    Extend the compressed matrices by zero to the same space of square-summable exponent sequences. They converge in nuclear norm to an explicit kernel. That operator is itself a nuclear-norm limit of finite convex mixtures of projectors onto normalized product vectors. One shared Cauchy variable supplies the phases in the proof. Thus the distance survives in a fully separable limit. The registers can still be correlated.
+    Extend the compressed matrices by zero to the same space of square-summable exponent sequences. They converge in nuclear norm to an explicit kernel. That operator is itself a nuclear-norm limit of finite convex mixtures of projectors onto normalized product vectors. One shared Cauchy variable supplies the phases in the proof. Thus the distance survives in a fully separable limit. The registers can still be correlated. Reading normalized coherence directly from the limiting kernel gives exp(−|log m − log n|), so taking the limit before reconstructing the distance gives the same answer.
 
     The contribution proposed for review is the joint realization of these conclusions in the same arithmetic model. Logarithmic functional equations, the Cauchy characteristic function and the convex approximation criterion for separability are established tools. The theorem does not claim that entanglement is necessary to generate geometry or that spacetime emerges.
   authors: ["Alessandro Odasso"]
@@ -54,7 +54,8 @@ status:
   scope: >-
     The substantive proof passed Lean verification at e6bd6a00c537d7d5bdbbbfb3884b196be5a2a357.
     The counts refer to the Solution and proof dependencies. The Mathlib-only Challenge
-    contains one intentional placeholder. Independent comparison is pending.
+    contains one intentional placeholder. Independent comparison passed in GitHub Actions run 51196309356
+    at 535a269e08637ead1aca48c1415aaf90e82750cb.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -68,18 +69,24 @@ automation:
     - method: "agent"
       models: ["GPT-6"]
       framework: "ChatGPT"
-      tool_setup: "Lean and Mathlib v4.35.0-rc2, GitHub Actions and kernel replay."
+      tool_setup: "Lean and Mathlib v4.35.0-rc2, GitHub Actions, Lean kernel replay and Comparator."
       prompting_notes: >-
         Alessandro Odasso directed the research. He asked whether the logarithm
         was a convention, whether the multiplicative law could be derived from
         the physical state, and whether geometry could persist as entanglement
         disappears. He selected the combined theorem, requested a derivation
         starting from the partial trace and monitored the successive builds.
+        He questioned whether a radial coordinate could establish dimension
+        or curvature and asked for those interpretations to be distinguished
+        from the formal mathematical conclusions.
   notes: >-
     Under Odasso's direction, OpenAI ChatGPT explored possible arguments,
     developed the mathematical proofs, wrote the Lean implementation, diagnosed
     compilation errors and prepared the comparison modules and documentation.
-    Odasso maintains the repository and decides on promotion and submission.
+    ChatGPT also translated the specification into independent comparison
+    modules and resolved mismatches in statement representation and generated
+    names. Odasso maintains the repository, authorized consolidation after
+    verification and retains responsibility for any external submission.
     No independent human review of the complete proof is claimed.
 fidelity:
   divergences: >-
@@ -94,11 +101,11 @@ fidelity:
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Specialist assessment of novelty and independent verification of the package are pending."
+  notes: "Automated comparison passed in run 51196309356. Independent expert review and assessment of novelty remain open."
 alignment:
   namespace: "TruncatedSieveFluxGeometryComparator"
   statements:
     - source: "Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States"
       lean: "TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit"
       module: "GeometryChallenge"
-      status: "Substantive proof checked in Lean, candidate comparison pending"
+      status: "Lean proof and independent comparison passed at 535a269"

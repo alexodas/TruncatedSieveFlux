@@ -14,7 +14,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | M007 | Assess prior work on the period-two construction | Open |
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
 | [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Open assessment and sharpness questions |
-| [M013](#m013--emergent-logarithmic-geometry) | Recover logarithmic geometry and prove a separable limit for prime marginals | Active research target |
+| [M013](#m013--emergent-logarithmic-geometry) | Quantify convergence to the separable limit and assess distinctiveness | Open |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -73,9 +73,10 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M013 — Emergent logarithmic geometry
 
-**Active priority.** Can the observed coherences determine a line geometry that remains visible when the marginal approaches full separability? See the [designated target](work-in-progress.md#21-current-research-target).
+The [reconstruction and separability theorem](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) is consolidated. For a fixed family P of s primes, test whether the nuclear norm of the difference from the explicit limiting operator is O_P((1 + log B)^(2s)/B) as the integer cutoff B grows. This proposed rate is unproved. The distance to the nearest separable state in [M009](#m009--entanglement-in-prime-marginals) is a separate optimization problem.
 
-Starting from the physical reduction in [§1.1.6](../README.md#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals), derive the chain of distinguishable states, justify the logarithmic scale across cutoffs and establish trace-norm convergence to an explicit separable mixture. The main analytical risk is controlling the growing state space. A quantitative upper bound would complement the finite-cutoff lower bound. Sharpness remains a separate question under [M009](#m009--entanglement-in-prime-marginals).
+Assess the combined reconstruction and convergence result against specialist literature on structured matrices and separable states. The [proof record](logarithmic-geometry.md) distinguishes established ingredients from the joint result.
+
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 
