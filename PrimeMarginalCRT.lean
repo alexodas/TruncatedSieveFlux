@@ -3164,6 +3164,68 @@ theorem sharedPhaseVector_norm (hd : DistinctPrimes p q r) (t : ℝ) :
 #print axioms sharedPhaseVector_norm
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology ComplexConjugate Classical
+variable {J : Type} [Fintype J] [DecidableEq J] {p q : ℕ} {r : J → ℕ}
+
+private theorem exponent_expansion (v : ExponentHilbert J) :
+    HasSum (fun i => (v i : ℂ) • exponentVector i) v := by
+  simp only [exponentVector, ← lp.single_smul, smul_eq_mul, mul_one]
+  exact lp.hasSum_single ENNReal.ofNat_ne_top v
+
+/-- Synthesis of the outer product of a vector with itself, assuming
+absolute summability of the matrix-unit series. -/
+theorem kernelOperator_outer (v : ExponentHilbert J)
+    (K : ExponentPair J → ℂ) (hk : ∀ i j, K (i, j) = v i * conj (v j))
+    (hs : Summable (kernelTerm K)) :
+    kernelOperator K = InnerProductSpace.rankOne ℂ v v := by
+  apply ContinuousLinearMap.ext
+  intro w
+  have he : HasSum (fun z => kernelTerm K z w) (kernelOperator K w) :=
+    (ContinuousLinearMap.apply ℂ (ExponentHilbert J) w).hasSum hs.hasSum
+  have row (i : Option (Option J) → ℕ) :
+      HasSum (fun j => kernelTerm K (i, j) w)
+        (inner ℂ v w • ((v i : ℂ) • exponentVector i)) := by
+    have hi := (lp.hasSum_inner (𝕜 := ℂ) v w).smul_const
+      ((v i : ℂ) • exponentVector i)
+    have hterm (j) : kernelTerm K (i, j) w =
+        inner ℂ (v j) (w j) • ((v i : ℂ) • exponentVector i) := by
+      rw [kernelTerm, hk, ContinuousLinearMap.smul_apply, InnerProductSpace.rankOne_apply]
+      have hcoord : inner ℂ (exponentVector j) w = w j := by
+        rw [exponentVector, lp.inner_single_left]
+        simp [RCLike.inner_apply]
+      rw [hcoord, RCLike.inner_apply, smul_smul, smul_smul]
+      exact congrArg (fun c : ℂ => c • exponentVector i)
+        (show v i * conj (v j) * w j = w j * conj (v j) * v i by ring)
+    simp_rw [hterm]
+    exact hi
+  rw [InnerProductSpace.rankOne_apply]
+  exact (he.prod_fiberwise row).unique ((exponent_expansion v).const_smul (inner ℂ v w))
+
+theorem phaseKernel_projector (hd : DistinctPrimes p q r) (t : ℝ) :
+    kernelOperator (phaseKernel p q r t) =
+      InnerProductSpace.rankOne ℂ (sharedPhaseVector hd t) (sharedPhaseVector hd t) := by
+  have hm : phaseKernel p q r t ∈ convexHull ℝ (Set.range (phaseKernel p q r)) :=
+    subset_convexHull ℝ _ ⟨t, rfl⟩
+  exact kernelOperator_outer _ _ (fun _ _ => rfl) (phaseMixture_terms hd hm).of_norm
+
+/-- Finite mixtures of projectors onto normalized product vectors approximate
+the limiting operator in nuclear norm. -/
+theorem limit_product_projector_approximation (hd : DistinctPrimes p q r) :
+    (∀ t, ‖sharedPhaseVector hd t‖ = 1) ∧
+    ∃ T : ℕ → (ExponentHilbert J →L[ℂ] ExponentHilbert J),
+      (∀ B, T B ∈ convexHull ℝ (Set.range (fun t =>
+        InnerProductSpace.rankOne ℂ (sharedPhaseVector hd t) (sharedPhaseVector hd t)))) ∧
+      (∀ B, (nuclearCosts (T B - kernelOperator (limitKernel p q r))).Nonempty) ∧
+      Tendsto (fun B => nuclearNorm (T B - kernelOperator (limitKernel p q r))) atTop (𝓝 0) := by
+  refine ⟨sharedPhaseVector_norm hd, ?_⟩
+  simpa only [phaseKernel_projector hd] using phaseMixture_nuclearNorm_tendsto hd
+
+#print axioms phaseKernel_projector
+#print axioms limit_product_projector_approximation
+end
+
 end CRT
 end
 end SieveThreshold
