@@ -3174,6 +3174,13 @@ private theorem exponent_expansion (v : ExponentHilbert J) :
   simp only [exponentVector, ← lp.single_smul, smul_eq_mul, mul_one]
   exact lp.hasSum_single ENNReal.ofNat_ne_top v
 
+private theorem evaluate_operator_series {ι H : Type} [NormedAddCommGroup H]
+    [NormedSpace ℂ H] {F : ι → H →L[ℂ] H} (hs : Summable F) (w : H) :
+    HasSum (fun i => F i w) ((∑' i, F i) w) := by
+  let L : (H →L[ℂ] H) →L[ℂ] H := ContinuousLinearMap.apply ℂ H w
+  exact L.hasSum hs.hasSum
+
+set_option maxHeartbeats 800000 in
 /-- Synthesis of the outer product of a vector with itself, assuming
 absolute summability of the matrix-unit series. -/
 theorem kernelOperator_outer (v : ExponentHilbert J)
@@ -3183,7 +3190,7 @@ theorem kernelOperator_outer (v : ExponentHilbert J)
   apply ContinuousLinearMap.ext
   intro w
   have he : HasSum (fun z => kernelTerm K z w) (kernelOperator K w) :=
-    (ContinuousLinearMap.apply ℂ (ExponentHilbert J) w).hasSum hs.hasSum
+    evaluate_operator_series (H := ExponentHilbert J) (F := kernelTerm K) hs w
   have row (i : Option (Option J) → ℕ) :
       HasSum (fun j => kernelTerm K (i, j) w)
         (inner ℂ v w • ((v i : ℂ) • exponentVector i)) := by
