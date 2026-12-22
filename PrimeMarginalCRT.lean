@@ -2521,6 +2521,59 @@ theorem limitingEntry_normalized (Q m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
 #print axioms limitingEntry_normalized
 end
 
+section
+open TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+variable {I : Type} {P : I → ℕ}
+
+/-- The local amplitude includes the zero exponent, where the totient is one. -/
+def localAmplitude (p j : ℕ) : ℝ :=
+  Real.sqrt ((p : ℝ) / ((p : ℝ) + 1)) * Real.sqrt ((p ^ j).totient : ℝ) /
+    ((p ^ j : ℕ) : ℝ)
+
+theorem primeFactors_of_registers (hp : ∀ i, (P i).Prime) (s : Finset I) :
+    (∏ i ∈ s, P i).primeFactors = s.image P := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    have hpos : 0 < ∏ j ∈ s, P j := Finset.prod_pos fun j _ => (hp j).pos
+    rw [Finset.prod_insert hi, Nat.primeFactors_mul (hp i).ne_zero hpos.ne',
+      (hp i).primeFactors, ih, Finset.image_insert]
+    simp
+
+theorem limitAmplitude_product (hp : ∀ i, (P i).Prime) (hinj : Function.Injective P)
+    (x : I → ℕ) (s : Finset I) :
+    limitAmplitude (∏ i ∈ s, P i) (∏ i ∈ s, P i ^ x i) =
+      ∏ i ∈ s, localAmplitude (P i) (x i) := by
+  classical
+  unfold limitAmplitude
+  rw [primeFactors_of_registers hp, Finset.prod_image hinj.injOn]
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    have hc : (P i ^ x i).Coprime (∏ j ∈ s, P j ^ x j) := by
+      rw [Nat.coprime_prod_right_iff]
+      intro j hj
+      have hne : P i ≠ P j := fun h => hi ((hinj h).symm ▸ hj)
+      exact ((Nat.coprime_primes (hp i) (hp j)).mpr hne).pow _ _
+    simp only [Finset.prod_insert hi]
+    rw [Nat.totient_mul hc, Nat.cast_mul, Nat.cast_mul, ← ih]
+    unfold localAmplitude
+    rw [Real.sqrt_mul (by positivity : 0 ≤ (P i : ℝ) / ((P i : ℝ) + 1)),
+      Real.sqrt_mul (by positivity : 0 ≤ ((P i ^ x i).totient : ℝ))]
+    rw [div_mul_div_comm]
+    ring
+
+theorem limitAmplitude_registers {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r) (x : Option (Option J) → ℕ) :
+    limitAmplitude (modulus p q r) (fullPeriod (primes p q r) x) =
+      ∏ i, localAmplitude (primes p q r i) (x i) := by
+  rw [product_modulus]
+  exact limitAmplitude_product hd.prime hd.inj x Finset.univ
+
+#print axioms limitAmplitude_registers
+end
+
 end CRT
 end
 end SieveThreshold
