@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution", "GeometryChallenge", "GeometrySolution"]
 
 [[require]]
 name = "mathlib"
@@ -156,3 +156,13 @@ roots = ["MarginalChallenge"]
 name = "MarginalSolution"
 srcDir = "palomar/theorem-06"
 roots = ["MarginalSolution"]
+
+[[lean_lib]]
+name = "GeometryChallenge"
+srcDir = "palomar/theorem-07"
+roots = ["GeometryChallenge"]
+
+[[lean_lib]]
+name = "GeometrySolution"
+srcDir = "palomar/theorem-07"
+roots = ["GeometrySolution"]

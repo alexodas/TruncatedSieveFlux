@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States"
+  description: |-
+    Can a distance read from a quantum state survive when the limiting state is fully separable? This theorem gives an affirmative answer for a specific arithmetic preparation. Fix at least two distinct primes. Keep their registers, trace out the others and read the resulting matrix in aligned local period coordinates.
+
+    At each positive cutoff, normalize an off-diagonal entry by the geometric mean of the corresponding diagonal entries. For three occupied periods in increasing order, the two successive coherences multiply to the outer coherence. Some distinct labels have coherence one. They correspond exactly to equal sets of residual integers. Choose one representative of each class. Coherence alone detects an endpoint and recovers one consistent order, up to reversal.
+
+    Suppose a single continuous, nonnegative and nontrivial rule converts coherence into a length and adds lengths along every ordered physical chain at every cutoff. The rule must be a positive multiple of the negative logarithm. In these units, the limiting distance between fixed represented periods m and n is the absolute difference of their logarithms.
+
+    Extend the compressed matrices by zero to the same space of square-summable exponent sequences. They converge in nuclear norm to an explicit kernel. That operator is itself a nuclear-norm limit of finite convex mixtures of projectors onto normalized product vectors. One shared Cauchy variable supplies the phases in the proof. Thus the distance survives in a fully separable limit. The registers can still be correlated.
+
+    The contribution proposed for review is the joint realization of these conclusions in the same arithmetic model. Logarithmic functional equations, the Cauchy characteristic function and the convex approximation criterion for separability are established tools. The theorem does not claim that entanglement is necessary to generate geometry or that spacetime emerges.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["quant-ph", "math.NT"]
+  msc2020: ["81P40", "11N37", "03B35"]
+sources:
+  - title: "Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/e6bd6a00c537d7d5bdbbbfb3884b196be5a2a357/PrimeMarginalCRT.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "The underlying theorem is SieveThreshold.CRT.radial_geometry_separable_limit."
+  - title: "Separability and entanglement-breaking in infinite dimensions"
+    id: "https://arxiv.org/abs/quant-ph/0504204"
+    relationship: "background"
+    note: "Context for infinite-dimensional separability. No external theorem from the paper is assumed."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "other"
+    note: >-
+      Positive linear variance law for periodic Möbius rounding errors. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1"
+    relationship: "other"
+    note: >-
+      Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1"
+    relationship: "other"
+    note: >-
+      An Ideal Arithmetic Spectrometer for the Riemann Zeta Function. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1"
+    relationship: "builds-on"
+    note: >-
+      Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems. The present proof uses the same cyclic register, cutoff preparation and prime decomposition. The same preparation is used here for the geometry of reduced states.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1"
+    relationship: "builds-on"
+    note: "A Logarithmic Lower Bound for Entanglement in Prime Marginals. The new proof uses the same marginal construction and establishes a separate convergence theorem."
+status:
+  scope: >-
+    The substantive proof passed Lean verification at e6bd6a00c537d7d5bdbbbfb3884b196be5a2a357.
+    The counts refer to the Solution and proof dependencies. The Mathlib-only Challenge
+    contains one intentional placeholder. Independent comparison is pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit"
+      file: "palomar/theorem-07/GeometrySolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-07/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Lean and Mathlib v4.35.0-rc2, GitHub Actions and kernel replay."
+      prompting_notes: >-
+        Alessandro Odasso directed the research. He asked whether the logarithm
+        was a convention, whether the multiplicative law could be derived from
+        the physical state, and whether geometry could persist as entanglement
+        disappears. He selected the combined theorem, requested a derivation
+        starting from the partial trace and monitored the successive builds.
+  notes: >-
+    Under Odasso's direction, OpenAI ChatGPT explored possible arguments,
+    developed the mathematical proofs, wrote the Lean implementation, diagnosed
+    compilation errors and prepared the comparison modules and documentation.
+    Odasso maintains the repository and decides on promotion and submission.
+    No independent human review of the complete proof is claimed.
+fidelity:
+  divergences: >-
+    The selected theorem spells out all ten fields of the proved proposition.
+    Its Challenge reconstructs the definitions from Mathlib. The Solution uses
+    the substantive project modules. The result fixes a finite observed family
+    and uses the aligned compression and zero extension. The fixed-pair limit
+    requires eventual representation. The nuclear norm is defined by the
+    infimum of summable rank-one costs with nonemptiness witnesses. Equivalence
+    with the singular-value formula is not separately formalized. No convergence
+    rate, finite-cutoff loss of entanglement or claim of scientific priority is made.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Specialist assessment of novelty and independent verification of the package are pending."
+alignment:
+  namespace: "TruncatedSieveFluxGeometryComparator"
+  statements:
+    - source: "Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States"
+      lean: "TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit"
+      module: "GeometryChallenge"
+      status: "Substantive proof checked in Lean, candidate comparison pending"

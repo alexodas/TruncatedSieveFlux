@@ -9,7 +9,7 @@ for command in python3 bwrap lake lean; do
   fi
 done
 
-config_source=${1:-palomar/theorem-05/comparator.json}
+config_source=${1:-palomar/theorem-07/comparator.json}
 
 lake exe cache get
 
@@ -30,6 +30,9 @@ case "$config_source" in
     # Stop on a failed Challenge before attempting the larger Solution.
     timeout 10m lake build AQCChallenge
     timeout 10m lake build AQCSolution
+    ;;
+  palomar/theorem-07/comparator.json)
+    lake build GeometryChallenge GeometrySolution
     ;;
   palomar/theorem-06/comparator.json)
     lake build MarginalChallenge MarginalSolution
