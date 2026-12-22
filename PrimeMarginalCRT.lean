@@ -1191,6 +1191,92 @@ theorem coherence_length_rigidity (f : ℝ → ℝ)
 
 #print axioms coherence_length_rigidity
 
+/-! ## Exact finite-cutoff geometry in the physical period frame -/
+
+section
+variable {B p q : ℕ} {J : Type} [Fintype J] [DecidableEq J] {r : J → ℕ}
+variable {s : Observed B}
+
+/-- Center the logarithmic weight coordinate at period one. -/
+def radialCoordinate (B Q m : ℕ) : ℝ :=
+  (Real.log (mass Q B) - Real.log (mass Q (B / m))) / 2
+
+private theorem residual_mass_antitone (Q : ℕ) {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n) :
+    mass Q (B / n) ≤ mass Q (B / m) := by
+  rw [mass_sum_residues, mass_sum_residues]
+  have hdiv : B / n ≤ B / m := (Nat.le_div_iff_mul_le hm).mpr
+    ((Nat.mul_le_mul_left (B / n) hmn).trans (Nat.div_mul_le_self B n))
+  exact Finset.sum_le_sum_of_subset_of_nonneg (residues_mono Q hdiv)
+    (by intros; positivity)
+
+private theorem ordered_radial_distance (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hxy : period p q r x ≤ period p q r y)
+    (hy : period p q r y ≤ B) :
+    -Real.log (periodCoherence C x y) =
+      |radialCoordinate B (modulus p q r) (period p q r x) -
+       radialCoordinate B (modulus p q r) (period p q r y)| := by
+  have hu := residual_mass_pos (modulus p q r) (period_pos C.distinct x) (hxy.trans hy)
+  have hv := residual_mass_pos (modulus p q r) (period_pos C.distinct y) hy
+  have hle := Real.log_le_log hv
+    (residual_mass_antitone (B := B) (modulus p q r) (period_pos C.distinct x) hxy)
+  rw [periodCoherence_eq C hB x y hxy hy, Real.log_sqrt (div_pos hv hu).le,
+    Real.log_div hv.ne' hu.ne']
+  unfold radialCoordinate
+  rw [abs_of_nonpos]
+  · ring
+  · linarith
+
+/-- On occupied labels the distance is an absolute coordinate difference,
+including the case of two distinct labels with identical residual supports. -/
+theorem periodCoherence_distance (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hx : period p q r x ≤ B) (hy : period p q r y ≤ B) :
+    -Real.log (periodCoherence C x y) =
+      |radialCoordinate B (modulus p q r) (period p q r x) -
+       radialCoordinate B (modulus p q r) (period p q r y)| := by
+  rcases le_total (period p q r x) (period p q r y) with h | h
+  · exact ordered_radial_distance C hB x y h hy
+  · rw [periodCoherence_symm C hB x y, ordered_radial_distance C hB y x h hx, abs_sub_comm]
+
+theorem periodCoherence_range (C : Chart s p q r) (hB : 0 < B)
+    (x y : Labels B J) (hx : period p q r x ≤ B) (hy : period p q r y ≤ B) :
+    0 < periodCoherence C x y ∧ periodCoherence C x y ≤ 1 := by
+  have hp : 0 < periodCoherence C x y := by
+    rcases le_total (period p q r x) (period p q r y) with h | h
+    · exact ordered_coherence_pos C hB x y h hy
+    · rw [periodCoherence_symm C hB x y]
+      exact ordered_coherence_pos C hB y x h hx
+  refine ⟨hp, ?_⟩
+  have hl : 0 ≤ -Real.log (periodCoherence C x y) := by
+    rw [periodCoherence_distance C hB x y hx hy]
+    exact abs_nonneg _
+  by_contra! h
+  exact (not_lt_of_ge (neg_nonneg.mp hl)) (Real.log_pos h)
+
+/-- The unit of length works across all cutoffs, charts and pairs.
+Here the additivity hypothesis still ranges over all factors. -/
+theorem universal_length_on_periods (f : ℝ → ℝ)
+    (hn : ∀ u : ℝ, 0 < u → u ≤ 1 → 0 ≤ f u)
+    (ha : ∀ u v : ℝ, 0 < u → u ≤ 1 → 0 < v → v ≤ 1 →
+      f (u * v) = f u + f v)
+    (hne : ∃ u : ℝ, 0 < u ∧ u ≤ 1 ∧ f u ≠ 0) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {D a b : ℕ} {I : Type} [Fintype I] [DecidableEq I]
+      {w : I → ℕ} {t : Observed D} (C : Chart t a b w), 0 < D →
+      ∀ x y : Labels D I, period a b w x ≤ D → period a b w y ≤ D →
+      f (periodCoherence C x y) = c *
+        |radialCoordinate D (modulus a b w) (period a b w x) -
+         radialCoordinate D (modulus a b w) (period a b w y)| := by
+  obtain ⟨c, hc, hform⟩ := coherence_length_rigidity f hn ha hne
+  refine ⟨c, hc, ?_⟩
+  intro D a b I instF instD w t C hD x y hx hy
+  obtain ⟨hp, hu⟩ := periodCoherence_range C hD x y hx hy
+  rw [hform _ hp hu, ← periodCoherence_distance C hD x y hx hy]
+  ring
+
+#print axioms periodCoherence_distance
+#print axioms periodCoherence_range
+#print axioms universal_length_on_periods
+end
+
 end CRT
 end
 end SieveThreshold
