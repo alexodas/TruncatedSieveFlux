@@ -2954,6 +2954,78 @@ theorem phaseMixture_bound (hd : DistinctPrimes p q r) {v : ExponentPair J → �
 #print axioms phaseMixture_bound
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+
+/-- Lift the finite approximation without changing its convex weights. -/
+theorem lift_phase_mixture (hd : DistinctPrimes p q r) {K : Type} [Fintype K]
+    (z : K → ExponentPair J) {ε : ℝ} (hε : 0 < ε) :
+    ∃ v ∈ convexHull ℝ (Set.range (phaseKernel p q r)),
+      ∀ i, ‖limitKernel p q r (z i) - v (z i)‖ < ε := by
+  let L : (ExponentPair J → ℂ) →ₗ[ℝ] (K → ℂ) :=
+    { toFun := fun v i => v (z i)
+      map_add' := by intros; rfl
+      map_smul' := by intros; rfl }
+  let S := Set.range (phaseKernel p q r)
+  have hi : Set.range (phaseSample p q r z) ⊆ L '' (convexHull ℝ S) := by
+    rintro _ ⟨t, rfl⟩
+    exact ⟨phaseKernel p q r t, subset_convexHull ℝ S (Set.mem_range_self t), rfl⟩
+  obtain ⟨w, hw, he⟩ := finite_phase_mixture hd z hε
+  obtain ⟨v, hv, rfl⟩ := convexHull_min hi ((convex_convexHull ℝ S).linear_image L) hw
+  exact ⟨v, hv, he⟩
+
+/-- Exhaust the exponent pairs by the growing boxes of physical labels. -/
+theorem phaseMixture_pointwise (hd : DistinctPrimes p q r) :
+    ∃ v : ℕ → ExponentPair J → ℂ,
+      (∀ B, v B ∈ convexHull ℝ (Set.range (phaseKernel p q r))) ∧
+      ∀ z, Tendsto (fun B => v B z) atTop (𝓝 (limitKernel p q r z)) := by
+  classical
+  let box := fun (B : ℕ) (u : Labels B J × Labels B J) =>
+    (labelExponents B J u.1, labelExponents B J u.2)
+  choose v hv he using fun B : ℕ =>
+    lift_phase_mixture hd (box B) (show 0 < 1 / ((B : ℝ) + 1) by positivity)
+  refine ⟨v, hv, fun z => ?_⟩
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    tendsto_one_div_add_atTop_nhds_zero_nat ?_ ?_
+  · exact Eventually.of_forall fun _ => norm_nonneg _
+  filter_upwards [eventually_labelExponents z.1, eventually_labelExponents z.2]
+    with B hx hy
+  obtain ⟨x, hx⟩ := hx
+  obtain ⟨y, hy⟩ := hy
+  have hz : box B (x, y) = z := Prod.ext hx hy
+  have h := he B (x, y)
+  rw [hz, norm_sub_rev] at h
+  exact h.le
+
+/-- The approximants are finite mixtures of full kernels. The total
+absolute error includes every pair, even outside the approximating box. -/
+theorem phaseMixture_absolute_error (hd : DistinctPrimes p q r) :
+    ∃ v : ℕ → ExponentPair J → ℂ,
+      (∀ B, v B ∈ convexHull ℝ (Set.range (phaseKernel p q r))) ∧
+      (∀ B, Summable (fun z => ‖v B z - limitKernel p q r z‖)) ∧
+      Tendsto (fun B => ∑' z, ‖v B z - limitKernel p q r z‖) atTop (𝓝 0) := by
+  obtain ⟨v, hv, ht⟩ := phaseMixture_pointwise hd
+  have hs := phaseEnvelope_summable hd
+  have hb (B z) := phaseMixture_bound hd (hv B) z
+  have hl (z) : ‖limitKernel p q r z‖ ≤ phaseEnvelope p q r z :=
+    le_of_tendsto (ht z).norm (Eventually.of_forall fun B => hb B z)
+  have hm (B z) : ‖‖v B z - limitKernel p q r z‖‖ ≤
+      phaseEnvelope p q r z + phaseEnvelope p q r z := by
+    rw [norm_norm]
+    exact (norm_sub_le _ _).trans (add_le_add (hb B z) (hl z))
+  refine ⟨v, hv, fun B => Summable.of_norm_bounded (hs.add hs) (hm B), ?_⟩
+  have hr := tendsto_tsum_of_dominated_convergence
+    (f := fun B z => ‖v B z - limitKernel p q r z‖) (g := fun _ => (0 : ℝ))
+    (hs.add hs) (fun z => tendsto_iff_norm_sub_tendsto_zero.mp (ht z))
+    (Eventually.of_forall hm)
+  simpa only [tsum_zero] using hr
+
+#print axioms phaseMixture_absolute_error
+end
+
 end CRT
 end
 end SieveThreshold
