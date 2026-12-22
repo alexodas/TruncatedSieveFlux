@@ -2385,6 +2385,80 @@ theorem physical_rankOne_control {p q : ℕ} {r : J → ℕ}
 #print axioms physical_rankOne_control
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology Classical
+
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Costs of all absolutely summable rank-one representations, with no
+prescribed basis. Nonemptiness witnesses nuclearity. -/
+def nuclearCosts (T : H →L[ℂ] H) : Set ℝ :=
+  {c | ∃ (I : Type) (a : I → ℂ) (u v : I → H),
+    Summable (fun i => ‖a i • InnerProductSpace.rankOne ℂ (u i) (v i)‖) ∧
+    T = ∑' i, a i • InnerProductSpace.rankOne ℂ (u i) (v i) ∧
+    c = ∑' i, ‖a i • InnerProductSpace.rankOne ℂ (u i) (v i)‖}
+
+/-- Nuclear definition of the Hilbert-space trace norm. Use only on
+operators with a nonempty cost set. -/
+def nuclearNorm (T : H →L[ℂ] H) : ℝ := sInf (nuclearCosts T)
+
+theorem nuclearNorm_bounds {T : H →L[ℂ] H} {c : ℝ} (hc : c ∈ nuclearCosts T) :
+    ‖T‖ ≤ nuclearNorm T ∧ nuclearNorm T ≤ c := by
+  have lower : ∀ d ∈ nuclearCosts T, ‖T‖ ≤ d := by
+    rintro d ⟨I, a, u, v, hs, ht, hd⟩
+    rw [ht, hd]
+    exact norm_tsum_le_tsum_norm hs
+  have hb : BddBelow (nuclearCosts T) := ⟨‖T‖, lower⟩
+  exact ⟨le_csInf ⟨c, hc⟩ lower, csInf_le hb hc⟩
+
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+theorem kernelCost_mem (K : ExponentPair J → ℂ)
+    (hs : Summable (fun z => ‖kernelTerm K z‖)) :
+    (∑' z, ‖kernelTerm K z‖) ∈ nuclearCosts (kernelOperator K) := by
+  exact ⟨ExponentPair J, K, (fun z => exponentVector z.1),
+    (fun z => exponentVector z.2), hs, rfl, rfl⟩
+
+/-- Nuclearity of the limit, eventual nuclearity of the physical operators
+and their differences, and convergence in nuclear norm on the fixed space. -/
+theorem physical_nuclearNorm_tendsto {p q : ℕ} {r : J → ℕ}
+    (hd : DistinctPrimes p q r)
+    (A : ∀ B : ℕ, Matrix (Labels B J) (Labels B J) ℂ)
+    (hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      A B = compress (frame C) (physical s)) :
+    (nuclearCosts (kernelOperator (limitKernel p q r))).Nonempty ∧
+    (∀ᶠ B in atTop,
+      (nuclearCosts (kernelOperator (extendLabels (A B)))).Nonempty ∧
+      (nuclearCosts (kernelOperator (extendLabels (A B)) -
+        kernelOperator (limitKernel p q r))).Nonempty) ∧
+    Tendsto (fun B => nuclearNorm (kernelOperator (extendLabels (A B)) -
+      kernelOperator (limitKernel p q r))) atTop (𝓝 0) := by
+  obtain ⟨hl, ha, ht, _⟩ := physical_rankOne_control hd A hc
+  let D := fun B => extendLabels (A B) - limitKernel p q r
+  let T := fun B => kernelOperator (extendLabels (A B)) - kernelOperator (limitKernel p q r)
+  have hw : ∀ᶠ B in atTop, (∑' z, ‖kernelTerm (D B) z‖) ∈ nuclearCosts (T B) := by
+    filter_upwards [ha, (physical_extended_error_control hd A hc).1] with B hA hE
+    have he : T B = kernelOperator (D B) := by
+      unfold T kernelOperator
+      rw [← hA.of_norm.tsum_sub hl.of_norm]
+      simp only [D, kernelTerm, Pi.sub_apply, sub_smul]
+    rw [he]
+    apply kernelCost_mem
+    simp only [kernelTerm_norm]
+    exact hE
+  refine ⟨⟨_, kernelCost_mem _ hl⟩, ?_, ?_⟩
+  · filter_upwards [ha, hw] with B hA hB
+    exact ⟨⟨_, kernelCost_mem _ hA⟩, ⟨_, hB⟩⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
+  · filter_upwards [hw] with B hB
+    exact (norm_nonneg _).trans (nuclearNorm_bounds hB).1
+  filter_upwards [hw] with B hB
+  exact (nuclearNorm_bounds hB).2
+
+#print axioms physical_nuclearNorm_tendsto
+end
+
 end CRT
 end
 end SieveThreshold
