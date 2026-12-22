@@ -3233,6 +3233,114 @@ theorem limit_product_projector_approximation (hd : DistinctPrimes p q r) :
 #print axioms limit_product_projector_approximation
 end
 
+section
+open Filter TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped Topology
+variable {J : Type} [Fintype J] [DecidableEq J] {p q : ℕ} {r : J → ℕ}
+
+/-- Product projectors defined independently of the arithmetic phase family. -/
+def productProjectors (J : Type) [Fintype J] :
+    Set (ExponentHilbert J →L[ℂ] ExponentHilbert J) :=
+  {T | ∃ (v : ExponentHilbert J) (a : Option (Option J) → ℕ → ℂ),
+    ‖v‖ = 1 ∧ (∀ i, HasSum (fun j => ‖a i j‖ ^ 2) 1) ∧
+    (∀ x, v x = ∏ i, a i (x i)) ∧ T = InnerProductSpace.rankOne ℂ v v}
+
+/-- Nuclear-norm approximation by finite convex mixtures of pure product states. -/
+def fullySeparableLimit (L : ExponentHilbert J →L[ℂ] ExponentHilbert J) : Prop :=
+  (nuclearCosts L).Nonempty ∧
+  ∃ T : ℕ → (ExponentHilbert J →L[ℂ] ExponentHilbert J),
+    (∀ B, T B ∈ convexHull ℝ (productProjectors J)) ∧
+    (∀ B, (nuclearCosts (T B - L)).Nonempty) ∧
+    Tendsto (fun B => nuclearNorm (T B - L)) atTop (𝓝 0)
+
+def embeddedMarginal (B p q : ℕ) (r : J → ℕ) :=
+  kernelOperator (extendLabels (marginal B p q r))
+
+/-- The arithmetic model, finite order recovery, scale rigidity, and
+persistence of radial coherence at a fully separable limit. -/
+structure RadialGeometryLimit (p q : ℕ) (r : J → ℕ) : Prop where
+  physical_model : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+    marginal B p q r = compress (frame C) (physical s)
+  composition : ∀ {B : ℕ} {s : Observed B} (C : Chart s p q r), 0 < B →
+    ∀ x y z : Labels B J, period p q r x ≤ period p q r y →
+      period p q r y ≤ period p q r z → period p q r z ≤ B →
+      periodCoherence C x y * periodCoherence C y z = periodCoherence C x z
+  classes : ∀ {B : ℕ} {s : Observed B} (C : Chart s p q r), 0 < B →
+    ∀ x y : Labels B J, period p q r x ≤ B → period p q r y ≤ B →
+      (periodCoherence C x y = 1 ↔ residues (B / period p q r x) (modulus p q r) =
+        residues (B / period p q r y) (modulus p q r))
+  orientation : ∀ {B : ℕ} {s : Observed B} (C : Chart s p q r), 0 < B →
+    ∀ A : Labels B J → Prop, coherenceSelection (periodCoherence C) (fun x => period p q r x ≤ B) A →
+    (∃ e, A e ∧ coherenceEndpoint (periodCoherence C) A e) ∧
+    ∀ e, A e → coherenceEndpoint (periodCoherence C) A e →
+      (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+        period p q r x < period p q r y)) ∨
+      (∀ x y, A x → A y → (coherenceBefore (periodCoherence C) e x y ↔
+        period p q r y < period p q r x))
+  rigidity : ∀ f : ℝ → ℝ, ContinuousOn f (Set.Ioc 0 1) →
+    (∀ u : ℝ, 0 < u → u ≤ 1 → 0 ≤ f u) →
+    (∃ u : ℝ, 0 < u ∧ u ≤ 1 ∧ f u ≠ 0) → additiveOnPhysicalChains p q r f →
+    ∃ c : ℝ, 0 < c ∧ (∀ u : ℝ, 0 < u → u ≤ 1 → f u = -c * Real.log u) ∧
+      ∀ (B : ℕ) (s : Observed B) (C : Chart s p q r), 0 < B →
+      ∀ x y : Labels B J, period p q r x ≤ B → period p q r y ≤ B →
+      f (periodCoherence C x y) = c *
+        |radialCoordinate B (modulus p q r) (period p q r x) -
+         radialCoordinate B (modulus p q r) (period p q r y)|
+  fixed_pair : ∀ (m n : ℕ), 0 < m → m ≤ n → ∀ K : ℕ → ℝ,
+    (∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r) (x y : Labels B J),
+      period p q r x = m ∧ period p q r y = n ∧ K B = periodCoherence C x y) →
+    Tendsto K atTop (𝓝 ((m : ℝ) / n)) ∧
+    Tendsto (fun B => -Real.log (K B)) atTop (𝓝 (Real.log (n : ℝ) - Real.log (m : ℝ)))
+  nuclear : ∀ᶠ B in atTop, (nuclearCosts (embeddedMarginal B p q r)).Nonempty ∧
+    (nuclearCosts (embeddedMarginal B p q r - kernelOperator (limitKernel p q r))).Nonempty
+  convergence : Tendsto (fun B => nuclearNorm
+    (embeddedMarginal B p q r - kernelOperator (limitKernel p q r))) atTop (𝓝 0)
+  separable : fullySeparableLimit (kernelOperator (limitKernel p q r))
+  persistence : ∀ m n : ℕ, 0 < m → 0 < n →
+    limitingEntry (modulus p q r) m n /
+      Real.sqrt (limitingEntry (modulus p q r) m m * limitingEntry (modulus p q r) n n) =
+        Real.exp (-|Real.log (m : ℝ) - Real.log (n : ℝ)|)
+
+set_option maxHeartbeats 800000 in
+theorem radial_geometry_separable_limit (hd : DistinctPrimes p q r) :
+    RadialGeometryLimit p q r := by
+  have hc : ∀ᶠ B in atTop, ∃ (s : Observed B) (C : Chart s p q r),
+      marginal B p q r = compress (frame C) (physical s) := by
+    filter_upwards [eventual_observed_chart hd, eventually_gt_atTop (0 : ℕ)] with B h hB
+    obtain ⟨s, ⟨C⟩⟩ := h
+    exact ⟨s, C, by rw [compressed_physical C hB, reduced_eq_marginal C.distinct]⟩
+  obtain ⟨hl, hn, ht⟩ := physical_nuclearNorm_tendsto hd (fun B => marginal B p q r) hc
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  refine ⟨hc, ?_, ?_, ?_, ?_, ?_, hn, ht, ?_, limitingEntry_normalized _⟩
+  · intro B s C hB
+    exact periodCoherence_mul C hB
+  · intro B s C hB
+    exact periodCoherence_one_iff C hB
+  · intro B s C hB A hs
+    exact coherence_reconstruction C hB A hs
+  · intro f hf hnon hne ha
+    obtain ⟨c, hpos, hform⟩ := physical_length_rigidity hd f hf hnon hne ha
+    refine ⟨c, hpos, hform, ?_⟩
+    intro B s C hB x y hx hy
+    obtain ⟨hlo, hhi⟩ := periodCoherence_range C hB x y hx hy
+    rw [hform _ hlo hhi, ← periodCoherence_distance C hB x y hx hy]
+    ring
+  · intro m n hm hmn
+    exact physical_coherence_distance_tendsto p q r m n hQ hm hmn
+  · obtain ⟨hu, T, hm, hdif, hlim⟩ := limit_product_projector_approximation hd
+    refine ⟨hl, T, ?_, hdif, hlim⟩
+    intro B
+    refine convexHull_min ?_ (convex_convexHull ℝ (productProjectors J)) (hm B)
+    rintro _ ⟨t, rfl⟩
+    apply subset_convexHull ℝ (productProjectors J)
+    exact ⟨sharedPhaseVector hd t, fun i => localPhaseCoeff (primes p q r i) t,
+      hu t, fun i => localPhaseCoeff_normalized (hd.prime i) t, fun _ => rfl, rfl⟩
+
+#print axioms radial_geometry_separable_limit
+end
+
 end CRT
 end
 end SieveThreshold
