@@ -1441,6 +1441,96 @@ theorem physical_chain_ratio_additivity {J : Type} [Fintype J] [DecidableEq J]
 #print axioms physical_chain_ratio_additivity
 end
 
+/-! ## Realizing simultaneous ratio tests with two observed primes -/
+
+section
+open Filter
+variable {J : Type} [Fintype J] [DecidableEq J] {p q : ℕ} {r : J → ℕ}
+
+/-- The chosen finite family occurs among the physical factors for all
+sufficiently large cutoffs. The chart retains all the other observed primes. -/
+theorem eventual_observed_chart (h : DistinctPrimes p q r) :
+    ∀ᶠ B : ℕ in atTop, ∃ s : Observed B, Nonempty (Chart s p q r) := by
+  classical
+  let M := Finset.univ.sup (primes p q r)
+  filter_upwards [eventually_ge_atTop M, eventually_ge_atTop (1 : ℕ)] with B hM hB
+  have fit (i : Option (Option J)) : primes p q r i ≤ B :=
+    le_trans (Finset.le_sup (f := primes p q r) (Finset.mem_univ i)) hM
+  let f : Option (Option J) → Factors B := fun i =>
+    ⟨primes p q r i, (mem_cutoffDimension_primeFactors B _ hB).mpr ⟨h.prime i, fit i⟩⟩
+  let s : Observed B := Finset.univ.image f
+  let g : Option (Option J) → s := fun i =>
+    ⟨f i, Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩⟩
+  have hg : Function.Bijective g := by
+    constructor
+    · intro i j he
+      apply h.inj
+      exact congrArg (fun x : s => (x.val : ℕ)) he
+    · intro x
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (show x.val ∈ Finset.univ.image f from x.property)
+      exact ⟨i, Subtype.ext hi⟩
+  exact ⟨s, ⟨⟨Equiv.ofBijective g hg, fun _ => rfl⟩⟩⟩
+
+/-- Only the first two exponents need to vary. -/
+def twoPrimePeriod (p q m : ℕ) : Prop :=
+  ∃ i j : ℕ, m = p^i * q^j
+
+theorem twoPrimePeriod.mul {a b : ℕ} (ha : twoPrimePeriod p q a)
+    (hb : twoPrimePeriod p q b) : twoPrimePeriod p q (a*b) := by
+  obtain ⟨i,j,rfl⟩ := ha
+  obtain ⟨k,l,rfl⟩ := hb
+  exact ⟨i+k, j+l, by rw [pow_add, pow_add]; ring⟩
+
+theorem eventually_twoPrime_label (r : J → ℕ) {m : ℕ} (hm : twoPrimePeriod p q m) :
+    ∀ᶠ B : ℕ in atTop, ∃ x : Labels B J, period p q r x = m := by
+  obtain ⟨i,j,rfl⟩ := hm
+  filter_upwards [eventually_ge_atTop i, eventually_ge_atTop j] with B hi hj
+  refine ⟨(⟨i, by omega⟩, ⟨j, by omega⟩, fun _ => ⟨0, by omega⟩), ?_⟩
+  simp [period]
+
+/-- Joint realization is essential. The two adjacent ratios share the
+middle period b*c in the same chart at the same cutoff. -/
+theorem twoPrime_ratio_additivity (h : DistinctPrimes p q r)
+    (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Ioc 0 1))
+    (ha : additiveOnPhysicalChains p q r f)
+    {a b c d : ℕ} (ha' : twoPrimePeriod p q a) (hb' : twoPrimePeriod p q b)
+    (hc' : twoPrimePeriod p q c) (hd' : twoPrimePeriod p q d)
+    (hab : a ≤ b) (hcd : c ≤ d) :
+    f (((a : ℝ) / b) * ((c : ℝ) / d)) = f ((a : ℝ) / b) + f ((c : ℝ) / d) := by
+  have hp : 0 < p := (h.prime none).pos
+  have hq : 0 < q := (h.prime (some none)).pos
+  have pos (u : ℕ) (hu : twoPrimePeriod p q u) : 0 < u := by
+    obtain ⟨i,j,rfl⟩ := hu
+    exact Nat.mul_pos (pow_pos hp _) (pow_pos hq _)
+  have hQ : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (h.prime i).pos
+  have hb : (0 : ℝ) < b := by exact_mod_cast pos b hb'
+  have hc : (0 : ℝ) < c := by exact_mod_cast pos c hc'
+  have hd : (0 : ℝ) < d := by exact_mod_cast pos d hd'
+  have h₁ : ((a*c : ℕ) : ℝ) / ((b*c : ℕ) : ℝ) = (a : ℝ) / b := by
+    push_cast
+    field_simp <;> ring
+  have h₂ : ((b*c : ℕ) : ℝ) / ((b*d : ℕ) : ℝ) = (c : ℝ) / d := by
+    push_cast
+    field_simp <;> ring
+  rw [← h₁, ← h₂]
+  apply physical_chain_ratio_additivity p q r f hf ha hQ (a*c) (b*c) (b*d)
+    (pos _ (ha'.mul hc')) (Nat.mul_le_mul_right c hab) (Nat.mul_le_mul_left b hcd)
+  filter_upwards [eventual_observed_chart h, eventually_twoPrime_label r (ha'.mul hc'),
+    eventually_twoPrime_label r (hb'.mul hc'), eventually_twoPrime_label r (hb'.mul hd')]
+    with B hs hx hy hz
+  obtain ⟨s, ⟨C⟩⟩ := hs
+  obtain ⟨x, ex⟩ := hx
+  obtain ⟨y, ey⟩ := hy
+  obtain ⟨z, ez⟩ := hz
+  exact ⟨s, C, x, y, z, ex, ey, ez⟩
+
+#print axioms eventual_observed_chart
+#print axioms eventually_twoPrime_label
+#print axioms twoPrime_ratio_additivity
+end
+
 end CRT
 end
 end SieveThreshold
