@@ -1899,6 +1899,60 @@ theorem fullPeriod_error_tendsto (P : I → ℕ) (hp : ∀ i, 1 < P i)
 #print axioms fullPeriod_error_tendsto
 end
 
+section
+open Unitary
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- The constant is independent of the size of the finite section. -/
+theorem traceNorm_le_entry_sum {X : Matrix ι ι ℂ} (h : X.IsHermitian) :
+    traceNorm h ≤ ∑ j, ∑ k, ‖X j k‖ := by
+  let U := (h.eigenvectorUnitary : Matrix ι ι ℂ)
+  have he : Uᴴ * X * U = diagonal (fun i => (h.eigenvalues i : ℂ)) := by
+    have hc := h.conjStarAlgAut_star_eigenvectorUnitary
+    rw [conjStarAlgAut_star_apply] at hc
+    exact hc
+  have row (j : ι) : ∑ i, ‖U j i‖ ^ 2 = 1 := by
+    have hu : U * Uᴴ = 1 := coe_mul_star_self h.eigenvectorUnitary
+    have hr := congrArg (fun M : Matrix ι ι ℂ => (M j j).re) hu
+    simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def,
+      Complex.re_sum, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq,
+      Matrix.one_apply_eq, Complex.one_re] using hr
+  have overlap (j k : ι) : ∑ i, ‖U j i‖ * ‖U k i‖ ≤ 1 := by
+    calc
+      _ ≤ ∑ i, (‖U j i‖ ^ 2 + ‖U k i‖ ^ 2) / 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        nlinarith [sq_nonneg (‖U j i‖ - ‖U k i‖)]
+      _ = 1 := by rw [← Finset.sum_div, Finset.sum_add_distrib, row, row]; norm_num
+  let f := fun (i k j : ι) => ‖X j k‖ * (‖U j i‖ * ‖U k i‖)
+  have bound (i : ι) : |h.eigenvalues i| ≤ ∑ k, ∑ j, f i k j := by
+    have hd : ‖(Uᴴ * X * U) i i‖ = |h.eigenvalues i| := by
+      rw [he, Matrix.diagonal_apply_eq, Complex.norm_real, Real.norm_eq_abs]
+    rw [← hd, Matrix.mul_apply]
+    refine (norm_sum_le _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro k _
+    rw [Matrix.mul_apply, Finset.sum_mul]
+    refine (norm_sum_le _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j _
+    simp only [f, Matrix.conjTranspose_apply, norm_mul, norm_star]
+    exact le_of_eq (by ring)
+  unfold traceNorm
+  refine (Finset.sum_le_sum (fun i _ => bound i)).trans ?_
+  conv_lhs => rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_le_sum
+  intro k _
+  rw [Finset.sum_comm]
+  apply Finset.sum_le_sum
+  intro j _
+  simp only [f, ← Finset.mul_sum]
+  exact mul_le_of_le_one_right (norm_nonneg _) (overlap j k)
+
+#print axioms traceNorm_le_entry_sum
+end
+
 end CRT
 end
 end SieveThreshold
