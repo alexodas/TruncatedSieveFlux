@@ -1997,15 +1997,15 @@ theorem fullPeriod_section_traceNorm_tendsto
     intro x y he
     exact Prod.ext ((e B).injective (congrArg Prod.fst he))
       ((e B).injective (congrArg Prod.snd he))
-  let t : Finset (J B × J B) := Finset.univ.product Finset.univ
+  let t : Finset (J B × J B) := Finset.univ
   refine (traceNorm_le_entry_sum (h B)).trans ?_
   have hb : ∑ z ∈ t.image g, f z ≤ ∑' z, f z :=
     hB.sum_le_tsum _ (fun z _ => abs_nonneg _)
   rw [Finset.sum_image hg.injOn] at hb
   unfold t at hb
-  rw [Finset.sum_product] at hb
-  exact le_trans (Finset.sum_le_sum fun i _ =>
-    Finset.sum_le_sum fun j _ => hX i j) hb
+  rw [Fintype.sum_prod_type] at hb
+  refine le_trans ?_ hb
+  exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hX i j
 
 #print axioms fullPeriod_section_traceNorm_tendsto
 end
