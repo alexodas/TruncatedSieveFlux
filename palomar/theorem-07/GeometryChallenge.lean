@@ -7,7 +7,7 @@ public section
 /-! Read the selected theorem at the end. Its definitions below reconstruct the state,
 the observed coordinates, the geometry and the infinite-space convergence test. -/
 
-namespace TruncatedSieveFlux.QuantumRegister
+namespace GeometrySpec.Register
 
 open Matrix ComplexOrder
 open scoped Matrix
@@ -221,12 +221,12 @@ noncomputable def cutoffPrimeSectorVector (B : ℕ) (p : (cutoffDimension B).pri
   primeSectorVector (cutoffDimension B) (cutoffDimension_pos B) p i
     ⟨0, cutoffDimension_pos B⟩
 
-end TruncatedSieveFlux.QuantumRegister
+end GeometrySpec.Register
 
-open Matrix ComplexOrder Filter TruncatedSieveFlux.QuantumRegister
+open Matrix ComplexOrder Filter GeometrySpec.Register
 open scoped Matrix Topology
 
-namespace SieveThreshold
+namespace GeometrySpec.Model
 noncomputable section
 
 section
@@ -416,10 +416,10 @@ def embeddedMarginal (B p q : ℕ) (r : J → ℕ) :=
 
 end CRT
 end
-end SieveThreshold
+end GeometrySpec.Model
 
 namespace TruncatedSieveFluxGeometryComparator
-open SieveThreshold SieveThreshold.CRT Filter
+open GeometrySpec.Model GeometrySpec.Model.CRT Filter
 open scoped Topology
 
 /-- Finite order and rigidity, convergence of the physical marginal,

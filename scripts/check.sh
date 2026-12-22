@@ -74,7 +74,23 @@ if lake comparator --config "$config"; then
   exit 0
 else
   status=$?
-  if [ "$config_source" = palomar/theorem-04/comparator.json ]; then
+  if [ "$config_source" = palomar/theorem-07/comparator.json ]; then
+    audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
+    audit_dir=$(mktemp -d)
+    trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT
+    for module_name in GeometryChallenge GeometrySolution; do
+      {
+        printf 'module\n\nimport all %s\n\n' "$module_name"
+        printf '%s\n' 'set_option pp.all true' 'set_option pp.universes true'
+        printf '%s\n' '#check @TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit'
+        for decl in GeometrySpec.Register.primeSector GeometrySpec.Register.cutoffState GeometrySpec.Model.marginal GeometrySpec.Model.CRT.frame GeometrySpec.Model.CRT.periodCoherence GeometrySpec.Model.CRT.embeddedMarginal GeometrySpec.Model.CRT.fullySeparableLimit; do
+          printf '#print %s\n' "$decl"
+        done
+      } > "$audit"
+      lake env lean "$audit" > "$audit_dir/$module_name.txt" 2>&1 || cat "$audit_dir/$module_name.txt" >&2
+    done
+    diff -u "$audit_dir/GeometryChallenge.txt" "$audit_dir/GeometrySolution.txt" || true
+  elif [ "$config_source" = palomar/theorem-04/comparator.json ]; then
     audit=$(mktemp ./ComparatorAuditXXXXXX.lean)
     audit_dir=$(mktemp -d)
     trap 'rm -f "$config" "$audit"; rm -rf "$audit_dir"' EXIT

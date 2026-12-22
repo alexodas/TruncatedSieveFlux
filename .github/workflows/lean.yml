@@ -38,6 +38,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || (github.head_ref != 'main' && !startsWith(github.head_ref, 'research/'))
     runs-on: ubuntu-latest
     outputs:
+      geometry_only: ${{ steps.paths.outputs.geometry_only }}
       marginal_only: ${{ steps.paths.outputs.marginal_only }}
       proof: ${{ steps.paths.outputs.proof }}
       comparators: ${{ steps.paths.outputs.comparators }}
@@ -69,7 +70,7 @@ jobs:
               return subprocess.check_output(["git", *args])
 
           event = os.environ["EVENT"]
-          geometry = marginal = marginal_only = False
+          geometry_only = geometry = marginal = marginal_only = False
           if event == "workflow_dispatch":
               marginal = os.environ["MANUAL_MARGINAL_COMPARATOR"].lower() == "true"
               only = os.environ["MANUAL_COMPARATOR_ONLY"].lower() == "true"
@@ -153,6 +154,10 @@ jobs:
                           proof = False
                   if git("log", "-1", "--format=%s", head).startswith(b"[compare-geometry] "):
                       geometry = True
+                      geometry_only = all(
+                          not p or p.startswith("palomar/theorem-07/") or
+                          p in {".github/workflows/lean.yml", "scripts/check.sh"} or
+                          (p.startswith("docs/") and p.endswith(".md")) for p in paths)
                       if all(not p or (p.startswith("docs/") and p.endswith(".md")) for p in paths):
                           proof = False
                   # Request the complete pre-merge checks even on a documentation push.
@@ -176,6 +181,7 @@ jobs:
           ] if enabled]
           print("Lean verification:", proof, "Comparator:", comparators)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("geometry_only=" + str(geometry_only).lower(), file=out)
               print("marginal_only=" + str(marginal_only).lower(), file=out)
               print("proof=" + str(proof).lower(), file=out)
               print("comparators=" + json.dumps(comparators), file=out)
@@ -196,15 +202,25 @@ jobs:
           build-args: "MarginalChallenge MarginalSolution"
           use-mathlib-cache: "true"
       - uses: leanprover/lean-action@v1
-        if: needs.changes.outputs.marginal_only != 'true'
+        if: needs.changes.outputs.marginal_only != 'true' && needs.changes.outputs.geometry_only != 'true'
         with:
           build: "true"
           build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution GeometryChallenge GeometrySolution"
           use-mathlib-cache: "true"
+      - uses: leanprover/lean-action@v1
+        if: needs.changes.outputs.geometry_only == 'true'
+        with:
+          build: "true"
+          build-args: "GeometryChallenge GeometrySolution"
+          use-mathlib-cache: "true"
+      - name: Replay the geometry solution
+        if: needs.changes.outputs.geometry_only == 'true'
+        run: lake env leanchecker GeometrySolution
       - name: Replay the prime marginal solution
+        if: needs.changes.outputs.geometry_only != 'true'
         run: lake env leanchecker MarginalSolution
       - name: Kernel replay of each remaining completed project module
-        if: needs.changes.outputs.marginal_only != 'true'
+        if: needs.changes.outputs.marginal_only != 'true' && needs.changes.outputs.geometry_only != 'true'
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
@@ -265,6 +281,7 @@ jobs:
           lake env leanchecker Zeta23.RvM.MainTerm
           lake env leanchecker Zeta23.RvM.Statement
       - name: Print transitive axioms of Riemann–von Mangoldt inputs
+        if: needs.changes.outputs.geometry_only != 'true'
         run: |
           audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
           trap 'rm -f "$audit_file"' EXIT
