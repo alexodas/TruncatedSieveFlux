@@ -2621,6 +2621,57 @@ theorem localPhaseCoeff_normalized {p : ℕ} (hp : p.Prime) (t : ℝ) :
 #print axioms localPhaseCoeff_normalized
 end
 
+section
+open TruncatedSieveFlux TruncatedSieveFlux.ArithmeticQuantum
+open scoped ComplexConjugate
+variable {J : Type} [Fintype J] {p q : ℕ} {r : J → ℕ}
+
+/-- A single phase parameter is shared by every prime register. -/
+def sharedPhaseCoeff (p q : ℕ) (r : J → ℕ) (t : ℝ) (x : Option (Option J) → ℕ) : ℂ :=
+  ∏ i, localPhaseCoeff (primes p q r i) t (x i)
+
+theorem log_fullPeriod {I : Type} [Fintype I] (P : I → ℕ)
+    (hp : ∀ i, 0 < P i) (x : I → ℕ) :
+    Real.log (fullPeriod P x : ℝ) = ∑ i, (x i : ℝ) * Real.log (P i : ℝ) := by
+  simp only [fullPeriod, Nat.cast_prod, Nat.cast_pow]
+  rw [Real.log_prod]
+  · simp only [Real.log_pow]
+  · intro i _
+    exact pow_ne_zero _ (by exact_mod_cast (hp i).ne')
+
+theorem sharedPhaseCoeff_eq (hd : DistinctPrimes p q r) (t : ℝ)
+    (x : Option (Option J) → ℕ) :
+    sharedPhaseCoeff p q r t x =
+      (limitAmplitude (modulus p q r) (fullPeriod (primes p q r) x) : ℂ) *
+        Complex.exp (↑(t * Real.log (fullPeriod (primes p q r) x : ℝ)) * Complex.I) := by
+  unfold sharedPhaseCoeff localPhaseCoeff
+  rw [Finset.prod_mul_distrib, limitAmplitude_registers hd, Complex.ofReal_prod,
+    log_fullPeriod _ (fun i => (hd.prime i).pos), Finset.mul_sum,
+    Complex.ofReal_sum, Finset.sum_mul, Complex.exp_sum]
+  simp only [mul_assoc]
+
+/-- The off-diagonal phase depends only on the signed log difference.
+This is the frequency at which to evaluate the common characteristic function. -/
+theorem sharedPhaseCoeff_pair (hd : DistinctPrimes p q r) (t : ℝ)
+    (x y : Option (Option J) → ℕ) :
+    sharedPhaseCoeff p q r t x * conj (sharedPhaseCoeff p q r t y) =
+      (limitAmplitude (modulus p q r) (fullPeriod (primes p q r) x) : ℂ) *
+      (limitAmplitude (modulus p q r) (fullPeriod (primes p q r) y) : ℂ) *
+      Complex.exp (↑(t * (Real.log (fullPeriod (primes p q r) x : ℝ) -
+        Real.log (fullPeriod (primes p q r) y : ℝ))) * Complex.I) := by
+  rw [sharedPhaseCoeff_eq hd, sharedPhaseCoeff_eq hd, map_mul, Complex.conj_ofReal,
+    ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I]
+  have he (a b : ℝ) : (↑(t * (a - b)) : ℂ) * Complex.I =
+      ↑(t * a) * Complex.I + ↑(t * b) * (-Complex.I) := by
+    push_cast
+    ring
+  rw [he, Complex.exp_add]
+  ring
+
+#print axioms sharedPhaseCoeff_eq
+#print axioms sharedPhaseCoeff_pair
+end
+
 end CRT
 end
 end SieveThreshold
