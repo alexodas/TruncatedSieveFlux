@@ -29,7 +29,7 @@ theorem occupied_injective (hd : DistinctPrimes p q r) :
   intro x y he
   apply Subtype.ext
   exact (unique_label hd x.val y.val (u := 1) (v := 1) (by decide) (by decide)
-    (by simp) (by simp) (by simpa only [mul_one] using he)).1
+    (by simp) (by simp) (by simpa only [occupiedValue, mul_one] using he)).1
 
 def primeMaximum (B p q : ℕ) (r : J → ℕ) : ℕ :=
   maxClass B (modulus p q r) (occupiedValue B p q r)
