@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Optimal Quantum Information Protection in Truncated Prime-Register Systems"
+  description: |-
+    How many qubits can be recovered perfectly after one use of a channel whose environment sees only part of an arithmetic label? Fix at least two distinct primes. For a positive integer cutoff B, keep each positive period m at most B built from these primes, including 1. Write Q for the product of the primes. The residual support of m consists of positive integers u coprime to Q with m u at most B.
+
+    The environment vector for m has amplitudes proportional to the square roots of Euler's totients of the allowed u, normalized separately for each m. The channel preserves the label and multiplies each matrix entry by the overlap of its two environment vectors. The theorem proves Kraus completeness and trace preservation. In every aligned physical chart these overlaps equal the normalized coherences of the reduced prime-register state. Such charts exist for all sufficiently large cutoffs.
+
+    Group periods with identical residual supports. In the physical chart these are exactly the groups with coherence one. Let M be the size of the largest group. A logical dimension k is recoverable exactly if and only if 1 ≤ k ≤ M. Recovery allows any isometric encoding and a deterministic decoder given by a complete finite Kraus family. The decoder must restore every logical matrix. Thus the maximum number of whole qubits is floor(log₂ M).
+
+    A single group achieves the bound. For the converse, choose an active encoding row with largest residual cutoff. Its last residual index selects just that group among active rows. The necessary Knill–Laflamme condition forces the corresponding nonzero encoded Kraus operator to have full logical rank. Its row support bounds that rank even for encodings spread over several groups.
+
+    Write the distinguished primes as p and q, the product of the other primes as R and the total number of primes as s. Put d = s−1. For B ≥ q the theorem gives
+    (ln B / ln(q³ R))^d ≤ (p−1) M
+    and M ≤ Q (floor(log₂ B) + 1)^d.
+    Consequently the absolute difference between floor(log₂ M) and d log₂(ln B) is at most
+    max(ln(p−1) + d ln(ln(q³ R)) + ln 2, ln Q − d ln((ln 2)/2)) / ln 2.
+    This bound is uniform for fixed primes. No optimality of the error constant is asserted.
+  authors: ["Alessandro Odasso"]
+  responsible_maintainers: ["Alessandro Odasso"]
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["quant-ph", "math.NT"]
+  msc2020: ["81P45", "11N37", "03B35"]
+sources:
+  - title: "Optimal Quantum Information Protection in Truncated Prime-Register Systems"
+    id: "https://github.com/alexodas/TruncatedSieveFlux/blob/bfd2b747946b7079592b93872b2345432bd11310/PrimeClassBounds.lean"
+    type: "original-proof"
+    relationship: "other"
+    note: "The unified theorem is SieveThreshold.CRT.Protection.optimal_prime_protection."
+  - title: "Theory of quantum error-correcting codes"
+    id: "https://arxiv.org/abs/quant-ph/9604034"
+    relationship: "background"
+    note: "Knill and Laflamme provide background. The needed necessary condition is proved within the development."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000028&version=1"
+    relationship: "other"
+    note: >-
+      Positive linear variance law for periodic Möbius rounding errors. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000034&version=1"
+    relationship: "other"
+    note: >-
+      Unconditional two-sided quarter-power oscillations of averaged Möbius rounding variance. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000034&version=1"
+    relationship: "other"
+    note: >-
+      An Ideal Arithmetic Spectrometer for the Riemann Zeta Function. Earlier work in the same TruncatedSieveFlux project, included for project history. The proof uses no hypothesis from this theorem.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1"
+    relationship: "builds-on"
+    note: >-
+      Correlation, Quantum Coherence, and Multipartite Entanglement in Truncated Möbius Systems. The present proof uses the same cyclic register, cutoff preparation and prime decomposition. The channel takes variable inputs in the observed period basis.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1"
+    relationship: "builds-on"
+    note: "A Logarithmic Lower Bound for Entanglement in Prime Marginals. The lower count reuses the rectangle construction and its key count."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1"
+    relationship: "builds-on"
+    note: "Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States. Unit-coherence classes supply the protected subspaces."
+status:
+  scope: >-
+    The substantive proof passed Lean and kernel replay in Action 769 at bfd2b747946b7079592b93872b2345432bd11310.
+    Counts concern the Solution and proof dependencies. The independent Challenge
+    contains one intentional statement placeholder. Comparator verification is pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TruncatedSieveFluxProtectionComparator.optimal_prime_protection"
+      file: "palomar/theorem-08/ProtectionSolution.lean"
+      sorry_count: 0
+      comparator_config: "palomar/theorem-08/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Lean and Mathlib v4.35.0-rc2, GitHub Actions, Lean kernel replay and Comparator."
+      prompting_notes: >-
+        Alessandro Odasso directed the research and designated exact quantum
+        protection as the next question following the reconstruction of geometry.
+        He selected the one-use optimum and qubit growth law for formalization,
+        monitored the successive builds and requested independent comparison.
+  notes: >-
+    Under Odasso's direction, OpenAI ChatGPT developed proof strategies, including
+    the extremal residual index argument, wrote the Lean code, diagnosed build errors
+    and prepared the comparison modules and documentation. Odasso maintains the
+    project and decides on consolidation and external submission.
+fidelity:
+  divergences: >-
+    The statement includes the arithmetic channel for every positive cutoff and
+    the physical identification whenever an aligned chart exists. The physical
+    chart existence claim is eventual. The two-sided estimate assumes B ≥ q.
+    The optimum concerns one use with isometric encoding and a finite Kraus decoder
+    restoring every logical matrix. Approximate recovery, multiple uses and
+    device performance are outside the statement.
+review:
+  status: "unreviewed by independent human experts"
+  reviewers: []
+  notes: "Independent comparison and specialist assessment of novelty remain pending."
+alignment:
+  namespace: "TruncatedSieveFluxProtectionComparator"
+  statements:
+    - source: "Optimal Quantum Information Protection in Truncated Prime-Register Systems"
+      lean: "TruncatedSieveFluxProtectionComparator.optimal_prime_protection"
+      module: "ProtectionChallenge"
+      status: "Substantive proof checked in Lean, independent comparison pending"

@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "PrimeEnvironment", "PrimeClassBounds", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution", "GeometryChallenge", "GeometrySolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "PrimeEnvironment", "PrimeClassBounds", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution", "GeometryChallenge", "GeometrySolution", "ProtectionChallenge", "ProtectionSolution"]
 
 [[require]]
 name = "mathlib"
@@ -174,3 +174,14 @@ roots = ["GeometryChallenge"]
 name = "GeometrySolution"
 srcDir = "palomar/theorem-07"
 roots = ["GeometrySolution"]
+
+
+[[lean_lib]]
+name = "ProtectionChallenge"
+srcDir = "palomar/theorem-08"
+roots = ["ProtectionChallenge"]
+
+[[lean_lib]]
+name = "ProtectionSolution"
+srcDir = "palomar/theorem-08"
+roots = ["ProtectionSolution"]

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ProtectionChallenge",
+  "solution_module": "ProtectionSolution",
+  "theorem_names": [
+    "TruncatedSieveFluxProtectionComparator.optimal_prime_protection"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
