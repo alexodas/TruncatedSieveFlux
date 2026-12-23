@@ -391,7 +391,12 @@ theorem optimal_prime_protection (hd : DistinctPrimes p q r) :
   intro s C i j
   constructor
   · rw [periodCoherence_one_iff C hB i.val j.val i.property j.property]
-    simp only [classAt, Finset.mem_filter, Finset.mem_univ, true_and, occupiedValue]
+    unfold classAt
+    constructor
+    · intro hi
+      exact (Finset.mem_filter.mp hi).2
+    · intro he
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, he⟩
   · intro X
     exact channel_physical C hB (fun k : Occupied B p q r => k.val)
       (fun k => k.property) X i j
