@@ -20,13 +20,13 @@ Can we recover a distance from the observed quantum state alone, and does that d
 2. **Scale and limit.** Require one continuous, nonnegative, nonzero function on (0,1] that converts ordered compositions to sums at every cutoff. Prove it equals −λ log for some λ > 0. In units λ = 1, show that d = −log K tends to |log m − log n| for each fixed pair.
 3. **Separable limit.** Embed the local period sectors into fixed exponent spaces by zero extension. Prove convergence in the nuclear norm to a fully separable state with the same limiting normalized coherences. The remaining question is whether the error satisfies the proposed upper bound O_P((1 + log B)^(2s)/B). The core conclusion requires convergence. Optimality is separate.
 
-**Research basis.** Alessandro Odasso designated the geometry programme described in *Geometria emergente nei registri primi*, revision 8, G2–G7, R1a–R1b, R2–R4 and R9. The protected-code problem in R1c requires an additional channel construction and remains outside this target.
+**Research scope.** Alessandro Odasso identified the reconstruction of logarithmic geometry and its persistence under asymptotic separability as the central research question. The protection of quantum information requires an additional channel construction and lies outside the scope of this theorem.
 
 **Prior work and significance.** [Nabben on Green matrices](https://doi.org/10.1137/S0895479899365732) provides context for inverse sparsity. [Holevo, Shirokov and Werner](https://arxiv.org/abs/quant-ph/0504204) treat separability in infinite dimensions. The logarithmic functional equation and the Cauchy characteristic function are standard. The contribution to assess is their joint arithmetic realization, including quantitative control of the physical marginal. Scientific priority remains open.
 
 ## Intermediate results
 
-**Evidence boundary.** The established Lean input is `SieveThreshold.CRT.physical_prime_marginal_bound` in [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean). It gives a positive lower bound of order (log B)^(s−1)/B for every nontrivial split. A vanishing lower bound alone cannot prove convergence. The calculations below come from the research note. Only the steps explicitly marked as checked have passed Lean verification in this cycle.
+**Evidence boundary.** The established Lean input is `SieveThreshold.CRT.physical_prime_marginal_bound` in [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean). It gives a positive lower bound of order (log B)^(s−1)/B for every nontrivial split. A vanishing lower bound alone cannot prove convergence. Only the steps explicitly marked as checked have passed Lean verification in this cycle.
 
 **First verification step — reduction and product (G3, G3a, R2).** Write d = mu with gcd(u,Q) = 1. Put U_m = {u ≥ 1 : mu ≤ B, gcd(u,Q) = 1} and T_m = ∑_{u∈U_m} φ(u). Multiplicativity of the totient factors each amplitude. For m ≤ n, the overlap uses exactly U_n, so the proposed reduction reads
 
