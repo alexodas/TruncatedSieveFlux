@@ -62,7 +62,7 @@ status:
   scope: >-
     The substantive proof passed Lean and kernel replay in Action 769 at bfd2b747946b7079592b93872b2345432bd11310.
     Counts concern the Solution and proof dependencies. The independent Challenge
-    contains one intentional statement placeholder. Comparator verification is pending.
+    contains one intentional statement placeholder. Action 770 at 6d29ee7a98de9d68a8a8bf18d13231111ad11e5a passed independent comparison including con-ron and nanoda.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -82,10 +82,14 @@ automation:
         protection as the next question following the reconstruction of geometry.
         He selected the one-use optimum and qubit growth law for formalization,
         monitored the successive builds and requested independent comparison.
+        He requested a separate comparison to avoid rebuilding unrelated results
+        and approved consolidation with an accessible account and full proof details.
   notes: >-
     Under Odasso's direction, OpenAI ChatGPT developed proof strategies, including
     the extremal residual index argument, wrote the Lean code, diagnosed build errors
-    and prepared the comparison modules and documentation. Odasso maintains the
+    and prepared the comparison modules and documentation. ChatGPT also checked
+    the workflow logs and separated the one-use coding result from prospective
+    applications and questions about physical devices. Odasso maintains the
     project and decides on consolidation and external submission.
 fidelity:
   divergences: >-
@@ -98,11 +102,11 @@ fidelity:
 review:
   status: "unreviewed by independent human experts"
   reviewers: []
-  notes: "Independent comparison and specialist assessment of novelty remain pending."
+  notes: "Independent comparison passed in run 51394352495. Specialist assessment of novelty remains open."
 alignment:
   namespace: "TruncatedSieveFluxProtectionComparator"
   statements:
     - source: "Optimal Quantum Information Protection in Truncated Prime-Register Systems"
       lean: "TruncatedSieveFluxProtectionComparator.optimal_prime_protection"
       module: "ProtectionChallenge"
-      status: "Substantive proof checked in Lean, independent comparison pending"
+      status: "Substantive proof checked in Lean, independent comparison passed"

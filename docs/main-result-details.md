@@ -1024,3 +1024,13 @@ The [seventh result](../README.md#117-emergent-logarithmic-geometry-and-asymptot
 3. Uniform control of the tails gives nuclear convergence. Finite mixtures of product projectors approximate the limiting operator. The [verification record](building-and-verification.md#logarithmic-geometry-verification) identifies the theorem and comparison package.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
+
+### 1.2.15. Exact protection in prime registers
+
+The [eighth result](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) turns the equivalence classes of §1.2.14 into an exact one-use coding theorem. The [full derivation](quantum-protection.md) preserves the intermediate lemmas and explicit constants.
+
+1. The environmental overlap gives the channel multiplier. Equal supports make the channel act as the identity on the corresponding matrix block. A complete decoder recovers every logical matrix encoded there.
+2. For any isometric code, an extremal residual label isolates a single class among the active rows. Exact recovery forces the selected operator to have full logical rank. Thus the largest class size M(B) is optimal.
+3. For s fixed primes, a ratio bound limits each class to order (ln B)⁽ˢ⁻¹⁾. Counting distinct corners from the rectangle construction of §1.2.13 gives the matching lower order. The whole-qubit optimum is ⌊log₂ M(B)⌋. See the [verification record](building-and-verification.md#quantum-protection-verification).
+
+[↑ Back to table of contents](../README.md#table-of-contents)

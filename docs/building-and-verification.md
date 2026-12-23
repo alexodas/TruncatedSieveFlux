@@ -16,7 +16,7 @@
 | [PrimeMarginal](../PrimeMarginal.lean) | [Quantitative prime marginal theorem](prime-marginal-details.md#12136-from-a-matrix-test-to-the-distance-theorem). Normalized partial trace in period coordinates, disjoint supports, spectral bounds, PPT and separable distances. |
 | [PrimeMarginalCRT](../PrimeMarginalCRT.lean) | [Physical joint marginal](prime-marginal-details.md#12137-the-physical-crt-marginal). Trace over complementary CRT coordinates, compression, partial transpose and the quantitative bound on the full observed space. Also proves [coherence reconstruction, logarithmic rigidity and the separable limit](logarithmic-geometry.md). |
 | [PrimeEnvironment](../PrimeEnvironment.lean) | Environment Gram matrix, channel, exact decoder, necessary Knill–Laflamme condition and optimal one-use code dimension. |
-| [PrimeClassBounds](../PrimeClassBounds.lean) | [Occupied prime periods and arithmetic bounds on residual classes](work-in-progress.md#22-intermediate-results). |
+| [PrimeClassBounds](../PrimeClassBounds.lean) | [Occupied prime periods and arithmetic bounds on residual classes](quantum-protection.md#counting-periods-and-whole-qubits). |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
 | [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
@@ -80,6 +80,30 @@
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
 The two original substantive modules retain their established names and locations. The default comparison uses [quantum protection comparison](../palomar/theorem-08/comparator.json). The repository guard checks the exact file inventories and identities of all seven earlier packages. Six packages have registry records (01, 02, 04, 05, 06 and 07). Package 03 remains available for historical reproduction.
+
+#### Quantum protection verification
+
+[§1.1.8](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) · [Proof and intermediate results](quantum-protection.md) · [Challenge](../palomar/theorem-08/ProtectionChallenge.lean) · [Solution](../palomar/theorem-08/ProtectionSolution.lean) · [Configuration](../palomar/theorem-08/comparator.json) · [Formalization](../palomar/theorem-08/formalization.yaml)
+
+The [development record](https://github.com/alexodas/TruncatedSieveFlux/blob/6d29ee7a98de9d68a8a8bf18d13231111ad11e5a/docs/work-in-progress.md) preserves the successful intermediate Lean checks reported during development.
+
+- [b7218b8](https://github.com/alexodas/TruncatedSieveFlux/commit/b7218b8a281d4b73be5e2f16c2ea9da941f66c79) — Normalized environment overlap.
+- [768349d](https://github.com/alexodas/TruncatedSieveFlux/commit/768349d8379d6370a35737cdc83e6d853609516b) — Channel step. [Action #755](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51340738014) ran Lean alone.
+- [0594d25](https://github.com/alexodas/TruncatedSieveFlux/commit/0594d25268315681654ebc426e305c26a93eda0a) — Coordinate recovery.
+- [ba339ae](https://github.com/alexodas/TruncatedSieveFlux/commit/ba339ae813f2545b0391992107901f92469166d4) — Converse, first step.
+- [6e5a9b8](https://github.com/alexodas/TruncatedSieveFlux/commit/6e5a9b8348301e991716b7cdbe7cfaf7e623de98) — Necessary condition.
+- [65fe78e](https://github.com/alexodas/TruncatedSieveFlux/commit/65fe78e8fc67627342714b416de2b3d9dc22e5b4) — Dimension bound.
+- [1b8a852](https://github.com/alexodas/TruncatedSieveFlux/commit/1b8a8525919c14028f9dadfb6b388d09617d7250) — Finite optimum.
+- [fb48e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/fb48e5b7107a04faba49f146dc0d90d27c6091df) — Prime specialization and ratio bound.
+- [9b9306d](https://github.com/alexodas/TruncatedSieveFlux/commit/9b9306dbdf98cc2cedf25febc85e41237482d5e1) — Upper count.
+- [a2c476a](https://github.com/alexodas/TruncatedSieveFlux/commit/a2c476ac13e326f2c6e34c4ff9e1a37c396e0f63) — Lower count.
+- [fdb31fa](https://github.com/alexodas/TruncatedSieveFlux/commit/fdb31fa1253c714f676d8dfe2951ee1dae234ce3) — Whole-qubit law.
+
+[Action #769](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51390262202) at [bfd2b74](https://github.com/alexodas/TruncatedSieveFlux/commit/bfd2b747946b7079592b93872b2345432bd11310) compiled the unified theorem `SieveThreshold.CRT.Protection.optimal_prime_protection` and ran `lake env leanchecker PrimeClassBounds`. Comparison was skipped in that run.
+
+[Action #770](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51394352495) at [6d29ee7](https://github.com/alexodas/TruncatedSieveFlux/commit/6d29ee7a98de9d68a8a8bf18d13231111ad11e5a) ran only the new comparison and its prerequisites. The general verification job was skipped. The Mathlib-only Challenge selects `TruncatedSieveFluxProtectionComparator.optimal_prime_protection`. The Solution translates the chart and derives the statement from the unified theorem. Comparator passed with the permitted foundations `propext`, `Quot.sound` and `Classical.choice`. The independent kernels con-ron and nanoda accepted the Solution. This check is separate from registry acceptance and expert review.
+
+Run `bash scripts/check.sh palomar/theorem-08/comparator.json` for this package alone.
 
 #### Logarithmic geometry verification
 
