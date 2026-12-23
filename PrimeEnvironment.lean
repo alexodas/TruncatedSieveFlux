@@ -209,6 +209,137 @@ theorem channel_physical (C : Chart s p q r) (hB : 0 < B)
 
 end Channel
 
+/-! ## Exact recovery on a coordinate code
+
+An injection e labels the logical basis by physical coordinates. The
+decoder compresses to those coordinates and sends each unused coordinate
+to a fixed logical basis state. No outcome is discarded.
+-/
+
+section Recovery
+
+open Matrix
+open scoped Matrix
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+def inclusion (e : κ ↪ ι) : Matrix ι κ ℂ :=
+  Matrix.of fun i a => if i = e a then 1 else 0
+
+def reset (e : κ ↪ ι) (a₀ : κ) (t : ι) : Matrix κ ι ℂ :=
+  Matrix.of fun a i =>
+    if i = t then (if ∃ b, e b = t then 0 else if a = a₀ then 1 else 0) else 0
+
+def decode (e : κ ↪ ι) (a₀ : κ) (Y : Matrix ι ι ℂ) : Matrix κ κ ℂ :=
+  (inclusion e)ᴴ * Y * inclusion e +
+    ∑ t : ι, reset e a₀ t * Y * (reset e a₀ t)ᴴ
+
+theorem inclusion_isometry (e : κ ↪ ι) :
+    (inclusion e)ᴴ * inclusion e = 1 := by
+  ext a b
+  rw [Matrix.mul_apply, Finset.sum_eq_single (e a)]
+  · simp [Matrix.conjTranspose_apply, inclusion, Matrix.one_apply, e.injective.eq_iff]
+  · intro i _ hi
+    simp [Matrix.conjTranspose_apply, inclusion, hi]
+  · simp
+
+private theorem reset_product (e : κ ↪ ι) (a₀ : κ) (t i j : ι) :
+    ((reset e a₀ t)ᴴ * reset e a₀ t) i j =
+      if i = t then (if j = t then (if ∃ b, e b = t then 0 else 1) else 0) else 0 := by
+  by_cases hi : i = t
+  · subst i
+    by_cases hj : j = t
+    · subst j
+      rw [Matrix.mul_apply, Finset.sum_eq_single a₀]
+      · by_cases h : ∃ b, e b = t <;>
+          simp [Matrix.conjTranspose_apply, reset, h]
+      · intro a _ ha
+        simp [Matrix.conjTranspose_apply, reset, ha]
+      · simp
+    · simp [Matrix.mul_apply, Matrix.conjTranspose_apply, reset, hj]
+  · simp [Matrix.mul_apply, Matrix.conjTranspose_apply, reset, hi]
+
+/-- Completeness of the compression branch and all reset branches. -/
+theorem decoder_complete (e : κ ↪ ι) (a₀ : κ) :
+    ((inclusion e)ᴴ)ᴴ * (inclusion e)ᴴ +
+      (∑ t : ι, (reset e a₀ t)ᴴ * reset e a₀ t) = 1 := by
+  rw [Matrix.conjTranspose_conjTranspose]
+  ext i j
+  simp only [Matrix.add_apply, Matrix.sum_apply, reset_product,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  by_cases h : ∃ b, e b = i
+  · obtain ⟨b, rfl⟩ := h
+    have hex : ∃ a, e a = e b := ⟨b, rfl⟩
+    rw [Matrix.mul_apply, Finset.sum_eq_single b]
+    · by_cases hj : j = e b
+      · subst j
+        simp [Matrix.conjTranspose_apply, inclusion, hex]
+      · simp [Matrix.conjTranspose_apply, inclusion, hex, hj, Ne.symm hj, Matrix.one_apply]
+    · intro a _ ha
+      have hba : e b ≠ e a := fun hba => ha (e.injective hba.symm)
+      simp [inclusion, hba]
+    · simp
+  · have hn : ∀ a, i ≠ e a := fun a ha => h ⟨a, ha.symm⟩
+    by_cases hj : j = i
+    · subst j
+      simp [Matrix.mul_apply, inclusion, hn, h]
+    · simp [Matrix.mul_apply, inclusion, Matrix.one_apply, hn, h, hj, Ne.symm hj]
+
+private theorem reset_inclusion (e : κ ↪ ι) (a₀ : κ) (t : ι) :
+    reset e a₀ t * inclusion e = 0 := by
+  ext a b
+  rw [Matrix.mul_apply, Finset.sum_eq_single (e b)]
+  · by_cases ht : e b = t
+    · have he : ∃ c, e c = t := ⟨b, ht⟩
+      simp [inclusion, reset, he]
+    · simp [inclusion, reset, ht]
+  · intro i _ hi
+    simp [inclusion, hi]
+  · simp
+
+theorem decode_encoded (e : κ ↪ ι) (a₀ : κ) (X : Matrix κ κ ℂ) :
+    decode e a₀ (inclusion e * X * (inclusion e)ᴴ) = X := by
+  unfold decode
+  have hz : ∀ t, reset e a₀ t * (inclusion e * X * (inclusion e)ᴴ) = 0 := by
+    intro t
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, reset_inclusion, Matrix.zero_mul, Matrix.zero_mul]
+  simp only [hz, Matrix.zero_mul, Finset.sum_const_zero, add_zero]
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, inclusion_isometry, Matrix.one_mul,
+    Matrix.mul_assoc, inclusion_isometry, Matrix.mul_one]
+
+private theorem encoded_row (e : κ ↪ ι) (X : Matrix κ κ ℂ) (i j : ι)
+    (h : (inclusion e * X * (inclusion e)ᴴ) i j ≠ 0) : ∃ a, e a = i := by
+  by_contra hn
+  have hi : ∀ a, i ≠ e a := fun a ha => hn ⟨a, ha.symm⟩
+  apply h
+  simp [Matrix.mul_apply, inclusion, hi]
+
+/-- Every input matrix is recovered exactly when all code coordinates
+belong to one residual class. -/
+theorem recover_class (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (e : κ ↪ ι) (a₀ : κ)
+    (hc : ∀ a b, residues (B / m (e a)) Q = residues (B / m (e b)) Q)
+    (X : Matrix κ κ ℂ) :
+    decode e a₀ (channel B Q m (inclusion e * X * (inclusion e)ᴴ)) = X := by
+  have hs : ∀ i j, (inclusion e * X * (inclusion e)ᴴ) i j ≠ 0 →
+      residues (B / m i) Q = residues (B / m j) Q := by
+    intro i j hij
+    obtain ⟨a, rfl⟩ := encoded_row e X i j hij
+    have hj : ∃ b, e b = j := by
+      by_contra hn
+      have hne : ∀ b, j ≠ e b := fun b hb => hn ⟨b, hb.symm⟩
+      apply hij
+      simp [Matrix.mul_apply, Matrix.conjTranspose_apply, inclusion, hne]
+    obtain ⟨b, rfl⟩ := hj
+    exact hc a b
+  rw [channel_fixed B Q m hm _ hs, decode_encoded]
+
+#print axioms inclusion_isometry
+#print axioms decoder_complete
+#print axioms recover_class
+
+end Recovery
+
 end
 
 end SieveThreshold.CRT.Protection
