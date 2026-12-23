@@ -182,6 +182,80 @@ theorem primeMaximum_upper (hd : DistinctPrimes p q r) (hB : 0 < B) :
 
 #print axioms primeMaximum_upper
 
+/-! ## Lower bound from the occupied corners of the marginal rectangles
+
+The corner with period q times the root lies in (B/p, B]. Its residual
+cutoff has at most p-1 possible values. Equal cutoffs give equal supports,
+although different cutoffs need not give different supports.
+-/
+
+theorem keys_le_primeMaximum (hd : DistinctPrimes p q r) (hB : q ≤ B) :
+    Fintype.card (Keys B q r) ≤ (p - 1) * primeMaximum B p q r := by
+  classical
+  have hp : p.Prime := hd.prime none
+  have hq : q.Prime := hd.prime (some none)
+  have hr : ∀ j, 0 < r j := fun j => (hd.prime (some (some j))).pos
+  have corner (k : Keys B q r) :
+      period p q r (rect B p q r (k, false, true)) = q * root p k := by
+    simp [period_rect]
+  let e : Keys B q r → Occupied B p q r := fun k =>
+    ⟨rect B p q r (k, false, true), by
+      rw [corner]
+      exact (root_bounds hp.one_lt hq.one_lt hr hB k).2.1⟩
+  have hinj : Function.Injective e := by
+    intro k l he
+    have hh : rect B p q r (k, false, true) = rect B p q r (l, false, true) :=
+      congrArg Subtype.val he
+    exact congrArg Prod.fst ((rect B p q r).injective hh)
+  let S := Finset.univ.image e
+  let cutoff : Occupied B p q r → ℕ := fun x => B / occupiedValue B p q r x
+  have hmaps : (S : Set (Occupied B p q r)).MapsTo cutoff (Finset.Ico 1 p) := by
+    intro x hx
+    obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hx
+    have hpos := period_pos hd (e k).val
+    refine Finset.mem_Ico.mpr ⟨Nat.div_pos (e k).property hpos, ?_⟩
+    apply (Nat.div_lt_iff_lt_mul hpos).mpr
+    change B < p * period p q r (rect B p q r (k, false, true))
+    rw [corner, ← mul_assoc]
+    exact (root_bounds hp.one_lt hq.one_lt hr hB k).2.2
+  have hfiber (t : ℕ) :
+      (S.filter fun x => cutoff x = t).card ≤ primeMaximum B p q r := by
+    by_cases h : (S.filter fun x => cutoff x = t).Nonempty
+    · obtain ⟨i, hi⟩ := h
+      have hs : (S.filter fun x => cutoff x = t) ⊆
+          classAt B (modulus p q r) (occupiedValue B p q r) i := by
+        intro j hj
+        have he : cutoff j = cutoff i :=
+          (Finset.mem_filter.mp hj).2.trans (Finset.mem_filter.mp hi).2.symm
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+          congrArg (fun n => residues n (modulus p q r)) he⟩
+      exact (Finset.card_le_card hs).trans (Finset.le_sup
+        (f := fun x => (classAt B (modulus p q r) (occupiedValue B p q r) x).card)
+        (Finset.mem_univ i))
+    · rw [Finset.not_nonempty_iff_eq_empty.mp h, Finset.card_empty]
+      exact Nat.zero_le _
+  calc
+    Fintype.card (Keys B q r) = S.card := by
+      simp only [S, Finset.card_image_of_injective _ hinj, Finset.card_univ]
+    _ = ∑ t ∈ Finset.Ico 1 p, (S.filter fun x => cutoff x = t).card :=
+      Finset.card_eq_sum_card_fiberwise hmaps
+    _ ≤ ∑ _t ∈ Finset.Ico 1 p, primeMaximum B p q r :=
+      Finset.sum_le_sum fun t _ => hfiber t
+    _ = _ := by simp [Nat.card_Ico]
+
+/-- The factor on the right is fixed as B grows. -/
+theorem primeMaximum_lower (hd : DistinctPrimes p q r) (hB : q ≤ B) :
+    (Real.log B / Real.log (↑(q * base q r) : ℝ)) ^ (Fintype.card J + 1) ≤
+      ((p - 1 : ℕ) : ℝ) * (primeMaximum B p q r : ℝ) := by
+  have hq : q.Prime := hd.prime (some none)
+  have hr : ∀ j, 0 < r j := fun j => (hd.prime (some (some j))).pos
+  apply (log_count hq.one_lt hr hB).trans
+  rw [← Nat.cast_mul]
+  exact_mod_cast keys_le_primeMaximum hd hB
+
+#print axioms keys_le_primeMaximum
+#print axioms primeMaximum_lower
+
 end
 
 end SieveThreshold.CRT.Protection
