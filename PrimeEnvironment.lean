@@ -340,6 +340,81 @@ theorem recover_class (B Q : ℕ) (m : ι → ℕ)
 
 end Recovery
 
+/-! ## A necessary condition for arbitrary exact recovery
+
+A finite family implementing the identity on all logical matrices has
+only scalar Kraus operators. This applies to the composite of an encoder,
+the physical channel and a decoder, regardless of the choice of basis.
+-/
+
+section Converse
+
+open Matrix
+open scoped Matrix
+
+variable {τ κ : Type} [Fintype κ] [DecidableEq κ]
+
+private theorem zero_of_sum_squares (T : Finset τ) (z : τ → ℂ)
+    (h : (∑ t ∈ T, z t * star (z t)) = 0) (t : τ) (ht : t ∈ T) :
+    z t = 0 := by
+  have hr := congrArg Complex.re h
+  simp only [Complex.re_sum, Complex.star_def, Complex.mul_conj,
+    Complex.ofReal_re, Complex.normSq_eq_norm_sq, Complex.zero_re] at hr
+  have hle : ‖z t‖ ^ 2 ≤ ∑ u ∈ T, ‖z u‖ ^ 2 :=
+    Finset.single_le_sum (f := fun u => ‖z u‖ ^ 2) (fun u _ => sq_nonneg _) ht
+  rw [hr] at hle
+  exact norm_eq_zero.mp (by nlinarith [norm_nonneg (z t)])
+
+private def unitEntry (a b : κ) : Matrix κ κ ℂ :=
+  Matrix.of fun i j => if i = a then (if j = b then 1 else 0) else 0
+
+private theorem unitEntry_action (A : Matrix κ κ ℂ) (a b i j : κ) :
+    (A * unitEntry a b * Aᴴ) i j = A i a * star (A j b) := by
+  have col (k : κ) : (A * unitEntry a b) i k = if k = b then A i a else 0 := by
+    rw [Matrix.mul_apply, Finset.sum_eq_single a]
+    · by_cases hk : k = b <;> simp [unitEntry, hk]
+    · intro l _ hl
+      simp [unitEntry, hl]
+    · simp
+  rw [Matrix.mul_apply, Finset.sum_eq_single b]
+  · simp [col, Matrix.conjTranspose_apply]
+  · intro l _ hl
+    simp [col, hl]
+  · simp
+
+/-- The identity on matrix units forces each individual branch to be
+a scalar multiple of the identity, even when some branches vanish. -/
+theorem identity_branches_scalar (T : Finset τ) (A : τ → Matrix κ κ ℂ)
+    (hid : ∀ X : Matrix κ κ ℂ, (∑ t ∈ T, A t * X * (A t)ᴴ) = X)
+    (a₀ : κ) (t : τ) (ht : t ∈ T) :
+    A t = (A t a₀ a₀) • (1 : Matrix κ κ ℂ) := by
+  have gram (i j a b : κ) :
+      (∑ u ∈ T, A u i a * star (A u j b)) = unitEntry a b i j := by
+    have h := congrArg (fun M : Matrix κ κ ℂ => M i j) (hid (unitEntry a b))
+    simpa only [Matrix.sum_apply, unitEntry_action] using h
+  have diagGram (i j : κ) : (∑ u ∈ T, A u i i * star (A u j j)) = 1 := by
+    rw [gram]
+    simp [unitEntry]
+  have same (i : κ) : A t i i = A t a₀ a₀ := by
+    apply sub_eq_zero.mp
+    refine zero_of_sum_squares T (fun u => A u i i - A u a₀ a₀) ?_ t ht
+    simp only [star_sub, sub_mul, mul_sub, Finset.sum_sub_distrib, diagGram,
+      sub_self]
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp only [Matrix.smul_apply, Matrix.one_apply, if_true, smul_eq_mul, mul_one]
+    exact same i
+  · have hz : A t i j = 0 := by
+      refine zero_of_sum_squares T (fun u => A u i j) ?_ t ht
+      rw [gram]
+      simp [unitEntry, hij]
+    simp [Matrix.smul_apply, Matrix.one_apply, hij, hz]
+
+#print axioms identity_branches_scalar
+
+end Converse
+
 end
 
 end SieveThreshold.CRT.Protection
