@@ -73,7 +73,9 @@ Assess scientific distinctiveness, priority and practical costs separately. The 
 
 ### M013 — Emergent logarithmic geometry
 
-The [reconstruction and separability theorem](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) is consolidated. For a fixed family P of s primes, test whether the nuclear norm of the difference from the explicit limiting operator is O_P((1 + log B)^(2s)/B) as the integer cutoff B grows. This proposed rate is unproved. The distance to the nearest separable state in [M009](#m009--entanglement-in-prime-marginals) is a separate optimization problem.
+The [reconstruction and separability theorem](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) is consolidated. Palomar registered this result as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1).
+
+For a fixed family P of s primes, test whether the nuclear norm of the difference from the explicit limiting operator is O_P((1 + log B)^(2s)/B) as the integer cutoff B grows. This proposed rate is unproved. The distance to the nearest separable state in [M009](#m009--entanglement-in-prime-marginals) is a separate optimization problem.
 
 Assess the combined reconstruction and convergence result against specialist literature on structured matrices and separable states. The [proof record](logarithmic-geometry.md) distinguishes established ingredients from the joint result.
 

@@ -1017,7 +1017,7 @@ The [complete derivation](prime-marginal-details.md) supports [§1.1.6](../READM
 
 ### 1.2.14. Logarithmic geometry and the separable limit
 
-The [seventh result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) uses the physical marginal of §1.2.13. Its [technical account](logarithmic-geometry.md) retains the full sequence of intermediate results and their Lean references.
+The [seventh result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) uses the physical marginal of §1.2.13. Palomar registered this result as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1). Its [technical account](logarithmic-geometry.md) retains the full sequence of intermediate results and their Lean references.
 
 1. The partial trace gives nested supports and a product law. Quotienting by coherence one permits reconstruction up to reversal.
 2. Simultaneous approximation of two ratios on a single chain fixes the length scale. The finite example at the end of the account shows why convergence need not be monotone.

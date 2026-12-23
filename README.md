@@ -20,7 +20,7 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
 
 The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) gives a quantitative lower bound on the entanglement that survives when all but a chosen set of prime registers are discarded. Palomar registered this result as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1).
 
-The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) recovers an ordered chain from the normalized coherences of a prime marginal. A single continuous, nonnegative, nontrivial length rule additive along every such chain must be logarithmic up to scale. The distances persist in a fully separable limiting state. The [independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) passed.
+The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) recovers an ordered chain from the normalized coherences of a prime marginal. A single continuous, nonnegative, nontrivial length rule additive along every such chain must be logarithmic up to scale. The distances persist in a fully separable limiting state. The [independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) passed. Palomar registered this result as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1).
 
 ## Table of contents
 
@@ -63,7 +63,7 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
-    - [Logarithmic geometry verification](docs/building-and-verification.md#logarithmic-geometry-verification)
+    - [Logarithmic geometry verification and Palomar registration](docs/building-and-verification.md#logarithmic-geometry-verification)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
     - [Palomar registration — Prime marginals](docs/building-and-verification.md#prime-marginal-candidate)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
@@ -633,6 +633,8 @@ There are two ways to obtain the limiting distance. We can measure it at each cu
 
 ![At cutoff 10 the weights 11, 5 and 1 give three positions. Periods 3 and 4 share the last position. In the fully separable limit their distance is log(4/3).](docs/figures/logarithmic-geometry.svg)
 
+**Registry record.** Registered on December 23, 2026 as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1). See the [verification record](docs/building-and-verification.md#logarithmic-geometry-verification).
+
 [↑ Back to table of contents](#table-of-contents)
 
 ## 7. References
@@ -655,7 +657,7 @@ There are two ways to obtain the limiting distance. We can measure it at each cu
 - Arnaud Durand and Stéphane Jaffard, [Multivariate Davenport series](https://arxiv.org/abs/1205.2343), related sawtooth series; Christoph Aistleitner, István Berkes and Kristian Seip, [GCD sums and systems of dilated functions](https://arxiv.org/abs/1210.0741), related GCD forms.
 - [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1), [physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
 - [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1), [physical prime marginal proof](PrimeMarginalCRT.lean), [comparison package](palomar/theorem-06/) and [detailed derivation](docs/prime-marginal-details.md).
-- [Logarithmic geometry proof](PrimeMarginalCRT.lean), [technical account and sources](docs/logarithmic-geometry.md) and [comparison package](palomar/theorem-07/).
+- [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1), [logarithmic geometry proof](PrimeMarginalCRT.lean), [technical account and sources](docs/logarithmic-geometry.md) and [comparison package](palomar/theorem-07/).
 - Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
 - Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).

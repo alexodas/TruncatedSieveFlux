@@ -75,7 +75,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison uses [theorem-07](#logarithmic-geometry-verification). The repository guard checks the exact file inventories and identities of all six earlier packages. Five have registry records (01, 02, 04, 05 and 06). Package 03 remains available for historical reproduction.
+The two original substantive modules retain their established names and locations. The default comparison uses [theorem-07](#logarithmic-geometry-verification). The repository guard checks the exact file inventories and identities of all six earlier packages. Six packages have registry records (01, 02, 04, 05, 06 and 07). Package 03 remains available for historical reproduction.
 
 #### Logarithmic geometry verification
 
@@ -83,7 +83,9 @@ The two original substantive modules retain their established names and location
 
 [Action #750](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356) passed verification and the [independent comparison](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51196309356/job/158129533210) at [535a269](https://github.com/alexodas/TruncatedSieveFlux/commit/535a269e08637ead1aca48c1415aaf90e82750cb). The selected declaration is `TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit`. Its reported axioms are `propext`, `Classical.choice` and `Quot.sound`. The [comparison history](logarithmic-geometry.md#independent-comparison) distinguishes the skipped job in #747 and the failures in #748 and #749 from the successful run.
 
-Run only this comparison with `bash scripts/check.sh palomar/theorem-07/comparator.json`. See the [configuration](../palomar/theorem-07/comparator.json) and [formalization metadata](../palomar/theorem-07/formalization.yaml). External review and registration are separate steps.
+Run only this comparison with `bash scripts/check.sh palomar/theorem-07/comparator.json`. See the [configuration](../palomar/theorem-07/comparator.json) and [formalization metadata](../palomar/theorem-07/formalization.yaml). Independent scientific review is separate from registration.
+
+**Registry record.** Palomar registered the [seventh principal result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) on December 23, 2026 as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1).
 
 #### Prime marginal verification
 
