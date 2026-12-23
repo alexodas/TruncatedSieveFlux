@@ -69,12 +69,20 @@ For positive occupied periods m and n with the same support, `same_class_ratio` 
 
 **Upper count verified.** The project lead confirmed the successful Action at [9b9306d](https://github.com/alexodas/TruncatedSieveFlux/commit/9b9306dbdf98cc2cedf25febc85e41237482d5e1). For s observed primes, the verified `primeMaximum_upper` bounds the largest class by Q · (⌊log₂ B⌋ + 1)^(s−1). Encode an occupied label by its exponent of p modulo Q and the full exponents of the other s−1 primes. Each full exponent is at most ⌊log₂ B⌋ because its prime power divides the period. If two labels in one class agree on this encoding but differ in the first exponent, the exponent gap is at least Q. Their period ratio is then at least p^Q ≥ Q + 1, contradicting the verified strict ratio bound. Counting the available encodings gives the estimate. The constant Q need not be optimal.
 
-**Lower count awaiting Lean verification.** The proposed `keys_le_primeMaximum` reuses the disjoint rectangles in [PrimeMarginal.lean](../PrimeMarginal.lean). For B ≥ q, take the corner with period m = q · root for each key. The rectangle embedding makes these labels distinct. The checked `root_bounds` gives m ≤ B < p m. Thus the residual cutoff ⌊B/m⌋ takes values from 1 through p−1. Every group with a fixed cutoff lies in a single residual class, so the number of keys is at most (p−1) M(B). This works even if neither 2 nor 3 is observed. No assumption on which class is largest is needed.
+**Lower count verified.** The project lead confirmed the successful Action at [a2c476a](https://github.com/alexodas/TruncatedSieveFlux/commit/a2c476ac13e326f2c6e34c4ff9e1a37c396e0f63). The verified `keys_le_primeMaximum` reuses the disjoint rectangles in [PrimeMarginal.lean](../PrimeMarginal.lean). For B ≥ q, take the corner with period m = q · root for each key. The rectangle embedding makes these labels distinct. The checked `root_bounds` gives m ≤ B < p m. Thus the residual cutoff ⌊B/m⌋ takes values from 1 through p−1. Every group with a fixed cutoff lies in a single residual class, so the number of keys is at most (p−1) M(B). This works even if neither 2 nor 3 is observed. No assumption on which class is largest is needed.
 
-Write R for the product of the additional primes, with empty product 1. The existing `log_count` bound then yields the proposed `primeMaximum_lower` inequality
+Write R for the product of the additional primes, with empty product 1. The existing `log_count` bound then yields the verified `primeMaximum_lower` inequality
 
 **(log B / log(q³ R))^(s−1) ≤ (p−1) M(B).**
 
-Together with the finite upper count this would establish the growth order for fixed primes. Passing to the integer base-two logarithm with a bounded rounding error remains to be formalized.
+Together with the finite upper count this establishes the growth order for fixed primes.
+
+**Whole-qubit law awaiting Lean verification.** Write d = s−1, L = ln(q³ R), and Q for the product of the observed primes. For every integer B ≥ q, the proposed `prime_qubit_growth` gives
+
+**|⌊log₂ M(B)⌋ − d log₂(ln B)| ≤ C**, where
+
+**C = max(ln(p−1) + d ln L + ln 2, ln Q − d ln((ln 2)/2)) / ln 2.**
+
+The lower estimate allows a loss of less than one qubit on rounding down. The upper estimate uses ⌊log₂ B⌋ + 1 ≤ 2 ln B / ln 2 for B ≥ 2. The constant is uniform in B for fixed primes and is not claimed to be sharp. The finite arithmetic model allows B ≥ q. For a physical realization retaining every selected register, also require B at least the largest selected prime.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

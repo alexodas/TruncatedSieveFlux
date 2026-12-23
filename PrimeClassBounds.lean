@@ -256,6 +256,87 @@ theorem primeMaximum_lower (hd : DistinctPrimes p q r) (hB : q ≤ B) :
 #print axioms keys_le_primeMaximum
 #print axioms primeMaximum_lower
 
+/-! ## Whole-qubit growth with an explicit bounded error -/
+
+private theorem binary_rounding (n : ℕ) (hn : 0 < n) :
+    (Nat.log 2 n : ℝ) * Real.log 2 ≤ Real.log n ∧
+    Real.log n < ((Nat.log 2 n : ℝ) + 1) * Real.log 2 := by
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hlo : (2 : ℝ) ^ Nat.log 2 n ≤ (n : ℝ) := by
+    exact_mod_cast Nat.pow_log_le_self 2 hn.ne'
+  have hhi : (n : ℝ) < (2 : ℝ) ^ (Nat.log 2 n + 1) := by
+    exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1 < 2) n
+  have lo := Real.log_le_log (by positivity) hlo
+  have hi := Real.log_lt_log hn' hhi
+  rw [Real.log_pow] at lo hi
+  rw [Nat.cast_add, Nat.cast_one] at hi
+  exact ⟨lo, hi⟩
+
+/-- A uniform error in whole qubits. Here d is the number of free
+exponents, L is the logarithm of the lower-count base, and P and Q
+are the fixed factors in the two cardinality bounds. -/
+def qubitError (d : ℕ) (L P Q : ℝ) : ℝ :=
+  max (Real.log P + d * Real.log L + Real.log 2)
+      (Real.log Q - d * Real.log (Real.log 2 / 2)) / Real.log 2
+
+private theorem qubit_estimate {M d : ℕ} {L P Q : ℝ}
+    (hB : 2 ≤ B) (hM : 0 < M) (hL : 0 < L) (hP : 0 < P) (hQ : 0 < Q)
+    (lo : (Real.log B / L) ^ d ≤ P * M)
+    (hi : (M : ℝ) ≤ Q * ((Nat.log 2 B : ℝ) + 1) ^ d) :
+    |(Nat.log 2 M : ℝ) - d * Real.log (Real.log B) / Real.log 2| ≤
+      qubitError d L P Q := by
+  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hb : (2 : ℝ) ≤ B := by exact_mod_cast hB
+  have hlog := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hb
+  have hb' : 0 < Real.log B := h2.trans_le hlog
+  have hm : 0 < (M : ℝ) := by exact_mod_cast hM
+  have half : 0 < Real.log 2 / 2 := by positivity
+  have hl := Real.log_le_log (pow_pos (div_pos hb' hL) d) lo
+  rw [Real.log_pow, Real.log_div hb'.ne' hL.ne', Real.log_mul hP.ne' hm.ne'] at hl
+  have hceil : (Nat.log 2 B : ℝ) + 1 ≤ Real.log B / (Real.log 2 / 2) := by
+    apply (le_div_iff₀ half).mpr
+    linarith only [hlog, (binary_rounding B (by omega)).1]
+  have hu := Real.log_le_log hm (hi.trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (by positivity) hceil d) hQ.le))
+  rw [Real.log_mul hQ.ne' (pow_pos (div_pos hb' half) d).ne', Real.log_pow,
+    Real.log_div hb'.ne' half.ne'] at hu
+  obtain ⟨hfloor, hnext⟩ := binary_rounding M hM
+  unfold qubitError
+  rw [le_div_iff₀ h2]
+  have he (x : ℝ) : |x| * Real.log 2 = |x * Real.log 2| := by
+    rw [abs_mul, abs_of_pos h2]
+  rw [he, sub_mul, div_mul_cancel₀ _ h2.ne']
+  apply abs_le.mpr
+  constructor
+  · refine le_trans (neg_le_neg (le_max_left _ _)) ?_
+    linarith only [hl, hnext]
+  · refine le_trans ?_ (le_max_right _ _)
+    linarith only [hu, hfloor]
+
+/-- With the primes fixed this bound is independent of the cutoff B. -/
+theorem prime_qubit_growth (hd : DistinctPrimes p q r) (hB : q ≤ B) :
+    |(Nat.log 2 (primeMaximum B p q r) : ℝ) -
+      (Fintype.card J + 1 : ℕ) * Real.log (Real.log B) / Real.log 2| ≤
+    qubitError (Fintype.card J + 1) (Real.log (↑(q * base q r) : ℝ))
+      ((p - 1 : ℕ) : ℝ) (modulus p q r) := by
+  have hp : p.Prime := hd.prime none
+  have hq : q.Prime := hd.prime (some none)
+  have hr : ∀ j, 0 < r j := fun j => (hd.prime (some (some j))).pos
+  have hbase := base_gt_one hq.one_lt hr
+  have hprod : 1 < q * base q r :=
+    hq.one_lt.trans_le (Nat.le_mul_of_pos_right _ (by omega))
+  have hmod : 0 < modulus p q r := by
+    rw [product_modulus]
+    exact Finset.prod_pos fun i _ => (hd.prime i).pos
+  have hsub : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
+  have hpos := hq.pos.trans_le hB
+  refine qubit_estimate (hq.two_le.trans hB) (prime_optimum hd hpos).2.1
+    (Real.log_pos (by exact_mod_cast hprod)) (by exact_mod_cast hsub)
+    (by exact_mod_cast hmod) (primeMaximum_lower hd hB) ?_
+  exact_mod_cast primeMaximum_upper hd hpos
+
+#print axioms prime_qubit_growth
+
 end
 
 end SieveThreshold.CRT.Protection
