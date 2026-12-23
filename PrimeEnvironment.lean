@@ -606,6 +606,79 @@ theorem exactCode.dimension_bound {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ
 
 end Bound
 
+/-! ## Exact one-use optimum, including whole qubits -/
+
+section Optimum
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- Every finite decoder family is allowed. Only positive logical
+dimensions represent messages. -/
+def recoverable (B Q : ℕ) (m : ι → ℕ) (k : ℕ) : Prop :=
+  0 < k ∧ ∃ (W : Matrix ι (Fin k) ℂ) (τ : Type) (T : Finset τ)
+    (D : τ → Matrix (Fin k) ι ℂ), exactCode B Q m W T D
+
+def maxClass (B Q : ℕ) (m : ι → ℕ) : ℕ :=
+  Finset.univ.sup fun i => (classAt B Q m i).card
+
+theorem maxClass_attained [Nonempty ι] (B Q : ℕ) (m : ι → ℕ) :
+    ∃ i, maxClass B Q m = (classAt B Q m i).card := by
+  obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image (Finset.univ : Finset ι)
+    (fun j => (classAt B Q m j).card) Finset.univ_nonempty
+  unfold maxClass
+  exact ⟨i, le_antisymm (Finset.sup_le hmax) (Finset.le_sup
+    (f := fun j => (classAt B Q m j).card) hi)⟩
+
+theorem maxClass_pos [Nonempty ι] (B Q : ℕ) (m : ι → ℕ) :
+    0 < maxClass B Q m := by
+  obtain ⟨i, hi⟩ := maxClass_attained B Q m
+  rw [hi]
+  exact Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+
+/-- A code exists in every positive dimension up to the largest class.
+The upper bound quantifies over all encoders and deterministic decoders. -/
+theorem recoverable_iff [Nonempty ι] (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (k : ℕ) :
+    recoverable B Q m k ↔ 0 < k ∧ k ≤ maxClass B Q m := by
+  constructor
+  · rintro ⟨hk, W, τ, T, D, h⟩
+    obtain ⟨i, hi⟩ := h.dimension_bound hm ⟨0, hk⟩
+    rw [Fintype.card_fin] at hi
+    exact ⟨hk, hi.trans (Finset.le_sup (f := fun j => (classAt B Q m j).card)
+      (Finset.mem_univ i))⟩
+  · rintro ⟨hk, hle⟩
+    obtain ⟨i, hi⟩ := maxClass_attained B Q m
+    let S := classAt B Q m i
+    have hcard : k ≤ Fintype.card ↥S := by
+      rw [Fintype.card_coe]
+      rw [hi] at hle
+      exact hle
+    let f := (Fintype.equivFin ↥S).symm
+    let e : Fin k ↪ ι :=
+      ⟨fun a => (f (Fin.castLE hcard a)).val, by
+        intro a b hab
+        have he : f (Fin.castLE hcard a) = f (Fin.castLE hcard b) :=
+          Subtype.ext hab
+        exact Fin.ext (congrArg Fin.val (f.injective he))⟩
+    have hs (a : Fin k) : residues (B / m (e a)) Q = residues (B / m i) Q := by
+      have ha : e a ∈ classAt B Q m i := (f (Fin.castLE hcard a)).property
+      exact (Finset.mem_filter.mp ha).2
+    let a₀ : Fin k := ⟨0, hk⟩
+    exact ⟨hk, inclusion e, Option ι, Finset.univ, classDecoder e a₀,
+      class_exactCode B Q m hm e a₀ (fun a b => (hs a).trans (hs b).symm)⟩
+
+theorem recoverable_qubits_iff [Nonempty ι] (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (q : ℕ) :
+    recoverable B Q m (2 ^ q) ↔ q ≤ Nat.log 2 (maxClass B Q m) := by
+  rw [recoverable_iff B Q m hm, Nat.le_log_iff_pow_le (by decide : 1 < 2)
+    (maxClass_pos B Q m).ne']
+  exact and_iff_right (by positivity)
+
+#print axioms recoverable_iff
+#print axioms recoverable_qubits_iff
+
+end Optimum
+
 end
 
 end SieveThreshold.CRT.Protection
