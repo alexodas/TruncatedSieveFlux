@@ -15,6 +15,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
 | [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Open assessment and sharpness questions |
 | [M013](#m013--emergent-logarithmic-geometry) | Quantify convergence to the separable limit and assess distinctiveness | Open |
+| [M014](#m014--optimal-quantum-protection) | Determine the largest exactly recoverable quantum code for one use of the prime-register channel and its growth | Active research target |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -79,6 +80,12 @@ For a fixed family P of s primes, test whether the nuclear norm of the differenc
 
 Assess the combined reconstruction and convergence result against specialist literature on structured matrices and separable states. The [proof record](logarithmic-geometry.md) distinguishes established ingredients from the joint result.
 
+
+### M014 — Optimal quantum protection
+
+**Active priority.** How much quantum information can be preserved inside a single point of the reconstructed geometry? The [geometry theorem](logarithmic-geometry.md) identifies labels with identical residual supports. The [designated target](work-in-progress.md#21-current-research-target) requires a new channel with arbitrary input amplitudes.
+
+Construct the channel, prove exact recovery on each indistinguishable class and bound the dimension of every exactly correctable subspace, including those spanning several classes. For a fixed finite set of primes, prove matching upper and lower growth bounds for the largest class and deduce the number of whole logical qubits. Approximate recovery and multiple uses are separate questions.
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 

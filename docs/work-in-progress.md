@@ -4,10 +4,39 @@
 
 ### 2.1. Current research target
 
-No new target has been designated. The [seventh principal result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) is consolidated. See the [remaining questions](research-roadmap.md#m013--emergent-logarithmic-geometry).
+**[M014](research-roadmap.md#m014--optimal-quantum-protection) — Optimal Quantum Information Protection in Truncated Prime-Register Systems**
+
+Alessandro Odasso designated this question as the eighth principal research target. The proposed statement follows *Geometria emergente nei registri primi*, revision 9, R1c (page 49), with R1a, R1d, S1 and R5–R8. The arguments in the research note remain to be checked and formalized.
+
+**Question.** Several distinct period labels can occupy one point of the geometry. If the environment cannot tell them apart, how large a quantum message can we protect? Can any encoding do better by combining several points?
+
+**Channel to construct.** Fix a set P of s ≥ 2 distinct primes and an integer cutoff B ≥ max P. Write Q for their product. Use the occupied period labels m from 1 through B whose prime factors all belong to P, including the label 1. Let U(m) consist of the positive integers u coprime to Q with m u ≤ B. Write φ for Euler's totient and T(m) for the sum of φ(u) over U(m). Each support contains 1.
+
+In a common environment basis indexed by u, let z(m) have amplitude √(φ(u)/T(m)) on U(m) and zero elsewhere. Define the isometry on the period basis by
+
+**V |m⟩ = |m⟩ ⊗ |z(m)⟩.**
+
+Trace out the environment after applying V to obtain the channel. The input may now carry an arbitrary message. The earlier theorem studied a state with fixed amplitudes. Establish explicitly that this channel multiplies the matrix entry at (m,n) by the earlier normalized coherence K(m,n).
+
+**Proposed finite theorem.** Group labels by equality of U(m). Let M(B) be the largest class size. For one use of this channel, the maximum dimension of an isometrically encoded logical space admitting exact deterministic quantum recovery is M(B). Recovery must preserve the identity channel on the logical system, including entanglement with an external reference. The decoder has no access to the environment.
+
+**Proposed growth law.** With P fixed and B sufficiently large, bound M(B) above and below by positive constants depending only on P times (log B)^(s−1). The maximum number of whole logical qubits would then satisfy
+
+**⌊log₂ M(B)⌋ = (s−1) log₂(log B) + O_P(1).**
+
+Here log denotes the natural logarithm and the bounded remainder may depend on P. This concerns exact recovery for one use. It makes no claim about asymptotic channel capacity, approximate correction or a physical device.
+
+**Proof plan.**
+
+1. Normalize the environment vectors and prove their overlap formula. Show that equality of supports is equivalent to equality of the vectors and to K = 1.
+2. On the span of one class, factor out the common environment vector. Prove exact protection for all superpositions and construct a deterministic decoder.
+3. Prove the converse for arbitrary codes. Use nesting to express the class projectors through products of Kraus operators. Derive the necessary Knill–Laflamme condition for these projectors. For a code of dimension k, each compressed projector must be a scalar times the identity. At least one scalar is positive, so that class has dimension at least k.
+4. Check the finite examples in R1d and R7. Bound every class from above and count the class with support {1} from below. Derive the whole-qubit estimate with the floor included.
 
 ### 2.2. Intermediate results
 
-No new intermediate results await consolidation. The [complete previous record](logarithmic-geometry.md) and [verification history](building-and-verification.md#logarithmic-geometry-verification) remain available.
+**Established inputs.** The [seventh principal result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) supplies the physical reduction, the nested residual sets and the coherence formula K(m,n) = √(T(n)/T(m)) for m ≤ n. In [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean), the namespace `SieveThreshold.CRT` contains `mass_eq_iff_residues_eq` and `periodCoherence_one_iff`. These identify the classes before any logarithmic distance is introduced. See the [proof record](logarithmic-geometry.md#intermediate-results) and [verification history](building-and-verification.md#logarithmic-geometry-verification).
+
+**Current status.** No new Lean result has been acquired for this target. The first verification step is the normalized environment overlap identity. The channel construction, optimality and growth law remain open in this development.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

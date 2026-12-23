@@ -78,6 +78,7 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
   - [Entanglement in prime marginals](docs/research-roadmap.md#m009--entanglement-in-prime-marginals)
   - [Logarithmic geometry — remaining questions](docs/research-roadmap.md#m013--emergent-logarithmic-geometry)
+  - [Optimal quantum protection](docs/research-roadmap.md#m014--optimal-quantum-protection)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
 
