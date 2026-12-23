@@ -659,7 +659,8 @@ theorem recoverable_iff [Nonempty ι] (B Q : ℕ) (m : ι → ℕ)
         intro a b hab
         have he : f (Fin.castLE hcard a) = f (Fin.castLE hcard b) :=
           Subtype.ext hab
-        exact Fin.ext (congrArg Fin.val (f.injective he))⟩
+        have hv := congrArg (fun x : Fin (Fintype.card ↥S) => x.val) (f.injective he)
+        exact Fin.ext hv⟩
     have hs (a : Fin k) : residues (B / m (e a)) Q = residues (B / m i) Q := by
       have ha : e a ∈ classAt B Q m i := (f (Fin.castLE hcard a)).property
       exact (Finset.mem_filter.mp ha).2
