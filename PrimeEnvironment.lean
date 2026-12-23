@@ -459,7 +459,7 @@ theorem exactCode.branch {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ ℂ}
       (D t * (kraus B Q m u * W)) a a • (1 : Matrix κ κ ℂ) := by
   let A : τ × ℕ → Matrix κ κ ℂ := fun z => D z.1 * (kraus B Q m z.2 * W)
   have hid : ∀ X : Matrix κ κ ℂ,
-      (∑ z ∈ T.product (residues B Q), A z * X * (A z)ᴴ) = X := by
+      (∑ z ∈ T ×ˢ (residues B Q), A z * X * (A z)ᴴ) = X := by
     intro X
     rw [Finset.sum_product]
     simpa only [A, channel, Matrix.mul_sum, Matrix.sum_mul,
