@@ -6,7 +6,7 @@
 
 **[M014](research-roadmap.md#m014--optimal-quantum-protection) — Optimal Quantum Information Protection in Truncated Prime-Register Systems**
 
-Alessandro Odasso designated this question as the eighth principal research target. The proposed statement follows *Geometria emergente nei registri primi*, revision 9, R1c (page 49), with R1a, R1d, S1 and R5–R8. The arguments in the research note remain to be checked and formalized.
+Alessandro Odasso designated this question as the eighth principal research target. The proposed theorem remains to be proved in Lean.
 
 **Question.** Several distinct period labels can occupy one point of the geometry. If the environment cannot tell them apart, how large a quantum message can we protect? Can any encoding do better by combining several points?
 
@@ -31,7 +31,7 @@ Here log denotes the natural logarithm and the bounded remainder may depend on P
 1. Normalize the environment vectors and prove their overlap formula. Show that equality of supports is equivalent to equality of the vectors and to K = 1.
 2. On the span of one class, factor out the common environment vector. Prove exact protection for all superpositions and construct a deterministic decoder.
 3. Prove the converse for arbitrary codes. Use nesting to express the class projectors through products of Kraus operators. Derive the necessary Knill–Laflamme condition for these projectors. For a code of dimension k, each compressed projector must be a scalar times the identity. At least one scalar is positive, so that class has dimension at least k.
-4. Check the finite examples in R1d and R7. Bound every class from above and count the class with support {1} from below. Derive the whole-qubit estimate with the floor included.
+4. Check small cutoffs by enumerating the residual supports and grouping labels with identical supports. Bound every class from above and count the class with support {1} from below. Derive the whole-qubit estimate with the floor included.
 
 ### 2.2. Intermediate results
 
