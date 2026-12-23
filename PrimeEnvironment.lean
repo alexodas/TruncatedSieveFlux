@@ -415,6 +415,89 @@ theorem identity_branches_scalar (T : Finset τ) (A : τ → Matrix κ κ ℂ)
 
 end Converse
 
+/-! ## Necessary Knill–Laflamme condition for the physical channel -/
+
+section Compression
+
+open Matrix
+open scoped Matrix
+
+variable {ι κ τ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- A deterministic decoder with a finite family of Kraus operators.
+The recovery equality is imposed on all logical matrices. -/
+def exactCode (B Q : ℕ) (m : ι → ℕ) (W : Matrix ι κ ℂ)
+    (T : Finset τ) (D : τ → Matrix κ ι ℂ) : Prop :=
+  Wᴴ * W = 1 ∧
+  (∑ t ∈ T, (D t)ᴴ * D t) = 1 ∧
+  ∀ X : Matrix κ κ ℂ,
+    (∑ t ∈ T, D t * channel B Q m (W * X * Wᴴ) * (D t)ᴴ) = X
+
+/-- The extra index denotes compression. The other indices reset unused
+coordinates, exactly as in the explicit decoder above. -/
+def classDecoder (e : κ ↪ ι) (a : κ) : Option ι → Matrix κ ι ℂ
+  | none => (inclusion e)ᴴ
+  | some t => reset e a t
+
+theorem class_exactCode (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (e : κ ↪ ι) (a : κ)
+    (hc : ∀ i j, residues (B / m (e i)) Q = residues (B / m (e j)) Q) :
+    exactCode B Q m (inclusion e) Finset.univ (classDecoder e a) := by
+  refine ⟨inclusion_isometry e, ?_, ?_⟩
+  · rw [Fintype.sum_option]
+    exact decoder_complete e a
+  · intro X
+    rw [Fintype.sum_option]
+    simpa only [classDecoder, Matrix.conjTranspose_conjTranspose, decode] using
+      recover_class B Q m hm e a hc X
+
+/-- Each composite branch acts by a scalar on the logical system. -/
+theorem exactCode.branch {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ ℂ}
+    {T : Finset τ} {D : τ → Matrix κ ι ℂ} (h : exactCode B Q m W T D)
+    (a : κ) {t : τ} (ht : t ∈ T) {u : ℕ} (hu : u ∈ residues B Q) :
+    D t * (kraus B Q m u * W) =
+      (D t * (kraus B Q m u * W)) a a • (1 : Matrix κ κ ℂ) := by
+  let A : τ × ℕ → Matrix κ κ ℂ := fun z => D z.1 * (kraus B Q m z.2 * W)
+  have hid : ∀ X : Matrix κ κ ℂ,
+      (∑ z ∈ T.product (residues B Q), A z * X * (A z)ᴴ) = X := by
+    intro X
+    rw [Finset.sum_product]
+    simpa only [A, channel, Matrix.mul_sum, Matrix.sum_mul,
+      Matrix.conjTranspose_mul, Matrix.mul_assoc] using h.2.2 X
+  exact identity_branches_scalar _ A hid a (t, u) (Finset.mem_product.mpr ⟨ht, hu⟩)
+
+/-- Summing over the decoder removes it from the compressed product.
+The encoder need not be supported on a single residual class. -/
+theorem exactCode.knill_laflamme {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ ℂ}
+    {T : Finset τ} {D : τ → Matrix κ ι ℂ} (h : exactCode B Q m W T D)
+    (a : κ) {u v : ℕ} (hu : u ∈ residues B Q) (hv : v ∈ residues B Q) :
+    ∃ c : ℂ, (kraus B Q m u * W)ᴴ * (kraus B Q m v * W) =
+      c • (1 : Matrix κ κ ℂ) := by
+  let U := kraus B Q m u * W
+  let V := kraus B Q m v * W
+  let c : τ → ℂ := fun t => star ((D t * U) a a) * (D t * V) a a
+  refine ⟨∑ t ∈ T, c t, ?_⟩
+  calc
+    Uᴴ * V = Uᴴ * (∑ t ∈ T, (D t)ᴴ * D t) * V := by
+      rw [h.2.1, Matrix.mul_one]
+    _ = ∑ t ∈ T, (D t * U)ᴴ * (D t * V) := by
+      simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul,
+        Matrix.mul_assoc]
+    _ = ∑ t ∈ T, c t • (1 : Matrix κ κ ℂ) := by
+      refine Finset.sum_congr rfl ?_
+      intro t ht
+      have hU : D t * U = (D t * U) a a • (1 : Matrix κ κ ℂ) := h.branch a ht hu
+      have hV : D t * V = (D t * V) a a • (1 : Matrix κ κ ℂ) := h.branch a ht hv
+      rw [hU, hV, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
+        Matrix.smul_mul, Matrix.one_mul, smul_smul]
+    _ = _ := by rw [Finset.sum_smul]
+
+#print axioms class_exactCode
+#print axioms exactCode.branch
+#print axioms exactCode.knill_laflamme
+
+end Compression
+
 end
 
 end SieveThreshold.CRT.Protection
