@@ -32,7 +32,7 @@ Apply the same coprimality sum estimate to the inner sum. The accumulated error 
 
 S_q(x) = δ(q)x²/2 + O_q(x log(2x)), x ≥ 1.
 
-This is the common-density lemma. In the formal development, prove the natural-cutoff forms first and obtain any real-argument forms using floors.
+This is the common-density lemma. The formal development proves the integer-cutoff estimates. Taking floors extends them to real arguments.
 
 ## 2. Direct transfer of the existing density coefficient to the totient sum
 
@@ -118,7 +118,7 @@ The proofs derive the full two-ratio mesoscopic convergence from the verified ra
 
 |S_q(X) − δ(q)X²/2| ≤ Xτ(q)(1/2+Σ_{1≤d≤X} 1/d).
 
-The finite estimate for S_q uses exactly the same density, not a new constant. Its exact double sum and the relative density recurrence are in [Direct transfer of the existing density coefficient to the totient sum](#2-direct-transfer-of-the-existing-density-coefficient-to-the-totient-sum), 2.2.12–2.2.13. Source declarations: `windowCount_sub_density_le`, `density_one_pos`, `restrictedTotientSum_eq_double`, `restrictedTotientSum_sub_partial_le`, `restrictedTotientSum_sub_density_le`, `squarefreeCount_prime_split`, `density_prime_recurrence`, `density_mul_prime_of_dvd`, `density_eq_prime_product`, `density_ratio_eq_prime_product`, and `TruncatedSieveFlux.squarefreeDensity_one_eq_six_div_pi_sq`.
+The finite estimate for S_q uses exactly the same density, not a new constant. Its exact double sum and the relative density recurrence are in [Direct transfer of the existing density coefficient to the totient sum](#2-direct-transfer-of-the-existing-density-coefficient-to-the-totient-sum), [Common-density estimate](#4-common-density-estimate) and [Relative density](#5-relative-density). Source declarations: `windowCount_sub_density_le`, `density_one_pos`, `restrictedTotientSum_eq_double`, `restrictedTotientSum_sub_partial_le`, `restrictedTotientSum_sub_density_le`, `squarefreeCount_prime_split`, `density_prime_recurrence`, `density_mul_prime_of_dvd`, `density_eq_prime_product`, `density_ratio_eq_prime_product`, and `TruncatedSieveFlux.squarefreeDensity_one_eq_six_div_pi_sq`.
 
 **Finite local covariance.** For positive B,n,T and integer H≥0 let W=(B,B+H]∩ℕ and V=(nB,n(B+H)]∩ℕ. Require every denominator in W and V to divide the positive sampling period T. Write Y_W(m)=Σ_{a∈W} μ(a) f_a(m) and Y_V analogously, with f_a as in [principal result](../README.md#115-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems). Define Q as the mean of Y_W(m)Y_V(m) over 0≤m<T. Each window signal is exactly a difference of empirically centered cutoff errors; its empirical mean is zero by the centering definition and linearity of the finite sum.
 
