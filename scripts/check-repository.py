@@ -31,6 +31,10 @@ for name, sha in registered_blobs.items():
 
 # Preserve the exact retained earlier candidate artifacts.
 archived_blobs = {
+    "palomar/theorem-06/MarginalChallenge.lean": "48a465702e515ea671b03c205fe6934b124e18f9",
+    "palomar/theorem-06/MarginalSolution.lean": "d05e311064e05e3ac39480e5cae7bd17d6260ba3",
+    "palomar/theorem-06/comparator.json": "ac8c277ad142fa73297671af7003f33fea82c7fc",
+    "palomar/theorem-06/formalization.yaml": "8983956258a02872a104ff62842cc1bb2f39cdd9",
     "palomar/theorem-02/OscillationChallenge.lean": "3e191fa7a3a9e82155bd9398a339083de825f6d4",
     "palomar/theorem-02/OscillationSolution.lean": "bfdc04934b4bdbd21f4d1927be194f33c295297b",
     "palomar/theorem-02/comparator.json": "c16ec0ff83d5ae840e7b23cc78aab76318d88b72",
@@ -48,7 +52,7 @@ archived_blobs = {
     "palomar/theorem-05/comparator.json": "2594af800ca4863fe778e350f014fec51d43328f",
     "palomar/theorem-05/formalization.yaml": "78f428c8100e12495ffc2e1d57c6833c58ea1daf",
 }
-for archived_dir in ("palomar/theorem-02", "palomar/theorem-03", "palomar/theorem-04", "palomar/theorem-05"):
+for archived_dir in ("palomar/theorem-02", "palomar/theorem-03", "palomar/theorem-04", "palomar/theorem-05", "palomar/theorem-06"):
     expected = {p for p in archived_blobs if p.startswith(archived_dir + "/")}
     if set(git("ls-files", archived_dir).splitlines()) != expected:
         raise SystemExit(f"Archived package inventory changed: {archived_dir}")
@@ -119,6 +123,10 @@ marginal_challenge = check_candidate(
     "palomar/theorem-06", "MarginalChallenge", "MarginalSolution",
     "TruncatedSieveFluxMarginalComparator.physical_prime_marginal_bound",
 )
+geometry_challenge = check_candidate(
+    "palomar/theorem-07", "GeometryChallenge", "GeometrySolution",
+    "TruncatedSieveFluxGeometryComparator.radial_geometry_separable_limit",
+)
 print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit
@@ -175,7 +183,7 @@ print("All tracked Lean sources have module headers and meet source size limits.
 # Each explicitly selected or archived Challenge has authorized
 # statement placeholders matching its selected theorem inventory. All other tracked Lean files remain guarded.
 # Conservative textual guard, including comments; not a transitive axiom audit.
-challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge, aqc_challenge, marginal_challenge}
+challenges = {f"{package}/VarianceChallenge.lean", oscillation_challenge, spectrograph_challenge, general_challenge, aqc_challenge, marginal_challenge, geometry_challenge}
 for name in sorted(sources - challenges):
     for line_no, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         if re.search(r"\b(?:sorry|admit|axiom|sorryAx)\b", line):

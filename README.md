@@ -20,6 +20,8 @@ The [fifth principal result](#115-correlation-quantum-coherence-and-multipartite
 
 The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals) gives a quantitative lower bound on the entanglement that survives when all but a chosen set of prime registers are discarded. Palomar registered this result as [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1).
 
+The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) recovers an ordered chain from the normalized coherences of a prime marginal. A single continuous, nonnegative, nontrivial length rule additive along every such chain must be logarithmic up to scale. The distances persist in a fully separable limiting state. The [independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) passed.
+
 ## Table of contents
 
 - [Executive summary](#executive-summary)
@@ -34,6 +36,7 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
       - [The Möbius-Based Entanglement and Non-Separability Theorem](#the-möbius-based-entanglement-and-non-separability-theorem)
       - [The Möbius Off-Diagonal Coherence Theorem](#the-möbius-off-diagonal-coherence-theorem)
     - [1.1.6. A Logarithmic Lower Bound for Entanglement in Prime Marginals](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals)
+    - [1.1.7. Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
     - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
     - [1.2.11. General covariance inversion and ideal arithmetic spectrometry](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry)
@@ -52,12 +55,15 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
       - [From a matrix test to the distance theorem](docs/prime-marginal-details.md#12136-from-a-matrix-test-to-the-distance-theorem)
       - [The physical CRT marginal](docs/prime-marginal-details.md#12137-the-physical-crt-marginal)
       - [The distance bound on the full physical space](docs/prime-marginal-details.md#12138-the-distance-bound-on-the-full-physical-space)
+    - [1.2.14. Logarithmic geometry and the separable limit](docs/main-result-details.md#1214-logarithmic-geometry-and-the-separable-limit)
+      - [Proof and intermediate results](docs/logarithmic-geometry.md)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
+    - [Logarithmic geometry verification](docs/building-and-verification.md#logarithmic-geometry-verification)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
     - [Palomar registration — Prime marginals](docs/building-and-verification.md#prime-marginal-candidate)
   - [4.2. Lean toolchain and build commands](docs/building-and-verification.md#42-lean-toolchain-and-build-commands)
@@ -71,6 +77,7 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
     - [Palomar registration — Correlation, quantum coherence and multipartite entanglement](docs/building-and-verification.md#palomar-registration--correlation-quantum-coherence-and-multipartite-entanglement)
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
   - [Entanglement in prime marginals](docs/research-roadmap.md#m009--entanglement-in-prime-marginals)
+  - [Logarithmic geometry — remaining questions](docs/research-roadmap.md#m013--emergent-logarithmic-geometry)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
 
@@ -558,6 +565,76 @@ The bound concerns this preparation at finite cutoff. Its decay leaves open the 
 
 [↑ Back to table of contents](#table-of-contents)
 
+#### 1.1.7. Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States
+
+Keep the registers for the primes 2 and 3 and discard the others. Can someone who sees only the resulting matrix put its occupied rows in order, even if the period labels have been covered up? Can they tell how far apart the rows are? And what happens to that distance as the cutoff grows?
+
+**The theorem.** For any fixed finite set of at least two distinct primes, the normalized coherences of this preparation determine a chain of distinguishable classes, up to reversal. One rule for measuring length works across all cutoffs and is unique up to the choice of unit, provided it is continuous, nonnegative, nontrivial and additive along the chains. In natural units, the distance between fixed represented periods m and n tends to
+
+**d(m,n) = |log m − log n|.**
+
+The reduced states, expressed in common period coordinates, converge in nuclear norm to a fully separable state. Reading the distance directly from that limiting state gives the same answer. In particular, two different fixed periods remain a positive distance apart.
+
+##### What the discarded registers leave behind
+
+The cutoff B is a positive integer. The preparation assigns each period d from 1 to B a positive amplitude √(φ(d)/D), where φ(d) counts the integers from 1 through d coprime to d and D is the sum of these counts over all periods up to B. The phases are aligned. We read the retained registers in the corresponding local period basis. This choice matters because changing the basis can change the coherences.
+
+Write each period as d = m u. The factor m contains all powers of the retained primes and u contains none of them. For instance, if we retain 2 and 3, the period 20 splits into 4 and 5. The observer sees 4. The discarded registers carry 5.
+
+Taking the partial trace means that two observed labels contribute to the same matrix entry only through discarded labels they have in common. Let U(m) be the set of possible discarded labels u for m. Each must satisfy m u ≤ B. Write T(m) for the sum of φ(u) over U(m). If m ≤ n, every discarded label allowed for n is also allowed for m. This nesting is the reason the calculation simplifies.
+
+Write ρ(m,n) for the entry in the reduced matrix. Since m and u are coprime, φ(m u) = φ(m)φ(u). Summing the products of amplitudes over the common labels gives, for m ≤ n,
+
+**ρ(m,n) = √(φ(m)φ(n)) T(n) / D.**
+
+The diagonal entries give the probabilities of the observed labels. To compare rows with different probabilities, divide the magnitude of their shared entry by the geometric mean of those probabilities. On occupied rows this gives the normalized coherence
+
+**K(m,n) = |ρ(m,n)| / √(ρ(m,m)ρ(n,n)) = √(T(n)/T(m)).**
+
+For three occupied periods m ≤ n ≤ k the middle weight cancels. Consequently,
+
+**K(m,n) K(n,k) = K(m,k).**
+
+The partial trace, the positive amplitudes and the nested sets together explain this identity. An arbitrary quantum state need not satisfy it.
+
+##### Reading the order before choosing a ruler
+
+At B = 10, keep the primes 2 and 3. The possible discarded labels for period 1 are 1, 5 and 7. For period 2 they are 1 and 5. For periods 3 and 4 only 1 remains. The four weights are therefore 11, 5, 1 and 1.
+
+The coherence between 3 and 4 is exactly one. This happens precisely when the two sets of discarded labels agree, since every discarded label has positive weight. We group such rows together for the purpose of measuring distance. The rows can still have different probabilities.
+
+Now cover up the period labels. Select one row from each group. Among three distinct groups the middle one is the unique one for which the two adjacent coherences multiply to the outer coherence. In our example √(5/11) times √(1/5) equals √(1/11), so the group containing 2 lies in the middle. An endpoint never lies between two others. Choose either endpoint and list the groups in decreasing order of coherence with it. The other choice reverses the order. The proof shows that this procedure works for the entire chain at once.
+
+##### Why the logarithm is forced
+
+We want the length of a trip through a middle group to equal the sum of the two shorter lengths. Taking the negative natural logarithm of K works because it turns products into sums. Could another continuous rule work just as well?
+
+A single finite matrix tests only finitely many values. The theorem requires the same rule f at every cutoff for the fixed family of primes. As B grows, the weighted counts give K(m,n) → m/n for each fixed pair m ≤ n represented at all sufficiently large cutoffs. Ratios of products of powers of two distinct primes come arbitrarily close to every number in (0,1]. The key is that two desired ratios can be tested **on the same chain**. For represented factors a ≤ b and c ≤ d, the chain ac ≤ bc ≤ bd gives limiting ratios a/b and c/d.
+
+Continuity therefore gives f(xy) = f(x) + f(y) throughout (0,1]. Applying this to x = exp(−t) gives a continuous additive function of t ≥ 0, hence a linear one. Nonnegativity and a nonzero value force its slope λ to be positive. Thus f(x) = −λ log x. With λ = 1, each group has coordinate ½ log(T(1)/T(m)) measured from the group of 1. Distances are absolute coordinate differences. The order came first. The logarithm fixes the spacing.
+
+##### Taking the limit of the whole state
+
+The number of rows grows with B. Even if every fixed entry settles down, weight could in principle move into new rows. To test the whole matrix, index each observed period by its tuple of prime exponents and fill unoccupied coordinates with zeros. All matrices now act on the same space of square-summable sequences. A summable bound controls the tails uniformly. The proof gives convergence in nuclear norm, using the cost of decompositions into rank-one operators.
+
+The limiting state has a simple preparation. Draw one real number t from the standard Cauchy distribution. For each retained prime p, prepare a normalized local superposition whose component at exponent j has phase t j log p. Combine these local states by taking their product. Finally average over the shared draw. The proof approximates this average in nuclear norm by finite probability mixtures of normalized product states. This is the precise sense in which the limit is fully separable.
+
+The shared phase leaves a measurable trace. For periods m and n the phase difference is t(log m − log n). Averaging gives normalized coherence exp(−|log m − log n|). For example, periods 3 and 4, indistinguishable at cutoff 10, have limiting coherence 3/4 and limiting distance log(4/3).
+
+##### Why this matters
+
+The previous result detects entanglement in finite marginals. Its positive lower bound shrinks as the cutoff grows. A shrinking lower bound alone cannot tell us whether the states actually approach a separable state. Here the proof identifies that state and controls the entire difference. It gives neither a finite cutoff at which entanglement disappears nor a rate of convergence.
+
+The distinction matters for interpreting the geometry. A fully separable mixture can retain off-diagonal entries in the chosen basis. Its registers can also share correlations because their local preparations use the same random number. The medium that carries the distance in this example is normalized coherence. Observing that distance alone would be insufficient evidence of entanglement.
+
+There are two ways to obtain the limiting distance. We can measure it at each cutoff and take the limit, or we can first take the limit of the states and then measure it. Their agreement links a finite reconstruction procedure to an explicit infinite-dimensional preparation. The result recovers a set of points on a line. It leaves open whether other observations reveal additional directions or curvature. It makes no claim about physical space or time.
+
+[Complete derivation and intermediate results](docs/logarithmic-geometry.md) · [Lean proof](PrimeMarginalCRT.lean) · [Independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) · [Formalization](palomar/theorem-07/formalization.yaml)
+
+![At cutoff 10 the weights 11, 5 and 1 give three positions. Periods 3 and 4 share the last position. In the fully separable limit their distance is log(4/3).](docs/figures/logarithmic-geometry.svg)
+
+[↑ Back to table of contents](#table-of-contents)
+
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
@@ -578,6 +655,7 @@ The bound concerns this preparation at finite cutoff. Its decay leaves open the 
 - Arnaud Durand and Stéphane Jaffard, [Multivariate Davenport series](https://arxiv.org/abs/1205.2343), related sawtooth series; Christoph Aistleitner, István Berkes and Kristian Seip, [GCD sums and systems of dilated functions](https://arxiv.org/abs/1210.0741), related GCD forms.
 - [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1), [physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
 - [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1), [physical prime marginal proof](PrimeMarginalCRT.lean), [comparison package](palomar/theorem-06/) and [detailed derivation](docs/prime-marginal-details.md).
+- [Logarithmic geometry proof](PrimeMarginalCRT.lean), [technical account and sources](docs/logarithmic-geometry.md) and [comparison package](palomar/theorem-07/).
 - Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
 - Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).

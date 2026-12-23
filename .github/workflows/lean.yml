@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      run_geometry_comparator:
+        description: 'Verify the geometry and separable limit with independent kernels'
+        type: boolean
+        default: false
       run_marginal_comparator:
         description: 'Verify the prime marginal candidate with independent kernels'
         type: boolean
@@ -34,6 +38,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || (github.head_ref != 'main' && !startsWith(github.head_ref, 'research/'))
     runs-on: ubuntu-latest
     outputs:
+      geometry_only: ${{ steps.paths.outputs.geometry_only }}
       marginal_only: ${{ steps.paths.outputs.marginal_only }}
       proof: ${{ steps.paths.outputs.proof }}
       comparators: ${{ steps.paths.outputs.comparators }}
@@ -50,6 +55,7 @@ jobs:
           HEAD_SHA: ${{ github.event.after || github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          MANUAL_GEOMETRY_COMPARATOR: ${{ inputs.run_geometry_comparator }}
           MANUAL_MARGINAL_COMPARATOR: ${{ inputs.run_marginal_comparator }}
           MANUAL_AQC_COMPARATOR: ${{ inputs.run_aqc_comparator }}
           MANUAL_GENERAL_COMPARATOR: ${{ inputs.run_general_spectrograph_comparator }}
@@ -64,13 +70,14 @@ jobs:
               return subprocess.check_output(["git", *args])
 
           event = os.environ["EVENT"]
-          marginal = marginal_only = False
+          geometry_only = geometry = marginal = marginal_only = False
           if event == "workflow_dispatch":
               marginal = os.environ["MANUAL_MARGINAL_COMPARATOR"].lower() == "true"
               only = os.environ["MANUAL_COMPARATOR_ONLY"].lower() == "true"
               proof = not only
               m008 = os.environ["MANUAL_GENERAL_COMPARATOR"].lower() == "true"
-              aqc = os.environ["MANUAL_AQC_COMPARATOR"].lower() == "true" or (only and not (m008 or marginal))
+              aqc = os.environ["MANUAL_AQC_COMPARATOR"].lower() == "true"
+              geometry = os.environ["MANUAL_GEOMETRY_COMPARATOR"].lower() == "true" or (only and not (m008 or marginal or aqc))
           else:
               head = os.environ["HEAD_SHA"]
               if event == "pull_request":
@@ -145,22 +152,36 @@ jobs:
                       if all(not p or p == ".github/workflows/lean.yml"
                              or (p.startswith("docs/") and p.endswith(".md")) for p in paths):
                           proof = False
+                  if git("log", "-1", "--format=%s", head).startswith(b"[compare-geometry] "):
+                      geometry = True
+                      geometry_only = all(
+                          not p or p.startswith("palomar/theorem-07/") or
+                          p in {".github/workflows/lean.yml", "scripts/check.sh"} or
+                          (p.startswith("docs/") and p.endswith(".md")) for p in paths)
+                      if all(not p or (p.startswith("docs/") and p.endswith(".md")) for p in paths):
+                          proof = False
                   # Request the complete pre-merge checks even on a documentation push.
                   if git("log", "-1", "--format=%s", head).startswith(b"[pre-merge] "):
-                      proof = aqc = marginal = True
+                      proof = geometry = True
+                      aqc = marginal = False
                       marginal_only = False
               else:
-                  proof = aqc or any(
+                  geometry = aqc or any(p.startswith("palomar/theorem-07/") or
+                      p in {"PrimeMarginal.lean", "PrimeMarginalCRT.lean", "Threshold.lean"} for p in paths)
+                  aqc = False
+                  proof = geometry or any(
                       p.endswith(".lean") or p.startswith(("scripts/", ".github/workflows/"))
                       for p in paths
                   )
           comparators = [path for enabled, path in [
+              (geometry, "palomar/theorem-07/comparator.json"),
               (marginal, "palomar/theorem-06/comparator.json"),
               (aqc, "palomar/theorem-05/comparator.json"),
               (m008, "palomar/theorem-04/comparator.json"),
           ] if enabled]
           print("Lean verification:", proof, "Comparator:", comparators)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("geometry_only=" + str(geometry_only).lower(), file=out)
               print("marginal_only=" + str(marginal_only).lower(), file=out)
               print("proof=" + str(proof).lower(), file=out)
               print("comparators=" + json.dumps(comparators), file=out)
@@ -181,15 +202,25 @@ jobs:
           build-args: "MarginalChallenge MarginalSolution"
           use-mathlib-cache: "true"
       - uses: leanprover/lean-action@v1
-        if: needs.changes.outputs.marginal_only != 'true'
+        if: needs.changes.outputs.marginal_only != 'true' && needs.changes.outputs.geometry_only != 'true'
         with:
           build: "true"
-          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution GeometryChallenge GeometrySolution"
           use-mathlib-cache: "true"
+      - uses: leanprover/lean-action@v1
+        if: needs.changes.outputs.geometry_only == 'true'
+        with:
+          build: "true"
+          build-args: "GeometryChallenge GeometrySolution"
+          use-mathlib-cache: "true"
+      - name: Replay the geometry solution
+        if: needs.changes.outputs.geometry_only == 'true'
+        run: lake env leanchecker GeometrySolution
       - name: Replay the prime marginal solution
+        if: needs.changes.outputs.geometry_only != 'true'
         run: lake env leanchecker MarginalSolution
       - name: Kernel replay of each remaining completed project module
-        if: needs.changes.outputs.marginal_only != 'true'
+        if: needs.changes.outputs.marginal_only != 'true' && needs.changes.outputs.geometry_only != 'true'
         run: |
           lake env leanchecker SieveSupport
           lake env leanchecker VarianceResearch
@@ -198,6 +229,7 @@ jobs:
           lake env leanchecker Threshold
           lake env leanchecker PrimeMarginal
           lake env leanchecker PrimeMarginalCRT
+          lake env leanchecker GeometrySolution
           lake env leanchecker SpectrographResearch
           lake env leanchecker GeneralSpectrographResearch
           lake env leanchecker SpectrographSolution
@@ -249,6 +281,7 @@ jobs:
           lake env leanchecker Zeta23.RvM.MainTerm
           lake env leanchecker Zeta23.RvM.Statement
       - name: Print transitive axioms of Riemann–von Mangoldt inputs
+        if: needs.changes.outputs.geometry_only != 'true'
         run: |
           audit_file=$(mktemp ./ZetaAuditXXXXXX.lean)
           trap 'rm -f "$audit_file"' EXIT
