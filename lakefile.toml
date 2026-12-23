@@ -1,6 +1,6 @@
 name = "TruncatedSieveFlux"
 version = "0.2.0"
-defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "PrimeEnvironment", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution", "GeometryChallenge", "GeometrySolution"]
+defaultTargets = ["Zeta23", "SieveSupport", "VarianceResearch", "ArithmeticQuantumResearch", "QuantumRegisterResearch", "Threshold", "PrimeMarginal", "PrimeMarginalCRT", "PrimeEnvironment", "PrimeClassBounds", "SpectrographResearch", "GeneralSpectrographResearch", "OscillationResearch", "OscillationZetaBridge", "VarianceChallenge", "VarianceSolution", "OscillationChallenge", "OscillationSolution", "SpectrographChallenge", "SpectrographSolution", "GeneralSpectrographChallenge", "GeneralSpectrographSolution", "AQCChallenge", "AQCSolution", "MarginalChallenge", "MarginalSolution", "GeometryChallenge", "GeometrySolution"]
 
 [[require]]
 name = "mathlib"
@@ -140,6 +140,10 @@ roots = ["PrimeMarginalCRT"]
 [[lean_lib]]
 name = "PrimeEnvironment"
 roots = ["PrimeEnvironment"]
+
+[[lean_lib]]
+name = "PrimeClassBounds"
+roots = ["PrimeClassBounds"]
 
 [[lean_lib]]
 name = "AQCChallenge"
