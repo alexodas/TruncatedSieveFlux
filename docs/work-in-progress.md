@@ -6,7 +6,7 @@
 
 **[M014](research-roadmap.md#m014--optimal-quantum-protection) — Optimal Quantum Information Protection in Truncated Prime-Register Systems**
 
-Alessandro Odasso designated this question as the eighth principal research target. The component results have passed Lean verification. The combined statement is awaiting verification.
+Alessandro Odasso designated this question as the eighth principal research target. The unified theorem passed Lean compilation and kernel replay in [Action #769](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51390262202) at [bfd2b74](https://github.com/alexodas/TruncatedSieveFlux/commit/bfd2b747946b7079592b93872b2345432bd11310). Independent comparison remains pending.
 
 **Question.** Several distinct period labels can occupy one point of the geometry. If the environment cannot tell them apart, how large a quantum message can we protect? Can any encoding do better by combining several points?
 
@@ -18,9 +18,9 @@ In a common environment basis indexed by u, let z(m) have amplitude √(φ(u)/T(
 
 Trace out the environment after applying V to obtain the channel. The input may now carry an arbitrary message. The earlier theorem studied a state with fixed amplitudes. Establish explicitly that this channel multiplies the matrix entry at (m,n) by the earlier normalized coherence K(m,n).
 
-**Proposed finite theorem.** Group labels by equality of U(m). Let M(B) be the largest class size. For one use of this channel, the maximum dimension of an isometrically encoded logical space admitting exact deterministic quantum recovery is M(B). Recovery must preserve the identity channel on the logical system, including entanglement with an external reference. The decoder has no access to the environment.
+**Verified finite theorem.** Group labels by equality of U(m). Let M(B) be the largest class size. For one use of this channel, the maximum dimension of an isometrically encoded logical space admitting exact deterministic quantum recovery is M(B). Recovery must preserve the identity channel on the logical system, including entanglement with an external reference. The decoder has no access to the environment.
 
-**Proposed growth law.** With P fixed and B sufficiently large, bound M(B) above and below by positive constants depending only on P times (log B)^(s−1). The maximum number of whole logical qubits would then satisfy
+**Verified growth law.** With P fixed and B sufficiently large, the proof bounds M(B) above and below by positive constants depending only on P times (log B)^(s−1). The maximum number of whole logical qubits therefore satisfies
 
 **⌊log₂ M(B)⌋ = (s−1) log₂(log B) + O_P(1).**
 
@@ -87,6 +87,6 @@ The lower estimate allows a loss of less than one qubit on rounding down. The up
 
 **Finite check.** For primes 3 and 5 at B = 10 the occupied periods are 1, 3, 5 and 9. Their residual supports are {1, 2, 4, 7, 8}, {1, 2}, {1, 2} and {1}, respectively. The largest class has size two and protects exactly one qubit. The class with support {1} has size one. This direct enumeration illustrates why the proof does not assume that a particular class maximizes the count.
 
-**Unified statement awaiting Lean verification.** [PrimeClassBounds.lean](../PrimeClassBounds.lean) now proposes `SieveThreshold.CRT.Protection.optimal_prime_protection` for two distinguished primes and any finite family of additional primes, all distinct. Physical charts exist for all sufficiently large cutoffs. For each positive cutoff the period map is injective, the Kraus family is complete and the channel preserves trace. In any available physical chart the residual classes coincide with unit-coherence classes and the channel acts entrywise by measured coherence. The maximum class size is positive and attained. The theorem includes the exact dimension and qubit criteria, the upper count, and, for B ≥ q, the lower count and uniform qubit estimate. No independent comparison has yet been run for this target.
+**Unified statement verified in Lean.** [PrimeClassBounds.lean](../PrimeClassBounds.lean) proves `SieveThreshold.CRT.Protection.optimal_prime_protection` for two distinguished primes and any finite family of additional primes, all distinct. Physical charts exist for all sufficiently large cutoffs. For each positive cutoff the period map is injective, the Kraus family is complete and the channel preserves trace. In any available physical chart the residual classes coincide with unit-coherence classes and the channel acts entrywise by measured coherence. The maximum class size is positive and attained. The theorem includes the exact dimension and qubit criteria, the upper count, and, for B ≥ q, the lower count and uniform qubit estimate. The axiom report lists only `propext`, `Classical.choice` and `Quot.sound`. Action #769 ran `lake env leanchecker PrimeClassBounds` successfully. The Comparator job was skipped.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
