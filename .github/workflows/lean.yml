@@ -205,7 +205,7 @@ jobs:
         if: needs.changes.outputs.marginal_only != 'true' && needs.changes.outputs.geometry_only != 'true'
         with:
           build: "true"
-          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution GeometryChallenge GeometrySolution"
+          build-args: "Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT PrimeEnvironment SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution GeometryChallenge GeometrySolution"
           use-mathlib-cache: "true"
       - uses: leanprover/lean-action@v1
         if: needs.changes.outputs.geometry_only == 'true'
@@ -229,6 +229,7 @@ jobs:
           lake env leanchecker Threshold
           lake env leanchecker PrimeMarginal
           lake env leanchecker PrimeMarginalCRT
+          lake env leanchecker PrimeEnvironment
           lake env leanchecker GeometrySolution
           lake env leanchecker SpectrographResearch
           lake env leanchecker GeneralSpectrographResearch

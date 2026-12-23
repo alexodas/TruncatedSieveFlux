@@ -37,6 +37,10 @@ Here log denotes the natural logarithm and the bounded remainder may depend on P
 
 **Established inputs.** The [seventh principal result](../README.md#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) supplies the physical reduction, the nested residual sets and the coherence formula K(m,n) = √(T(n)/T(m)) for m ≤ n. In [PrimeMarginalCRT.lean](../PrimeMarginalCRT.lean), the namespace `SieveThreshold.CRT` contains `mass_eq_iff_residues_eq` and `periodCoherence_one_iff`. These identify the classes before any logarithmic distance is introduced. See the [proof record](logarithmic-geometry.md#intermediate-results) and [verification history](building-and-verification.md#logarithmic-geometry-verification).
 
-**Current status.** No new Lean result has been acquired for this target. The first verification step is the normalized environment overlap identity. The channel construction, optimality and growth law remain open in this development.
+**First step submitted for Lean verification.** [PrimeEnvironment.lean](../PrimeEnvironment.lean) uses the namespace `SieveThreshold.CRT.Protection`. In a common environment with coordinates in U(1), the vector for m is zero outside U(m). For m ≤ n, the overlap sum reduces to U(n). Its numerator is T(n), while its denominator is √T(m) · √T(n). Thus the overlap is √(T(n)/T(m)). The diagonal case gives normalization.
+
+The declarations to check are `overlap_self`, `overlap_eq_coherence` and `coherence_one_iff_amplitude_eq`. The last identifies equal vectors in the fixed positive frame, a stronger statement than equality of measurement probabilities for general complex amplitudes. No new result is marked verified yet.
+
+**Next dependencies.** Use the real amplitudes as complex diagonal Kraus entries on occupied labels. Prove trace preservation and the channel action on matrix units before treating codes. Keep the general recovery argument separate from the arithmetic count. The latter can use the residual classes directly without depending on the decoder.
 
 [↑ Back to table of contents](../README.md#table-of-contents)
