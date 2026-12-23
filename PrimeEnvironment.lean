@@ -118,6 +118,97 @@ theorem coherence_one_iff_amplitude_eq (C : Chart s p q r) (hB : 0 < B)
 #print axioms overlap_eq_coherence
 #print axioms coherence_one_iff_amplitude_eq
 
+/-! ## The induced channel on arbitrary input matrices
+
+The index type may also contain a reference register. The environment
+reads only the period assigned by the function m. -/
+
+section Channel
+
+open Matrix
+open scoped Matrix
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+def kraus (B Q : ℕ) (m : ι → ℕ) (u : ℕ) : Matrix ι ι ℂ :=
+  Matrix.diagonal (fun i => (amplitude B Q (m i) u : ℂ))
+
+theorem kraus_adjoint (B Q : ℕ) (m : ι → ℕ) (u : ℕ) :
+    (kraus B Q m u)ᴴ = kraus B Q m u := by
+  ext i j
+  by_cases h : i = j
+  · subst j
+    simp [kraus, Matrix.conjTranspose_apply, Complex.star_def]
+  · simp [kraus, Matrix.conjTranspose_apply, Matrix.diagonal_apply, h, Ne.symm h]
+
+def channel (B Q : ℕ) (m : ι → ℕ) (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
+  ∑ u ∈ residues B Q, kraus B Q m u * X * (kraus B Q m u)ᴴ
+
+/-- Each matrix element is multiplied by its environment overlap. -/
+theorem channel_apply (B Q : ℕ) (m : ι → ℕ) (X : Matrix ι ι ℂ) (i j : ι) :
+    channel B Q m X i j = (overlap B Q (m i) (m j) : ℂ) * X i j := by
+  simp only [channel, Matrix.sum_apply, overlap, Complex.ofReal_sum,
+    Finset.sum_mul, Complex.ofReal_mul]
+  refine Finset.sum_congr rfl ?_
+  intro u _
+  rw [kraus_adjoint]
+  simp only [kraus, Matrix.mul_diagonal, Matrix.diagonal_mul]
+  exact mul_right_comm _ _ _
+
+theorem channel_trace (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (X : Matrix ι ι ℂ) :
+    Matrix.trace (channel B Q m X) = Matrix.trace X := by
+  unfold Matrix.trace
+  refine Finset.sum_congr rfl ?_
+  intro i _
+  simp only [Matrix.diag_apply, channel_apply, overlap_self B Q (m i) (hm i).1 (hm i).2,
+    Complex.ofReal_one, one_mul]
+
+theorem kraus_complete (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) :
+    (∑ u ∈ residues B Q, (kraus B Q m u)ᴴ * kraus B Q m u) = 1 := by
+  have he : channel B Q m 1 = 1 := by
+    ext i j
+    rw [channel_apply]
+    by_cases h : i = j
+    · subst j
+      rw [overlap_self B Q (m i) (hm i).1 (hm i).2, Complex.ofReal_one, one_mul]
+    · simp [Matrix.one_apply, h]
+  simpa only [channel, mul_one, kraus_adjoint] using he
+
+/-- A matrix supported on equal-support pairs is fixed, even if its
+entries include arbitrary coherences with a finite reference system. -/
+theorem channel_fixed (B Q : ℕ) (m : ι → ℕ)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (X : Matrix ι ι ℂ)
+    (hs : ∀ i j, X i j ≠ 0 → residues (B / m i) Q = residues (B / m j) Q) :
+    channel B Q m X = X := by
+  ext i j
+  rw [channel_apply]
+  by_cases h : X i j = 0
+  · rw [h, mul_zero]
+  · have ha := amplitude_eq_of_support B Q (m i) (m j) (hs i j h)
+    have ho : overlap B Q (m i) (m j) = 1 := by
+      unfold overlap
+      rw [ha]
+      exact overlap_self B Q (m j) (hm j).1 (hm j).2
+    rw [ho, Complex.ofReal_one, one_mul]
+
+/-- Physical labels can be restricted to the occupied subspace by any
+indexing map. The multiplier is read from the measured reduced state. -/
+theorem channel_physical (C : Chart s p q r) (hB : 0 < B)
+    (x : ι → Labels B J) (hx : ∀ i, period p q r (x i) ≤ B)
+    (X : Matrix ι ι ℂ) (i j : ι) :
+    channel B (modulus p q r) (fun k => period p q r (x k)) X i j =
+      (periodCoherence C (x i) (x j) : ℂ) * X i j := by
+  rw [channel_apply, overlap_eq_coherence C hB (x i) (x j) (hx i) (hx j)]
+
+#print axioms channel_physical
+#print axioms kraus_complete
+#print axioms channel_trace
+#print axioms channel_fixed
+
+end Channel
+
 end
 
 end SieveThreshold.CRT.Protection
