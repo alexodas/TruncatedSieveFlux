@@ -15,6 +15,8 @@
 | [Threshold](../Threshold.lean) | [Prime marginal witnesses](prime-marginal-details.md#proof-and-supporting-results). Scalar PPT and signal bounds, finite sums, a conditional two-prime determinant test and exact residue counts. |
 | [PrimeMarginal](../PrimeMarginal.lean) | [Quantitative prime marginal theorem](prime-marginal-details.md#12136-from-a-matrix-test-to-the-distance-theorem). Normalized partial trace in period coordinates, disjoint supports, spectral bounds, PPT and separable distances. |
 | [PrimeMarginalCRT](../PrimeMarginalCRT.lean) | [Physical joint marginal](prime-marginal-details.md#12137-the-physical-crt-marginal). Trace over complementary CRT coordinates, compression, partial transpose and the quantitative bound on the full observed space. Also proves [coherence reconstruction, logarithmic rigidity and the separable limit](logarithmic-geometry.md). |
+| [PrimeEnvironment](../PrimeEnvironment.lean) | Environment Gram matrix, channel, exact decoder, necessary Knill–Laflamme condition and optimal one-use code dimension. |
+| [PrimeClassBounds](../PrimeClassBounds.lean) | [Occupied prime periods and arithmetic bounds on residual classes](quantum-protection.md#counting-periods-and-whole-qubits). |
 | [SpectrographResearch](../SpectrographResearch.lean) | M007 fixed-cutoff covariance, Dirichlet-series formula, continuation and exact zero and pole multiplicities. |
 | [GeneralSpectrographResearch](../GeneralSpectrographResearch.lean) | Universal rectangular covariance and noncancellation, finite noisy covariance inversion, calibrated spectral correspondence, unknown-sign diagonal visibility and sparse identifiability, explicit real and rational inverse and correctness, full reciprocal-zeta series, exact ideal spectrum, auxiliary prime-product gaps, and conditional global polynomial precision with unconditional finite-range corollary (all verified). |
 | [OscillationResearch](../OscillationResearch.lean) | M006 foundations: canonical variance, averaging, bounded correction, Dirichlet series, Mellin continuation, pole analysis and positive-measure Landau principle. |
@@ -31,6 +33,8 @@
 | [AQCSolution](../palomar/theorem-05/AQCSolution.lean) | Solution connecting the three statements to the verified substantive proofs; strict independent verification passed in all three kernels. |
 | [GeometryChallenge](../palomar/theorem-07/GeometryChallenge.lean) | Independent specification of the ten conclusions using Mathlib. |
 | [GeometrySolution](../palomar/theorem-07/GeometrySolution.lean) | Translates the coordinate charts and derives all ten conclusions from the unified theorem. |
+| [ProtectionChallenge](../palomar/theorem-08/ProtectionChallenge.lean) | Mathlib-only statement of optimal one-use quantum protection. |
+| [ProtectionSolution](../palomar/theorem-08/ProtectionSolution.lean) | Transfers the proved dimension, qubit and counting results to the independent statement. |
 | [MarginalChallenge](../palomar/theorem-06/MarginalChallenge.lean) | Mathlib-only formulation of the physical marginal theorem with an explicit finite-sum definition of full separability. |
 | [MarginalSolution](../palomar/theorem-06/MarginalSolution.lean) | Proves the selected statement from the CRT marginal theorem, including equivalence of the two comparison classes. |
 | [Zeta23.Defs](../Zeta23/Defs.lean) | Imported Zeta23 foundation; compilation and module kernel replay verified. |
@@ -75,7 +79,31 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison uses [theorem-07](#logarithmic-geometry-verification). The repository guard checks the exact file inventories and identities of all six earlier packages. Six packages have registry records (01, 02, 04, 05, 06 and 07). Package 03 remains available for historical reproduction.
+The two original substantive modules retain their established names and locations. The default comparison uses [quantum protection comparison](../palomar/theorem-08/comparator.json). The repository guard checks the exact file inventories and identities of all seven earlier packages. Six packages have registry records (01, 02, 04, 05, 06 and 07). Package 03 remains available for historical reproduction.
+
+#### Quantum protection verification
+
+[§1.1.8](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) · [Proof and intermediate results](quantum-protection.md) · [Challenge](../palomar/theorem-08/ProtectionChallenge.lean) · [Solution](../palomar/theorem-08/ProtectionSolution.lean) · [Configuration](../palomar/theorem-08/comparator.json) · [Formalization](../palomar/theorem-08/formalization.yaml)
+
+The [development record](https://github.com/alexodas/TruncatedSieveFlux/blob/6d29ee7a98de9d68a8a8bf18d13231111ad11e5a/docs/work-in-progress.md) preserves the successful intermediate Lean checks reported during development.
+
+- [b7218b8](https://github.com/alexodas/TruncatedSieveFlux/commit/b7218b8a281d4b73be5e2f16c2ea9da941f66c79) — Normalized environment overlap.
+- [768349d](https://github.com/alexodas/TruncatedSieveFlux/commit/768349d8379d6370a35737cdc83e6d853609516b) — Channel step. [Action #755](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51340738014) ran Lean alone.
+- [0594d25](https://github.com/alexodas/TruncatedSieveFlux/commit/0594d25268315681654ebc426e305c26a93eda0a) — Coordinate recovery.
+- [ba339ae](https://github.com/alexodas/TruncatedSieveFlux/commit/ba339ae813f2545b0391992107901f92469166d4) — Converse, first step.
+- [6e5a9b8](https://github.com/alexodas/TruncatedSieveFlux/commit/6e5a9b8348301e991716b7cdbe7cfaf7e623de98) — Necessary condition.
+- [65fe78e](https://github.com/alexodas/TruncatedSieveFlux/commit/65fe78e8fc67627342714b416de2b3d9dc22e5b4) — Dimension bound.
+- [1b8a852](https://github.com/alexodas/TruncatedSieveFlux/commit/1b8a8525919c14028f9dadfb6b388d09617d7250) — Finite optimum.
+- [fb48e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/fb48e5b7107a04faba49f146dc0d90d27c6091df) — Prime specialization and ratio bound.
+- [9b9306d](https://github.com/alexodas/TruncatedSieveFlux/commit/9b9306dbdf98cc2cedf25febc85e41237482d5e1) — Upper count.
+- [a2c476a](https://github.com/alexodas/TruncatedSieveFlux/commit/a2c476ac13e326f2c6e34c4ff9e1a37c396e0f63) — Lower count.
+- [fdb31fa](https://github.com/alexodas/TruncatedSieveFlux/commit/fdb31fa1253c714f676d8dfe2951ee1dae234ce3) — Whole-qubit law.
+
+[Action #769](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51390262202) at [bfd2b74](https://github.com/alexodas/TruncatedSieveFlux/commit/bfd2b747946b7079592b93872b2345432bd11310) compiled the unified theorem `SieveThreshold.CRT.Protection.optimal_prime_protection` and ran `lake env leanchecker PrimeClassBounds`. Comparison was skipped in that run.
+
+[Action #770](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51394352495) at [6d29ee7](https://github.com/alexodas/TruncatedSieveFlux/commit/6d29ee7a98de9d68a8a8bf18d13231111ad11e5a) ran only the new comparison and its prerequisites. The general verification job was skipped. The Mathlib-only Challenge selects `TruncatedSieveFluxProtectionComparator.optimal_prime_protection`. The Solution translates the chart and derives the statement from the unified theorem. Comparator passed with the permitted foundations `propext`, `Quot.sound` and `Classical.choice`. The independent kernels con-ron and nanoda accepted the Solution. This check is separate from registry acceptance and expert review.
+
+Run `bash scripts/check.sh palomar/theorem-08/comparator.json` for this package alone.
 
 #### Logarithmic geometry verification
 
@@ -192,7 +220,7 @@ The cache is an optional speed-up, not a substitute for compilation and kernel c
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The current default is the [logarithmic geometry comparison](#logarithmic-geometry-verification). The [registered ideal arithmetic spectrometer](#ideal-arithmetic-spectrometer-verification) is archived. Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
+The first registered result, `TruncatedSieveFluxComparator.variance_asymptotic`, has a historical comparison package. The current default is the [quantum protection comparison](../palomar/theorem-08/comparator.json). The [registered ideal arithmetic spectrometer](#ideal-arithmetic-spectrometer-verification) is archived. Historical configurations remain explicitly selectable locally. [Running independent verification](#45-running-independent-verification) · [M007 independent comparison candidate](#m007-independent-comparison-candidate)
 
 The first principal result was submitted as one statement in
 [VarianceChallenge.lean](../palomar/theorem-01/VarianceChallenge.lean):
@@ -639,21 +667,21 @@ The substantive theorems already passed the build and module kernel replay at co
 From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
 
 ```bash
-bash scripts/check.sh palomar/theorem-07/comparator.json
+bash scripts/check.sh palomar/theorem-08/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The guard checks the exact file identities and inventories of the six retained packages. Each Challenge has one authorized placeholder per selected statement. The [prime marginal package](#prime-marginal-candidate) has one. The script checks its inventory, Lake roots, Mathlib-only imports, selected name and axiom allowlist.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The guard checks the exact file identities and inventories of the seven retained packages. Each Challenge has one authorized placeholder per selected statement. The [prime marginal package](#prime-marginal-candidate) has one. The script checks its inventory, Lake roots, Mathlib-only imports, selected name and axiom allowlist.
 
 On research pushes, edits confined to the prime marginal candidate's Lean or JSON files and accompanying documentation trigger a focused build and kernel replay of its Solution. Lake builds every required dependency. The initial addition also qualifies when the Lake configuration consists exactly of the previous configuration plus the two new roots and default targets, with only the corresponding package, workflow, guards and documentation changing. A change to a prior proof, pinned dependency or existing Lake target takes the full verification path. The source guard runs in both modes.
 
-On research branches, `[compare-geometry] ` at the start of the commit subject selects the geometry comparison. A change confined to the geometry package can use the focused build and replay. The comparison still builds its proof dependencies. The legacy `[compare-marginal] ` prefix selects theorem-06. Changes to the theorem-05 Challenge, Solution or configuration can still trigger its comparison. On main and applicable pull requests, changes to shared verification inputs or the selected geometry proof trigger the geometry comparison.
+On research branches, `[compare-protection] ` at the start of the commit subject selects theorem-08. For isolated package changes, including the initial addition of its two Lake targets, the comparison job runs independently of the full Lean build. It still builds the required dependencies. The older `[compare-geometry] ` and `[compare-marginal] ` prefixes select the corresponding historical comparisons.
 
-For the [pre-merge audit](maintenance-rules.md#61-scientific-record-and-navigation), begin the research commit subject with `[pre-merge]` followed by a space. This requests the full build and kernel replay followed by the theorem-07 comparison. Check that the run is on the proposed commit and that both jobs actually ran. A successful documentation run can skip the mathematical checks.
+For the [pre-merge audit](maintenance-rules.md#61-scientific-record-and-navigation), begin the research commit subject with `[pre-merge]` followed by a space. This requests the full build and kernel replay followed by the theorem-08 comparison. Check that the run is on the proposed commit and that both jobs actually ran. A successful documentation run can skip the mathematical checks.
 
-For the equivalent manual run, set `run_geometry_comparator=true` and `comparator_only=false` and leave the other comparison inputs off. With every input false, the workflow runs full verification alone. With `comparator_only=true` and no explicit selection, it compares theorem-07. The older comparisons remain available by explicit selection.
+For the equivalent manual run, set `run_protection_comparator=true` and `comparator_only=false` and leave the other comparison inputs off. With every input false, the workflow runs full verification alone. With `comparator_only=true` and no explicit selection, it compares theorem-08. The older comparisons remain available by explicit selection.
 
 
-The script defaults to theorem-07. Pass an explicit configuration in theorem-01 through theorem-06 for historical reproduction. The archived theorem-04 comparison may also be selected by manual dispatch with `run_general_spectrograph_comparator=true`. All seven source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
+The script defaults to theorem-08. Pass an explicit configuration in theorem-01 through theorem-07 for historical reproduction. The archived theorem-04 comparison may also be selected by manual dispatch with `run_general_spectrograph_comparator=true`. All eight source directories resolve through the root Lake project. CI checks the retained packages' exact file identities and inventories, Mathlib-only Challenge imports, explicit theorem selections and permitted foundational allowlists. The source guard enforces module headers, the 10,000-line bound and stricter Challenge limits. A successful result must be recorded against its exact source commit.
 
 
 **Module migration and strict-definition comparison.** The module-header guard,

@@ -15,6 +15,7 @@ This chapter contains only unresolved scientific objectives. Stable milestone ID
 | [M008](#m008--general-arithmetic-spectrograph) | Uniform diagonal precision, finite zero certification and raw spectral cancellation | Deferred; inverse and exact spectrum consolidated |
 | [M009](#m009--entanglement-in-prime-marginals) | Assess the physical prime marginal bound and its sharpness | Open assessment and sharpness questions |
 | [M013](#m013--emergent-logarithmic-geometry) | Quantify convergence to the separable limit and assess distinctiveness | Open |
+| [M014](#m014--optimal-quantum-protection) | Assess novelty and robustness of exact one-use protection | Open assessment |
 | — | Specialist assessment of the arithmetic–quantum correspondence and possible distributional extensions | Open; three selected statements consolidated |
 
 ### M001 — Certified leading constant
@@ -79,6 +80,12 @@ For a fixed family P of s primes, test whether the nuclear norm of the differenc
 
 Assess the combined reconstruction and convergence result against specialist literature on structured matrices and separable states. The [proof record](logarithmic-geometry.md) distinguishes established ingredients from the joint result.
 
+
+### M014 — Optimal quantum protection
+
+The exact one-use optimum and growth estimates are consolidated in [§1.1.8](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems). See the [proof](quantum-protection.md) and [verification record](building-and-verification.md#quantum-protection-verification).
+
+Compare the arithmetic bounds and extremal-support argument with specialist work on exact quantum error correction. Determine how a small change in environment vectors affects the best recovery error. Joint coding across several uses and the physical cost of preparing the channel are separate open directions. No successor is designated.
 
 ### Arithmetic–quantum correspondence: remaining assessment and possible extensions
 

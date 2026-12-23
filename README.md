@@ -22,6 +22,8 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
 
 The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) recovers an ordered chain from the normalized coherences of a prime marginal. A single continuous, nonnegative, nontrivial length rule additive along every such chain must be logarithmic up to scale. The distances persist in a fully separable limiting state. The [independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) passed. Palomar registered this result as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1).
 
+The [eighth principal result](#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) counts how many period labels occupy each point of that geometry. The largest count is the exact dimension of a quantum message recoverable after one use of the associated channel. For s fixed primes and cutoff B, the number of whole protected qubits grows as (s − 1) log₂(ln B) up to a bounded error. The [independent comparison](docs/building-and-verification.md#quantum-protection-verification) passed.
+
 ## Table of contents
 
 - [Executive summary](#executive-summary)
@@ -37,6 +39,7 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
       - [The Möbius Off-Diagonal Coherence Theorem](#the-möbius-off-diagonal-coherence-theorem)
     - [1.1.6. A Logarithmic Lower Bound for Entanglement in Prime Marginals](#116-a-logarithmic-lower-bound-for-entanglement-in-prime-marginals)
     - [1.1.7. Emergent Logarithmic Geometry and Asymptotic Separability in Prime-Register Quantum States](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states)
+    - [1.1.8. Optimal Quantum Information Protection in Truncated Prime-Register Systems](#118-optimal-quantum-information-protection-in-truncated-prime-register-systems)
   - [1.2. Scientific details and supporting lemmas](docs/main-result-details.md#12-scientific-details-and-supporting-lemmas)
     - [1.2.10. Fixed-cutoff covariance and exact spectral correspondence](docs/main-result-details.md#1210-fixed-cutoff-covariance-and-exact-spectral-correspondence)
     - [1.2.11. General covariance inversion and ideal arithmetic spectrometry](docs/main-result-details.md#1211-general-covariance-inversion-and-ideal-arithmetic-spectrometry)
@@ -57,12 +60,15 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
       - [The distance bound on the full physical space](docs/prime-marginal-details.md#12138-the-distance-bound-on-the-full-physical-space)
     - [1.2.14. Logarithmic geometry and the separable limit](docs/main-result-details.md#1214-logarithmic-geometry-and-the-separable-limit)
       - [Proof and intermediate results](docs/logarithmic-geometry.md)
+    - [1.2.15. Exact protection in prime registers](docs/main-result-details.md#1215-exact-protection-in-prime-registers)
+      - [Protection proof and intermediate results](docs/quantum-protection.md)
 - [2. Work in progress](docs/work-in-progress.md#2-work-in-progress)
   - [2.1. Current research target](docs/work-in-progress.md#21-current-research-target)
   - [2.2. Intermediate results](docs/work-in-progress.md#22-intermediate-results)
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
+    - [Quantum protection verification](docs/building-and-verification.md#quantum-protection-verification)
     - [Logarithmic geometry verification and Palomar registration](docs/building-and-verification.md#logarithmic-geometry-verification)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
     - [Palomar registration — Prime marginals](docs/building-and-verification.md#prime-marginal-candidate)
@@ -78,6 +84,7 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
 - [5. Research roadmap and open questions](docs/research-roadmap.md#5-research-roadmap-and-open-questions)
   - [Entanglement in prime marginals](docs/research-roadmap.md#m009--entanglement-in-prime-marginals)
   - [Logarithmic geometry — remaining questions](docs/research-roadmap.md#m013--emergent-logarithmic-geometry)
+  - [Optimal quantum protection — remaining questions](docs/research-roadmap.md#m014--optimal-quantum-protection)
 - [6. Research methodology and maintenance rules](docs/maintenance-rules.md#6-research-methodology-and-maintenance-rules)
 - [7. References](#7-references)
 
@@ -85,7 +92,7 @@ The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic
 
 [↑ Back to table of contents](#table-of-contents)
 
-The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The fifth principal result connects the same rounding signal to independently constructed finite quantum observables and the entanglement of prime registers. The sixth quantifies entanglement in the reduced states of arbitrary groups of these registers. The [roadmap](docs/research-roadmap.md) records the remaining questions.
+The research studies the signed sum of fractional parts of integer quotients, using the Möbius function to determine which terms contribute and with what signs. It aims to understand the size and distribution of the resulting deterministic fluctuations and their arithmetic correlations. The first result determines the leading growth of the variance. The second identifies an unavoidable two-sided fluctuation in its cutoff-averaged remainder. The third recovers the nontrivial zeta zero spectrum from a single covariance with a fixed reference. The fourth establishes universal reference inversion and sparse, stable diagonal reconstruction with an explicit rational inverse and complete spectral correspondence. The fifth principal result connects the same rounding signal to independently constructed finite quantum observables and the entanglement of prime registers. The sixth quantifies entanglement in the reduced states of arbitrary groups of these registers. The seventh recovers a logarithmic geometry from their normalized coherences. The eighth uses the multiplicity of labels at each point to determine how much quantum information can be protected perfectly in one channel use. The [roadmap](docs/research-roadmap.md) records the remaining questions.
 
 ### 1.1. Main scientific results
 
@@ -637,6 +644,79 @@ There are two ways to obtain the limiting distance. We can measure it at each cu
 
 [↑ Back to table of contents](#table-of-contents)
 
+#### 1.1.8. Optimal Quantum Information Protection in Truncated Prime-Register Systems
+
+Imagine sending a qubit through a device that leaves every label intact but leaks some information about the label to its surroundings. You can still read any label you put in. Can you also recover a superposition, including the relative phase between its components?
+
+The [preceding result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) gives a clue. At a finite cutoff several different period labels can occupy the same point of the reconstructed geometry. The labels are distinct in the register available to the receiver. The environment gets exactly the same state for each of them. We can use that difference to store a quantum message.
+
+**Count the labels at each point. The largest count is exactly the number of logical basis states that can be protected perfectly in one use of the channel.** Even an encoder that spreads the message over several points and a decoder that actively corrects errors cannot beat this count.
+
+##### A qubit hidden in two periods
+
+Choose the primes 3 and 5 and keep periods up to 10 built from them. The possible periods are 1, 3, 5 and 9. For each period m, ask which positive integers u could multiply m without exceeding 10. Exclude multiples of 3 or 5 because these prime factors already belong to the observed registers. The remaining possibilities form the residual support U(m).
+
+| Period m | Allowed residual labels U(m) | Number of periods with this support |
+|---|---|---|
+| 1 | 1, 2, 4, 7, 8 | 1 |
+| 3 | 1, 2 | 2 |
+| 5 | 1, 2 | 2 |
+| 9 | 1 | 1 |
+
+Use period 3 for logical zero and period 5 for logical one. An unknown qubit with complex amplitudes α and β, where |α|² + |β|² = 1, becomes **α|3⟩ + β|5⟩**. For either period the environment receives the same vector, (|1⟩ + |2⟩)/√2. It therefore factors out of the entire superposition. Discarding it leaves both amplitudes and their relative phase intact.
+
+There are four available labels, enough room to write two qubits before the channel acts. Only one qubit can be recovered perfectly afterwards. Also, the largest period, 9, has a point all to itself. Looking only at the periods with the shortest residual support would have missed the protected pair.
+
+##### From a fixed state to a channel
+
+Fix a set P of s ≥ 2 distinct primes and let Q be their product. For an integer cutoff B ≥ 1, use one basis vector for each positive integer m ≤ B whose prime factors belong to P. Include 1. The residual support consists of all positive u coprime to Q with m · u ≤ B.
+
+Each allowed u has a weight φ(u), where Euler’s totient φ(u) counts the integers from 1 through u coprime to u. Write T(m) for the sum of those weights over U(m). The normalized environment vector z(m) has amplitude √(φ(u)/T(m)) at an allowed u and zero elsewhere. Every support contains 1, so the normalization is well defined.
+
+We now choose the input freely. Attach z(m) to each basis label m, extend this operation linearly to a superposition and discard the environment. The resulting channel multiplies the matrix entry between m and n by the overlap of their environment vectors. For m ≤ n, every residual label allowed for n is allowed for m. The overlap is therefore
+
+**K(m,n) = √(T(n)/T(m)).**
+
+In the physical coordinates of §1.1.7 this is precisely the normalized coherence of the earlier reduced state. The identification holds whenever the period labels are aligned with the physical registers as specified in the theorem. Such coordinates exist for all sufficiently large cutoffs with the primes fixed. The arithmetic channel itself is defined for every positive cutoff.
+
+The overlap equals one exactly when the two supports agree. This gives a direct way to find the protected groups without computing a logarithmic distance.
+
+##### Why combining groups cannot improve the answer
+
+An encoder may send each logical basis state to any superposition, provided it preserves inner products. The decoder may perform any deterministic quantum operation described by a finite family of Kraus operators. It has no access to the discarded environment. We require it to restore every logical matrix exactly. This also preserves entanglement with an untouched reference.
+
+Call a period active if the encoder uses it for at least one input. Among the active periods, choose one with the largest residual support. Take the last allowed residual label in that support. Since all the supports are nested initial segments of the same list, this last label can come only from active periods in that one group.
+
+Consider the part of the encoding associated with this particular residual outcome. Exact correction forces it to preserve inner products up to a common positive factor. Otherwise the outcome could reveal information about the logical input. The [technical proof](docs/quantum-protection.md#why-every-code-obeys-the-bound) derives this condition directly from the recovery equation.
+
+That part of the encoding must therefore have room for the entire logical space. Its output uses only the periods of one group. This proves the upper bound even when the original encoding uses many groups. Choosing any largest group attains it.
+
+##### How many whole qubits fit?
+
+Let M(B) be the largest group size. A message of n qubits needs 2ⁿ mutually orthogonal basis states. The maximum number of whole qubits is therefore **⌊log₂ M(B)⌋**, where the brackets mean rounding down. A group of size three still holds only one whole qubit. A group of size four holds two.
+
+For fixed primes, M(B) grows between two positive constant multiples of (ln B)⁽ˢ⁻¹⁾, where ln is the natural logarithm. Consequently the number of protected qubits differs from
+
+**(s − 1) log₂(ln B)**
+
+by an amount bounded independently of B for B sufficiently large. The [explicit estimates](docs/quantum-protection.md#counting-periods-and-whole-qubits) show how the bound depends on the chosen primes. This describes the growth of the optimum without predicting exactly where the next whole qubit becomes available.
+
+##### Why this matters
+
+In the geometry of §1.1.7, identifying coincident labels makes it possible to measure distances between points. That step hides a useful piece of information. How many different labels did we identify at each point? Here the answer has an operational meaning. It tells us how large a quantum message can be stored there without the environment learning anything about it.
+
+Finding a protected pair would already give a working encoding in the model. The converse answers a harder design question. Could a clever recovery operation exploit the partial coherence between different points to fit a larger message? For perfect recovery in a single use, the largest group settles that question. One can find the optimum by counting residual supports, without searching through all possible quantum circuits.
+
+There is also a distinction between the fate of a particular state and the ability to preserve an unknown message. The preceding theorem follows a particular family of states towards a separable limit. Here the input can be entangled with another system, and the recovered message must retain that entanglement. As the cutoff increases, the best encoding can use different periods each time. The growth estimate gives no guarantee that a fixed pair of labels stays protected forever.
+
+For a proposed physical implementation, the first question would be whether the environment really receives identical states for the chosen labels. Small differences could spoil exact recovery. Quantifying that sensitivity, accounting for preparation costs and studying repeated uses would require further work. The theorem gives a benchmark for the specified channel.
+
+[Complete proof and intermediate results](docs/quantum-protection.md) · [Lean theorem](PrimeClassBounds.lean) · [Independent verification](docs/building-and-verification.md#quantum-protection-verification)
+
+![For primes 3 and 5 at cutoff 10, periods 3 and 5 share one environment vector. Their two-dimensional span protects exactly one qubit.](docs/figures/quantum-protection.svg)
+
+[↑ Back to table of contents](#table-of-contents)
+
 ## 7. References
 
 [↑ Back to table of contents](#table-of-contents)
@@ -658,6 +738,7 @@ There are two ways to obtain the limiting distance. We can measure it at each cu
 - [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1), [physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
 - [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1), [physical prime marginal proof](PrimeMarginalCRT.lean), [comparison package](palomar/theorem-06/) and [detailed derivation](docs/prime-marginal-details.md).
 - [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1), [logarithmic geometry proof](PrimeMarginalCRT.lean), [technical account and sources](docs/logarithmic-geometry.md) and [comparison package](palomar/theorem-07/).
+- [Quantum protection channel and converse](PrimeEnvironment.lean), [arithmetic bounds and unified theorem](PrimeClassBounds.lean), [proof details](docs/quantum-protection.md), [comparison package](palomar/theorem-08/) and [Knill and Laflamme on quantum error correction](https://arxiv.org/abs/quant-ph/9604034).
 - Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
 - Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).
