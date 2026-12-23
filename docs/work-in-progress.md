@@ -30,7 +30,7 @@ Here log denotes the natural logarithm and the bounded remainder may depend on P
 
 1. Normalize the environment vectors and prove their overlap formula. Show that equality of supports is equivalent to equality of the vectors and to K = 1.
 2. On the span of one class, factor out the common environment vector. Prove exact protection for all superpositions and construct a deterministic decoder.
-3. Prove the converse for arbitrary codes. Use nesting to express the class projectors through products of Kraus operators. Derive the necessary Knill–Laflamme condition for these projectors. For a code of dimension k, each compressed projector must be a scalar times the identity. At least one scalar is positive, so that class has dimension at least k.
+3. Prove the converse for arbitrary codes. Use the necessary Knill–Laflamme condition and an extremal residual index to isolate one class on the active rows. Compare the rank of the resulting operator with the size of that class.
 4. Check small cutoffs by enumerating the residual supports and grouping labels with identical supports. Bound every class from above and count the class with support {1} from below. Derive the whole-qubit estimate with the floor included.
 
 ### 2.2. Intermediate results
@@ -51,10 +51,14 @@ The checked `recover_class` uses `channel_fixed` on encoded matrices and `decode
 
 **Converse, first step verified.** The project lead confirmed the successful Lean Action for [ba339ae](https://github.com/alexodas/TruncatedSieveFlux/commit/ba339ae813f2545b0391992107901f92469166d4). In [PrimeEnvironment.lean](../PrimeEnvironment.lean), `identity_branches_scalar` considers any finite family of complex Kraus matrices A(t) whose combined action is the identity on every logical matrix. Testing a diagonal matrix unit away from its occupied position gives a sum of squared moduli equal to zero. Each off-diagonal entry of each A(t) must therefore vanish. Testing all matrix units gives a second identity. The sum over t of the squared moduli of the differences |A(t)ᵢᵢ − A(t)ⱼⱼ|² is zero. Thus every A(t) is a scalar multiple of the identity, with zero allowed.
 
-**Necessary condition awaiting Lean verification.** The predicate `exactCode` requires an isometry W, a complete finite decoder family D(t) and exact recovery of every logical matrix. The proposed `class_exactCode` packages the explicit coordinate decoder in this same framework. Its extra index represents compression.
+**Necessary condition verified.** The project lead confirmed the successful Action at [6e5a9b8](https://github.com/alexodas/TruncatedSieveFlux/commit/6e5a9b8348301e991716b7cdbe7cfaf7e623de98). The predicate `exactCode` requires an isometry W, a complete finite decoder family D(t) and exact recovery of every logical matrix. The verified `class_exactCode` packages the explicit coordinate decoder in this same framework. Its extra index represents compression.
 
-For a nonempty logical basis, `exactCode.branch` applies the verified scalar lemma to the composite operators D(t) K(u) W, where K(u) is the physical Kraus operator for residual label u. For any u and v, multiply the adjoint of the first branch by the second and sum over t. Decoder completeness removes D, leaving (K(u) W)ᴴ (K(v) W) equal to a scalar multiple of the logical identity. This is the proposed `exactCode.knill_laflamme`. No coordinate restriction is imposed on W.
+For a nonempty logical basis, `exactCode.branch` applies the verified scalar lemma to the composite operators D(t) K(u) W, where K(u) is the physical Kraus operator for residual label u. For any u and v, multiply the adjoint of the first branch by the second and sum over t. Decoder completeness removes D, leaving (K(u) W)ᴴ (K(v) W) equal to a scalar multiple of the logical identity. This is the verified `exactCode.knill_laflamme`. No coordinate restriction is imposed on W.
 
-Next, isolate each class projector using the nested supports and deduce the dimension bound. The arithmetic estimates remain open.
+**Dimension bound awaiting Lean verification.** The proposed `exactCode.dimension_bound` needs only one class for each encoder. Call a row active if it has a nonzero entry. An isometry with a nonempty logical basis has at least one active row. Among them choose i maximizing ⌊B/m(i)⌋, then choose the largest residual index u in its support. Every other active support is nested inside this one. If it contains u it must contain every smaller allowed residual index too. It therefore agrees with the support of i.
+
+Put A = K(u) W. Its row i is nonzero and its nonzero rows all belong to the class of i. The diagonal case of Knill–Laflamme gives Aᴴ A = c I. A nonzero entry rules out c = 0 by a sum of squares. Hence A has a left inverse and its rank equals the logical dimension. The number of rows in this class bounds that rank. This argument avoids constructing all class projectors and applies even to encoders mixing several classes.
+
+The next step is to combine the upper bound with the explicit decoder on a class of maximum size. The arithmetic estimates remain open.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

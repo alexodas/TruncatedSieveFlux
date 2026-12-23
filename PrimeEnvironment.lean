@@ -1,6 +1,7 @@
 module
 
 public import PrimeMarginalCRT
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Environment vectors for the prime-register channel
@@ -497,6 +498,113 @@ theorem exactCode.knill_laflamme {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ 
 #print axioms exactCode.knill_laflamme
 
 end Compression
+
+/-! ## A single extremal environment outcome bounds every exact code
+
+Choose an active row with largest residual cutoff. Its last residual
+index selects precisely its class among all active rows. The diagonal
+case of the necessary condition then forces full logical rank there.
+-/
+
+section Bound
+
+open Matrix
+open scoped Matrix
+
+variable {ι κ τ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+def classAt (B Q : ℕ) (m : ι → ℕ) (i : ι) : Finset ι :=
+  Finset.univ.filter fun j => residues (B / m j) Q = residues (B / m i) Q
+
+private theorem gram_rank_bound (A : Matrix ι κ ℂ) (S : Finset ι)
+    (hs : ∀ i, i ∉ S → ∀ a, A i a = 0)
+    (hn : ∃ i a, A i a ≠ 0)
+    (hg : ∃ c : ℂ, Aᴴ * A = c • (1 : Matrix κ κ ℂ)) :
+    Fintype.card κ ≤ S.card := by
+  obtain ⟨i, a, hia⟩ := hn
+  obtain ⟨c, hc⟩ := hg
+  have hne : c ≠ 0 := by
+    intro hz
+    rw [hz, zero_smul] at hc
+    have hd := congrArg (fun M : Matrix κ κ ℂ => M a a) hc
+    apply hia
+    refine zero_of_sum_squares Finset.univ (fun j => A j a) ?_ i (Finset.mem_univ _)
+    simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.zero_apply,
+      mul_comm] using hd
+  have hinv : (c⁻¹ • Aᴴ) * A = (1 : Matrix κ κ ℂ) := by
+    rw [Matrix.smul_mul, hc, smul_smul, inv_mul_cancel₀ hne, one_smul]
+  calc
+    Fintype.card κ = (1 : Matrix κ κ ℂ).rank := Matrix.rank_one.symm
+    _ = ((c⁻¹ • Aᴴ) * A).rank := congrArg Matrix.rank hinv.symm
+    _ ≤ A.rank := Matrix.rank_mul_le_right _ _
+    _ ≤ S.card := by
+      apply Matrix.rank_le_card_of_support_subset
+      rw [Function.support_subset_iff']
+      intro j hj
+      have hrow : A j = 0 := funext (hs j hj)
+      exact hrow
+
+private theorem last_residue_class (Q : ℕ) {b d u : ℕ}
+    (hmax : ∀ v ∈ residues b Q, v ≤ u)
+    (hd : d ≤ b) (hud : u ∈ residues d Q) :
+    residues d Q = residues b Q := by
+  refine le_antisymm (nested Q hd) ?_
+  intro v hv
+  have hupper := (Finset.mem_Icc.mp (Finset.mem_filter.mp hud).1).2
+  obtain ⟨hi, hcop⟩ := Finset.mem_filter.mp hv
+  exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
+    ⟨(Finset.mem_Icc.mp hi).1, (hmax v hv).trans hupper⟩, hcop⟩
+
+/-- Some residual class is at least as large as the whole logical space,
+even for an encoder mixing coordinates from different classes. -/
+theorem exactCode.dimension_bound {B Q : ℕ} {m : ι → ℕ} {W : Matrix ι κ ℂ}
+    {T : Finset τ} {D : τ → Matrix κ ι ℂ} (h : exactCode B Q m W T D)
+    (hm : ∀ i, 0 < m i ∧ m i ≤ B) (a₀ : κ) :
+    ∃ i, Fintype.card κ ≤ (classAt B Q m i).card := by
+  classical
+  let active := Finset.univ.filter fun i => ∃ a, W i a ≠ 0
+  have ha : active.Nonempty := by
+    by_contra hempty
+    have hw : W = 0 := by
+      ext i a
+      by_contra hia
+      exact hempty ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, a, hia⟩⟩
+    have he := congrArg (fun M : Matrix κ κ ℂ => M a₀ a₀) h.1
+    simp [hw] at he
+  obtain ⟨i, hi, htop⟩ := Finset.exists_max_image active (fun j => B / m j) ha
+  obtain ⟨a, hia⟩ := (Finset.mem_filter.mp hi).2
+  have h1 : 1 ∈ residues (B / m i) Q := by
+    have hp : 1 ≤ B / m i := Nat.div_pos (hm i).2 (hm i).1
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, hp⟩, by simp⟩
+  obtain ⟨u, hu, hmax⟩ := Finset.exists_max_image (residues (B / m i) Q) id ⟨1, h1⟩
+  have huB := nested Q (Nat.div_le_self B (m i)) hu
+  refine ⟨i, gram_rank_bound (kraus B Q m u * W) _ ?_ ?_
+    (h.knill_laflamme a₀ huB huB)⟩
+  · intro j hj b
+    rw [kraus, Matrix.diagonal_mul]
+    by_cases hw : W j b = 0
+    · rw [hw, mul_zero]
+    have hjact : j ∈ active :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, b, hw⟩
+    have hout : u ∉ residues (B / m j) Q := by
+      intro hjU
+      apply hj
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+        last_residue_class Q (b := B / m i) (d := B / m j) (u := u) hmax (htop j hjact) hjU⟩
+    simp [amplitude, hout]
+  · refine ⟨i, a, ?_⟩
+    have hp := (Finset.mem_Icc.mp (Finset.mem_filter.mp hu).1).1
+    have ht : 0 < (u.totient : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hp
+    have hw := residual_mass_pos (B := B) Q (hm i).1 (hm i).2
+    have hz : 0 < amplitude B Q (m i) u := by
+      rw [amplitude, if_pos hu]
+      exact div_pos (Real.sqrt_pos.mpr ht) (Real.sqrt_pos.mpr hw)
+    rw [kraus, Matrix.diagonal_mul]
+    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hz.ne') hia
+
+#print axioms exactCode.dimension_bound
+
+end Bound
 
 end
 
