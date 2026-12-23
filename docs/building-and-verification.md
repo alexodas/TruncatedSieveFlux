@@ -103,7 +103,9 @@ The [development record](https://github.com/alexodas/TruncatedSieveFlux/blob/6d2
 
 [Action #770](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51394352495) at [6d29ee7](https://github.com/alexodas/TruncatedSieveFlux/commit/6d29ee7a98de9d68a8a8bf18d13231111ad11e5a) ran only the new comparison and its prerequisites. The general verification job was skipped. The Mathlib-only Challenge selects `TruncatedSieveFluxProtectionComparator.optimal_prime_protection`. The Solution translates the chart and derives the statement from the unified theorem. Comparator passed with the permitted foundations `propext`, `Quot.sound` and `Classical.choice`. The independent kernels con-ron and nanoda accepted the Solution. This check is separate from registry acceptance and expert review.
 
-Run `bash scripts/check.sh palomar/theorem-08/comparator.json` for this package alone.
+[Action #771](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51397223467) ran both full verification and independent comparison on [fc37b3c](https://github.com/alexodas/TruncatedSieveFlux/commit/fc37b3cba138060645db68930ef50f8ea4fb1940). The [earlier metadata](https://github.com/alexodas/TruncatedSieveFlux/blob/fc37b3cba138060645db68930ef50f8ea4fb1940/palomar/theorem-08/formalization.yaml) summarized the result in fewer words than §1.1.8. The revised account keeps the hypotheses, finite bounds and uniform qubit estimate in both places. The Lean statement, proof and comparison configuration are unchanged.
+
+Run `bash scripts/check.sh palomar/theorem-08/comparator.json` for this package alone. The repository check compares the project name and literal description in `palomar/theorem-08/formalization.yaml` with §1.1.8. The scientific text ends before the proof links, figure and navigation. Schema validation remains a separate check.
 
 #### Logarithmic geometry verification
 
@@ -152,8 +154,9 @@ The project lead confirmed the successful focused Action on [e11b278](https://gi
 The pinned Lean version is **4.35.0-rc2** in [lean-toolchain](../lean-toolchain); the Mathlib revision and dependency lock are in [lakefile.toml](../lakefile.toml) and [lake-manifest.json](../lake-manifest.json). Do not run `lake update` during routine verification.
 
 ```bash
+python3 scripts/check-repository.py
 lake exe cache get
-lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution
+lake build Zeta23 SieveSupport VarianceResearch ArithmeticQuantumResearch QuantumRegisterResearch Threshold PrimeMarginal PrimeMarginalCRT PrimeEnvironment PrimeClassBounds SpectrographResearch GeneralSpectrographResearch OscillationResearch OscillationZetaBridge VarianceChallenge VarianceSolution OscillationChallenge OscillationSolution SpectrographChallenge SpectrographSolution GeneralSpectrographChallenge GeneralSpectrographSolution AQCChallenge AQCSolution MarginalChallenge MarginalSolution GeometryChallenge GeometrySolution ProtectionChallenge ProtectionSolution
 lake env leanchecker SieveSupport
 lake env leanchecker VarianceResearch
 lake env leanchecker ArithmeticQuantumResearch
@@ -161,6 +164,10 @@ lake env leanchecker QuantumRegisterResearch
 lake env leanchecker Threshold
 lake env leanchecker PrimeMarginal
 lake env leanchecker PrimeMarginalCRT
+lake env leanchecker PrimeEnvironment
+lake env leanchecker PrimeClassBounds
+lake env leanchecker GeometrySolution
+lake env leanchecker ProtectionSolution
 lake env leanchecker SpectrographResearch
 lake env leanchecker GeneralSpectrographResearch
 lake env leanchecker SpectrographSolution
@@ -527,10 +534,7 @@ boundaries, half-open height endpoints and agreement of analytic and
 meromorphic multiplicities. Zeta23's `rvM_main` estimate uses
 `zetaZeroConfig.N`, which is equal to `Ncount` by `zetaZeroConfig_N`;
 the estimate's leading logarithm is `ell1 T = log(T/(2π)) + 2 log 2 − 1`.
-The intended next integration is a pinned, license-preserving minimal
-source closure, ported without changing this project's toolchain,
-with explicit Lake inventory, compilation, kernel replay and an axiom
-audit of the actual count theorem. The first eight foundational modules are now staged as explicit Lake
+The integration proceeded in stages, with a pinned, license-preserving source closure, an explicit Lake inventory, compilation, kernel replay and an axiom audit of the count theorem on the project's existing toolchain. The first eight foundational modules are now staged as explicit Lake
 roots (see §4.1), with the original Apache-2.0 [LICENSE](../Zeta23/LICENSE)
 and [NOTICE](../Zeta23/NOTICE). Seven module blobs are unchanged from the
 pinned archive; in Hypotheses.lean only two descriptive comment phrases
@@ -664,15 +668,17 @@ The substantive theorems already passed the build and module kernel replay at co
 
 [↑ Back to table of contents](../README.md#table-of-contents)
 
-From the repository root, with the pinned toolchain, Linux sandbox prerequisites and external kernel binaries:
+#### Current comparison and pre-merge checks
+
+From the repository root, use the pinned toolchain, Linux sandbox prerequisites and external kernel binaries to run the selected comparison.
 
 ```bash
 bash scripts/check.sh palomar/theorem-08/comparator.json
 ```
 
-The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Documentation-only changes skip proof checking. The guard checks the exact file identities and inventories of the seven retained packages. Each Challenge has one authorized placeholder per selected statement. The [prime marginal package](#prime-marginal-candidate) has one. The script checks its inventory, Lake roots, Mathlib-only imports, selected name and axiom allowlist.
+The [workflow](../.github/workflows/lean.yml) distinguishes ordinary research verification from independent comparison. Pushes to main and research branches, other pull requests and manual dispatches determine the relevant changed paths. Same-repository research pull requests use exact-head push verification. Ordinary Lean changes run the registered-package integrity check, tracked Lake-root inventory and conservative textual proof-hole check, compilation and kernel replay of every completed module. Ordinary documentation changes skip proof checking. The explicit pre-merge request below also covers documentation changes. The guard checks the exact file identities and inventories of the seven retained packages. Each Challenge has one authorized placeholder per selected statement. The [quantum protection package](#quantum-protection-verification) has one. The script checks its inventory, Lake roots, Mathlib-only imports, selected name and axiom allowlist.
 
-On research pushes, edits confined to the prime marginal candidate's Lean or JSON files and accompanying documentation trigger a focused build and kernel replay of its Solution. Lake builds every required dependency. The initial addition also qualifies when the Lake configuration consists exactly of the previous configuration plus the two new roots and default targets, with only the corresponding package, workflow, guards and documentation changing. A change to a prior proof, pinned dependency or existing Lake target takes the full verification path. The source guard runs in both modes.
+For historical reproduction of theorem-06, research pushes confined to its Lean or JSON files and accompanying documentation trigger a focused build and kernel replay of its Solution. Lake builds every required dependency. The initial addition also qualifies when the Lake configuration consists exactly of the previous configuration plus the two new roots and default targets, with only the corresponding package, workflow, guards and documentation changing. A change to a prior proof, pinned dependency or existing Lake target takes the full verification path. The source guard runs in both modes.
 
 On research branches, `[compare-protection] ` at the start of the commit subject selects theorem-08. For isolated package changes, including the initial addition of its two Lake targets, the comparison job runs independently of the full Lean build. It still builds the required dependencies. The older `[compare-geometry] ` and `[compare-marginal] ` prefixes select the corresponding historical comparisons.
 
@@ -728,7 +734,7 @@ From the repository root, run the M007 comparison with:
 bash scripts/check.sh palomar/theorem-03/comparator.json
 ```
 
-M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; automatic CI subsequently selected theorem-04 and now selects theorem-05. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
+M007 was previously selected in GitHub Actions. Its configuration remains available for explicit local historical reproduction; the workflow later selected theorem-04 and then theorem-05. See [§4.5](#45-running-independent-verification) for the current selection. For prospective Palomar submission use the repository root as the Lean project and supply the explicit configuration and metadata paths inside `palomar/theorem-03/`.
 
 The full build and module kernel replay passed on [commit 5a6b91c](https://github.com/alexodas/TruncatedSieveFlux/commit/5a6b91c4ba4cc4e5ee66ce5b4287d230bdc782ef). The [strict M007 Comparator job](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/48823368912/job/150122039810) accepted the selected statement with `definition_names: []`. Con-ron verified 59,026 declarations, NanoDa accepted the solution, and the Lean comparison reported `Your solution is okay!`. The declared dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -829,7 +835,7 @@ The exact selected declarations in namespace `TruncatedSieveFluxGeneralSpectrogr
 
 The standard foundations are `propext`, `Classical.choice` and `Quot.sound`. The independent comparison used an empty definition allowlist. The Challenge and Solution use the explicit natural-number recursor for their identical rational decoder definition. Earlier failed draft runs are superseded by the successful exact revisions above; they do not represent unresolved proof obligations. The selected eighth statement includes existence of compatible exact rational observations, correctness for arbitrary compatible models, the convergent series of the actual rational decoder output, the global meromorphic continuation and entire normalization, and exact zero and pole orders in the positive half-plane.
 
-The active [scientific metadata](../palomar/theorem-04/formalization.yaml) reproduces the scientific description in §1.1.4 verbatim, excluding its navigation and source links. It records all eight selected statements and the separate supporting results' evidence level. The preceding active draft description and proof artifacts are preserved at the immutable pre-consolidation revision above; no earlier submitted or registered candidate is altered. The project lead's consolidation decision preceded and was separate from the subsequent Palomar registration recorded below; neither establishes independent scientific acceptance. For any future submission, consult the then-current [Palomar instructions](https://palomar-registry.org/how-to-submit) and [metadata standard](https://github.com/mathlib-initiative/formalization.yaml). Run the independent comparison with `bash scripts/check.sh palomar/theorem-04/comparator.json`. Submission paths are the repository root, `palomar/theorem-04/comparator.json` and `palomar/theorem-04/formalization.yaml`. Before proposing a merge, run applicable checks at the exact proposed head and complete the full documentation audit required by Chapter 6.
+The archived [scientific metadata](../palomar/theorem-04/formalization.yaml) reproduces the scientific description in §1.1.4 verbatim, excluding its navigation and source links. It records all eight selected statements and the separate supporting results' evidence level. The preceding active draft description and proof artifacts are preserved at the immutable pre-consolidation revision above; no earlier submitted or registered candidate is altered. The project lead's consolidation decision preceded and was separate from the subsequent Palomar registration recorded below; neither establishes independent scientific acceptance. For any future submission, consult the then-current [Palomar instructions](https://palomar-registry.org/how-to-submit) and [metadata standard](https://github.com/mathlib-initiative/formalization.yaml). Run the independent comparison with `bash scripts/check.sh palomar/theorem-04/comparator.json`. Submission paths are the repository root, `palomar/theorem-04/comparator.json` and `palomar/theorem-04/formalization.yaml`. Before proposing a merge, run applicable checks at the exact proposed head and complete the full documentation audit required by Chapter 6.
 
 #### Palomar registration — Ideal arithmetic spectrometer
 

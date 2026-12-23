@@ -135,6 +135,23 @@ protection_challenge = check_candidate(
     "palomar/theorem-08", "ProtectionChallenge", "ProtectionSolution",
     "TruncatedSieveFluxProtectionComparator.optimal_prime_protection",
 )
+# The active project's description uses a literal YAML block. Check the
+# serialized text without adding a YAML dependency to the Lean workflow.
+readme = (root / "README.md").read_text(encoding="utf-8")
+metadata = (root / "palomar/theorem-08/formalization.yaml").read_text(encoding="utf-8")
+section = re.search(
+    r"^#### 1\.1\.8\. ([^\n]+)\n\n(.+?)\n\n(?=^\[Complete proof and intermediate results\])",
+    readme, re.MULTILINE | re.DOTALL,
+)
+if not section:
+    raise SystemExit("Cannot locate the scientific account in README §1.1.8")
+title, description = section.groups()
+literal = "\n".join("    " + line if line else "" for line in description.splitlines())
+expected = f'project:\n  name: {json.dumps(title, ensure_ascii=False)}\n  description: |-\n{literal}\n'
+if not re.search(r"^" + re.escape(expected) + r"(?=  \w)", metadata, re.MULTILINE):
+    raise SystemExit("Mismatch between README §1.1.8 and theorem-08 project name or description")
+print("Quantum protection title and scientific description agree.")
+
 print("Registered package intact; all candidate Lake and Comparator paths agree.")
 
 # All tracked Lean source files must be represented by the explicit

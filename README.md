@@ -648,7 +648,7 @@ There are two ways to obtain the limiting distance. We can measure it at each cu
 
 Imagine sending a qubit through a device that leaves every label intact but leaks some information about the label to its surroundings. You can still read any label you put in. Can you also recover a superposition, including the relative phase between its components?
 
-The [preceding result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) gives a clue. At a finite cutoff several different period labels can occupy the same point of the reconstructed geometry. The labels are distinct in the register available to the receiver. The environment gets exactly the same state for each of them. We can use that difference to store a quantum message.
+The logarithmic geometry of prime registers gives a clue. At a finite cutoff several different period labels can occupy the same point of the reconstructed geometry. The labels are distinct in the register available to the receiver. The environment gets exactly the same state for each of them. We can use that difference to store a quantum message.
 
 **Count the labels at each point. The largest count is exactly the number of logical basis states that can be protected perfectly in one use of the channel.** Even an encoder that spreads the message over several points and a decoder that actively corrects errors cannot beat this count.
 
@@ -669,15 +669,15 @@ There are four available labels, enough room to write two qubits before the chan
 
 ##### From a fixed state to a channel
 
-Fix a set P of s ≥ 2 distinct primes and let Q be their product. For an integer cutoff B ≥ 1, use one basis vector for each positive integer m ≤ B whose prime factors belong to P. Include 1. The residual support consists of all positive u coprime to Q with m · u ≤ B.
+Fix a set P of s ≥ 2 distinct primes and let Q be their product. For an integer cutoff B ≥ 1, use exactly one basis vector for each distinct positive integer m ≤ B whose prime factors belong to P. Include 1. The residual support consists of all positive u coprime to Q with m · u ≤ B.
 
 Each allowed u has a weight φ(u), where Euler’s totient φ(u) counts the integers from 1 through u coprime to u. Write T(m) for the sum of those weights over U(m). The normalized environment vector z(m) has amplitude √(φ(u)/T(m)) at an allowed u and zero elsewhere. Every support contains 1, so the normalization is well defined.
 
-We now choose the input freely. Attach z(m) to each basis label m, extend this operation linearly to a superposition and discard the environment. The resulting channel multiplies the matrix entry between m and n by the overlap of their environment vectors. For m ≤ n, every residual label allowed for n is allowed for m. The overlap is therefore
+We now choose the input freely. Attach z(m) to each basis label m, extend this operation linearly to a superposition and discard the environment. For each residual label u, form a diagonal matrix A(u) with the amplitude of u in z(m) at position m. These are the channel’s Kraus operators. Since each z(m) has unit norm, the sum of A(u)ᴴ A(u) over u is the identity, where ᴴ means conjugate transpose. Thus the channel preserves the trace of every input matrix. The channel multiplies the matrix entry between m and n by the overlap of their environment vectors. For m ≤ n, every residual label allowed for n is allowed for m. The overlap is therefore
 
 **K(m,n) = √(T(n)/T(m)).**
 
-In the physical coordinates of §1.1.7 this is precisely the normalized coherence of the earlier reduced state. The identification holds whenever the period labels are aligned with the physical registers as specified in the theorem. Such coordinates exist for all sufficiently large cutoffs with the primes fixed. The arithmetic channel itself is defined for every positive cutoff.
+In the period coordinates of the reduced prime-register state this is precisely the normalized coherence of that state. The identification holds whenever the period labels are aligned with the physical registers as specified in the theorem. Such coordinates exist for all sufficiently large cutoffs with the primes fixed. The arithmetic channel itself is defined for every positive cutoff.
 
 The overlap equals one exactly when the two supports agree. This gives a direct way to find the protected groups without computing a logarithmic distance.
 
@@ -687,27 +687,37 @@ An encoder may send each logical basis state to any superposition, provided it p
 
 Call a period active if the encoder uses it for at least one input. Among the active periods, choose one with the largest residual support. Take the last allowed residual label in that support. Since all the supports are nested initial segments of the same list, this last label can come only from active periods in that one group.
 
-Consider the part of the encoding associated with this particular residual outcome. Exact correction forces it to preserve inner products up to a common positive factor. Otherwise the outcome could reveal information about the logical input. The [technical proof](docs/quantum-protection.md#why-every-code-obeys-the-bound) derives this condition directly from the recovery equation.
+Consider the part of the encoding associated with this particular residual outcome. Exact correction forces it to preserve inner products up to a common positive factor. Otherwise the outcome could reveal information about the logical input. To see why, split the recovered channel into its individual error and decoder outcomes. Each combined outcome must map every input vector to a multiple of itself, since the total output for a pure input is that same pure state. Linearity makes this multiple independent of the input. Summing over the decoder outcomes gives the required inner-product condition.
 
 That part of the encoding must therefore have room for the entire logical space. Its output uses only the periods of one group. This proves the upper bound even when the original encoding uses many groups. Choosing any largest group attains it.
 
 ##### How many whole qubits fit?
 
-Let M(B) be the largest group size. A message of n qubits needs 2ⁿ mutually orthogonal basis states. The maximum number of whole qubits is therefore **⌊log₂ M(B)⌋**, where the brackets mean rounding down. A group of size three still holds only one whole qubit. A group of size four holds two.
+Let M(B) be the largest group size. The label 1 is always available, so this maximum exists and is positive. For any positive integer k, exact recovery in dimension k is possible if and only if k ≤ M(B). Choose any k labels from a largest group to achieve it. A message of n qubits needs 2ⁿ mutually orthogonal basis states. The maximum number of whole qubits is therefore **⌊log₂ M(B)⌋**, where the brackets mean rounding down. A group of size three still holds only one whole qubit. A group of size four holds two.
 
 For fixed primes, M(B) grows between two positive constant multiples of (ln B)⁽ˢ⁻¹⁾, where ln is the natural logarithm. Consequently the number of protected qubits differs from
 
 **(s − 1) log₂(ln B)**
 
-by an amount bounded independently of B for B sufficiently large. The [explicit estimates](docs/quantum-protection.md#counting-periods-and-whole-qubits) show how the bound depends on the chosen primes. This describes the growth of the optimum without predicting exactly where the next whole qubit becomes available.
+by an amount bounded independently of B for fixed primes and sufficiently large B. This describes the growth of the optimum without predicting exactly where the next whole qubit becomes available.
+
+For explicit bounds, choose any two distinct primes p and q in P. Let R be the product of the remaining primes, with R = 1 if there are none. Put d = s − 1 and L = ln(q³ R). The upper bound holds for every positive cutoff.
+
+**M(B) ≤ Q (⌊log₂ B⌋ + 1)^d.**
+
+For B ≥ q the lower bound is **(ln B / L)^d ≤ (p − 1) M(B)**. In the same range the absolute difference between ⌊log₂ M(B)⌋ and d log₂(ln B) is at most
+
+**max(ln(p − 1) + d ln L + ln 2, ln Q − d ln((ln 2)/2)) / ln 2.**
+
+This constant need not be sharp.
 
 ##### Why this matters
 
-In the geometry of §1.1.7, identifying coincident labels makes it possible to measure distances between points. That step hides a useful piece of information. How many different labels did we identify at each point? Here the answer has an operational meaning. It tells us how large a quantum message can be stored there without the environment learning anything about it.
+In the logarithmic geometry of the prime registers, identifying coincident labels makes it possible to measure distances between points. That step hides a useful piece of information. How many different labels did we identify at each point? Here the answer has an operational meaning. It tells us how large a quantum message can be stored there without the environment learning anything about it.
 
 Finding a protected pair would already give a working encoding in the model. The converse answers a harder design question. Could a clever recovery operation exploit the partial coherence between different points to fit a larger message? For perfect recovery in a single use, the largest group settles that question. One can find the optimum by counting residual supports, without searching through all possible quantum circuits.
 
-There is also a distinction between the fate of a particular state and the ability to preserve an unknown message. The preceding theorem follows a particular family of states towards a separable limit. Here the input can be entangled with another system, and the recovered message must retain that entanglement. As the cutoff increases, the best encoding can use different periods each time. The growth estimate gives no guarantee that a fixed pair of labels stays protected forever.
+There is also a distinction between the fate of a particular state and the ability to preserve an unknown message. The earlier geometry theorem follows a particular family of states towards a separable limit. Here the input can be entangled with another system, and the recovered message must retain that entanglement. As the cutoff increases, the best encoding can use different periods each time. The growth estimate gives no guarantee that a fixed pair of labels stays protected forever.
 
 For a proposed physical implementation, the first question would be whether the environment really receives identical states for the chosen labels. Small differences could spoil exact recovery. Quantifying that sensitivity, accounting for preparation costs and studying repeated uses would require further work. The theorem gives a benchmark for the specified channel.
 
