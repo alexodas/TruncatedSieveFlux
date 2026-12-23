@@ -6,7 +6,7 @@
 
 **[M014](research-roadmap.md#m014--optimal-quantum-protection) — Optimal Quantum Information Protection in Truncated Prime-Register Systems**
 
-Alessandro Odasso designated this question as the eighth principal research target. The proposed theorem remains to be proved in Lean.
+Alessandro Odasso designated this question as the eighth principal research target. The component results have passed Lean verification. The combined statement is awaiting verification.
 
 **Question.** Several distinct period labels can occupy one point of the geometry. If the environment cannot tell them apart, how large a quantum message can we protect? Can any encoding do better by combining several points?
 
@@ -31,7 +31,7 @@ Here log denotes the natural logarithm and the bounded remainder may depend on P
 1. Normalize the environment vectors and prove their overlap formula. Show that equality of supports is equivalent to equality of the vectors and to K = 1.
 2. On the span of one class, factor out the common environment vector. Prove exact protection for all superpositions and construct a deterministic decoder.
 3. Prove the converse for arbitrary codes. Use the necessary Knill–Laflamme condition and an extremal residual index to isolate one class on the active rows. Compare the rank of the resulting operator with the size of that class.
-4. Check small cutoffs by enumerating the residual supports and grouping labels with identical supports. Bound every class from above and count the class with support {1} from below. Derive the whole-qubit estimate with the floor included.
+4. Check small cutoffs by enumerating the residual supports and grouping labels with identical supports. Bound every class from above and group the occupied rectangle corners by residual cutoff for the lower bound. Derive the whole-qubit estimate with the floor included.
 
 ### 2.2. Intermediate results
 
@@ -47,7 +47,7 @@ The verified `channel_fixed` covers every matrix whose nonzero entries connect o
 
 **Coordinate recovery verified.** The project lead confirmed the successful Action at [0594d25](https://github.com/alexodas/TruncatedSieveFlux/commit/0594d25268315681654ebc426e305c26a93eda0a). Let e inject a nonempty finite logical basis into one residual class. The matrix W of this inclusion encodes X as W X Wᴴ. The checked `inclusion_isometry` gives Wᴴ W = I. The decoder uses Wᴴ and one extra Kraus operator for each unused coordinate, mapping it to a fixed logical basis vector. Its extra operators vanish on the code. Their squared effects sum to the missing projection I − W Wᴴ, so `decoder_complete` covers the entire physical space without postselection.
 
-The checked `recover_class` uses `channel_fixed` on encoded matrices and `decode_encoded` to return every logical matrix exactly. This gives achievability for any nonempty class by choosing its inclusion. The upper bound must still handle arbitrary isometries, including codes spread across several classes. The arithmetic growth estimates remain open.
+The checked `recover_class` uses `channel_fixed` on encoded matrices and `decode_encoded` to return every logical matrix exactly. This gives achievability for any nonempty class by choosing its inclusion. The converse below covers arbitrary isometries, including codes spread across several classes.
 
 **Converse, first step verified.** The project lead confirmed the successful Lean Action for [ba339ae](https://github.com/alexodas/TruncatedSieveFlux/commit/ba339ae813f2545b0391992107901f92469166d4). In [PrimeEnvironment.lean](../PrimeEnvironment.lean), `identity_branches_scalar` considers any finite family of complex Kraus matrices A(t) whose combined action is the identity on every logical matrix. Testing a diagonal matrix unit away from its occupied position gives a sum of squared moduli equal to zero. Each off-diagonal entry of each A(t) must therefore vanish. Testing all matrix units gives a second identity. The sum over t of the squared moduli of the differences |A(t)ᵢᵢ − A(t)ⱼⱼ|² is zero. Thus every A(t) is a scalar multiple of the identity, with zero allowed.
 
@@ -61,7 +61,7 @@ Put A = K(u) W. Its row i is nonzero and its nonzero rows all belong to the clas
 
 **Finite optimum verified.** The project lead confirmed the successful Lean Action at [1b8a852](https://github.com/alexodas/TruncatedSieveFlux/commit/1b8a8525919c14028f9dadfb6b388d09617d7250). In [PrimeEnvironment.lean](../PrimeEnvironment.lean), `recoverable` quantifies over isometric encoders and complete finite Kraus decoders for a positive logical dimension k. For a finite nonempty coordinate set with all periods between 1 and B, `maxClass` is the maximum size M of a residual class. The verified `recoverable_iff` combines the verified upper bound with an injection of k basis elements into a maximizing class whenever 1 ≤ k ≤ M. Applying the explicit decoder to that injection supplies the converse.
 
-The verified `recoverable_qubits_iff` specializes the dimension to 2^q. The exact criterion is q ≤ ⌊log₂ M⌋, including q = 0 when M = 1. This finite statement allows arbitrary period maps. For the arithmetic growth law the index set must enumerate the occupied prime periods without duplication. The asymptotic estimates remain open.
+The verified `recoverable_qubits_iff` specializes the dimension to 2^q. The exact criterion is q ≤ ⌊log₂ M⌋, including q = 0 when M = 1. This finite statement allows arbitrary period maps. For the arithmetic growth law the index set must enumerate the occupied prime periods without duplication.
 
 **Prime specialization and ratio bound verified.** The project lead confirmed the successful Action at [fb48e5b](https://github.com/alexodas/TruncatedSieveFlux/commit/fb48e5b7107a04faba49f146dc0d90d27c6091df). [PrimeClassBounds.lean](../PrimeClassBounds.lean) restricts the period basis to occupied labels. The verified `occupied_injective` applies unique factorization with residual factor 1 to rule out duplicate periods. The verified `prime_optimum` then specializes the exact dimension and qubit criteria to two distinguished primes and any additional finite family, all distinct.
 
@@ -77,12 +77,16 @@ Write R for the product of the additional primes, with empty product 1. The exis
 
 Together with the finite upper count this establishes the growth order for fixed primes.
 
-**Whole-qubit law awaiting Lean verification.** Write d = s−1, L = ln(q³ R), and Q for the product of the observed primes. For every integer B ≥ q, the proposed `prime_qubit_growth` gives
+**Whole-qubit law verified.** The project lead confirmed the successful Action at [fdb31fa](https://github.com/alexodas/TruncatedSieveFlux/commit/fdb31fa1253c714f676d8dfe2951ee1dae234ce3). Write d = s−1, L = ln(q³ R), and Q for the product of the observed primes. For every integer B ≥ q, the verified `prime_qubit_growth` gives
 
 **|⌊log₂ M(B)⌋ − d log₂(ln B)| ≤ C**, where
 
 **C = max(ln(p−1) + d ln L + ln 2, ln Q − d ln((ln 2)/2)) / ln 2.**
 
 The lower estimate allows a loss of less than one qubit on rounding down. The upper estimate uses ⌊log₂ B⌋ + 1 ≤ 2 ln B / ln 2 for B ≥ 2. The constant is uniform in B for fixed primes and is not claimed to be sharp. The finite arithmetic model allows B ≥ q. For a physical realization retaining every selected register, also require B at least the largest selected prime.
+
+**Finite check.** For primes 3 and 5 at B = 10 the occupied periods are 1, 3, 5 and 9. Their residual supports are {1, 2, 4, 7, 8}, {1, 2}, {1, 2} and {1}, respectively. The largest class has size two and protects exactly one qubit. The class with support {1} has size one. This direct enumeration illustrates why the proof does not assume that a particular class maximizes the count.
+
+**Unified statement awaiting Lean verification.** [PrimeClassBounds.lean](../PrimeClassBounds.lean) now proposes `SieveThreshold.CRT.Protection.optimal_prime_protection` for two distinguished primes and any finite family of additional primes, all distinct. Physical charts exist for all sufficiently large cutoffs. For each positive cutoff the period map is injective, the Kraus family is complete and the channel preserves trace. In any available physical chart the residual classes coincide with unit-coherence classes and the channel acts entrywise by measured coherence. The maximum class size is positive and attained. The theorem includes the exact dimension and qubit criteria, the upper count, and, for B ≥ q, the lower count and uniform qubit estimate. No independent comparison has yet been run for this target.
 
 [↑ Back to table of contents](../README.md#table-of-contents)

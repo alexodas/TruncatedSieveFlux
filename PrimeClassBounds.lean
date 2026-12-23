@@ -337,6 +337,67 @@ theorem prime_qubit_growth (hd : DistinctPrimes p q r) (hB : q ≤ B) :
 
 #print axioms prime_qubit_growth
 
+/-! ## Optimal one-use quantum protection in prime registers -/
+
+open Filter
+open scoped Matrix
+
+/-- At every positive cutoff the largest residual class fixes the exact
+one-use optimum. In the physical period frame the classes are precisely
+the unit-coherence classes. The quantitative bounds hold from B ≥ q. -/
+theorem optimal_prime_protection (hd : DistinctPrimes p q r) :
+    (∀ᶠ N : ℕ in atTop, ∃ s : Observed N, Nonempty (Chart s p q r)) ∧
+    ∀ B : ℕ, 0 < B →
+    Function.Injective (occupiedValue B p q r) ∧
+    (∑ u ∈ residues B (modulus p q r),
+      (kraus B (modulus p q r) (occupiedValue B p q r) u)ᴴ *
+        kraus B (modulus p q r) (occupiedValue B p q r) u) = 1 ∧
+    (∀ X : Matrix (Occupied B p q r) (Occupied B p q r) ℂ,
+      Matrix.trace (channel B (modulus p q r) (occupiedValue B p q r) X) =
+        Matrix.trace X) ∧
+    (∀ (s : Observed B) (C : Chart s p q r) (i j : Occupied B p q r),
+      (i ∈ classAt B (modulus p q r) (occupiedValue B p q r) j ↔
+        periodCoherence C i.val j.val = 1) ∧
+      ∀ X : Matrix (Occupied B p q r) (Occupied B p q r) ℂ,
+        channel B (modulus p q r) (occupiedValue B p q r) X i j =
+          (periodCoherence C i.val j.val : ℂ) * X i j) ∧
+    0 < primeMaximum B p q r ∧
+    (∃ i, primeMaximum B p q r =
+      (classAt B (modulus p q r) (occupiedValue B p q r) i).card) ∧
+    (∀ k : ℕ, recoverable B (modulus p q r) (occupiedValue B p q r) k ↔
+      0 < k ∧ k ≤ primeMaximum B p q r) ∧
+    (∀ n : ℕ, recoverable B (modulus p q r) (occupiedValue B p q r) (2 ^ n) ↔
+      n ≤ Nat.log 2 (primeMaximum B p q r)) ∧
+    primeMaximum B p q r ≤
+      modulus p q r * (Nat.log 2 B + 1) ^ (Fintype.card J + 1) ∧
+    (q ≤ B →
+      (Real.log B / Real.log (↑(q * base q r) : ℝ)) ^ (Fintype.card J + 1) ≤
+        ((p - 1 : ℕ) : ℝ) * (primeMaximum B p q r : ℝ) ∧
+      |(Nat.log 2 (primeMaximum B p q r) : ℝ) -
+        (Fintype.card J + 1 : ℕ) * Real.log (Real.log B) / Real.log 2| ≤
+      qubitError (Fintype.card J + 1) (Real.log (↑(q * base q r) : ℝ))
+        ((p - 1 : ℕ) : ℝ) (modulus p q r)) := by
+  refine ⟨eventual_observed_chart hd, ?_⟩
+  intro B hB
+  letI : Nonempty (Occupied B p q r) := occupied_nonempty hB
+  have hm : ∀ i, 0 < occupiedValue B p q r i ∧ occupiedValue B p q r i ≤ B :=
+    fun i => ⟨period_pos hd i.val, i.property⟩
+  obtain ⟨hinj, hpos, hdim, hbits⟩ := prime_optimum hd hB
+  refine ⟨hinj, kraus_complete B (modulus p q r) _ hm,
+    channel_trace B (modulus p q r) _ hm, ?_, hpos,
+    maxClass_attained B (modulus p q r) (occupiedValue B p q r),
+    hdim, hbits, primeMaximum_upper hd hB,
+    fun hq => ⟨primeMaximum_lower hd hq, prime_qubit_growth hd hq⟩⟩
+  intro s C i j
+  constructor
+  · rw [periodCoherence_one_iff C hB i.val j.val i.property j.property]
+    simp only [classAt, Finset.mem_filter, Finset.mem_univ, true_and, occupiedValue]
+  · intro X
+    exact channel_physical C hB (fun k : Occupied B p q r => k.val)
+      (fun k => k.property) X i j
+
+#print axioms optimal_prime_protection
+
 end
 
 end SieveThreshold.CRT.Protection
