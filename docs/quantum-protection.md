@@ -84,4 +84,6 @@ In the lower bound, the rectangle keys vary the exponents of all primes except p
 
 The arithmetic estimate for B ≥ q does not by itself supply a physical chart at that cutoff. Nor does the growth law select a single encoding for all B. The proof optimizes anew at each cutoff. The one-use problem leaves approximate recovery, joint encodings across uses and physical resource costs open.
 
+**Registry record.** Registered on December 24, 2026 as [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1).
+
 [↑ Back to table of contents](../README.md#table-of-contents)

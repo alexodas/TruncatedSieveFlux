@@ -79,7 +79,7 @@
 | [Zeta23.RvM.MainTerm](../Zeta23/RvM/MainTerm.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 | [Zeta23.RvM.Statement](../Zeta23/RvM/Statement.lean) | Imported Riemann–von Mangoldt proof infrastructure; compilation and module kernel replay verified. |
 
-The two original substantive modules retain their established names and locations. The default comparison uses [quantum protection comparison](../palomar/theorem-08/comparator.json). The repository guard checks the exact file inventories and identities of all seven earlier packages. Six packages have registry records (01, 02, 04, 05, 06 and 07). Package 03 remains available for historical reproduction.
+The two original substantive modules retain their established names and locations. The default comparison uses [quantum protection comparison](../palomar/theorem-08/comparator.json). The repository guard checks the exact file inventories and identities of all seven earlier packages. Seven packages have registry records (01, 02, 04, 05, 06, 07 and 08). Package 03 remains available for historical reproduction.
 
 #### Quantum protection verification
 
@@ -106,6 +106,8 @@ The [development record](https://github.com/alexodas/TruncatedSieveFlux/blob/6d2
 [Action #771](https://github.com/alexodas/TruncatedSieveFlux/actions/runs/51397223467) ran both full verification and independent comparison on [fc37b3c](https://github.com/alexodas/TruncatedSieveFlux/commit/fc37b3cba138060645db68930ef50f8ea4fb1940). The [earlier metadata](https://github.com/alexodas/TruncatedSieveFlux/blob/fc37b3cba138060645db68930ef50f8ea4fb1940/palomar/theorem-08/formalization.yaml) summarized the result in fewer words than §1.1.8. The revised account keeps the hypotheses, finite bounds and uniform qubit estimate in both places. The Lean statement, proof and comparison configuration are unchanged.
 
 Run `bash scripts/check.sh palomar/theorem-08/comparator.json` for this package alone. The repository check compares the project name and literal description in `palomar/theorem-08/formalization.yaml` with §1.1.8. The scientific text ends before the proof links, figure and navigation. Schema validation remains a separate check.
+
+**Registry record.** Palomar registered the [eighth principal result](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) on December 24, 2026 as [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1).
 
 #### Logarithmic geometry verification
 

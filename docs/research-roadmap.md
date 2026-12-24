@@ -83,7 +83,7 @@ Assess the combined reconstruction and convergence result against specialist lit
 
 ### M014 — Optimal quantum protection
 
-The exact one-use optimum and growth estimates are consolidated in [§1.1.8](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems). See the [proof](quantum-protection.md) and [verification record](building-and-verification.md#quantum-protection-verification).
+The exact one-use optimum and growth estimates are consolidated in [§1.1.8](../README.md#118-optimal-quantum-information-protection-in-truncated-prime-register-systems). See the [proof](quantum-protection.md) and [verification record](building-and-verification.md#quantum-protection-verification). Palomar registered this result as [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1).
 
 Compare the arithmetic bounds and extremal-support argument with specialist work on exact quantum error correction. Determine how a small change in environment vectors affects the best recovery error. Joint coding across several uses and the physical cost of preparing the channel are separate open directions. No successor is designated.
 

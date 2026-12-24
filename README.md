@@ -22,7 +22,7 @@ The [sixth principal result](#116-a-logarithmic-lower-bound-for-entanglement-in-
 
 The [seventh principal result](#117-emergent-logarithmic-geometry-and-asymptotic-separability-in-prime-register-quantum-states) recovers an ordered chain from the normalized coherences of a prime marginal. A single continuous, nonnegative, nontrivial length rule additive along every such chain must be logarithmic up to scale. The distances persist in a fully separable limiting state. The [independent comparison](docs/building-and-verification.md#logarithmic-geometry-verification) passed. Palomar registered this result as [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1).
 
-The [eighth principal result](#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) counts how many period labels occupy each point of that geometry. The largest count is the exact dimension of a quantum message recoverable after one use of the associated channel. For s fixed primes and cutoff B, the number of whole protected qubits grows as (s − 1) log₂(ln B) up to a bounded error. The [independent comparison](docs/building-and-verification.md#quantum-protection-verification) passed.
+The [eighth principal result](#118-optimal-quantum-information-protection-in-truncated-prime-register-systems) counts how many period labels occupy each point of that geometry. The largest count is the exact dimension of a quantum message recoverable after one use of the associated channel. For s fixed primes and cutoff B, the number of whole protected qubits grows as (s − 1) log₂(ln B) up to a bounded error. The [independent comparison](docs/building-and-verification.md#quantum-protection-verification) passed. Palomar registered this result as [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1).
 
 ## Table of contents
 
@@ -68,7 +68,7 @@ The [eighth principal result](#118-optimal-quantum-information-protection-in-tru
 - [3. Scientific audience and possible relevance](docs/scientific-audience.md#3-scientific-audience-and-possible-relevance)
 - [4. Building and verification](docs/building-and-verification.md#4-building-and-verification)
   - [4.1. Canonical Lean module catalogue](docs/building-and-verification.md#41-canonical-lean-module-catalogue)
-    - [Quantum protection verification](docs/building-and-verification.md#quantum-protection-verification)
+    - [Quantum protection verification and Palomar registration](docs/building-and-verification.md#quantum-protection-verification)
     - [Logarithmic geometry verification and Palomar registration](docs/building-and-verification.md#logarithmic-geometry-verification)
     - [Prime marginal verification](docs/building-and-verification.md#prime-marginal-verification)
     - [Palomar registration — Prime marginals](docs/building-and-verification.md#prime-marginal-candidate)
@@ -725,6 +725,8 @@ For a proposed physical implementation, the first question would be whether the 
 
 ![For primes 3 and 5 at cutoff 10, periods 3 and 5 share one environment vector. Their two-dimensional span protects exactly one qubit.](docs/figures/quantum-protection.svg)
 
+**Registry record.** Registered on December 24, 2026 as [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1). See the [verification record](docs/building-and-verification.md#quantum-protection-verification).
+
 [↑ Back to table of contents](#table-of-contents)
 
 ## 7. References
@@ -748,7 +750,7 @@ For a proposed physical implementation, the first question would be whether the 
 - [PALOMAR-2026-12-19-000250 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000250&version=1), [physical quantum register](QuantumRegisterResearch.lean), [arithmetic–quantum proof](ArithmeticQuantumResearch.lean), [three-statement comparison package](palomar/theorem-05/) and [detailed scientific account](docs/main-result-details.md#1212-correlation-quantum-coherence-and-multipartite-entanglement-in-truncated-möbius-systems).
 - [PALOMAR-2026-12-22-000045 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000045&version=1), [physical prime marginal proof](PrimeMarginalCRT.lean), [comparison package](palomar/theorem-06/) and [detailed derivation](docs/prime-marginal-details.md).
 - [PALOMAR-2026-12-23-000110 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000110&version=1), [logarithmic geometry proof](PrimeMarginalCRT.lean), [technical account and sources](docs/logarithmic-geometry.md) and [comparison package](palomar/theorem-07/).
-- [Quantum protection channel and converse](PrimeEnvironment.lean), [arithmetic bounds and unified theorem](PrimeClassBounds.lean), [proof details](docs/quantum-protection.md), [comparison package](palomar/theorem-08/) and [Knill and Laflamme on quantum error correction](https://arxiv.org/abs/quant-ph/9604034).
+- [PALOMAR-2026-12-24-000146 (version 1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000146&version=1), [quantum protection channel and converse](PrimeEnvironment.lean), [arithmetic bounds and unified theorem](PrimeClassBounds.lean), [proof details](docs/quantum-protection.md), [comparison package](palomar/theorem-08/) and [Knill and Laflamme on quantum error correction](https://arxiv.org/abs/quant-ph/9604034).
 - Planat and Rosu, [Cyclotomy and Ramanujan sums in quantum phase locking](https://arxiv.org/abs/quant-ph/0304101) — related finite phase and cyclotomic constructions.
 - Spector, [Supersymmetry and the Möbius inversion function](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/spector1.htm), Communications in Mathematical Physics 127 (1990), 239–252 ([DOI](https://doi.org/10.1007/BF02096755)) — related quantum interpretation of Möbius inversion.
 - [Apache License 2.0](LICENSE).
